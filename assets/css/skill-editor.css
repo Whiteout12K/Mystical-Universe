@@ -114,3 +114,6 @@
 
 .document-toolbar-host .toolbar-save{margin-left:auto;color:var(--gold);border-color:var(--border);padding:6px 10px}.document-toolbar-host .document-mode-toggle{margin-left:0;padding:6px 10px;font-size:12px}
 @media(max-width:700px){.document-toolbar-host .toolbar-save,.document-toolbar-host .document-mode-toggle{padding:6px;font-size:10px;min-height:32px}}
+
+.skill-body-text,.skill-body-text *{font-family:Arial,sans-serif!important;font-size:15px!important;font-weight:400!important;font-style:normal!important;color:#eee5d9!important;text-decoration:none!important;letter-spacing:normal!important}
+@media(max-width:700px){.skill-body-text,.skill-body-text *{font-size:14px!important}}

@@ -29,3 +29,5 @@ html{background:transparent!important;overflow:hidden!important;font-size:18.4px
       @media(max-width:600px){body{padding:6px!important}}
     
 .skill-meta,.skill-meta *{font-weight:400!important}.skill-meta *{color:inherit!important}
+
+.skill-body-text,.skill-body-text *{font-family:Arial,sans-serif!important;font-size:.85rem!important;font-weight:400!important;font-style:normal!important;color:#d8cdb8!important;text-decoration:none!important;letter-spacing:normal!important}

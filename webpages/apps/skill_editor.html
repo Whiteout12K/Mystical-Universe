@@ -28,7 +28,7 @@
 <div class="document-toolbar-host">
         <div id="format-toolbar" class="format-toolbar" role="toolbar" aria-label="Skill text formatting">
           <div class="toolbar-group"><button type="button" data-command="bold" title="Bold" aria-label="Bold"><b>B</b></button><button type="button" data-command="italic" title="Italic" aria-label="Italic"><i>I</i></button><button type="button" data-command="underline" title="Underline" aria-label="Underline"><u>U</u></button></div>
-          <div class="toolbar-group"><button id="open-effect-menu" type="button" aria-haspopup="dialog">Effects…</button><button id="open-token-menu" type="button" aria-haspopup="dialog">Tokens…</button><button id="insert-value" type="button">Value…</button><button id="open-style-menu" type="button" aria-haspopup="dialog">Text style…</button></div>
+          <div class="toolbar-group"><button id="open-effect-menu" type="button" aria-haspopup="dialog">Effects…</button><button id="open-token-menu" type="button" aria-haspopup="dialog">Tokens…</button><button id="insert-value" type="button">Value…</button><button id="open-style-menu" type="button" aria-haspopup="dialog">Text style…</button><button id="clear-format" type="button">Clear Format</button></div>
         <button id="save-file" class="toolbar-save" type="button" disabled>Save</button><button id="document-mode-toggle" class="document-mode-toggle" type="button" aria-label="Switch to Preview">Preview</button></div>
 </div>
 <div class="app-layout">
@@ -74,7 +74,7 @@
           <label id="token-variant-control" hidden>Person <select id="token-variant"></select></label>
 </div><div class="dialog-actions"><button value="cancel">Cancel</button><button id="insert-token" type="button">Insert token</button></div></form></dialog>
 <dialog id="style-menu" class="insert-menu" aria-labelledby="style-menu-title"><form method="dialog"><h2 id="style-menu-title">Text style</h2><p>Apply a style to the text you selected in a paragraph.</p>          <label>Text class <select id="text-class"><option value="">Choose color / style…</option></select></label>
-          <label>Color <input id="text-color" type="color" value="#f0ca69"></label><button id="apply-color" type="button">Apply color</button><button type="button" data-command="removeFormat">Clear Format</button>
+          <label>Color <input id="text-color" type="color" value="#f0ca69"></label><button id="apply-color" type="button">Apply color</button>
 <div class="dialog-actions"><button value="cancel">Cancel</button></div></form></dialog>
 </body>
 </html>

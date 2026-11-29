@@ -789,6 +789,18 @@ for (const node of document.querySelectorAll('[data-command]')) {
   node.addEventListener('mousedown', event => event.preventDefault());
   node.onclick = () => { node.closest('dialog')?.close(); if (restoreSelection()) { document.execCommand(node.dataset.command); activeEditor.dispatchEvent(new Event('input', {bubbles: true})); } };
 }
+$('clear-format').addEventListener('mousedown',event=>event.preventDefault());
+$('clear-format').onclick=()=>{
+ if(!restoreSelection())return;
+ const selection=window.getSelection();
+ if(!selection.rangeCount||selection.isCollapsed){status('Highlight text to reset it to the default body style.',true);return;}
+ const range=selection.getRangeAt(0);
+ if(!activeEditor.contains(range.commonAncestorContainer)){status('Select text within one paragraph.',true);return;}
+ const text=selection.toString(),wrapper=el('span');wrapper.className='skill-body-text';wrapper.textContent=text;
+ document.execCommand('removeFormat');
+ document.execCommand('insertHTML',false,wrapper.outerHTML);
+ activeEditor.dispatchEvent(new Event('input',{bubbles:true}));rememberSelection();
+};
 for(const kind of ['effect','token','style']){
   $('open-'+kind+'-menu').onclick=()=>{rememberSelection();$(kind+'-menu').showModal();};
   $(kind+'-menu').addEventListener('click',event=>{if(event.target===$(kind+'-menu'))$(kind+'-menu').close();});
