@@ -1,3 +1,6 @@
+import {readSaveText} from '../_player-save.js';
+import {currentPlayerUser,sameOrigin} from '../_player-session.js';
+import {ownerProfiles,isLocalHost} from '../../data/profile-presets.mjs';
 import { jsonResponse } from "../_utils.js";
 import {createInitialData, registrationError} from "../../data/player-registration.mjs";
 
@@ -170,13 +173,14 @@ async function createUser(env, username, password, deviceId) {
 
 export async function onRequestPost(context) {
     const { request, env } = context;
+    if(!sameOrigin(request))return jsonResponse({success:false,error:"Use this website to create an account."},403);
 
     try {
         let body;
 
         // Read request body
         try {
-            body = await request.json();
+            body = JSON.parse(await readSaveText(request,4096));
         } catch {
             return jsonResponse({
                 success: false,
@@ -194,6 +198,13 @@ export async function onRequestPost(context) {
                 success: false,
                 error: "Invalid request."
             }, 400);
+        }
+
+        const requestedName=String(body.username||'').trim();
+        if(ownerProfiles.some(name=>name.toLowerCase()===requestedName.toLowerCase())&&!isLocalHost(new URL(request.url).hostname)){
+            const owner=await currentPlayerUser(request,env);
+            if(!ownerProfiles.includes(owner?.username))return jsonResponse({success:false,error:'This username is reserved for the website owner.'},403);
+            if(!ownerProfiles.includes(requestedName))return jsonResponse({success:false,error:'Use Avery or Admin with its exact capitalization.'},400);
         }
 
         // Get existing device ID

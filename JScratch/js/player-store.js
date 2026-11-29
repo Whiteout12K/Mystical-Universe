@@ -121,6 +121,20 @@ const PlayerStore = (() => {
         localStorage.removeItem(activeKey);
     }
 
+    function removeProfile(account) {
+        const known = read(profileKey(account.username));
+        if (!known || known.id !== account.id || (known.mode ?? "local") !== account.mode) throw new Error("The selected profile changed. Reopen Account.");
+        const ids = new Set([account.id, known.cloudId].filter(id => id != null));
+        for (const id of ids) {
+            for (const mode of ["local", "cloud"]) localStorage.removeItem(saveKey({mode, id}));
+            localStorage.removeItem(prefix + "preferences:" + id);
+            localStorage.removeItem(prefix + "cloud-link:" + id);
+        }
+        localStorage.removeItem(profileKey(account.username));
+        cache.clear();
+        if (localStorage.getItem(activeKey) === account.username) signOutLocal();
+    }
+
     const sameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
     function fieldPath(path) {
@@ -214,7 +228,7 @@ const PlayerStore = (() => {
     }
 
     return {isLocal, localAccount, signInOffline, verifyOfflineCredentials, isOfflineRegistration,
-        createOfflineAccount, rememberCloudLogin, signOutLocal, activateCloud,
+        createOfflineAccount, rememberCloudLogin, signOutLocal, removeProfile, activateCloud,
         isSignedOut: () => localStorage.getItem(signedOutKey) === "1", cloudAccount, matchesCloud,
         acceptCloud, acceptRestore, addMissingField, isData, maxSaveBytes, record, stage, uploadBody, markUploaded};
 })();

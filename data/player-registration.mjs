@@ -11,7 +11,11 @@ export function registrationError(username, password) {
 }
 
 export function createInitialData() {
-    return initializeOwnedCharacterBuilds({
+    return initializeOwnedCharacterBuilds(createStarterPresetData());
+}
+
+export function createStarterPresetData() {
+    return {
         silver_coin: 0, // Silver Coins, main currency
         ar_level: 1, // Adventure Rank Level
         ar_xp: 0, // Adventure Rank XP
@@ -650,5 +654,5 @@ export function createInitialData() {
         },
 
         flags: {}
-    });
+    };
 }
