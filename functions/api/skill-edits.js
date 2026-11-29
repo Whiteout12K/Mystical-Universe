@@ -1,0 +1,50 @@
+import {sameOrigin,currentPlayerUser,digest,playerResponse} from '../_player-session.js';
+import {skillPath,safeSkillSource,skillReviewer as reviewer,ensureSkillEdits,skillHash,publishSkillEdit} from '../_skill-edits.js';
+export async function onRequestGet(context){
+ try{
+  const user=await reviewer(context);
+  if(!user)return playerResponse({error:'Sign in as a skill reviewer (Avery).'},403);
+  await ensureSkillEdits(context.env);
+  const result=await context.env.DB.prepare("SELECT id,path,source,base_source,base_hash,author,status,created_at,reviewer,commit_sha FROM skill_edits ORDER BY created_at DESC LIMIT 100").all();
+  return playerResponse({edits:result.results||[],reviewer:user.username});
+ }catch{return playerResponse({error:'The review queue is unavailable.'},503);}
+}
+export async function onRequestPost(context){
+ const {request,env}=context;
+ if(!sameOrigin(request))return playerResponse({error:'Use this website to submit edits.'},403);
+ try{
+  const reader=request.body?.getReader();if(!reader)throw Error('Missing edit.');
+  let size=0,chunks=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>250000){await reader.cancel();return playerResponse({error:'Edit too large.'},413);}chunks.push(value);}
+  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}const body=JSON.parse(new TextDecoder().decode(bytes));
+  await ensureSkillEdits(env);
+  const user=await reviewer(context);
+  if(body.action){
+   if(!user)return playerResponse({error:'Reviewer sign-in required.'},403);
+   const edit=await env.DB.prepare('SELECT * FROM skill_edits WHERE id=?').bind(String(body.id)).first();
+   if(!edit||edit.status!=='pending')throw Error('This revision is no longer pending.');
+   if(body.action==='reject'){await env.DB.prepare("UPDATE skill_edits SET status='rejected',reviewer=? WHERE id=? AND status='pending'").bind(user.username,edit.id).run();return playerResponse({message:'Revision rejected.'});}
+   if(body.action!=='approve')throw Error('Unknown action.');
+   const commit=await publishSkillEdit(context,edit,user);return playerResponse({message:'Published to GitHub. Deployment will update the page.',commit});
+  }
+  const path=skillPath(body.path);
+  let assetURL=new URL(path,request.url),asset;
+  for(let hop=0;hop<4;hop++){
+   asset=await env.ASSETS.fetch(assetURL);
+   if(![301,302,307,308].includes(asset.status))break;
+   const next=new URL(asset.headers.get('Location'),assetURL);
+   if(next.origin!==new URL(request.url).origin)throw Error('Invalid article redirect.');
+   assetURL=next;
+  }
+  if(!asset.ok)throw Error('Only existing character files can be edited.');
+  const html=await asset.text();
+  const safeSource=safeSkillSource(body.source);safeSkillSource(html);
+  if(await skillHash(html)!==body.baseHash)throw Error('This page changed. Reopen it before submitting your edit.');
+  const now=Date.now(),client=await digest(request.headers.get('CF-Connecting-IP')||'unknown');
+  const count=await env.DB.prepare('SELECT COUNT(*) AS count FROM skill_edits WHERE client_hash=? AND created_at>?').bind(client,now-3600000).first();
+  if(!user&&count.count>=10)return playerResponse({error:'Please wait before submitting more revisions.'},429);
+  const account=await currentPlayerUser(request,env),edit={id:crypto.randomUUID(),path,source:safeSource,base_hash:body.baseHash};
+  await env.DB.prepare('INSERT INTO skill_edits (id,path,source,base_hash,author,client_hash,created_at,base_source) VALUES (?,?,?,?,?,?,?,?)').bind(edit.id,path,safeSource,body.baseHash,account?.username||'Visitor',client,now,safeSkillSource(html)).run();
+  if(user){try{const commit=await publishSkillEdit(context,edit,user);return playerResponse({message:'Published to GitHub. Deployment will update the page.',commit,id:edit.id});}catch(error){return playerResponse({message:'Saved to the review queue. '+error.message,id:edit.id});}}
+  return playerResponse({message:'Your edit was submitted for review.',id:edit.id});
+ }catch(error){return playerResponse({error:error.message||'Unable to save the revision.'},400);}
+}

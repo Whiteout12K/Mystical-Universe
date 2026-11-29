@@ -1,3 +1,4 @@
+import {skillSourceIds,skillSourcePath,mergeSkillSources} from '../character-skill-sources.js';
 import {el,link,json,status,flagsReady,resolveCharacter,formURL,skillURL} from './core.js';
 const host=document.getElementById('ml-compare-page');
 if(host){if(!(await flagsReady).characterComparison)status(host,'Character comparison is currently disabled.');else{
@@ -7,7 +8,7 @@ if(host){if(!(await flagsReady).characterComparison)status(host,'Character compa
  const add=(label,values)=>{const row=el('tr');row.append(el('th',{scope:'row'},label));values.forEach(value=>{const cell=el('td');if(value instanceof Node)cell.append(value);else cell.textContent=value;row.append(cell);});body.append(row);};
  for(const [label,key]of [['Rarity','rarity'],['Species','species'],['Roles','role'],['Affinities','affinity'],['Specialties','specialty'],['Affiliations','affiliation'],['Attributes','attributes'],['Weapons','weapon_type']])add(label,characters.map(c=>Array.isArray(c[key])?c[key].join(', '):c[key]||'Not provided'));
  const stats=[...new Set(characters.flatMap(c=>Object.keys(c.base_stats||{})))];for(const key of stats)add(key.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()),characters.map(c=>c.base_stats?.[key]??'Not provided'));
- const definitions=await Promise.all(selected.map(async id=>{const source=roster[id].base_character||id;try{return await json(`/images/mlg-assets/Characters/${source.toUpperCase()}/${source}.json`);}catch{return {};}}));if(n!==token)return;
+ const definitions=await Promise.all(selected.map(async id=>{try{const entries=await Promise.all(skillSourceIds(roster,id).map(async source=>[source,await json(skillSourcePath(roster,source))]));return mergeSkillSources(roster,Object.fromEntries(entries),id);}catch{return {};}}));if(n!==token)return;
  add('Skills',characters.map((c,i)=>{const list=el('ul');for(const key of c.skills||[]){const skill=Object.entries(definitions[i]).find(([id])=>id.toLowerCase()===key.toLowerCase())?.[1];const item=el('li');if(skill)item.append(link(key+' — '+(skill.name||key).replace(/\{\{nickname\}\}/g,c.nickname||c.name),skillURL(roster,selected[i],key)));else item.textContent=key+' — details not yet available';list.append(item);}if(!list.children.length)list.append(el('li',{},'No skills listed'));return list;}));
  const wrap=el('div',{class:'ml-table-wrap',tabindex:'0','aria-label':'Character comparison; scroll horizontally on small screens'});wrap.append(table);result.replaceChildren(wrap);const url=new URL(location.href);selects.forEach((s,i)=>url.searchParams.set(i?'right':'left',s.value));history.replaceState(null,'',url);
  }

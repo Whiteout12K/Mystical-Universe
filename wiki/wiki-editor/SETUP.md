@@ -51,3 +51,34 @@ The article's Edit This Page entry opens only the requested article in either mo
 
 Cloudflare binding/secret setup reference:
 https://developers.cloudflare.com/pages/functions/bindings/
+
+## Character skill revisions
+
+`/webpages/apps/skill_editor.html` is a continuous per-character document editor.
+Hosted saves use `/api/skill-edits`; review at
+`/wiki/wiki-editor/review.html?type=skills`. **Only Avery** can review or publish
+skills directly; Admin and other accounts submit for review. Permissions use the
+existing authenticated server session and cannot be enabled by changing cookies.
+The same `WIKI_GITHUB_TOKEN`, repository, and branch settings publish reviewed skill
+JSON. No additional secrets are required. Only existing `CN/cn.json` files can be
+published; the API does not create character files or modify the roster.
+
+D1 stores skill revisions in `skill_edits` with the original JSON for comparisons.
+Localhost bypasses this API and retains the existing direct folder save behavior.
+Character names/pronouns and dynamic values retain their existing JSON token
+conversion, and compact JSON formatting is preserved. Alter forms with their own `skill_file` use separate documents and reference
+shared skills from the base character. This editor replaces manual copying from Docs; it does not
+change or continuously synchronize the Google design document.
+
+### Separate Alter skill files
+
+Caela’s authored skill file is `images/mlg-assets/Characters/C1B/c1b.json`.
+Her roster entry declares `base_character: "c1"` and `skill_file` pointing at that
+file. The existing `skills` list selects which shared and own skills are available.
+Keep skill art paths in `skills_path`; that field does not select the JSON file.
+
+The editor displays only the Alter file’s editable definitions and links to shared
+skills on their original character. Shared source edits automatically flow through
+the viewer, preview, Team Builder, coverage, codex references, and search. The same
+pattern works for future Alter forms. Numbered Star Levels should be added only
+when authored; Caela’s current source notes specify base passives only.

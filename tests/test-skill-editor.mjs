@@ -1,3 +1,4 @@
+import * as skillSources from '../assets/js/character-skill-sources.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -27,7 +28,7 @@ test('editor identifies unresolved dynamic values and effects', () => {
   assert(warnings.some(text => text.includes('unknown')));
 });
 test('preview accepts only the same-origin parent and renders successive drafts using the skill renderer', async () => {
-  const source = read('webpages/apps/skill.html').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const source = read('webpages/apps/skill.html').match(/<script>([\s\S]*?)<\/script>/)[1].replace("await import('/assets/js/character-skill-sources.js')",'skillSources');
   const nodes = new Map();
   const get = id => { if (!nodes.has(id)) nodes.set(id, {style: {}, innerHTML: '', textContent: ''}); return nodes.get(id); };
   const damage = {dataset: {dmg: 'dmg1'}, textContent: ''};
@@ -35,7 +36,7 @@ test('preview accepts only the same-origin parent and renders successive drafts 
   const sent = [], requests = [];
   const parent = {postMessage: event => sent.push(event.type)};
   const window = {parent, addEventListener: (event, callback) => { if (event === 'message') message = callback; }};
-  const context = {URLSearchParams, console, window, location: {search: '?editor=1&char=c1', origin: 'https://example.test'}, document: {addEventListener: (event, callback) => { if (event === 'DOMContentLoaded') ready = callback; }, createElement: () => ({}), head: {append() {}}, getElementById: get, querySelectorAll: selector => selector === '[data-dmg]' ? [damage] : []}, fetch: async path => {
+  const context = {skillSources,URLSearchParams, console, window, location: {search: '?editor=1&char=c1', origin: 'https://example.test'}, document: {addEventListener: (event, callback) => { if (event === 'DOMContentLoaded') ready = callback; }, createElement: () => ({}), head: {append() {}}, getElementById: get, querySelectorAll: selector => selector === '[data-dmg]' ? [damage] : []}, fetch: async path => {
     requests.push(path);
     return {ok: true, json: async () => path.includes('data-character') ? {c1: {nickname: 'Avery', gender: 'male'}} : path.includes('site-features') ? {} : {}};
   }};

@@ -1,5 +1,6 @@
-// Authoring shortcuts are shown on localhost, including loopback and .localhost hosts.
+// Authoring shortcuts are available locally and to signed-in Avery.
 export function isLocalEditorHost(hostname){return /^(localhost|.*\.localhost|127(?:\.\d{1,3}){3}|\[?::1\]?)$/i.test(hostname||'');}
+export function canShowEditors(hostname,account){return isLocalEditorHost(hostname)||account?.authenticated===true&&account.username==='Avery';}
 export const editorLinks=[
  {label:'Wiki Editor',href:'/wiki/wiki-editor/index.html'},
  {label:'Relations Edit',href:'/wiki/wiki-editor/relations.html'},

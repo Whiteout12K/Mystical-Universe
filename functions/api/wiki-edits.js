@@ -1,11 +1,11 @@
 import {sameOrigin,currentPlayerUser,digest,playerResponse} from '../_player-session.js';
-import {wikiPath,replaceWiki,reviewer,ensureWikiEdits,publishWikiEdit} from '../_wiki-edits.js';
+import {wikiPath,wikiBlock,replaceWiki,reviewer,ensureWikiEdits,publishWikiEdit} from '../_wiki-edits.js';
 export async function onRequestGet(context){
  try{
   const user=await reviewer(context);
   if(!user)return playerResponse({error:'Sign in as a wiki reviewer.'},403);
   await ensureWikiEdits(context.env);
-  const result=await context.env.DB.prepare("SELECT id,path,source,base_hash,author,status,created_at,reviewer,commit_sha FROM wiki_edits ORDER BY created_at DESC LIMIT 100").all();
+  const result=await context.env.DB.prepare("SELECT id,path,source,base_source,base_hash,author,status,created_at,reviewer,commit_sha FROM wiki_edits ORDER BY created_at DESC LIMIT 100").all();
   return playerResponse({edits:result.results||[],reviewer:user.username});
  }catch{return playerResponse({error:'The review queue is unavailable.'},503);}
 }
@@ -42,7 +42,7 @@ export async function onRequestPost(context){
   const count=await env.DB.prepare('SELECT COUNT(*) AS count FROM wiki_edits WHERE client_hash=? AND created_at>?').bind(client,now-3600000).first();
   if(!user&&count.count>=10)return playerResponse({error:'Please wait before submitting more revisions.'},429);
   const account=await currentPlayerUser(request,env),edit={id:crypto.randomUUID(),path,source:body.source,base_hash:body.baseHash};
-  await env.DB.prepare('INSERT INTO wiki_edits (id,path,source,base_hash,author,client_hash,created_at) VALUES (?,?,?,?,?,?,?)').bind(edit.id,path,body.source,body.baseHash,account?.username||'Visitor',client,now).run();
+  await env.DB.prepare('INSERT INTO wiki_edits (id,path,source,base_hash,author,client_hash,created_at,base_source) VALUES (?,?,?,?,?,?,?,?)').bind(edit.id,path,body.source,body.baseHash,account?.username||'Visitor',client,now,wikiBlock.exec(html)[1]).run();
   if(user){try{const commit=await publishWikiEdit(context,edit,user);return playerResponse({message:'Published to GitHub. Deployment will update the page.',commit,id:edit.id});}catch(error){return playerResponse({message:'Saved to the review queue. '+error.message,id:edit.id});}}
   return playerResponse({message:'Your edit was submitted for review.',id:edit.id});
  }catch(error){return playerResponse({error:error.message||'Unable to save the revision.'},400);}

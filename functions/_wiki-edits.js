@@ -16,9 +16,14 @@ export async function reviewer(context){
  return user&&allowed.includes(user.username)?user:null;
 }
 export async function ensureWikiEdits(env){
- await env.DB.prepare(`CREATE TABLE IF NOT EXISTS wiki_edits (id TEXT PRIMARY KEY,path TEXT NOT NULL,source TEXT NOT NULL,base_hash TEXT NOT NULL,author TEXT NOT NULL,client_hash TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at INTEGER NOT NULL,reviewer TEXT,commit_sha TEXT)`).run();
+ await env.DB.prepare(`CREATE TABLE IF NOT EXISTS wiki_edits (id TEXT PRIMARY KEY,path TEXT NOT NULL,source TEXT NOT NULL,base_source TEXT,base_hash TEXT NOT NULL,author TEXT NOT NULL,client_hash TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at INTEGER NOT NULL,reviewer TEXT,commit_sha TEXT)`).run();
+ const columns=await env.DB.prepare('PRAGMA table_info(wiki_edits)').all();
+ if(!columns.results.some(column=>column.name==='base_source')){
+  try{await env.DB.prepare('ALTER TABLE wiki_edits ADD COLUMN base_source TEXT').run();}
+  catch(error){if(!String(error.message).includes('duplicate column'))throw error;}
+ }
 }
-async function github(env,path,options={}){
+export async function github(env,path,options={}){
  if(!env.WIKI_GITHUB_TOKEN)throw Error('Publishing needs the WIKI_GITHUB_TOKEN server secret. The edit remains in the queue.');
  const repo=env.WIKI_GITHUB_REPOSITORY||'Whiteout12K/Mystical-Universe';
  const response=await fetch('https://api.github.com/repos/'+repo+'/contents/'+path.replace(/^\//,'')+(options.method?'':'?ref='+encodeURIComponent(env.WIKI_GITHUB_BRANCH||'main')),{...options,headers:{Authorization:'Bearer '+env.WIKI_GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Mystical-Wiki-Editor','Content-Type':'application/json'}});

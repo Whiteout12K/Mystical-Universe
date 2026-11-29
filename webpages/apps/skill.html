@@ -56,6 +56,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     const selectedId=(params.get("form")||character).toLowerCase();
     const selected=roster[selectedId]||roster[character];
     const source=roster[character]?.base_character||character;
+    const {skillSourceIds,skillSourcePath,mergeSkillSources}=await import('/assets/js/character-skill-sources.js');
     const variantIndex=Number(params.get("variant")??(character==="c11"?Number(skill.match(/-(\d+)$/)?.[1]||1)-1:0));
     const variant=selected?.skill_variants?.[variantIndex];
     const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -89,7 +90,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
       return value;
     }
     const [charResponse,effectResponse]=await Promise.all([
-      params.get("editor")==="1"&&window.parent!==window?Promise.resolve(null):fetch(`${CHAR_PATH}${source.toUpperCase()}/${source}.json`),
+      params.get("editor")==="1"&&window.parent!==window?Promise.resolve(null):Promise.all(skillSourceIds(roster,selectedId).map(async id=>{const response=await fetch(skillSourcePath(roster,id));if(!response.ok)throw Error('Unable to load '+id+'.json');return [id,await response.json()];})).then(entries=>({ok:true,json:async()=>mergeSkillSources(roster,Object.fromEntries(entries),selectedId)})),
       fetch(EFFECT_PATH)
     ]);
 
@@ -102,10 +103,42 @@ document.addEventListener("DOMContentLoaded",async()=>{
       previewStyle.rel="stylesheet";
       previewStyle.href="/assets/css/skill-editor-preview.css";
       document.head.append(previewStyle);
+      let lastPreviewFocus='';
+      document.addEventListener('pointerdown',event=>{
+        const section=event.target.closest('.preview-skill-section');if(!section)return;
+        document.querySelector('[data-preview-active]')?.removeAttribute('data-preview-active');section.dataset.previewActive='true';section.dataset.previewStar=event.target.closest('[data-star-level]')?.dataset.starLevel??'';
+        window.parent.postMessage({type:'ml-skill-preview-active',skill:section.dataset.skill,star:event.target.closest('[data-star-level]')?.dataset.starLevel??null},location.origin);
+      });
+      function focusPreview(focus){
+        if(!focus?.skill)return;
+        const section=[...document.querySelectorAll('.preview-skill-section')].find(node=>node.dataset.skill===focus.skill);
+        if(!section)return;
+        const key=focus.skill+':'+(focus.star??'');
+        if(key===lastPreviewFocus)return;
+        lastPreviewFocus=key;
+        const target=focus.star&&focus.star!=='base'?[...section.querySelectorAll('[data-star-level]')].find(node=>node.dataset.starLevel===String(focus.star))||section:section;
+        window.scrollTo({top:Math.max(0,target.getBoundingClientRect().top+window.scrollY-16),behavior:'instant'});
+      }
       window.addEventListener("message",event=>{
+        if(event.origin===location.origin&&event.source===window.parent&&event.data?.type==='ml-skill-preview-focus'){focusPreview(event.data);return;}
         if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=="ml-skill-preview")return;
         try{
           const message=event.data;
+          if(message.all){
+            const previousScroll=window.scrollY;
+            const content=document.getElementById('skill-content'),kit=document.createDocumentFragment();
+            for(const [key,original] of Object.entries(message.skills||{})){
+              const data=fillNicknames(original),dupe=/(?:^|-)Dupes\d*$/i.test(key);
+              const maximum=dupe?MAX_DUPE_LEVEL:(data.max_level||10),level=Math.min(maximum,Math.max(dupe?0:1,Math.trunc(Number(dupe?message.starLevel:message.level))||0));
+              if(dupe)renderDupe(data,level,effects);else renderSkill(data,level,effects);
+              const section=document.createElement('section');section.className='preview-skill-section';section.dataset.skill=key;
+              if(dupe){const title=document.createElement('h2');title.className='skill-title';title.textContent='Star Levels';section.append(title);}
+              section.append(...content.childNodes);kit.append(section);
+            }
+            content.replaceChildren(kit);document.getElementById('effects').replaceChildren();document.getElementById('level-display').style.display='none';
+            if(message.focus){window.scrollTo({top:previousScroll,behavior:'instant'});focusPreview(message.focus);}
+            window.parent.postMessage({type:'ml-skill-preview-rendered'},location.origin);return;
+          }
           const data=fillNicknames(message.skills?.[message.skill]);
           if(!data)throw Error("Choose a skill to preview.");
           const dupe=/(?:^|-)Dupes\d*$/i.test(message.skill);
@@ -120,6 +153,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
           window.parent.postMessage({type:"ml-skill-preview-error",message:error.message},location.origin);
         }
       });
+      if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>window.parent.postMessage({type:'ml-skill-preview-height',height:Math.ceil(document.body.getBoundingClientRect().height)},location.origin)).observe(document.body);
       window.parent.postMessage({type:"ml-skill-preview-ready"},location.origin);
       return;
     }
@@ -258,7 +292,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     const dimmed=starLevel>selectedLevel?" dimmed":"";
 
     return `
-      <div class="dupe-level${dimmed}">
+      <div class="dupe-level${dimmed}" data-star-level="${starLevel}">
         <div class="dupe-star">
           <img src="/images/mlg-assets/Stars/Star-${starLevel}.svg" alt="Star ${starLevel}">
         </div>

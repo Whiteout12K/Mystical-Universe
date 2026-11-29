@@ -10,7 +10,7 @@
         "text": "Hurls ice chunks at nearby opponents, dealing small AoE damage equal to <b><span data-dmg=\"dmg1\"></span>%</b> of attack as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Summons spikes of ice to emerge from the ground around opponents, dealing AoE damage equal to <b><span data-dmg=\"dmg2\"></span>%</b> of attack and remaining on-field for a short time. Inflicts the <b class=\"freeze\">[Freeze]</b> debuff on hit opponents.",
+        "text": "Summons&nbsp;<span>ice spikes from the ground around opponents, dealing AoE damage equal to&nbsp;<strong><span data-dmg=\"dmg2\"></span>%</strong>&nbsp;of attack and remaining on the field briefly</span>. Inflicts the <b class=\"freeze\">[Freeze]</b> debuff on hit opponents.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
         "text": "Explodes the ice spikes, dealing <b><span data-dmg=\"dmg3\"></span>%</b> of attack as AoE <span class=\"empowered\">empowered</span> damage.",

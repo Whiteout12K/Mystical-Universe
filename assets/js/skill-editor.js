@@ -1,3 +1,6 @@
+import {skillSourceIds,skillSourcePath} from './character-skill-sources.js';
+import {characterSkillDefinitions} from './site-enhancements/character-build-model.js';
+import {historyShortcut} from './skill-editor-shortcuts.js';
 import {dynamicValueParts} from './skill-editor-values.js';
 import {tokenizeCharacterText,editableTokenPattern,tokenDisplayText} from './skill-editor-tokens.js';
 import {clone, isObject, parseDocument, serializeDocument, validateDocument, skillWarnings, groupSkillParagraphs, splitSkillParagraph, indentSkillParagraph} from './skill-editor-model.js';
@@ -8,6 +11,7 @@ let bracketNames = new Map();
 
 import {folderStore, ensureFolderPermission, writeCharacterFile} from './skill-editor-files.js';
 
+const local=['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname);
 const $ = id => document.getElementById(id);
 const el = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -16,8 +20,10 @@ const el = (tag, text, className) => {
   return node;
 };
 const documents = new Map();
+let sharedSkills={};
 let roster = {}, effects = {}, currentId = '', sourceId = '', selectedSkill = '', view = 'visual';
 let saving = false;
+let previewFocus={skill:'',star:null},pendingPreviewAnchor=null;
 let directory = null, loadVersion = 0, previewReady = false, previewURL = '', previewTimer;
 let activeEditor = null, savedRange = null, skillAction = 'new', sourceDirty = false, storageFailed = false;
 const current = () => documents.get(sourceId);
@@ -55,12 +61,14 @@ function updateSaveButton() {
       changed = true;
     }
   }
-  $('save-file').disabled = !directory || !entry || saving || !changed;
+  $('save-file').disabled = (local&&!directory) || !entry || saving || !changed;
 }
 function refreshState() {
   const entry = current();
   if (!entry) return;
   const changed = JSON.stringify(entry.data) !== entry.saved;
+  $('preview-level').max=Math.max(10,...Object.values(entry.data).map(item=>item.max_level||1));
+  $('preview-level-label').textContent='Level';
   $('change-state').textContent = changed ? 'Unsaved changes' : 'Loaded JSON';
   const selectedOption = $('skill-select').selectedOptions[0];
   if (selectedOption && skill()) selectedOption.textContent = selectedSkill + (skill().name ? ' · ' + skill().name : '');
@@ -85,6 +93,14 @@ function change(mutate, render = false) {
   else refreshState();
 }
 function history(direction) {
+  const focused=document.activeElement,section=focused?.closest('[data-skill-id]');
+  const focusIndex=section?[...section.querySelectorAll('[contenteditable],input,textarea')].indexOf(focused):-1;
+  let caret=null;
+  const selection=window.getSelection();
+  if(focused?.isContentEditable&&selection?.rangeCount&&focused.contains(selection.anchorNode)){
+    const range=selection.getRangeAt(0).cloneRange();range.selectNodeContents(focused);range.setEnd(selection.anchorNode,selection.anchorOffset);caret=range.toString().length;
+  }
+  const focusSkill=section?.dataset.skillId;
   if (!applySource()) return;
   const entry = current();
   const from = entry[direction], to = entry[direction === 'undo' ? 'redo' : 'undo'];
@@ -93,6 +109,16 @@ function history(direction) {
   entry.data = from.pop();
   remember();
   renderEditor();
+  if(focusSkill&&focusIndex>=0){
+    const target=$('skill-fields').querySelector('[data-skill-id="'+CSS.escape(focusSkill)+'"]')?.querySelectorAll('[contenteditable],input,textarea')[focusIndex];
+    target?.focus({preventScroll:true});
+    if(target?.isContentEditable&&caret!==null){
+      const walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT);let text=walker.nextNode(),remaining=caret;
+      while(text&&remaining>text.length){remaining-=text.length;text=walker.nextNode();}
+      const range=document.createRange();if(text)range.setStart(text,Math.min(remaining,text.length));else{range.selectNodeContents(target);range.collapse(false);}range.collapse(true);
+      const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    }
+  }
 }
 function applySource() {
   if (!sourceDirty) return true;
@@ -134,7 +160,7 @@ async function selectCharacter(id) {
   if (!applySource()) return;
   const version = ++loadVersion;
   currentId = id;
-  sourceId = roster[id]?.base_character || id;
+  sourceId = roster[id]?.skill_file?id:roster[id]?.base_character||id;
   const fileId = sourceId;
   $('workspace').hidden = true;
   $('character-title').textContent = roster[id]?.name || id;
@@ -147,7 +173,7 @@ async function selectCharacter(id) {
     if (!documents.has(fileId)) {
       let data, missing = false;
       const path = `/images/mlg-assets/Characters/${fileId.toUpperCase()}/${fileId}.json`;
-      const response = await fetch(path);
+      const response = await fetch(path,{cache:'no-cache'});
       if (response.status === 404) { data = {}; missing = true; }
       else {
         if (!response.ok) throw Error(`Could not load ${path} (${response.status}).`);
@@ -160,9 +186,13 @@ async function selectCharacter(id) {
         if (draft) { data = parseDocument(draft); restored = true; }
       } catch { /* The source file remains available if browser storage is unavailable. */ }
       const colored = colorSkillDocument(data, colorHTML);
-      documents.set(fileId, {data: colored, saved, undo: JSON.stringify(colored) === JSON.stringify(data) ? [] : [clone(data)], redo: [], missing, restored});
+      documents.set(fileId, {data: colored, saved, baseSaved:saved, undo: JSON.stringify(colored) === JSON.stringify(data) ? [] : [clone(data)], redo: [], missing, restored});
     }
     if (version !== loadVersion) return;
+    const inherited=skillSourceIds(roster,id).filter(key=>key!==fileId);
+    const shared=await Promise.all(inherited.map(async key=>documents.get(key)?.data||json(skillSourcePath(roster,key))));
+    if(version!==loadVersion)return;
+    sharedSkills=Object.assign({},...shared);
     const entry = current();
     selectedSkill = Object.keys(entry.data)[0] || '';
     sourceDirty = false;
@@ -178,8 +208,8 @@ async function selectCharacter(id) {
     for (const key of ['copy-character', 'download', 'import']) $(key).disabled = false;
     remember();
     renderEditor();
-    const inherited = fileId !== id ? `This form shares ${fileId.toUpperCase()}'s skill file. ` : '';
-    status(inherited + (entry.restored ? 'Local draft restored.' : entry.missing ? 'No skill file exists yet. Add a skill or import JSON.' : 'Ready to edit. Local drafts save automatically.'));
+    const inheritedMessage = roster[id]?.skill_file&&roster[id]?.base_character?'Shared skills are referenced from '+roster[id].base_character.toUpperCase()+'. ':fileId !== id ? `This form shares ${fileId.toUpperCase()}'s skill file. ` : '';
+    status(inheritedMessage + (entry.restored ? 'Local draft restored.' : entry.missing ? 'No skill file exists yet. Add a skill or import JSON.' : 'Ready to edit. Local drafts save automatically.'));
   } catch (error) {
     if (version === loadVersion) status(error.message, true);
   }
@@ -195,10 +225,8 @@ function sendPreview() {
     $('preview-status').textContent = 'Add or select a skill to preview.';
     return;
   }
-  const dupe = /^Dupes/i.test(selectedSkill);
-  $('preview-level-label').textContent = dupe ? 'Star' : 'Level';
-  $('preview-level').max = dupe ? 16 : data.max_level || 10;
-  $('preview-level').value = Math.min(Number($('preview-level').max), Math.max(1, Math.trunc(Number($('preview-level').value)) || 1));
+  $('preview-level-label').textContent='Level';
+  $('preview-level').max=Math.max(10,...Object.values(current().data).map(item=>item.max_level||1));
   const params = new URLSearchParams({editor: '1', char: sourceId, form: currentId, variant: $('variant-select').value || '0'});
   const url = '/webpages/apps/skill.html?' + params;
   $('preview').hidden = false;
@@ -210,13 +238,20 @@ function sendPreview() {
   }
   if (previewReady) {
     $('preview-status').textContent = 'Updating preview…';
-    $('preview').contentWindow.postMessage({type: 'ml-skill-preview', skills: current().data, skill: selectedSkill, level: Number($('preview-level').value)}, location.origin);
+    $('preview').contentWindow.postMessage({type: 'ml-skill-preview', skills: characterSkillDefinitions({...sharedSkills,...current().data},roster[currentId]), skill: selectedSkill, focus:matchMedia('(min-width:701px)').matches?{skill:selectedSkill,star:previewFocus.skill===selectedSkill?previewFocus.star:null}:null, all:true, starLevel:Number($('preview-stars').value), level: Number($('preview-level').value)}, location.origin);
   }
 }
 window.addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== $('preview').contentWindow) return;
+  if(event.data?.type==='ml-skill-preview-active'&&current()?.data[event.data.skill])previewFocus={skill:event.data.skill,star:event.data.star??null};
   if (event.data?.type === 'ml-skill-preview-ready') { previewReady = true; sendPreview(); }
-  if (event.data?.type === 'ml-skill-preview-rendered') $('preview-status').textContent = 'Live preview';
+  if (event.data?.type === 'ml-skill-preview-rendered'){
+    $('preview-status').textContent='Full Character Preview';
+    if(pendingPreviewAnchor&&document.body.dataset.mobileView==='preview'){
+      settlePreviewAnchor();
+    }
+  }
+  if(event.data?.type==='ml-skill-preview-height'&&Number.isFinite(event.data.height)){$('preview').style.setProperty('--preview-document-height',Math.max(100,Math.min(200000,event.data.height))+'px');if(pendingPreviewAnchor&&document.body.dataset.mobileView==='preview')settlePreviewAnchor();}
   if (event.data?.type === 'ml-skill-preview-error') $('preview-status').textContent = event.data.message;
 });
 
@@ -511,26 +546,26 @@ function renderBlock(host, label, get, set, options = {}) {
 }
 function renderList(host, key, heading) {
   const top = el('div', undefined, 'section-top');
-  top.append(el('h3', heading));
+  top.setAttribute('aria-label',heading+' Tools');
   const actions = el('div');
   const append = entry => change(() => { (skill()[key] ||= []).push(entry); }, true);
-  actions.append(button('Add paragraph', () => append(key === 'stages' ? {name: 'Stage ' + ((skill().stages?.length || 0) + 1), text: '', style: {paddingLeft: 15, paddingTop: 7}} : {text: '', style: {paddingTop: 7}})));
+  actions.append(button(key==='stages'?'Add Stage':'Add Paragraph', () => append(key === 'stages' ? {name: 'Stage ' + ((skill().stages?.length || 0) + 1), text: '', style: {paddingLeft: 15, paddingTop: 7}} : {text: '', style: {paddingTop: 7}})));
   if (key === 'additional') {
     actions.append(button('Add cooldown', () => append({text: 'Cooldown: 15 seconds', style: {paddingTop: 15, fontSize: 7}})));
-    if (/^Dupes/i.test(selectedSkill)) actions.append(button('Add Star Level', () => {
+    if (/(?:^|-)Dupes$/i.test(selectedSkill)) actions.append(button('Add Star Level', () => {
       const levels = (skill().additional || []).map(entry => Number(entry?.level) || 0);
       append({level: Math.min(16, Math.max(0, ...levels) + 1), text: '', style: {paddingTop: 5}});
     }));
   }
   top.append(actions);
-  host.append(top);
-  const list=skill()[key]||[],starMode=key==='additional'&&/^Dupes/i.test(selectedSkill);
+  (host.querySelector('.skill-document-metadata')||host).append(top);
+  const list=skill()[key]||[],starMode=key==='additional'&&/(?:^|-)Dupes$/i.test(selectedSkill);
   const groups=starMode?groupSkillParagraphs(list):[{level:null,entries:list.map((entry,index)=>({entry,index}))}];
   for(const group of groups){
     let target=host;
     if(starMode){
       const section=el('details',undefined,'star-level-group');section.open=true;
-      section.dataset.panel='star-'+(group.level??'base');
+      section.dataset.panel=selectedSkill+'-star-'+(group.level??'base');section.dataset.starLevel=group.level??'base';
       section.append(el('summary',group.level===null?'Base passive':'Star Level '+group.level));
       target=el('div',undefined,'star-level-body');section.append(target);host.append(section);
     }
@@ -538,7 +573,7 @@ function renderList(host, key, heading) {
     for(const {entry,index}of group.entries){
       renderBlock(surface,key==='stages'?`Stage ${index+1}`:`Paragraph ${index+1}`,()=>skill()[key][index],value=>{skill()[key][index]=value;},{
         connected:true,index,list:key,
-        newLine:([before,after])=>{change(()=>{const items=skill()[key],entries=splitSkillParagraph(items[index],before,after);if(key==='stages')entries[1].name='Stage '+(index+2);items.splice(index,1,...entries);if(key==='stages')items.forEach((item,position)=>{if(/^Stage \d+$/.test(item.name||''))item.name='Stage '+(position+1);});},true);const next=$('skill-fields').querySelector('[data-list="'+key+'"][data-index="'+(index+1)+'"] .rich-text');if(next){next.focus();const caret=document.createRange();caret.selectNodeContents(next);caret.collapse(true);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(caret);}},
+        newLine:([before,after])=>{change(()=>{const items=skill()[key],entries=splitSkillParagraph(items[index],before,after);if(key==='stages')entries[1].name='Stage '+(index+2);items.splice(index,1,...entries);if(key==='stages')items.forEach((item,position)=>{if(/^Stage \d+$/.test(item.name||''))item.name='Stage '+(position+1);});},true);const next=$('skill-fields').querySelector('[data-skill-id="'+CSS.escape(selectedSkill)+'"] [data-list="'+key+'"][data-index="'+(index+1)+'"] .rich-text');if(next){next.focus();const caret=document.createRange();caret.selectNodeContents(next);caret.collapse(true);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(caret);}},
         stage:key==='stages',dupe:starMode,first:index===0,last:index===list.length-1,
         move:delta=>change(()=>{const items=skill()[key];[items[index],items[index+delta]]=[items[index+delta],items[index]];},true),
         duplicate:()=>change(()=>{skill()[key].splice(index+1,0,clone(skill()[key][index]));},true),
@@ -575,13 +610,15 @@ function renderScaling(host) {
   host.append(box);
 }
 function renderValueOutputs() {
-  const data = skill();
-  if (!data) return;
-  const level = Math.min(Number($('preview-level').value) || 1, /^Dupes/i.test(selectedSkill) ? 16 : data.max_level || 10);
-  for (const output of document.querySelectorAll('[data-value-key]')) output.textContent = `Level ${level}: ${(data.base_damage[output.dataset.valueKey] * (1 + (data.level_multiplier ?? 0.1) * (level - 1))).toFixed(1)}`;
+  for(const output of document.querySelectorAll('[data-value-key]')){
+    const key=output.closest('[data-skill-id]')?.dataset.skillId||selectedSkill,data=current()?.data[key];
+    if(!data)continue;
+    const level=Math.min(Number($('preview-level').value)||1,data.max_level||10),value=data.base_damage?.[output.dataset.valueKey];
+    output.textContent=typeof value==='number'?`Level ${level}: ${(value*(1+(data.level_multiplier??0.1)*(level-1))).toFixed(1)}`:'';
+  }
 }
 function renderTiers(host) {
-  if (!/^Dupes/i.test(selectedSkill) && !skill().star_tiers) return;
+  if (!/(?:^|-)Dupes$/i.test(selectedSkill) && !skill().star_tiers) return;
   if (!skill().star_tiers) {
     host.append(button('Add named star tiers', () => change(() => { skill().star_tiers = []; }, true)));
     return;
@@ -612,8 +649,8 @@ function renderEditor() {
     $('skill-select').append(option);
   }
   $('skill-select').value = selectedSkill;
-  $('preview-level').max = /^Dupes/i.test(selectedSkill) ? 16 : skill()?.max_level || 10;
-  $('preview-level-label').textContent = /^Dupes/i.test(selectedSkill) ? 'Star' : 'Level';
+  $('preview-level').max = Math.max(10,...Object.values(data).map(item=>item.max_level||1));
+  $('preview-level-label').textContent = 'Level';
   $('preview-level').value = Math.min(Number($('preview-level').max), Math.max(1, Math.trunc(Number($('preview-level').value)) || 1));
   for (const id of ['duplicate-skill', 'rename-skill', 'delete-skill', 'copy-skill']) $(id).disabled = !skill();
   $('visual-panel').hidden = view !== 'visual';
@@ -626,19 +663,47 @@ function renderEditor() {
   savedRange = null;
   const host = $('skill-fields');
   host.replaceChildren();
-  if (skill()) {
+  const activeSkill=selectedSkill;
+  const shared=Object.entries(characterSkillDefinitions(sharedSkills,roster[currentId])).filter(([key])=>!Object.hasOwn(data,key));
+  if(shared.length){
+    const references=el('details',undefined,'shared-skill-references');references.append(el('summary','Shared Skills · Edit on '+(roster[roster[currentId]?.base_character]?.nickname||roster[currentId]?.base_character)));
+    for(const [key,value] of shared){const link=el('a',value.name||key);link.href='/webpages/apps/skill_editor.html?'+new URLSearchParams({char:roster[currentId].base_character,skill:key});references.append(link);}
+    host.append(references);
+  }
+  for(const id of Object.keys(data)){
+    selectedSkill=id;
+    const section=el('section',undefined,'skill-document-section');section.dataset.skillId=id;section.id='document-skill-'+id;
+    const title=el('h2',/(?:^|-)Dupes$/i.test(id)?'Star Levels':(data[id].type||id)+' · '+(data[id].name||id));
+    title.className='skill-document-heading';
+    if(!/(?:^|-)Dupes$/i.test(id)){
+      const name=el('span',data[id].name||id);name.contentEditable='true';name.setAttribute('role','textbox');name.setAttribute('aria-label','Skill name for '+id);name.className='skill-document-name';
+      name.addEventListener('input',()=>change(()=>{data[id].name=name.textContent;}));
+      title.replaceChildren(el('span',(data[id].type||id)+' · '),name);
+    }
+    section.append(title);
+    const activate=event=>{
+      const group=event.target.closest('[data-star-level]'),star=group?.dataset.starLevel??null;
+      previewFocus={skill:id,star};
+      if(matchMedia('(min-width:701px)').matches&&previewReady)$('preview').contentWindow.postMessage({type:'ml-skill-preview-focus',skill:id,star},location.origin);
+      if(selectedSkill===id)return;selectedSkill=id;$('skill-select').value=id;refreshState();
+    };
+    for(const event of ['focusin','pointerdown','click'])section.addEventListener(event,activate,true);
     const fields = el('div', undefined, 'field-row');
     fields.append(inputField('Skill name', skill().name, value => change(() => { skill().name = value; })), inputField('Skill type', skill().type, value => change(() => { skill().type = value; })));
-    host.append(fields);
-    renderBlock(host, 'Description', () => ({text: skill().description || '', style: skill().description_style || {}}), value => {
+    const metadata=el('details',undefined,'skill-document-metadata');metadata.append(el('summary','Skill Details'),fields);section.append(metadata);
+    renderBlock(section, 'Description', () => ({text: skill().description || '', style: skill().description_style || {}}), value => {
       skill().description = value.text;
       if (Object.keys(value.style || {}).length || Object.hasOwn(skill(), 'description_style')) skill().description_style = value.style;
-    });
-    if (!/^Dupes/i.test(selectedSkill)) renderList(host, 'stages', 'Stages');
-    renderList(host, 'additional', /^Dupes/i.test(selectedSkill) ? 'Star Levels' : 'Additional content');
-    const settings=el('details',undefined,'skill-settings');settings.dataset.panel='settings';settings.append(el('summary','Level scaling & advanced settings'));
-    const settingsBody=el('div',undefined,'skill-settings-body');renderScaling(settingsBody);renderTiers(settingsBody);settings.append(settingsBody);host.append(settings);
-  } else host.append(el('p', 'Add a skill or paste a character JSON document to begin.'));
+    },{connected:true});
+    if (!/(?:^|-)Dupes$/i.test(selectedSkill)) renderList(section, 'stages', 'Stages');
+    renderList(section, 'additional', /(?:^|-)Dupes$/i.test(selectedSkill) ? 'Star Levels' : 'Additional content');
+    const settings=el('details',undefined,'skill-settings');settings.dataset.panel='settings-'+id;settings.append(el('summary','Level scaling & advanced settings'));
+    const settingsBody=el('div',undefined,'skill-settings-body');renderScaling(settingsBody);renderTiers(settingsBody);settings.append(settingsBody);section.append(settings);
+
+    host.append(section);
+  }
+  selectedSkill=activeSkill;
+  if(!Object.keys(data).length)host.append(el('p','Add a skill or paste a character JSON document to begin.'));
   for(const node of host.querySelectorAll('details[data-panel]'))if(panelStates.has(node.dataset.panel))node.open=panelStates.get(node.dataset.panel);
   renderValueOutputs();
   refreshState();
@@ -694,10 +759,10 @@ $('skill-select').onchange = event => {
   const next = event.target.value;
   if (!applySource()) { event.target.value = selectedSkill; return; }
   selectedSkill = next;
-  if (/^Dupes/i.test(next)) $('preview-level').value = 16;
+  if (/(?:^|-)Dupes$/i.test(next)) $('preview-level').value = 16;
   const variant = next.match(/-(\d+)$/);
   if (variant && roster[currentId]?.skill_variants?.[Number(variant[1]) - 1]) $('variant-select').value = Number(variant[1]) - 1;
-  renderEditor();
+  if(view==='visual'){$('skill-fields').querySelector('[data-skill-id="'+CSS.escape(next)+'"]')?.scrollIntoView({behavior:'smooth',block:'start'});refreshState();}else renderEditor();
 };
 $('visual-tab').onclick = () => { if (applySource()) { view = 'visual'; renderEditor(); } };
 $('source-tab').onclick = () => { if (view === 'source') return; if (applySource()) { view = 'source'; renderEditor(); } };
@@ -705,9 +770,20 @@ $('source').oninput = () => { sourceDirty = true; $('change-state').textContent 
 $('apply-source').onclick = applySource;
 $('undo').onclick = () => history('undo');
 $('redo').onclick = () => history('redo');
+document.addEventListener('keydown',event=>{
+ const direction=historyShortcut(event);
+ if(!direction||!current()||document.querySelector('dialog[open]'))return;
+ // Source text and dialog fields keep native text undo until applied.
+ if(event.target.closest?.('#source-panel'))return;
+ const target=event.target;
+ if(!target.closest?.('#workspace'))return;
+ event.preventDefault();
+ history(direction);
+});
 $('character-search').oninput = renderCharacters;
 $('preview-level').oninput = () => { updatePreview(); renderValueOutputs(); };
-$('preview-max').onclick = () => { $('preview-level').value = /^Dupes/i.test(selectedSkill) ? 16 : skill()?.max_level || 10; updatePreview(); renderValueOutputs(); };
+$('preview-max').onclick = () => { $('preview-level').value=$('preview-level').max; $('preview-stars').value=16; updatePreview(); renderValueOutputs(); };
+$('preview-stars').oninput=updatePreview;
 $('variant-select').onchange = ()=>{for(const field of $('skill-fields').querySelectorAll('[data-editor-token]')){if(field.textContent===field.dataset.editorDisplay){field.textContent=tokenDisplayText(field.dataset.editorToken,roster,currentId,$('variant-select').value||0);field.dataset.editorDisplay=field.textContent;}}updatePreview();};
 for (const node of document.querySelectorAll('[data-command]')) {
   node.addEventListener('mousedown', event => event.preventDefault());
@@ -820,16 +896,22 @@ $('open-folder').onclick = async () => {
   } catch (error) { if (error.name !== 'AbortError') status(error.message, true); }
 };
 $('save-file').onclick = async () => {
-  if (saving || !directory || !applySource()) return;
+  if (saving || (local&&!directory) || !applySource()) return;
   const entry = current(), id = sourceId, targetDirectory = directory, text = serializeDocument(entry.data), snapshot = JSON.stringify(entry.data);
   if (snapshot === entry.saved) { updateSaveButton(); return; }
   saving = true;
   updateSaveButton();
   try {
-    await ensureFolderPermission(targetDirectory);
-    await writeCharacterFile(targetDirectory, id, text);
+    let onlineMessage='';
+    if(local){await ensureFolderPermission(targetDirectory);await writeCharacterFile(targetDirectory,id,text);}
+    else{
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(entry.baseSaved));
+      const baseHash=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('');
+      const response=await fetch('/api/skill-edits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'/images/mlg-assets/Characters/'+id.toUpperCase()+'/'+id+'.json',source:text,baseHash})});
+      const result=await response.json();if(!response.ok)throw Error(result.error||'Could not submit skill changes.');onlineMessage=result.message;
+    }
     entry.saved = snapshot;
-    if (sourceId === id) { remember(); refreshState(); status('Saved ' + id.toUpperCase() + '/' + id + '.json.'); }
+    if (sourceId === id) { remember(); refreshState(); status(onlineMessage||'Saved ' + id.toUpperCase() + '/' + id + '.json.'); }
   } catch (error) { status('Could not save: ' + error.message, true); }
   finally { saving = false; updateSaveButton(); }
 };
@@ -863,10 +945,14 @@ async function start() {
       option.value = name;
       $('text-class').append(option);
     }
-    directory = await rememberedFolder;
+    directory = local?await rememberedFolder:null;
+    if(!local){$('open-folder').hidden=true;$('save-file').textContent='Save';}
     renderCharacters();
     const requested = new URLSearchParams(location.search).get('char') || 'c1';
     await selectCharacter(Object.hasOwn(roster, requested) ? requested : 'c1');
+    const requestedSkill=new URLSearchParams(location.search).get('skill');
+    if(requestedSkill&&current()?.data[requestedSkill]){selectedSkill=requestedSkill;refreshState();$('skill-fields').querySelector('[data-skill-id="'+CSS.escape(requestedSkill)+'"]')?.scrollIntoView({block:'start'});}
+
   } catch (error) { status(error.message, true); }
 }
 start();
@@ -880,5 +966,66 @@ document.addEventListener('toggle',event=>{
 document.addEventListener('click',event=>{
  document.querySelectorAll('.action-menu[open]').forEach(menu=>{if(!menu.contains(event.target)||event.target.closest('button'))menu.open=false;});
 });
-const header=document.querySelector('.app-header');
+const header=document.querySelector('.document-toolbar-host');
 new ResizeObserver(()=>document.documentElement.style.setProperty('--header-height',header.offsetHeight+'px')).observe(header);
+
+function settlePreviewAnchor(){
+ const anchor=pendingPreviewAnchor;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!anchor||pendingPreviewAnchor!==anchor||document.body.dataset.mobileView!=='preview')return;
+  scrollDocumentAnchor('preview',anchor);
+  const iframe=$('preview');
+  if(iframe.getBoundingClientRect().height>=(iframe.contentDocument?.body.getBoundingClientRect().height||Infinity)-2)pendingPreviewAnchor=null;
+ }));
+}
+function documentAnchor(mode,preferFocus=true){
+ const iframe=$('preview'),doc=mode==='preview'?iframe.contentDocument:document;
+ if(!doc)return previewFocus.skill?previewFocus:{skill:selectedSkill,star:null};
+ if(mode==='preview'&&preferFocus){
+  const active=doc.querySelector('[data-preview-active]');
+  if(active){const target=active.dataset.previewStar?[...active.querySelectorAll('[data-star-level]')].find(node=>node.dataset.starLevel===active.dataset.previewStar)||active:active;const rect=target.getBoundingClientRect(),offset=iframe.getBoundingClientRect().top;if(rect.top+offset<innerHeight&&rect.bottom+offset>document.querySelector('.document-toolbar-host').getBoundingClientRect().bottom)return {skill:active.dataset.skill,star:active.dataset.previewStar||null};}
+ }
+ const selector=mode==='preview'?'.preview-skill-section,.preview-skill-section [data-star-level]':'.skill-document-section,.skill-document-section [data-star-level]';
+ const offset=mode==='preview'?iframe.getBoundingClientRect().top:0;
+ const top=document.querySelector('.document-toolbar-host').getBoundingClientRect().bottom+12;
+ const nodes=[...doc.querySelectorAll(selector)].filter(node=>node.getClientRects().length);
+ const focused=nodes.find(node=>(mode==='preview'?node.dataset.skill:node.dataset.skillId)===previewFocus.skill);
+ const focusTarget=focused&&previewFocus.star!==null?[...focused.querySelectorAll('[data-star-level]')].find(node=>node.dataset.starLevel===String(previewFocus.star))||focused:focused;
+ if(preferFocus&&focusTarget){const rect=focusTarget.getBoundingClientRect();if(rect.top+offset<innerHeight&&rect.bottom+offset>top)return {...previewFocus};}
+ const target=nodes.filter(node=>node.getBoundingClientRect().top+offset<=top).at(-1)||nodes[0];
+ const section=target?.closest(mode==='preview'?'[data-skill]':'[data-skill-id]');
+ return section?{skill:mode==='preview'?section.dataset.skill:section.dataset.skillId,star:target.dataset.starLevel??null}:{skill:selectedSkill,star:null};
+}
+function scrollDocumentAnchor(mode,anchor){
+ const iframe=$('preview'),doc=mode==='preview'?iframe.contentDocument:document;
+ const section=[...doc.querySelectorAll(mode==='preview'?'[data-skill]':'[data-skill-id]')].find(node=>(mode==='preview'?node.dataset.skill:node.dataset.skillId)===anchor.skill);
+ if(!section)return;
+ const target=anchor.star!==null?[...section.querySelectorAll('[data-star-level]')].find(node=>node.dataset.starLevel===String(anchor.star))||section:section;
+ if(target.tagName==='DETAILS')target.open=true;
+ const offset=mode==='preview'?iframe.getBoundingClientRect().top+iframe.contentWindow.scrollY:0;
+ const toolbar=document.querySelector('.document-toolbar-host').getBoundingClientRect().height;
+ window.scrollTo({top:Math.max(0,window.scrollY+offset+target.getBoundingClientRect().top-toolbar-12),behavior:'instant'});
+}
+function setMobileView(mode){
+ if(mode==='preview'&&!applySource())return;
+ const previous=document.body.dataset.mobileView||'editing';
+ const anchor=previous==='preview'&&previewFocus.skill?{...previewFocus}:documentAnchor(previous);previewFocus=anchor;if(anchor.skill)selectedSkill=anchor.skill;
+ $('document-mode-toggle').title=(current()?.data[anchor.skill]?.name||'Star Levels')+(anchor.star&&anchor.star!=='base'?' · Star Level '+anchor.star:'');
+ document.body.dataset.mobileView=mode;
+ $('document-mode-toggle').textContent=mode==='preview'?'Editing':'Preview';
+ $('document-mode-toggle').setAttribute('aria-label',mode==='preview'?'Switch to Editing':'Switch to Preview');
+ if(mode==='preview'){pendingPreviewAnchor=anchor;sendPreview();}
+ else requestAnimationFrame(()=>scrollDocumentAnchor('editing',anchor));
+}
+$('document-mode-toggle').onclick=()=>setMobileView(document.body.dataset.mobileView==='preview'?'editing':'preview');
+document.querySelector('.app-header a[href="#live-preview"]').addEventListener('click',event=>{if(matchMedia('(max-width:700px)').matches){event.preventDefault();setMobileView('preview');}});
+document.querySelector('.preview-return').addEventListener('click',event=>{if(matchMedia('(max-width:700px)').matches){event.preventDefault();setMobileView('editing');}});
+
+// Track intentional browsing, without treating layout changes or toolbar focus
+// as a request to abandon the current document section.
+let browsingUntil=0,browsingFrame=0;
+for(const type of ['wheel','touchmove'])window.addEventListener(type,()=>{browsingUntil=performance.now()+800;},{passive:true});
+window.addEventListener('scroll',()=>{
+ if(performance.now()>browsingUntil||browsingFrame||pendingPreviewAnchor||!matchMedia('(max-width:700px)').matches)return;
+ browsingFrame=requestAnimationFrame(()=>{browsingFrame=0;previewFocus=documentAnchor(document.body.dataset.mobileView||'editing',false);});
+},{passive:true});

@@ -124,7 +124,8 @@
 
     "character_synergies": [],
     "base_character": "c1",
-    "skills": ["B1", "B2", "S1b", "S1", "S2", "U1", "T2", "Alter", "Alter-Dupes"],
+    "skills": ["B1", "B2", "S1b", "S1", "S2", "S3", "U1", "T2", "Alter", "Alter-Dupes"],
+    "skill_file": "/images/mlg-assets/Characters/C1B/c1b.json",
     "skills_path": "/images/mlg-assets/Characters/C1"
 
   },

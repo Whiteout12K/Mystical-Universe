@@ -10,14 +10,13 @@
 <link rel="stylesheet" href="/assets/css/skill-editor.css">
 <script type="module" src="/assets/js/skill-editor.js"></script>
 </head>
-<body>
+<body data-mobile-view="editing">
 <header class="app-header">
   <a class="back-home" href="/">← Back to Home</a>
-  <h1>Skill Editor</h1><a href="#live-preview">Preview ↓</a>
+  <h1>Skill Editor</h1><a href="/wiki/wiki-editor/review.html?type=skills">Review Queue</a><a href="#live-preview">Preview ↓</a>
   <span id="change-state">Choose a character</span>
   <div class="file-actions">
     <button id="open-folder" type="button">Open Characters Folder</button>
-    <button id="save-file" type="button" disabled>Save JSON</button>
     <details class="action-menu"><summary>File options</summary><div class="action-menu-panel">
     <button id="copy-character" type="button" disabled>Copy character JSON</button>
     <button id="download" type="button" disabled>Download</button>
@@ -26,6 +25,12 @@
     <input id="import-file" type="file" accept=".json,application/json" hidden>
   </div>
 </header>
+<div class="document-toolbar-host">
+        <div id="format-toolbar" class="format-toolbar" role="toolbar" aria-label="Skill text formatting">
+          <div class="toolbar-group"><button type="button" data-command="bold" title="Bold" aria-label="Bold"><b>B</b></button><button type="button" data-command="italic" title="Italic" aria-label="Italic"><i>I</i></button><button type="button" data-command="underline" title="Underline" aria-label="Underline"><u>U</u></button></div>
+          <div class="toolbar-group"><button id="open-effect-menu" type="button" aria-haspopup="dialog">Effects…</button><button id="open-token-menu" type="button" aria-haspopup="dialog">Tokens…</button><button id="insert-value" type="button">Value…</button><button id="open-style-menu" type="button" aria-haspopup="dialog">Text style…</button></div>
+        <button id="save-file" class="toolbar-save" type="button" disabled>Save</button><button id="document-mode-toggle" class="document-mode-toggle" type="button" aria-label="Switch to Preview">Preview</button></div>
+</div>
 <div class="app-layout">
   <aside id="characters-panel">
     <label for="character-search">Find a character</label>
@@ -37,27 +42,23 @@
     <p id="status" role="status" aria-live="polite">Loading characters…</p>
     <div id="workspace" hidden>
       <div class="editor-controls">
-        <label>Skill <select id="skill-select"></select></label>
+        <label>Jump to Skill <select id="skill-select"></select></label>
         <button id="new-skill" type="button">Add skill</button><details class="action-menu"><summary>Skill options</summary><div class="action-menu-panel"><button id="duplicate-skill" type="button">Duplicate</button><button id="rename-skill" type="button">Change ID</button><button id="delete-skill" type="button">Delete skill</button></div></details>
       </div>
-      <div class="view-controls"><div role="tablist" aria-label="Editor view"><button id="visual-tab" type="button" role="tab" aria-selected="true">Visual editor</button><button id="source-tab" type="button" role="tab" aria-selected="false">JSON source</button></div><div><button id="undo" type="button" disabled>Undo</button><button id="redo" type="button" disabled>Redo</button><button id="copy-skill" type="button">Copy skill JSON</button><button id="paste-json" type="button">Paste JSON</button></div></div>
+      <div class="view-controls"><div role="tablist" aria-label="Editor view"><button id="visual-tab" type="button" role="tab" aria-selected="true">Visual editor</button><button id="source-tab" type="button" role="tab" aria-selected="false">JSON source</button></div><div><details class="action-menu edit-history-menu"><summary>Edit</summary><div class="action-menu-panel"><button id="undo" type="button" aria-label="Undo" aria-keyshortcuts="Control+Z Meta+Z" disabled>Undo <kbd>⌘ / Ctrl Z</kbd></button><button id="redo" type="button" aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" disabled>Redo <kbd>⌘ / Ctrl Shift Z</kbd></button><small>Redo also supports Ctrl Y.</small></div></details><button id="copy-skill" type="button">Copy skill JSON</button><button id="paste-json" type="button">Paste JSON</button></div></div>
       <section id="source-panel" hidden aria-label="Character JSON source">
         <textarea id="source" spellcheck="false" aria-label="Character JSON"></textarea>
         <button id="apply-source" type="button">Apply JSON</button>
       </section>
       <section id="visual-panel" aria-label="Visual skill editor">
-        <div id="format-toolbar" class="format-toolbar" role="toolbar" aria-label="Skill text formatting">
-          <div class="toolbar-group"><button type="button" data-command="bold" title="Bold" aria-label="Bold"><b>B</b></button><button type="button" data-command="italic" title="Italic" aria-label="Italic"><i>I</i></button><button type="button" data-command="underline" title="Underline" aria-label="Underline"><u>U</u></button><button type="button" data-command="removeFormat">Clear format</button></div>
-          <div class="toolbar-group"><button id="open-effect-menu" type="button" aria-haspopup="dialog">Effects…</button><button id="open-token-menu" type="button" aria-haspopup="dialog">Tokens…</button><button id="insert-value" type="button">Dynamic value…</button><button id="open-style-menu" type="button" aria-haspopup="dialog">Text style…</button></div>
-        </div>
         <div id="skill-fields"></div>
       </section>
-      <details class="help"><summary>Formatting and JSON reference</summary><p>Write sections as continuous lines: Enter creates a paragraph, Shift+Enter adds a soft line break, and Tab / Shift+Tab adjusts the current line’s indent. Each line keeps its own styling; use its ⋯ menu for settings. Names and pronouns are ordinary editable text in the visual editor. The JSON automatically stores the corresponding character tokens. Pasting converts the current character’s name and gendered pronouns to tokens automatically; neutral and plural pronouns stay as written.</p><p>Bracketed terms such as [Water] and [Freeze] automatically receive their matching font-color classes from mlg.css. Select text in a paragraph to apply a custom color or text class. Type [dmg1] for a dynamic value or [dmg1%] to include a percentage. Existing value keys such as [heal%] work too. Set each base value in Level scaling &amp; advanced settings. Keep durations and cooldowns as ordinary text. Small metadata uses the same plain formatting as the skill viewer.</p><p>Effect descriptions use <code>{{effect:freeze}}</code>. Inline names use <code>&lt;b class="freeze"&gt;[Freeze]&lt;/b&gt;</code>. Character tokens can refer to another ID, for example <code>{{nickname:c2}}</code>. A star level starts a new group in Dupes, and the following paragraphs continue that group until the next numbered entry.</p><p>Open the <code>images/mlg-assets/Characters</code> folder once to save directly. The editor remembers it for future visits, so use Save JSON for later changes. You can also copy/download the JSON into the displayed file. Local drafts are kept per character file in this browser. Changes to the skill list in <code>data-character.json</code> are made separately.</p></details>
+      <details class="help"><summary>Formatting and JSON reference</summary><p>Use ⌘/Ctrl+Z to undo, ⌘/Ctrl+Shift+Z or Ctrl+Y to redo, or open the Edit menu. JSON source uses native text undo until applied. Edit skill names directly in their headings. All character skills appear in one continuous document; Jump to Skill scrolls to a heading. Write sections as continuous lines: Enter creates a paragraph, Shift+Enter adds a soft line break, and Tab / Shift+Tab adjusts the current line’s indent. Each line keeps its own styling; use its ⋯ menu for settings. Names and pronouns are ordinary editable text in the visual editor. The JSON automatically stores the corresponding character tokens. Pasting converts the current character’s name and gendered pronouns to tokens automatically; neutral and plural pronouns stay as written.</p><p>Bracketed terms such as [Water] and [Freeze] automatically receive their matching font-color classes from mlg.css. Select text in a paragraph to apply a custom color or text class. Type [dmg1] for a dynamic value or [dmg1%] to include a percentage. Existing value keys such as [heal%] work too. Set each base value in Level scaling &amp; advanced settings. Keep durations and cooldowns as ordinary text. Small metadata uses the same plain formatting as the skill viewer.</p><p>Effect descriptions use <code>{{effect:freeze}}</code>. Inline names use <code>&lt;b class="freeze"&gt;[Freeze]&lt;/b&gt;</code>. Character tokens can refer to another ID, for example <code>{{nickname:c2}}</code>. A star level starts a new group in Dupes, and the following paragraphs continue that group until the next numbered entry.</p><p>On the hosted website, Save sends revisions to the review queue. Only the signed-in Avery account can review and publish directly. On localhost, open the <code>images/mlg-assets/Characters</code> folder once to save directly. The editor remembers it for future visits, so use Save for later changes. You can also copy/download the JSON into the displayed file. Local drafts are kept per character file in this browser. Changes to the skill list in <code>data-character.json</code> are made separately.</p></details>
       <ul id="warnings" class="warnings" aria-label="Skill warnings"></ul>
     </div>
   </main>
   <aside id="live-preview" class="preview-panel" aria-label="Live skill preview">
-    <div class="preview-top"><h2>Preview</h2><a href="#editor-main" class="preview-return">Editor ↑</a><label><span id="preview-level-label">Level</span> <input id="preview-level" type="number" min="1" max="10" value="1"></label><button id="preview-max" type="button">Max</button></div>
+    <div class="preview-top"><h2>Preview</h2><a href="#editor-main" class="preview-return">Editor ↑</a><label><span id="preview-level-label">Level</span> <input id="preview-level" type="number" min="1" max="10" value="1"></label><label>Star Level <input id="preview-stars" type="number" min="0" max="16" value="16"></label><button id="preview-max" type="button">Max</button></div>
     <label id="variant-control" hidden>Skill variant <select id="variant-select"></select></label>
     <p id="preview-status" role="status">Choose a character to preview.</p>
     <iframe id="preview" title="Skill preview" hidden></iframe>

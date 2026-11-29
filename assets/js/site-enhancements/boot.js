@@ -1,4 +1,4 @@
-import {isLocalEditorHost,editorLinks} from './editor-navigation.js';
+import {isLocalEditorHost,canShowEditors,editorLinks} from './editor-navigation.js';
 import {flagsReady,el,link,readyWhen} from './core.js';
 const flags=await flagsReady;
 const stylesheet=el('link',{rel:'stylesheet',href:'/assets/css/site-enhancements.css'});document.head.append(stylesheet);
@@ -6,6 +6,16 @@ if(flags.visualConsistency)document.documentElement.classList.add('ml-visual-con
 if(flags.mobileNavigation)import('./mobile.js').then(m=>m.init()).catch(console.error);
 if(flags.characterConnections)import('./connections.js').then(m=>m.init(flags)).catch(console.error);
 if(flags.readingContinuity)import('./reading.js').then(m=>m.init()).catch(console.error);
+let editorAccount={authenticated:false};
+const exploreMenus=new Set();
+function syncEditorLinks(menu){
+ menu.querySelectorAll('[data-editor-shortcut]').forEach(row=>row.remove());
+ if(!canShowEditors(location.hostname,editorAccount))return;
+ const heading=el('li',{class:'ml-local-editors-heading','data-editor-shortcut':''});heading.append(el('span',{},'Editors'));menu.append(heading);
+ for(const item of editorLinks){const row=el('li',{'data-editor-shortcut':''}),anchor=link(item.label,item.href);if(!menu.classList.contains('wiki-nav-tree'))anchor.className='dropdown-item';row.append(anchor);menu.append(row);}
+}
+document.addEventListener('ml-account-change',event=>{editorAccount=event.detail||{authenticated:false};for(const menu of exploreMenus)syncEditorLinks(menu);});
+if(!isLocalEditorHost(location.hostname))import('../account-preferences.js').then(module=>module.loadAccountPreferences()).then(account=>{editorAccount=account;for(const menu of exploreMenus)syncEditorLinks(menu);}).catch(()=>{});
 function populateExplore(menu){
  if(menu.dataset.exploreReady)return;menu.dataset.exploreReady='true';
  const wiki=menu.classList.contains('wiki-nav-tree');
@@ -22,10 +32,7 @@ function populateExplore(menu){
  if(flags.unifiedSearch)entry('Search','/webpages/search.html',async()=>{const {openSearch}=await import('./search.js');openSearch();});
  if(flags.effectsGlossary)entry('Game Codex','/webpages/game-codex.html');
  if(flags.characterComparison)entry('Compare','/webpages/compare.html');
- if(isLocalEditorHost(location.hostname)){
-  const heading=el('li',{class:'ml-local-editors-heading'});heading.append(el('span',{},'Editors'));menu.append(heading);
-  for(const item of editorLinks)entry(item.label,item.href);
- }
+ exploreMenus.add(menu);syncEditorLinks(menu);
 }
 readyWhen('#site-explore-menu',populateExplore);
 readyWhen('#wiki-nav-panel-0 > .wiki-nav-tree',populateExplore);

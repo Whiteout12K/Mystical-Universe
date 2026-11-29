@@ -65,7 +65,9 @@ def build():
   records.append({'type':'Character','title':c['name'],'path':game_url(cid),'description':' · '.join([c.get('rarity',''),', '.join(c.get('role',[])),', '.join(c.get('affinity',[]))]),'search':c['name']+' '+c.get('nickname','')+' '+' '.join(c.get('species',[])+c.get('role',[])+c.get('affinity',[]))})
   source=c.get('base_character',cid);file=ROOT/f'images/mlg-assets/Characters/{source.upper()}/{source}.json'
   if not file.exists():continue
-  definitions=json.loads(file.read_text());keys=c.get('skills',roster.get(source,{}).get('skills',[]));keys=list(keys)
+  definitions=json.loads(file.read_text());own=ROOT/c.get('skill_file','').lstrip('/');
+  if c.get('skill_file') and own.is_file():definitions.update(json.loads(own.read_text()))
+  keys=c.get('skills',roster.get(source,{}).get('skills',[]));keys=list(keys)
   for variant_index,v in enumerate(c.get('skill_variants',[])):
    keys.extend(v.get('skill_overrides',{}).values())
   for key in dict.fromkeys(keys):
@@ -98,6 +100,8 @@ def build():
   if cid.startswith('#'):continue
   source=c.get('base_character',cid);file=ROOT/f'images/mlg-assets/Characters/{source.upper()}/{source}.json'
   if source not in sources and file.exists():sources[source]=json.loads(file.read_text())
+  own=ROOT/c.get('skill_file','').lstrip('/')
+  if c.get('skill_file') and own.is_file():sources[cid]=json.loads(own.read_text())
  tree_file=ROOT/'images/mlg-assets/Characters/C4/skill-tree.json'
  if tree_file.exists():sources['c4']={'tree-'+key:node for key,node in json.loads(tree_file.read_text()).get('nodes',{}).items()}
  return {'data/search-index.json':{'version':1,'records':records},'data/wiki-search-index.json':{'version':1,'pages':wiki},'data/character-connections.json':{'profiles':profiles},'data/books.json':{'books':books},'data/skill-catalog.json':{'version':1,'sources':sources}}

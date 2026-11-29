@@ -58,7 +58,8 @@ def audit():
   for variant in c.get('skill_variants',[]):
    if not variant.get('nickname') or variant.get('gender') not in ['male','female','neutral']:report(roster_path,'variant metadata',cid+'/'+variant.get('name','?'))
    keys.extend(variant.get('skill_overrides',{}).values())
-  available={key.lower() for key in definitions.get(base,{})}
+  own=definitions.get(cid,{}) if c.get('skill_file') else {}
+  available={key.lower() for key in {**definitions.get(base,{}),**own}}
   overrides={k for v in c.get('skill_variants',[]) for k in v.get('skill_overrides',{})}
   for key in keys:
    if key.lower() not in available and key not in overrides:report(roster_path,'missing skill',cid+'/'+key+' in '+base+'.json')
