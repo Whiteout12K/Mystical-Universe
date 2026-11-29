@@ -40,7 +40,7 @@ test('approval updates an existing GitHub file using its SHA and records the com
 });
 test('visitor edits are queued with original-page checks and never published',async()=>{
  const inserts=[];
- const env={ASSETS:{fetch:async()=>new Response(html)},DB:{prepare:sql=>({all:async()=>({results:[{name:'base_source'}]}),bind:(...args)=>({first:async()=>({count:0}),run:async()=>inserts.push({sql,args})}),run:async()=>({})})}};
+ const env={ASSETS:{fetch:async()=>new Response(html)},DB:{prepare:sql=>({all:async()=>({results:[{name:'base_source'}]}),bind:(...args)=>({first:async()=>({count:0}),run:async()=>sql.startsWith('INSERT')&&inserts.push({sql,args})}),run:async()=>({})})}};
  const request=new Request('https://test/api/wiki-edits',{method:'POST',headers:{Origin:'https://test','Content-Type':'application/json'},body:JSON.stringify({path:'/wiki/char/a.html',source:'Visitor revision',baseHash:await digest(html)})});
  const response=await onRequestPost({request,env}),data=await response.json();
  assert.equal(response.status,200);assert.match(data.message,/submitted for review/);assert.equal(inserts.length,1);assert.equal(inserts[0].args[2],'Visitor revision');assert.equal(inserts[0].args[4],'Visitor');

@@ -1,3 +1,4 @@
+import {ensureReviewRetention} from './_review-retention.js';
 import {currentPlayerUser,digest} from './_player-session.js';
 import {github} from './_wiki-edits.js';
 import {parseDocument,serializeDocument} from '../assets/js/skill-editor-model.js';
@@ -24,6 +25,7 @@ export async function ensureSkillEdits(env){
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS skill_edits (id TEXT PRIMARY KEY,path TEXT NOT NULL,source TEXT NOT NULL,base_source TEXT NOT NULL,base_hash TEXT NOT NULL,author TEXT NOT NULL,client_hash TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at INTEGER NOT NULL,reviewer TEXT,commit_sha TEXT)`).run();
  await env.DB.prepare('CREATE INDEX IF NOT EXISTS skill_edits_client_time ON skill_edits(client_hash,created_at)').run();
  await env.DB.prepare('CREATE INDEX IF NOT EXISTS skill_edits_created ON skill_edits(created_at)').run();
+ await ensureReviewRetention(env.DB,'skill_edits');
 }
 export async function skillHash(source){return digest(JSON.stringify(parseDocument(source)));}
 export async function publishSkillEdit(context,edit,user){
@@ -34,5 +36,5 @@ export async function publishSkillEdit(context,edit,user){
  if(await skillHash(original)!==edit.base_hash)throw Error('This character changed. Reload and merge your changes before submitting again.');
  let binary='';for(const byte of new TextEncoder().encode(source))binary+=String.fromCharCode(byte);
  const result=await github(context.env,edit.path,{method:'PUT',body:JSON.stringify({message:'Update character skills: '+edit.path+' (review '+edit.id+')',content:btoa(binary),sha:file.sha,branch:context.env.WIKI_GITHUB_BRANCH||'main'})});
- await context.env.DB.prepare("UPDATE skill_edits SET status='published',reviewer=?,commit_sha=? WHERE id=?").bind(user.username,result.commit.sha,edit.id).run();return result.commit.sha;
+ await context.env.DB.prepare("UPDATE skill_edits SET status='published',reviewer=?,commit_sha=?,published_at=? WHERE id=?").bind(user.username,result.commit.sha,Date.now(),edit.id).run();return result.commit.sha;
 }

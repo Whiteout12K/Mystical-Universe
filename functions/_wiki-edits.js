@@ -1,3 +1,4 @@
+import {ensureReviewRetention} from './_review-retention.js';
 import {currentPlayerUser,digest} from './_player-session.js';
 export const wikiBlock=/<script\b[^>]*\btype\s*=\s*["']text\/x-wiki["'][^>]*>([\s\S]*?)<\/script\s*>/i;
 export function wikiPath(value){
@@ -22,6 +23,7 @@ export async function ensureWikiEdits(env){
   try{await env.DB.prepare('ALTER TABLE wiki_edits ADD COLUMN base_source TEXT').run();}
   catch(error){if(!String(error.message).includes('duplicate column'))throw error;}
  }
+ await ensureReviewRetention(env.DB,'wiki_edits');
 }
 export async function github(env,path,options={}){
  if(!env.WIKI_GITHUB_TOKEN)throw Error('Publishing needs the WIKI_GITHUB_TOKEN server secret. The edit remains in the queue.');
@@ -39,6 +41,6 @@ export async function publishWikiEdit(context,edit,user){
  const updated=replaceWiki(html,edit.source),bytes=new TextEncoder().encode(updated);
  let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
  const result=await github(context.env,edit.path,{method:'PUT',body:JSON.stringify({message:'Update wiki article: '+edit.path+' (review '+edit.id+')',content:btoa(binary),sha:file.sha,branch:context.env.WIKI_GITHUB_BRANCH||'main'})});
- await context.env.DB.prepare("UPDATE wiki_edits SET status='published',reviewer=?,commit_sha=? WHERE id=?").bind(user.username,result.commit.sha,edit.id).run();
+ await context.env.DB.prepare("UPDATE wiki_edits SET status='published',reviewer=?,commit_sha=?,published_at=? WHERE id=?").bind(user.username,result.commit.sha,Date.now(),edit.id).run();
  return result.commit.sha;
 }

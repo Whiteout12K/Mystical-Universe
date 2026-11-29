@@ -15,7 +15,7 @@ test('only securely signed-in Avery is a reviewer, never Admin or a username coo
 });
 test('Admin cannot publish even if called directly',async()=>{await assert.rejects(()=>publishSkillEdit({env:{}},{},{username:'Admin'}),/Only Avery/);});
 test('anonymous changes are queued with their original JSON',async()=>{
- const inserts=[],env={ASSETS:{fetch:async()=>new Response(source)},DB:{prepare:sql=>({run:async()=>({}),bind:(...args)=>({first:async()=>({count:0}),run:async()=>inserts.push({sql,args})})})}};
+ const inserts=[],env={ASSETS:{fetch:async()=>new Response(source)},DB:{prepare:sql=>({all:async()=>({results:[{name:'published_at'}]}),run:async()=>({}),bind:(...args)=>({first:async()=>({count:0}),run:async()=>sql.startsWith('INSERT')&&inserts.push({sql,args})})})}};
  const request=new Request('https://test/api/skill-edits',{method:'POST',headers:{Origin:'https://test'},body:JSON.stringify({path:'/images/mlg-assets/Characters/C1/c1.json',source:source.replace('Strike','Updated'),baseHash:await skillHash(source)})});
  const response=await onRequestPost({request,env});assert.equal(response.status,200);assert.equal(inserts.length,1);assert.equal(JSON.parse(inserts[0].args[7]).B1.name,'Strike');assert.match((await response.json()).message,/review/);
 });

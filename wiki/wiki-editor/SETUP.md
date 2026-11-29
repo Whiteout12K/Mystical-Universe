@@ -34,8 +34,9 @@ Git-connected Pages deployment publishes that commit. The review screen reports
 If the GitHub secret is absent or publishing fails, submissions stay pending and
 the reviewer sees the reason. A page changed since editing began cannot be
 approved: reopen the latest article and merge the revision text before submitting
-again. Rejected and published revisions remain in the database for audit/history;
-the review screen lists the latest 100. Restoring an old version is done by copying
+again. Rejected revisions are deleted immediately. When a new revision is added,
+published revisions older than 24 hours are deleted from that queue. Pending
+revisions remain untouched. The review screen lists the latest 100. Restoring an old version is done by copying
 its source into a new edit, so restoration goes through the same checks.
 
 ## Localhost
@@ -82,3 +83,8 @@ skills on their original character. Shared source edits automatically flow throu
 the viewer, preview, Team Builder, coverage, codex references, and search. The same
 pattern works for future Alter forms. Numbered Star Levels should be added only
 when authored; Caela’s current source notes specify base passives only.
+
+Retention applies to both wiki and skill queues. New publications record their
+publication time; older records without that timestamp use their submission time.
+Historical rejected revisions are also cleared on the next submission. This only
+removes review records; published HTML/JSON and GitHub history are unaffected.
