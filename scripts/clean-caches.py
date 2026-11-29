@@ -1,34 +1,62 @@
 #!/usr/bin/env python3
-"""Remove disposable local caches without touching tracked files or development databases."""
+"""Remove disposable local caches, preserving tracked files and account databases."""
 import sys
 sys.dont_write_bytecode = True
+import os
 import shutil
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CACHE_DIRS = {'__pycache__', '.pytest_cache', '.ruff_cache', '.mypy_cache'}
+SKIP_DIRS = {'.git', '.wrangler', '.venv', 'node_modules'}
 
-def clean():
-    tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
-    candidates = [ROOT / name for name in ('scripts/__pycache__', 'tests/__pycache__', 'books/epub/__pycache__')]
+
+def clean(root=ROOT):
+    root = Path(root)
+    tracked = set(subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split('\0'))
+
+    def protected(path):
+        relative = path.relative_to(root).as_posix()
+        return path.is_symlink() or any(name == relative or name.startswith(relative + '/') for name in tracked)
+
+    # Finder metadata is disposable even inside otherwise protected tool directories.
+    candidates = list(root.rglob('.DS_Store'))
+    for parent, dirs, files in os.walk(root, followlinks=False):
+        parent = Path(parent)
+        for name in list(dirs):
+            path = parent / name
+            if name in SKIP_DIRS or path.is_symlink():
+                dirs.remove(name)
+            elif name in CACHE_DIRS:
+                candidates.append(path)
+                dirs.remove(name)
+        for name in files:
+            if name == '.DS_Store' or name.endswith(('.pyc', '.pyo')):
+                candidates.append(parent / name)
     try:
-        active = subprocess.run(['pgrep', '-f', '(node|workerd).*wrangler'], capture_output=True).returncode
-    except FileNotFoundError:
-        active = 0  # Leave Wrangler's files alone when its activity cannot be checked.
+        active = subprocess.run(
+            ['pgrep', '-f', '(^|/)(wrangler|workerd)( |$)|[n]ode .*([w]rangler|[m]iniflare)'],
+            capture_output=True,
+        ).returncode
+    except OSError:
+        active = 0  # Preserve runtime files when process activity cannot be checked.
     if active == 1:
-        candidates.extend(ROOT / name for name in ('.wrangler/cache', '.wrangler/tmp'))
+        candidates.extend(root / name for name in ('.wrangler/cache', '.wrangler/tmp', '.wrangler/state/v3/cache'))
     removed = 0
     for path in candidates:
-        relative = path.relative_to(ROOT).as_posix()
-        if path.is_symlink() or not path.is_dir():
+        if not path.exists() or protected(path):
             continue
-        if any(name == relative or name.startswith(relative + '/') for name in tracked):
-            continue
-        removed += sum(file.stat().st_size for file in path.rglob('*') if file.is_file() and not file.is_symlink())
-        shutil.rmtree(path)
+        if path.is_dir():
+            removed += sum(file.stat().st_size for file in path.rglob('*') if file.is_file() and not file.is_symlink())
+            shutil.rmtree(path)
+        else:
+            removed += path.stat().st_size
+            path.unlink()
     return removed
+
 
 if __name__ == '__main__':
     removed = clean()
     if '--quiet' not in sys.argv:
-        print(f'Removed {removed:,} bytes of disposable caches. Active Wrangler files and local databases are preserved.')
+        print(f'Removed {removed:,} bytes of disposable caches. Active development files and local databases are preserved.')

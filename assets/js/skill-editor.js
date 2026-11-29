@@ -1,4 +1,4 @@
-import {normalizeValueDocument,normalizeValueRecord,dynamicValue,dynamicDefinition,fixedSkillValues} from './dynamic-values.js';
+import {normalizeValueDocument,dynamicValue,dynamicDefinition,fixedSkillValues} from './dynamic-values.js';
 import {equipmentEditors,validateEquipment,serializeEquipment,newEquipment} from './equipment-editor-model.js';
 import {validateEffects,serializeEffects,effectImage,newEffect,editEffectDescriptions} from './effect-editor-model.js';
 import {skillSourceIds,skillSourcePath} from './character-skill-sources.js';

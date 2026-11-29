@@ -67,7 +67,7 @@ export function normalizeValueRecord(record,{scales=true,preserveLiterals=false}
  const entries=Array.isArray(record.dynamic_values)?record.dynamic_values.map(value=>[value.key,value]):Object.entries(record.dynamic_values||{});
  const metadata=new Map(entries),original={...(record.base_damage||{}),...Object.fromEntries(entries.filter(([,value])=>Number.isFinite(value.base)).map(([key,value])=>[key,value.base]))};
  const values={},definitions={};let order=0;
- function add(base,oldKey,context,unit='',literal=false){
+ function add(base,oldKey,context,unit=''){
   if(!Number.isFinite(base))return null;
   const key='value'+(++order),previous=metadata.get(oldKey);
   values[key]=base;
@@ -102,7 +102,7 @@ export function normalizeValueRecord(record,{scales=true,preserveLiterals=false}
      if(/[\w]/.test(piece[offset-1]||'')||/[a-z0-9_]/i.test(piece[offset+match.length]||''))return match;
      const position=partOffset+pieceOffset+offset;
      const unit=/^(?:\s|<\/[^>]+>)*%/.test(source.slice(position+match.length))?'%':'';
-     const token=add(number(match),null,source.slice(Math.max(0,position-80),position)+'|VALUE|'+source.slice(position+match.length,position+match.length+100),unit,true);return token?(match.startsWith('+')?'+':'')+token:match;
+     const token=add(number(match),null,source.slice(Math.max(0,position-80),position)+'|VALUE|'+source.slice(position+match.length,position+match.length+100),unit);return token?(match.startsWith('+')?'+':'')+token:match;
     });
    }).join('');
   }).join('');

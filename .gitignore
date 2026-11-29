@@ -1,3 +1,4 @@
+# Local configuration and development state
 .dev.vars
 .dev.vars.*
 .env
@@ -6,13 +7,10 @@
 .venv/
 .books/music/
 
-# Finder metadata and Python-generated caches
+# Disposable operating-system and tool caches
 .DS_Store
 __pycache__/
 *.py[cod]
-
-
-
-
-
-# Wrangler: wrangler pages dev .
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

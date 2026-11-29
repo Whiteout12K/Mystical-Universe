@@ -534,9 +534,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
   }
 
   function updateDamageValues(data,level){
-    const multiplier=
-      1+(data.level_multiplier??0.1)*(level-1);
-
     document.querySelectorAll("[data-dmg]").forEach(element=>{
       const damageId=element.dataset.dmg;
       const baseDamage=dynamicValue(data,damageId,level);
