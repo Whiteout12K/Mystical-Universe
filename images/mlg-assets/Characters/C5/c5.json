@@ -29,11 +29,10 @@
     "level_multiplier": 0.1
   },
 
-
   "S1": {
     "name": "Bubble Barrier",
     "type": "Special Skill",
-    "description": "Form a large bubble barrier around {{nickname}} that protects {{reflexive}} and party members. The bubble appears for 10 seconds, and allies who stand within it will take no damage from opponents and heal for <b><span data-dmg=\"heal\"></span>%</b> of {{nickname}}’s health per second; however, they cannot damage opponents though Special Skill activation or Basic Skills (activated damage over time and off-field attacks that triggered before entry still function without interruption).",
+    "description": "Form a large bubble barrier around {{nickname}} that protects {{object}} and party members. The bubble appears for 10 seconds, and allies who stand within it will take no damage from opponents and heal for <b><span data-dmg=\"heal\"></span>%</b> of {{nickname}}’s health per second; however, they cannot damage opponents through Special Skill activation or Basic Skills (activated damage over time and off-field attacks that triggered before entry still function without interruption).",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "If {{nickname}} is outside of the active barrier, increase {{possessive}} damage by <b>+<span data-dmg=\"dmg_increase\"></span>%</b> during the barrier’s duration and passively heal the rest of the party by <b>+<span data-dmg=\"heal2\"></span>%</b> of {{possessive}} health per half-second.",
@@ -42,7 +41,6 @@
         "style": {"paddingTop": 7}},
       {"text": "{{effect:overwhelming-mana}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
-
       {"text": "Cooldown: 16 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
       {"text": "Mana Cost: 120 MP",
@@ -57,7 +55,6 @@
     "level_multiplier": 0.1
   },
 
-
   "S2": {
     "name": "Water Ball",
     "type": "Special Skill",
@@ -66,7 +63,6 @@
     "additional": [
       {"text": "The water ball implodes on opponents and deals <b><span data-dmg=\"dmg1\"></span>%</b> of attack as small AoE damage.",
         "style": {"paddingTop": 7}},
-
       {"text": "Cooldown: 3 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
       {"text": "Mana Cost: 25 MP",
@@ -79,7 +75,6 @@
     "level_multiplier": 0.1
   },
 
-
   "S3": {
     "name": "True Water Spirit Release",
     "type": "Special Skill",
@@ -90,7 +85,6 @@
         "style": {"paddingTop": 7}},
       {"text": "The field will undergo an elemental change based on the absorbed elements from Technical Skill: A Fox’s Tale, where the active character gains +70% resistance to that element and <b class=\"water\">[Water]</b> element while in the field.",
         "style": {"paddingTop": 7}},
-
       {"text": "Cooldown: 20 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
       {"text": "Mana Cost: 160 MP",
@@ -104,7 +98,6 @@
     "level_multiplier": 0.1
   },
 
-
   "U1": {
     "name": "Transformation",
     "type": "Ultimate Skill",
@@ -117,7 +110,6 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}},
       {"text": "{{effect:speed-up}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
-
       {"text": "Energy Gauge: 100%",
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
@@ -127,7 +119,6 @@
     "max_level": 10,
     "level_multiplier": 0.1
   },
-
 
   "T1": {
     "name": "A Fox's Tale",
@@ -141,12 +132,10 @@
         "style": {"paddingTop": 7}},
       {"text": "These effects additionally increase by +1% per stack of <b class=\"overwhelming-mana\">[Overwhelming Mana]</b>. Gain a stack of <b class=\"overwhelming-mana\">[Overwhelming Mana]</b> when mixing at least two other elements at once (Cooldown: 3 seconds).",
         "style": {"paddingTop": 7}},
-
       {"text": "<b>Resonance</b>: No additional effects. Exclusive to {{nickname}}.",
         "style": {"paddingTop": 15}}
     ]
   },
-
 
   "T2": {
     "name": "Infinity Beans",
@@ -156,7 +145,6 @@
     "additional": [
       {"text": "<u>Ability</u>: Uncovers a bag of beans, getting an effect per bean eaten. There is a limit of one bean effect at a time with a cooldown limit interval of eating. Hold skill to alternate between the following:",
         "style": {"paddingTop": 7}},
-
       {"text": "{{effect:rouge}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
       {"text": "{{effect:jaune}}",
@@ -171,66 +159,55 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}},
       {"text": "{{effect:noir}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
-
       {"text": "If {{nickname}} is the active character, {{subject}} only has a 1 second cooldown per bean consumption. When {{subject}} gains all bean effects, {{subject}} will switch to an alternate outfit donning a hero’s mark. In this state, all the radiant beans circle around the active character for the remainder of the battle. {{nickname}}’s water attacks from Basic Skill and Special Skills will be infused with the mixed element affinities of the entire party, inflicting their auras on opponents, and triggers element conditions from {{possessive}} other skills if equipped. {{Subject}} gains the effect <b class=\"infinity-beans\">[Infinity Beans]</b>.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:infinity-beans}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
-
       {"text": "Cooldown: 15 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
       {"text": "Cooldown: 1 second if {{nickname}} is active character",
         "style": {"paddingTop": 2, "fontSize": 7}},
       {"text": "Condition: Adds +5 seconds to Special Skills and putting them in cooldown",
         "style": {"paddingTop": 2, "fontSize": 7}},
-
       {"text": "<b>Resonance</b>: Other <b class=\"mystical-legends\">Mystical Legends</b> allies can also use the direct buffs of the Technical Skill. {{nickname:c10}} may also gain the 1 second bean consumption cooldown and the effect <b class=\"infinity-beans\">[Infinity Beans]</b> after consumption of all the beans.",
         "style": {"paddingTop": 15}}
     ]
   },
 
-
   "Dupes": {
     "description": "Can obtain infinite stacks of <b class=\"overwhelming-mana\">[Overwhelming Mana]</b> and <span class=\"undim\">each stack gained will heal self and allies for 5% of {{possessive}} max health.</span> For every 5 stacks, <span class=\"undim\">increase crit rate and damage for self and allies by +5% but increase mana consumption by +5%.</span> When 50 stacks are gained, increase self’s damage of all skills by +50%.",
     "additional": [
-        {"text": "Gain a stack of <b class=\"overwhelming-mana\">[Overwhelming Mana]</b> every 5 seconds (Unconditional). All effect conditions that depend on gaining a stack will trigger automatically when obtaining these passive stacks.",
+      {"text": "Gain a stack of <b class=\"overwhelming-mana\">[Overwhelming Mana]</b> every 5 seconds (Unconditional). All effect conditions that depend on gaining a stack will trigger automatically when obtaining these passive stacks.",
         "style": {"paddingTop": 5}},
-        {"text": "Using the Dash Skill will enable {{object}} to enter into a water transformed state called Aquia Mode, negating damage completely and moving quickly, creating a water trail behind {{object}}. Stamina will be continuously consumed. {{Subject}} will take +50% more damage from an attack with <b class=\"knockback\">[Knockback]</b>, ending the state.",
+      {"text": "Using the Dash Skill will enable {{object}} to enter into a water transformed state called Aquia Mode, negating damage completely and moving quickly, creating a water trail behind {{object}}. Stamina will be continuously consumed. {{Subject}} will take +50% more damage from an attack with <b class=\"knockback\">[Knockback]</b>, ending the state.",
         "style": {"paddingTop": 5}},
-        {"text": "{{effect:overwhelming-mana}}",
+      {"text": "{{effect:overwhelming-mana}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
-        {"text": "{{effect:knockback}}",
+      {"text": "{{effect:knockback}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
-        {"level": 1,
+      {"level": 1,
         "text": "When max MP to less than 5%, gain the effect <b class=\"mana-recovery\">[Mana Recovery]</b>.",
         "style": {"paddingTop": 5}},
-        {"text": "{{effect:mana-recovery}}",
+      {"text": "{{effect:mana-recovery}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
-        {"level": 2,
+      {"level": 2,
         "text": "When obtaining <b class=\"overwhelming-mana\">[Overwhelming Mana]</b>, gain two instances instead of one. <span class=\"undim\">Gaining a stack increases {{possessive}} and allies’ MP regen by +1%, up to +50%.</span> Effect scales proportionally to the number of stacks {{subject}} has and is infinite so long as {{subject}} has a stack.",
         "style": {"paddingTop": 5}},
 
-        {"level": 3,
+      {"level": 3,
         "text": "Increases the damage of Special Skills by +15%.",
         "style": {"paddingTop": 5}},
 
-        {"level": 4,
+      {"level": 4,
         "text": "{{nickname}}’s Special Skill cooldowns are permanently decreased by 3 seconds. The Special Skill: Water Ball consumes a single instance of <b class=\"overwhelming-mana\">[Overwhelming Mana]</b> which increases the size of the AoE to a larger field range and self gains +10% damage increase. The rate continues to increase incrementally when the skill is used repeatedly in short succession and resets when ending repeated skill use and having mana depleted.",
         "style": {"paddingTop": 5}},
 
-        {"level": 5,
+      {"level": 5,
         "text": "<b class=\"overwhelming-mana\">[Overwhelming Mana]</b> gain enhances even further, up to three stacks are gained instead of one. Each stack will increase {{nickname}}’s Basic Skill damage by +2%. Whenever one is consumed, heal 2% of max health and recover 17 MP for self and all allies.",
         "style": {"paddingTop": 5}}
-
     ]
   }
-
-
-
-
-
-
 
 }
