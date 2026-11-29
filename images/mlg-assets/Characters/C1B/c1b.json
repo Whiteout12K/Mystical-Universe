@@ -47,14 +47,14 @@
   "Alter-Dupes": {
     "name": "Star Levels",
     "type": "Alter Star Levels",
-    "description": "{{nickname}}’s inherent Star Level becomes more powerful at the Magni stage. Avery Obtainia’s Star Levels, except base passives, are deactivated while as {{nickname}}.",
+    "description": "{{nickname}}’s inherent Star Level grows stronger at the Magni stage. Avery Obtainia’s Star Levels, except for base passives, are deactivated while {{nickname}} is active.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Unlocks Basic Charged Skill: Angel’s Enlightened. Its state and enhanced Special Skills are described in {{nickname}}’s Alter Skill.",
+      {"text": "Unlocks Basic Charged Skill: Angel’s Enlightened. {{nickname}}'s Alter Skill describes its state and enhanced Special Skills.",
         "style": {"paddingTop": 7}},
-      {"text": "Stacks of <b class=\"goddess-blessing\">[Goddess’ Blessing]</b> grant equal stacks of [Attack Up I] to self, up to 5. Each stack increases the effect’s level and refreshes its duration. At maximum stacks, additional stacks maintain the maximum effect, which also applies to the active character.",
+      {"text": "Stacks of <b class=\"goddess-blessing\">[Goddess’ Blessing]</b> grant equal stacks of <b class=\"attack-up-i\">[Attack Up I]</b> to self, up to 5. Each stack increases the effect’s level and refreshes its duration. At maximum stacks, additional stacks maintain the maximum effect, which also applies to the active character.",
         "style": {"paddingTop": 7}},
-      {"text": "[Attack Up I–V] Buff - Increases attack by +15% / +30% / +45% / +60% / +75%.",
+      {"text": "<b class=\"attack-up-i-v\">[Attack Up I–V]</b> Buff - Increases attack by +15% / +30% / +45% / +60% / +75%.",
         "style": {"paddingTop": 7}},
       {"text": "Duration: 10 seconds",
         "style": {"paddingTop": 3, "fontSize": 7}}
