@@ -787,7 +787,7 @@ $('preview-stars').oninput=updatePreview;
 $('variant-select').onchange = ()=>{for(const field of $('skill-fields').querySelectorAll('[data-editor-token]')){if(field.textContent===field.dataset.editorDisplay){field.textContent=tokenDisplayText(field.dataset.editorToken,roster,currentId,$('variant-select').value||0);field.dataset.editorDisplay=field.textContent;}}updatePreview();};
 for (const node of document.querySelectorAll('[data-command]')) {
   node.addEventListener('mousedown', event => event.preventDefault());
-  node.onclick = () => { if (restoreSelection()) { document.execCommand(node.dataset.command); activeEditor.dispatchEvent(new Event('input', {bubbles: true})); } };
+  node.onclick = () => { node.closest('dialog')?.close(); if (restoreSelection()) { document.execCommand(node.dataset.command); activeEditor.dispatchEvent(new Event('input', {bubbles: true})); } };
 }
 for(const kind of ['effect','token','style']){
   $('open-'+kind+'-menu').onclick=()=>{rememberSelection();$(kind+'-menu').showModal();};
