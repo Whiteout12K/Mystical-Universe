@@ -7,13 +7,13 @@
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Hurls ice chunks at nearby opponents, dealing small AoE damage equal to <b><span data-dmg=\"dmg1\"></span>%</b> of attack as damage.",
+        "text": "Hurls ice chunks at nearby opponents, dealing small AoE damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Summons&nbsp;<span>ice spikes from the ground around opponents, dealing AoE damage equal to&nbsp;<strong><span data-dmg=\"dmg2\"></span>%</strong>&nbsp;of attack and remaining on the field briefly</span>. Inflicts the <b class=\"freeze\">[Freeze]</b> debuff on hit opponents.",
+        "text": "Summons&nbsp;<span>ice spikes from the ground around opponents, dealing AoE damage equal to&nbsp;<strong><span data-dmg=\"value2\"></span>%</strong>&nbsp;of attack and remaining on the field briefly</span>. Inflicts the <b class=\"freeze\">[Freeze]</b> debuff on hit opponents.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "Explodes the ice spikes, dealing <b><span data-dmg=\"dmg3\"></span>%</b> of attack as AoE <span class=\"empowered\">empowered</span> damage.",
+        "text": "Explodes the ice spikes, dealing <b><span data-dmg=\"value3\"></span>%</b> of attack as AoE <span class=\"empowered\">empowered</span> damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
@@ -21,25 +21,30 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}}
     ],
     "base_damage": {
-      "dmg1": 100,
-      "dmg2": 125,
-      "dmg3": 165
+      "value1": 100,
+      "value2": 125,
+      "value3": 165
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 100, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 125, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 165, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "S1": {
     "name": "Ice Pillars",
     "type": "Special Skill",
-    "description": "{{nickname}} creates a circle of four pillars of ice around {{object}} that shoot from the ground, dealing <b><span data-dmg=\"dmg1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage.",
+    "description": "{{nickname}} creates a circle of four pillars of ice around {{object}} that shoot from the ground, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Holding the skill will summon one pillar at a time that can be aimed towards a specific direction. The skill has four charges and all are consumed to summon remaining pillars when skill is tapped.",
         "style": {"paddingTop": 7}},
-      {"text": "Summoned pillars remain active for 15 seconds and act as destructible barriers. They remain in resonance with each other, dealing <b><span data-dmg=\"dmg2\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage which is multiplied by the number of pillars present, up to 4.",
+      {"text": "Summoned pillars remain active for 15 seconds and act as destructible barriers. They remain in resonance with each other, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage which is multiplied by the number of pillars present, up to 4.",
         "style": {"paddingTop": 7}},
-      {"text": "When destroyed by any character or opponent, they explode for AoE <b class=\"water\">[Water]</b> <span class=\"empowered\">empowered</span> damage equal to <b><span data-dmg=\"dmg3\"></span>%</b> of attack and inflict <b class=\"blind\">[Blind]</b> and <b class=\"freeze\">[Freeze]</b> on anyone who is not {{nickname}} {{reflexive}}.",
+      {"text": "When destroyed by any character or opponent, they explode for AoE <b class=\"water\">[Water]</b> <span class=\"empowered\">empowered</span> damage equal to <b><span data-dmg=\"value3\"></span>%</b> of attack and inflict <b class=\"blind\">[Blind]</b> and <b class=\"freeze\">[Freeze]</b> on anyone who is not {{nickname}} {{reflexive}}.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:blind}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
@@ -53,12 +58,17 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 250,
-      "dmg2": 70,
-      "dmg3": 330
+      "value1": 250,
+      "value2": 70,
+      "value3": 330
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 250, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 70, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 330, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "S2": {
@@ -67,11 +77,11 @@
     "description": "{{nickname}} will create various objects of ice to aid in {{possessive}} battle. Hold down skill to rotate between a list of items; then letting go will select the specified item.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "<u>Special Skill: Ice Beam</u> - A directable beam, with a medium range, that does continuous damage equal to <b><span data-dmg=\"dmg1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage per half-second for 4 seconds.",
+      {"text": "<u>Special Skill: Ice Beam</u> - A directable beam, with a medium range, that does continuous damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage per half-second for 4 seconds.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
-      {"text": "<u>Special Skill: Ice Mass</u> - {{nickname}} hurls a single boulder of ice that hits an opponent, dealing <b><span data-dmg=\"dmg2\"></span>%</b> of attack as <b class=\"water\">[Water]</b> <span class=\"empowered\">empowered</span> damage.",
+      {"text": "<u>Special Skill: Ice Mass</u> - {{nickname}} hurls a single boulder of ice that hits an opponent, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"water\">[Water]</b> <span class=\"empowered\">empowered</span> damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
-      {"text": "<u>Special Skill: Javelins’ Dance</u> - {{nickname}} summons a ring of <b><span data-dmg=\"javelin_count\"></span></b> (scales by level, rounded up) javelins around {{object}} that {{subject}} hurls to opponents, dealing AoE <b class=\"water\">[Water]</b> damage equal to <b><span data-dmg=\"dmg3\">160</span>%</b> of attack per javelin. When {{subject}} is off-field, the javelins will be thrusted in 1 second intervals until no javelins are left.",
+      {"text": "<u>Special Skill: Javelins’ Dance</u> - {{nickname}} summons a ring of <b><span data-dmg=\"value3\"></span></b> (scales by level, rounded up) javelins around {{object}} that {{subject}} hurls to opponents, dealing AoE <b class=\"water\">[Water]</b> damage equal to <b><span data-dmg=\"value4\"></span>%</b> of attack per javelin. When {{subject}} is off-field, the javelins will be thrusted in 1 second intervals until no javelins are left.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"text": "Cooldown: 12 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
@@ -81,22 +91,28 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 175,
-      "dmg2": 600,
-      "javelin_count": 10,
-      "dmg3": 160
+      "value1": 175,
+      "value2": 600,
+      "value3": 10,
+      "value4": 160
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 175, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 600, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 10, "unit": "", "type": "value", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value4": {"order": 4, "base": 160, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "S3": {
     "name": "Cubic Trinity",
     "type": "Special Skill",
-    "description": "{{nickname}} summons three cubes that swirl around {{object}}, lasting a brief time, and will implode upon contact with an opponent, dealing <b><span data-dmg=\"dmg1\">350</span>%</b> of attack as AoE <b class=\"water\">[Water]</b> <span class=\"empowered\">empowered</span> damage. The cubes can remain even when {{nickname}} is off-field.",
+    "description": "{{nickname}} summons three cubes that swirl around {{object}}, lasting a brief time, and will implode upon contact with an opponent, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as AoE <b class=\"water\">[Water]</b> <span class=\"empowered\">empowered</span> damage. The cubes can remain even when {{nickname}} is off-field.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "For each cube imploded, {{subject}} will gain a stack, up to three stacks, of the buff <b class=\"ice-prince\">[Ice Prince]</b>. After each cube implodes, they remain for 10 seconds on-field, dealing <b><span data-dmg=\"dmg2\">180</span>%</b> of attack as AoE <b class=\"water\">[Water]</b> damage per second.",
+      {"text": "For each cube imploded, {{subject}} will gain a stack, up to three stacks, of the buff <b class=\"ice-prince\">[Ice Prince]</b>. After each cube implodes, they remain for 10 seconds on-field, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as AoE <b class=\"water\">[Water]</b> damage per second.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:ice-prince}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
@@ -106,17 +122,21 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 350,
-      "dmg2": 180
+      "value1": 350,
+      "value2": 180
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 350, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 180, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "U1": {
     "name": "Limitless Ice Beam",
     "type": "Ultimate Skill",
-    "description": "{{nickname}} charges up a stronger ice beam, gaining high range, that {{subject}} blasts in two directions from {{possessive}} hands, dealing continuous <b class=\"water\">[Water]</b> damage per half-second equal to <b><span data-dmg=\"dmg1\">240</span>%</b> of attack for 7 seconds.",
+    "description": "{{nickname}} charges up a stronger ice beam, gaining high range, that {{subject}} blasts in two directions from {{possessive}} hands, dealing continuous <b class=\"water\">[Water]</b> damage per half-second equal to <b><span data-dmg=\"value1\"></span>%</b> of attack for 7 seconds.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Hit opponents will gain the <b class=\"freeze\">[Freeze]</b> debuff and any subsequent hits during this state will increase their damage taken by +100%. The hit opponents will also gain debuff immunity reduction of -30% for the duration of skill.",
@@ -127,16 +147,19 @@
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 260
+      "value1": 260
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 260, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "U2": {
     "name": "Absolute Zero",
     "type": "Ultimate Skill",
-    "description": "Mustering the very limits of {{possessive}} ice magic, {{nickname}} unleashes a storm of ice particles and erupts a large ice spike from the ground, dealing <b><span data-dmg=\"dmg1\">870</span>%</b> of attack as <b class=\"water\">[Water]</b> AoE damage.",
+    "description": "Mustering the very limits of {{possessive}} ice magic, {{nickname}} unleashes a storm of ice particles and erupts a large ice spike from the ground, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> AoE damage.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "An ice rink will form after the attack that will continuously apply <b class=\"freeze\">[Freeze]</b> to opponents when they are hit with <b class=\"water\">[Water]</b> element attacks from any source, lasting 16 seconds.",
@@ -149,10 +172,13 @@
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 870
+      "value1": 870
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 870, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "T1": {

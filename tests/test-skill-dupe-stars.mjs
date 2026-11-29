@@ -1,3 +1,4 @@
+import {resolveDynamicHTML} from '../assets/js/dynamic-values.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -17,8 +18,8 @@ test('dupe level selection dims higher stars and ignores unsupported star image 
 });
 test('missing effect images use a fixed empty frame instead of an empty image URL',()=>{
  const source=html.slice(html.indexOf('  function renderEffect('),html.indexOf('  function prepareEffectIcons('));
- const output=runInNewContext(source+"\nrenderEffect('missing',{missing:{name:'New Effect',type:'Buff',description:'Effect text.'}});",{effectsGlossaryEnabled:false,buildStyle:()=>'',renderEmbeddedContent:text=>text});
+ const output=runInNewContext(source+"\nrenderEffect('missing',{missing:{name:'New Effect',type:'Buff',description:'Effect text.'}});",{resolveDynamicHTML,effectsGlossaryEnabled:false,buildStyle:()=>'',renderEmbeddedContent:text=>text});
  assert.match(output,/effect-icon-empty/);assert.doesNotMatch(output,/<img/);assert.match(output,/Effect text/);
- const present=runInNewContext(source+"\nrenderEffect('shield',{shield:{name:'Shield',icon:'/shield.svg',type:'Buff'}});",{effectsGlossaryEnabled:false,buildStyle:()=>'',renderEmbeddedContent:text=>text});
+ const present=runInNewContext(source+"\nrenderEffect('shield',{shield:{name:'Shield',icon:'/shield.svg',type:'Buff'}});",{resolveDynamicHTML,effectsGlossaryEnabled:false,buildStyle:()=>'',renderEmbeddedContent:text=>text});
  assert.match(present,/<img src="\/shield.svg"/);assert.doesNotMatch(present,/effect-icon-empty/);
 });

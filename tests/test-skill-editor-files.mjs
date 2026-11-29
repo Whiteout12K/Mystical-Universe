@@ -66,7 +66,7 @@ test('Save JSON enables only for edits and disables during writes or after savin
   const source = readFileSync(new URL('../assets/js/skill-editor.js', import.meta.url), 'utf8');
   const button = {}, sourceInput = {value: '{"B1":{"description":"Original"}}'};
   const entry = {data: {B1: {description: 'Original'}}, saved: '{"B1":{"description":"Original"}}'};
-  const state = {local:true,current: () => entry, directory: {}, sourceDirty: false, saving: false, $: id => id === 'source' ? sourceInput : button, parseDocument, colorSkillDocument: value => value, colorHTML: value => value};
+  const state = {local:true,catalogMode:()=>false,effectsMode:()=>false,current: () => entry, directory: {}, sourceDirty: false, saving: false, $: id => id === 'source' ? sourceInput : button, parseDocument, colorSkillDocument: value => value, colorHTML: value => value};
   runInNewContext(source.slice(source.indexOf('function updateSaveButton()'), source.indexOf('function refreshState()')), state);
   state.updateSaveButton(); assert.equal(button.disabled, true);
   entry.data.B1.description = 'Edited';

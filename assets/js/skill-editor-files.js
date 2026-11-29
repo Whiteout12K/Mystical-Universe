@@ -1,5 +1,5 @@
 // File-system handles use IndexedDB's structured cloning so folder approval can be reused.
-export function folderStore(handle) {
+export function folderStore(handle,key='characters-folder') {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('mystical-skill-editor', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('settings');
@@ -8,7 +8,7 @@ export function folderStore(handle) {
       const db = request.result;
       const transaction = db.transaction('settings', handle ? 'readwrite' : 'readonly');
       const store = transaction.objectStore('settings');
-      const operation = handle ? store.put(handle, 'characters-folder') : store.get('characters-folder');
+      const operation = handle ? store.put(handle,key) : store.get(key);
       transaction.oncomplete = () => { db.close(); resolve(operation.result || null); };
       transaction.onerror = () => { db.close(); reject(transaction.error); };
       transaction.onabort = () => { db.close(); reject(transaction.error); };

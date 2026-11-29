@@ -38,13 +38,13 @@ export async function onRequestPost(context){
   }
   if(!asset.ok)throw Error('Only existing character files can be edited.');
   const html=await asset.text();
-  const safeSource=safeSkillSource(body.source);safeSkillSource(html);
+  const safeSource=safeSkillSource(body.source,path);safeSkillSource(html,path);
   if(await skillHash(html)!==body.baseHash)throw Error('This page changed. Reopen it before submitting your edit.');
   const now=Date.now(),client=await digest(request.headers.get('CF-Connecting-IP')||'unknown');
   const count=await env.DB.prepare('SELECT COUNT(*) AS count FROM skill_edits WHERE client_hash=? AND created_at>?').bind(client,now-3600000).first();
   if(!user&&count.count>=10)return playerResponse({error:'Please wait before submitting more revisions.'},429);
   const account=await currentPlayerUser(request,env),edit={id:crypto.randomUUID(),path,source:safeSource,base_hash:body.baseHash};
-  await env.DB.prepare('INSERT INTO skill_edits (id,path,source,base_hash,author,client_hash,created_at,base_source) VALUES (?,?,?,?,?,?,?,?)').bind(edit.id,path,safeSource,body.baseHash,account?.username||'Visitor',client,now,safeSkillSource(html)).run();
+  await env.DB.prepare('INSERT INTO skill_edits (id,path,source,base_hash,author,client_hash,created_at,base_source) VALUES (?,?,?,?,?,?,?,?)').bind(edit.id,path,safeSource,body.baseHash,account?.username||'Visitor',client,now,safeSkillSource(html,path)).run();
   await prunePublishedReviews(env.DB,'skill_edits',now);
   if(user){try{const commit=await publishSkillEdit(context,edit,user);return playerResponse({message:'Published to GitHub. Deployment will update the page.',commit,id:edit.id});}catch(error){return playerResponse({message:'Saved to the review queue. '+error.message,id:edit.id});}}
   return playerResponse({message:'Your edit was submitted for review.',id:edit.id});

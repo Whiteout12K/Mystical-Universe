@@ -1,3 +1,4 @@
+import * as dynamicValues from '../assets/js/dynamic-values.js';
 import * as skillSources from '../assets/js/character-skill-sources.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,7 +29,7 @@ test('editor identifies unresolved dynamic values and effects', () => {
   assert(warnings.some(text => text.includes('unknown')));
 });
 test('preview accepts only the same-origin parent and renders successive drafts using the skill renderer', async () => {
-  const source = read('webpages/apps/skill.html').match(/<script>([\s\S]*?)<\/script>/)[1].replace("await import('/assets/js/character-skill-sources.js')",'skillSources');
+  const source = read('webpages/apps/skill.html').match(/<script>([\s\S]*?)<\/script>/)[1].replace("await import('/assets/js/character-skill-sources.js')",'skillSources').replace("await import('/assets/js/dynamic-values.js')",'dynamicValues');
   const nodes = new Map();
   const get = id => { if (!nodes.has(id)) nodes.set(id, {style: {}, innerHTML: '', textContent: ''}); return nodes.get(id); };
   const damage = {dataset: {dmg: 'dmg1'}, textContent: ''};
@@ -36,7 +37,7 @@ test('preview accepts only the same-origin parent and renders successive drafts 
   const sent = [], requests = [];
   const parent = {postMessage: event => sent.push(event.type)};
   const window = {parent, addEventListener: (event, callback) => { if (event === 'message') message = callback; }};
-  const context = {skillSources,URLSearchParams, console, window, location: {search: '?editor=1&char=c1', origin: 'https://example.test'}, document: {addEventListener: (event, callback) => { if (event === 'DOMContentLoaded') ready = callback; }, createElement: () => ({}), head: {append() {}}, getElementById: get, querySelectorAll: selector => selector === '[data-dmg]' ? [damage] : []}, fetch: async path => {
+  const context = {skillSources,dynamicValues,URLSearchParams, console, window, location: {search: '?editor=1&char=c1', origin: 'https://example.test'}, document: {addEventListener: (event, callback) => { if (event === 'DOMContentLoaded') ready = callback; }, createElement: () => ({}), head: {append() {}}, getElementById: get, querySelectorAll: selector => selector === '[data-dmg]' ? [damage] : []}, fetch: async path => {
     requests.push(path);
     return {ok: true, json: async () => path.includes('data-character') ? {c1: {nickname: 'Avery', gender: 'male'}} : path.includes('site-features') ? {} : {}};
   }};
@@ -94,4 +95,9 @@ test('splitting and indenting writing lines preserves styles, unknown fields and
  assert.equal(indentSkillParagraph(after,-30).style.paddingLeft,0);
  assert.deepEqual(splitSkillParagraph('text','one','two'),['one','two']);
  assert.deepEqual(indentSkillParagraph('text',15),{text:'text',style:{paddingLeft:15}});
+});
+test('per-star value settings include base description and continuation paragraphs without leaking other stars',async()=>{
+ const {starGroupValueKeys}=await import('../assets/js/skill-editor-model.js');
+ const record={description:'<b><span data-dmg="value1"></span>%</b>',additional:[{text:'<span data-dmg="value2"></span>'},{level:1,text:'<span data-dmg="value3"></span>'},{text:'<span data-dmg="value4"></span>'},{level:2,text:'<span data-dmg="value5"></span>'}]};
+ assert.deepEqual(starGroupValueKeys(record,null),['value1','value2']);assert.deepEqual(starGroupValueKeys(record,1),['value3','value4']);assert.deepEqual(starGroupValueKeys(record,2),['value5']);assert.deepEqual(starGroupValueKeys(record,3),[]);
 });

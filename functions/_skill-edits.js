@@ -1,15 +1,19 @@
+import {normalizeValueDocument} from '../assets/js/dynamic-values.js';
+import {equipmentEditors,validateEquipment,serializeEquipment} from '../assets/js/equipment-editor-model.js';
+import {validateEffects,serializeEffects} from '../assets/js/effect-editor-model.js';
 import {ensureReviewRetention} from './_review-retention.js';
 import {currentPlayerUser,digest} from './_player-session.js';
 import {github} from './_wiki-edits.js';
 import {parseDocument,serializeDocument} from '../assets/js/skill-editor-model.js';
 export function skillPath(value){
+ if(value==='/images/mlg-assets/data-effects.json'||Object.values(equipmentEditors).some(config=>value==='/images/mlg-assets/'+config.file))return value;
  const match=String(value||'').match(/^\/images\/mlg-assets\/Characters\/(C\d+[A-Z]?)\/(c\d+[a-z]?)\.json$/);
  if(!match||match[1].toLowerCase()!==match[2])throw Error('Choose an existing character skill file.');
  return value;
 }
-export function safeSkillSource(source){
+export function safeSkillSource(source,path=''){
  if(typeof source!=='string'||new TextEncoder().encode(source).length>200000)throw Error('Skill documents must be at most 200 KB.');
- const data=parseDocument(source);
+ const data=normalizeValueDocument(parseDocument(source),{catalog:path.startsWith('/images/mlg-assets/data-')});
  function check(value){
   if(typeof value==='string'){
    if(/<[a-z!/]/i.test(value.replace(/<[^>]+>/g,'')))throw Error('Incomplete HTML tag in skill text.');
@@ -18,7 +22,7 @@ export function safeSkillSource(source){
    }
   }else if(value&&typeof value==='object')for(const child of Object.values(value))check(child);
  }
- check(data);return serializeDocument(data);
+ check(data);const equipmentKind=Object.keys(equipmentEditors).find(kind=>path==='/images/mlg-assets/'+equipmentEditors[kind].file);if(equipmentKind)return serializeEquipment(validateEquipment(data,equipmentKind),equipmentKind,source);return path==='/images/mlg-assets/data-effects.json'?serializeEffects(validateEffects(data),source):serializeDocument(data);
 }
 export async function skillReviewer(context){const user=await currentPlayerUser(context.request,context.env);return user?.username==='Avery'?user:null;}
 export async function ensureSkillEdits(env){
@@ -30,7 +34,7 @@ export async function ensureSkillEdits(env){
 export async function skillHash(source){return digest(JSON.stringify(parseDocument(source)));}
 export async function publishSkillEdit(context,edit,user){
  if(user?.username!=='Avery')throw Error('Only Avery can publish skill changes.');
- skillPath(edit.path);const source=safeSkillSource(edit.source),file=await github(context.env,edit.path);
+ skillPath(edit.path);const source=safeSkillSource(edit.source,edit.path),file=await github(context.env,edit.path);
  if(file.type!=='file'||!file.sha||!file.content)throw Error('Only existing character files can be edited.');
  const original=new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
  if(await skillHash(original)!==edit.base_hash)throw Error('This character changed. Reload and merge your changes before submitting again.');

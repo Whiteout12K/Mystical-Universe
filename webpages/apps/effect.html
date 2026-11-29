@@ -85,6 +85,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     return;
   }
 
+  const {resolveDynamicHTML}=await import('/assets/js/dynamic-values.js');
   try{
     const response=await fetch(EFFECT_PATH);
 
@@ -115,7 +116,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
       .filter(key=>/^description\d*$/.test(key))
       .sort((a,b)=>descriptionNumber(a)-descriptionNumber(b))
       .map((key,index)=>{
-        const text=effect[key];
+        const text=resolveDynamicHTML(effect[key],effect);
 
         if(!text)return"";
 

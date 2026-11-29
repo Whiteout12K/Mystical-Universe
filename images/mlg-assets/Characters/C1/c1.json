@@ -7,13 +7,13 @@
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Slash in several quick arcs in front, dealing <b><span data-dmg=\"dmg1\"></span>%</b> of attack as damage.",
+        "text": "Slash in several quick arcs in front, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Slash in a line ahead, dealing AoE damage equal to <b><span data-dmg=\"dmg2\"></span>%</b> of attack. Inflict <b class=\"knockback\">[Knockback]</b> on hit opponents.",
+        "text": "Slash in a line ahead, dealing AoE damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack. Inflict <b class=\"knockback\">[Knockback]</b> on hit opponents.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "Slam into the ground, dealing AoE damage in a 1-meter radius equal to <b><span data-dmg=\"dmg3\"></span>%</b>&nbsp;of attack.",
+        "text": "Slam into the ground, dealing AoE damage in a 1-meter radius equal to <b><span data-dmg=\"value3\"></span>%</b>&nbsp;of attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
@@ -21,12 +21,17 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}}
     ],
     "base_damage": {
-      "dmg1": 85,
-      "dmg2": 130,
-      "dmg3": 170
+      "value1": 85,
+      "value2": 130,
+      "value3": 170
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 85, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 130, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 170, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "B2": {
@@ -36,13 +41,13 @@
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Launches a beam of light, dealing damage equal to <b><span data-dmg=\"dmg1\"></span>%</b> of health. Applies <b class=\"blind\">[Blind]</b> to hit opponents.",
+        "text": "Launches a beam of light, dealing damage equal to <b><span data-dmg=\"value1\"></span>%</b> of health. Applies <b class=\"blind\">[Blind]</b> to hit opponents.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Slashes in two arcs in separate directions, dealing <b><span data-dmg=\"dmg2\"></span>%</b> of health as damage.",
+        "text": "Slashes in two arcs in separate directions, dealing <b><span data-dmg=\"value2\"></span>%</b> of health as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "Charges up a ball of light and thrusts it at opponents, dealing <b><span data-dmg=\"dmg3\"></span>%</b> of health as damage and inflicting <b class=\"burn\">[Burn]</b>.&nbsp;<span>If the opponent already has the debuff when attacked, deal an immediate instance of&nbsp;<strong class=\"burn\">[Burn]</strong>, but with the self’s crit stats added.</span>",
+        "text": "Charges up a ball of light and thrusts it at opponents, dealing <b><span data-dmg=\"value3\"></span>%</b> of health as damage and inflicting <b class=\"burn\">[Burn]</b>.&nbsp;<span>If the opponent already has the debuff when attacked, deal an immediate instance of&nbsp;<strong class=\"burn\">[Burn]</strong>, but with the self’s crit stats added.</span>",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
@@ -52,23 +57,28 @@
         "style": {"paddingLeft": 15, "paddingTop": 3}}
     ],
     "base_damage": {
-      "dmg1": 6,
-      "dmg2": 9,
-      "dmg3": 12
+      "value1": 6,
+      "value2": 9,
+      "value3": 12
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 6, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 9, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 12, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "S1": {
     "name": "Light Searching Spheres",
     "type": "Special Skill",
-    "description": "<span>{{nickname}} shoots 10 light orbs that follow&nbsp;</span><span>enemies and implode on contact, dealing&nbsp;<strong><span data-dmg=\"dmg1\"></span>%</strong>&nbsp;of {{possessive}} attack as&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;AoE ranged damage in a 1-meter radius and</span><span>&nbsp;applying&nbsp;<strong class=\"blind\">[Blind]</strong>.</span>&nbsp;Projectiles will hone in on the closest opponents.",
+    "description": "<span>{{nickname}} shoots 10 light orbs that follow&nbsp;</span><span>enemies and implode on contact,&nbsp;</span><span>dealing <b><span data-dmg=\"value1\"></span>%</b> of&nbsp;{{possessive}} attack as&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;AoE ranged damage in a 1-meter radius and</span><span>&nbsp;applying&nbsp;<strong class=\"blind\">[Blind]</strong>.</span><span>&nbsp;Projectiles will hone in on the closest opponents.&nbsp;</span>",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Hold the skill to launch projectiles in the aimed direction, one at a time.",
         "style": {"paddingTop": 7}},
-      {"text": "<span>If projectiles don’t&nbsp;</span><span>hit targets, they return, and the active character gains&nbsp;<strong><span data-dmg=\"dmg2\"></span></strong>&nbsp;MP back&nbsp;</span><span>per sphere, costing 3% of {{nickname}}’s&nbsp;<strong class=\"shield\">[Shield]</strong>&nbsp;per sphere,</span><span>&nbsp;</span><span>based on max health.</span>&nbsp;If {{nickname}} is off-field, {{subject}} also&nbsp;<span>gains&nbsp;<strong><span data-dmg=\"dmg3\"></span>%</strong>&nbsp;of the MP</span>.",
+      {"text": "<span>If projectiles don’t&nbsp;</span><span>hit targets, they return, and the active character gains <b>+<span data-dmg=\"value2\"></span></b>&nbsp;MP back&nbsp;</span><span>per sphere, costing 3% of {{nickname}}’s&nbsp;<strong class=\"shield\">[Shield]</strong>&nbsp;per sphere,</span><span>&nbsp;</span><span>based on max health.</span>&nbsp;If {{nickname}} is off-field, {{subject}} also&nbsp;<span>gains&nbsp;<b><span data-dmg=\"value3\"></span>%</b>&nbsp;of the MP</span>.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:blind}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
@@ -80,23 +90,28 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 212,
-      "dmg2": 30,
-      "dmg3": 50
+      "value1": 212,
+      "value2": 30,
+      "value3": 50
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 212, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 30, "unit": "", "type": "resource", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 50, "unit": "%", "type": "resource", "scaling": "skill-level", "basis": {"stat":"mana","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "S2": {
     "name": "Mythical Healing",
     "type": "Special Skill",
-    "description": "{{nickname}} raises {{possessive}} hand and creates a circle of magic that lasts for 12 seconds and heals all allies for <b><span data-dmg=\"heal1\"></span>%</b> of {{possessive}} max health per second.",
+    "description": "{{nickname}} raises {{possessive}} hand and creates a circle of magic that lasts for 12 seconds and heals all allies for <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} max health per second.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Applies a <b class=\"shield\">[Shield]</b> to all allies equal to <b><span data-dmg=\"shield1\"></span>%</b> of max health a single time. For {{nickname}}, {{subject}} instead gains <b class=\"shield\">[Shield]</b> equal to <b><span data-dmg=\"shield2\"></span>%</b> of {{possessive}} health every second while the field is active. This can also trigger when {{subject}} is off-field.",
+      {"text": "Applies a <b class=\"shield\">[Shield]</b> to all allies equal to <b><span data-dmg=\"value2\"></span>%</b> of max health a single time. For {{nickname}}, {{subject}} instead gains <b class=\"shield\">[Shield]</b> equal to <b><span data-dmg=\"value3\"></span>%</b> of {{possessive}} health every second while the field is active. This can also trigger when {{subject}} is off-field.",
         "style": {"paddingTop": 7}},
-      {"text": "<span>Deals&nbsp;<b><span data-dmg=\"dmg1\"></span>%</b>&nbsp;of attack as&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;damage to all opponents within the circle per second.</span>&nbsp;Reduces their movement speed by -25%.&nbsp;<span>Each successful hit will fill {{nickname}} and allies’ energy gauges by&nbsp;<strong>+<span data-dmg=\"energy1\"></span>%</strong>.</span>",
+      {"text": "<span>Deals&nbsp;<b><span data-dmg=\"value4\"></span>%</b>&nbsp;of attack as&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;damage to all opponents within the circle per second.</span>&nbsp;Reduces their movement speed by -25%.&nbsp;<span>Each successful hit will fill {{nickname}} and allies’ energy gauges by&nbsp;<b>+<span data-dmg=\"value5\"></span>%</b>.</span>",
         "style": {"paddingTop": 7}},
       {"text": "Hold skill to decrease the field’s size, increase its damage, and extend its duration.",
         "style": {"paddingTop": 7}},
@@ -120,14 +135,21 @@
         "style": {"paddingTop": 2, "paddingLeft": 15, "fontSize": 3}}
     ],
     "base_damage": {
-      "heal1": 3,
-      "shield1": 10,
-      "shield2": 2,
-      "dmg1": 125,
-      "energy1": 3
+      "value1": 3,
+      "value2": 10,
+      "value3": 2,
+      "value4": 125,
+      "value5": 3
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 3, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 10, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 2, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value4": {"order": 4, "base": 125, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value5": {"order": 5, "base": 3, "unit": "%", "type": "resource", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "S3": {
@@ -136,13 +158,13 @@
     "description": "Condensing light around {{object}} into any object, {{nickname}} gains newfound versatility. Hold down the skill button to cycle through weapons and letting go will select the specific weapon as the new active Basic Skill.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "<span><u>Basic Skill: Compressed Light Sword</u>: A denser weapon that increases Basic Skill damage by&nbsp;<strong>+<span data-dmg=\"dmg1\"></span>%</strong>, keeping the original Basic Skill stages.</span>&nbsp;Every other hit will be an <span class=\"empowered\">empowered</span> attack.",
+      {"text": "<span><u>Basic Skill: Compressed Light Sword</u>: A denser weapon that increases Basic Skill damage by&nbsp;<b>+<span data-dmg=\"value1\"></span>%</b>, keeping the original Basic Skill stages.</span>&nbsp;Every other hit will be an <span class=\"empowered\">empowered</span> attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
-      {"text": "<u>Basic Skill: Compressed Barrier</u>: Creates a barrier of light in front, with health equal to <b><span data-dmg=\"dmg2\"></span>%</b> of the stat used by the Basic Skill (Cooldown: 15 seconds).",
+      {"text": "<u>Basic Skill: Compressed Barrier</u>: Creates a barrier of light in front, with health equal to <b><span data-dmg=\"value2\"></span>%</b> of the stat used by the Basic Skill (Cooldown: 15 seconds).",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
-      {"text": "<span><u>Basic Skill: Compressed Light Bow</u>: Creates a ranged damaging weapon;&nbsp;<strong>+<span data-dmg=\"dmg3\"></span>%</strong>&nbsp;more attack when hitting targets more than 10 meters away, but takes +50% damage.</span>&nbsp;Uses the preset Basic Skill Stage 1 damage multiplier per projectile. Hold Basic Skill to charge up a powerful 3-arrow attack.",
+      {"text": "<span><u>Basic Skill: Compressed Light Bow</u>: Creates a ranged</span><span>, damaging weapon; deals&nbsp;<b>+<span data-dmg=\"value3\"></span>%</b>&nbsp;more damage&nbsp;</span><span>when hitting targets more than 10 meters away, but takes +50% damage.</span>&nbsp;Uses the preset Basic Skill Stage 1 damage multiplier per projectile. Hold Basic Skill to charge up a powerful 3-arrow attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
-      {"text": "<span><u>Basic Skill: Lighted Trebuchet</u>: Summons a trebuchet on the spot that hurls projectiles at opponents, dealing&nbsp;<strong>+<span data-dmg=\"dmg4\"></span>%</strong>&nbsp;increased damage as ranged AoE.</span>&nbsp;Uses the preset Basic Skill Stage 1 damage multiplier. Basic Skill will activate the trebuchet.",
+      {"text": "<span><u>Basic Skill: Lighted Trebuchet</u>: Summons a trebuchet on the spot that hurls projectiles at opponents, dealing&nbsp;<b>+<span data-dmg=\"value4\"></span>%</b>&nbsp;increased damage as ranged AoE.</span>&nbsp;Uses the preset Basic Skill Stage 1 damage multiplier. Basic Skill will activate the trebuchet.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"text": "<u>Basic Skill: Default</u>: Resets and changes to preset Basic Skill.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
@@ -152,19 +174,25 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 30,
-      "dmg2": 1000,
-      "dmg3": 50,
-      "dmg4": 25
+      "value1": 30,
+      "value2": 1000,
+      "value3": 50,
+      "value4": 25
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 30, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]},
+      "value2": {"order": 2, "base": 1000, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 50, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value4": {"order": 4, "base": 25, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "U1": {
     "name": "Limitless Light Beam",
     "type": "Ultimate Skill",
-    "description": "{{nickname}}’s body begins to glow with immense light. {{Subject}} shoots a beam of laser that can be directed towards opponents for a short duration dealing <b><span data-dmg=\"dmg1\"></span>%</b> of attack as <b class=\"light\">[Light]</b> ranged damage per second. The rate increases to per half-second when hitting a single target.",
+    "description": "{{nickname}}’s body begins to glow with immense light. {{Subject}} shoots a beam of laser that can be directed towards opponents for a short duration dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"light\">[Light]</b> ranged damage per second. The rate increases to per half-second when hitting a single target.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Hit opponents receive the <b class=\"blind\">[Blind]</b> effect. Upon activation, allies and self receive the buff <b class=\"enlightened\">[Enlightened]</b>.",
@@ -177,10 +205,13 @@
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 400
+      "value1": 400
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 400, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "U2": {
@@ -189,7 +220,7 @@
     "description": "When the dire time comes, call upon&nbsp;<span>all</span>&nbsp;<b class=\"mystical-legends\">Mystical Legends</b><span>&nbsp;allies to take the lead in the battle for an extended period</span>.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Each ally retains their stats and equipment if they own them; otherwise, they won’t be called. They start with <b><span data-dmg=\"dmg1\"></span>%</b> of their base stats. When summoned, their Special Skills are on cooldown rather than immediately usable.",
+      {"text": "Each ally retains their stats and equipment if they own them; otherwise, they won’t be called. They start with <b><span data-dmg=\"value1\"></span>%</b> of their base stats. When summoned, their Special Skills are on cooldown rather than immediately usable.",
         "style": {"paddingTop": 7}},
       {"text": "Besides {{nickname}} {{reflexive}}, each <b class=\"mystical-legends\">Mystical Legends</b> ally who joins will lock a team member (in party order), but their Star Level and Technical Skill passives still function. At max 3 will be locked. There is no limit to the number of summoned allies that join.",
         "style": {"paddingTop": 7}},
@@ -217,10 +248,13 @@
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 40
+      "value1": 40
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 40, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "T1": {
@@ -272,30 +306,30 @@
   "T3": {
     "name": "Goddess' Spirit Release",
     "type": "Technical Skill",
-    "description": "<u>Ability</u>: Consume 50% of {{nickname}}'s health to summon the goddess Lynnhera, acting as an ally to aid {{object}} and the team. When you gain this skill, Lynnhera becomes a character who can use equipment and artifacts, but only the passives and set effects activate initially. {{Subject}} is summoned with 20% of {{possessive}} max health and shares {{nickname}}'s stats. Like any party character, {{subject}} can benefit from buffs and teamwide status effects.",
+    "description": "<u>Ability</u>: Consume <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}'s health to summon the goddess Lynnhera, acting as an ally to aid {{object}} and the team. When this skill is gained, Lynnhera becomes a character who can use equipment and artifacts, but only the passives and set effects activate initially. Lynnhera is summoned with <b><span data-dmg=\"value2\"></span>%</b> of&nbsp;max health and shares {{nickname}}'s stats. Like any party character, Lynnhera can benefit from buffs and teamwide status effects.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "The damage of Lynnhera’s skills increases by +10% for each level of {{nickname}}’s equipped Basic Skill. She utilizes the following skills:",
+      {"text": "The damage of Lynnhera’s skills increases by <b>+<span data-dmg=\"value3\"></span>%</b> for each level of {{nickname}}’s equipped Basic Skill, utilizing the following skills:",
         "style": {"paddingTop": 7}},
-      {"text": "<u>Basic Skill: Spell Pulse</u> - Lynnhera shoots a rainbow vibrating bullet that deals 120% of attack as damage and inflicts a random debuff. Can continuously charge the shot for increased scaling: +1% attack increase in the first second, then doubling every second afterward, but must remain idle.",
+      {"text": "<u>Basic Skill: Spell Pulse</u> - Lynnhera shoots a rainbow vibrating bullet that deals <b><span data-dmg=\"value4\"></span>%</b> of attack as damage and inflicts a random debuff. Can continuously charge the shot for increased scaling: <b>+<span data-dmg=\"value5\"></span>%</b> attack increase in the first second, then doubling every second afterward, but must remain idle.",
         "style": {"paddingLeft": 15, "paddingTop": 9}},
-      {"text": "<span><u>Special Skill - Bridge of Fortitude</u>&nbsp;- Lynnhera summons a bridge, gaining 1.2% of her health multiplied by each percentage of healing rate, that only she and allies can stand on, elevating them and shielding them from damage until it is destroyed.</span>&nbsp;When standing on the bridge, she and her allies gain +25% mana regen.",
+      {"text": "<span><u>Special Skill - Bridge of Fortitude</u>&nbsp;- Lynnhera summons a bridge, gaining <b><span data-dmg=\"value6\"></span>%</b> of&nbsp;health multiplied by each percentage of healing rate, that only self and allies can stand on, elevating them and shielding them from damage until it is destroyed.</span>&nbsp;When standing on the bridge, the party gains&nbsp;<b>+<span data-dmg=\"value7\"></span>%</b> mana regen.",
         "style": {"paddingLeft": 15, "paddingTop": 8}},
       {"text": "Cooldown: 25 seconds",
         "style": {"paddingLeft": 15, "paddingTop": 3, "fontSize": 8}},
       {"text": "Mana Cost: 35 seconds",
         "style": {"paddingLeft": 15, "fontSize": 8, "paddingTop": -3, "paddingBottom": 5}},
-      {"text": "<u>Special Skill: Black Hole</u> - Lynnhera forms a black vacuum, lasting 5 seconds, that sucks opponents together, dealing continuous damage equal to 200% of attack per second.",
+      {"text": "<u>Special Skill: Black Hole</u> - Lynnhera forms a black vacuum, lasting 5 seconds, that sucks opponents together, dealing continuous damage equal to <b><span data-dmg=\"value8\"></span>%</b> of attack per second.",
         "style": {"paddingLeft": 15, "paddingTop": 6}},
       {"text": "Cooldown: 15 seconds",
         "style": {"paddingLeft": 15, "paddingTop": 3, "fontSize": 8}},
       {"text": "Mana Cost: 25 seconds",
         "style": {"fontSize": 8, "paddingTop": -3, "paddingLeft": 15, "paddingBottom": 5}},
-      {"text": "Lynnhera’s damage will always be an elemental advantage over her opponents (indicated in pink numbers). An additional ability will allow {{nickname}} and her to switch as the active user, which can be controlled. In so doing, the other will remain on the field as an ally.",
+      {"text": "Lynnhera’s damage will always be an elemental advantage over opponents (indicated in pink numbers). An additional ability will allow them both&nbsp;to switch as the active user, which can be controlled. In so doing, the other will remain on the field as an ally.",
         "style": {"paddingTop": 7}},
-      {"text": "Using this skill again while the goddess is active will sacrifice her for {{nickname}} to gain the buff <b class=\"magni-mage\">[The Magni Mage]</b>. If she is defeated in the current battle, she will grant the buff permanently to {{nickname}} and cannot be re-summoned. If {{nickname}} is defeated, she will disappear as well.",
+      {"text": "Using this skill again while active will release&nbsp;Lynnhera's astral projection&nbsp;for {{nickname}} to gain the buff <b class=\"magni-mage\">[The Magni Mage]</b>. If&nbsp;defeated in the current battle instead, Lynnhera&nbsp;will grant the buff permanently to {{nickname}} and cannot be re-summoned. If {{nickname}} is defeated, {{subject}} will disappear instead.",
         "style": {"paddingTop": 7}},
-      {"text": "<u>Auxiliary Passive</u>: The Goddess’ Meter persists even when Lynnhera is not present. This meter lasts until all MP equal to {{nickname}}’s max is spent.&nbsp;<span>Every 300 MP spent on the meter will send a holy shockwave in an AoE, inflicting a&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;aura and canceling the opponent's Special Skill cast.</span>&nbsp;Every 200 MP spent unlocks +5% of her equipped equipment and artifact stats and increases her and {{nickname}}’s shared stats.",
+      {"text": "<u>Auxiliary Passive</u>: The Goddess’ Meter persists even when Lynnhera is not present. This meter lasts until all MP equal to {{nickname}}’s max is spent.&nbsp;<span>Every <b><span data-dmg=\"value9\"></span></b> MP spent on the meter will send a holy shockwave in an AoE, inflicting a&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;aura and canceling the opponent's Special Skill cast.</span>&nbsp;Every <b><span data-dmg=\"value10\"></span></b> MP spent unlocks <b>+<span data-dmg=\"value11\"></span>%</b> of Lynnhera's equipped equipment and artifact stats and increases their&nbsp;shared stats.",
         "style": {"paddingTop": 5}},
       {"text": "{{effect:magni-mage}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -303,13 +337,39 @@
         "style": {"paddingTop": 7}},
       {"text": "<b>Resonance</b>: No additional effects.",
         "style": {"paddingTop": 15}}
-    ]
+    ],
+    "base_damage": {
+      "value1": 50,
+      "value2": 20,
+      "value3": 10,
+      "value4": 120,
+      "value5": 1,
+      "value6": 1.2,
+      "value7": 25,
+      "value8": 200,
+      "value9": 300,
+      "value10": 200,
+      "value11": 5
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 50, "unit": "%", "type": "healing", "scaling": "fixed", "basis": {"stat":"health","owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 20, "unit": "%", "type": "healing", "scaling": "fixed", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 10, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value4": {"order": 4, "base": 120, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value5": {"order": 5, "base": 1, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value6": {"order": 6, "base": 1.2, "unit": "%", "type": "healing", "scaling": "fixed", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value7": {"order": 7, "base": 25, "unit": "%", "type": "resource", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value8": {"order": 8, "base": 200, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value9": {"order": 9, "base": 300, "unit": "", "type": "resource", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value10": {"order": 10, "base": 200, "unit": "", "type": "resource", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value11": {"order": 11, "base": 5, "unit": "%", "type": "resource", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "Dupes": {
     "description": "<span class=\"undim\">Every third melee hit will grant all allies and self 1 instance of <b class=\"goddess-blessing\">[Goddess’ Blessing]</b>. It can also grant a stack passively once every 3 seconds when off-field.</span>&nbsp;At five stacks, the effect activates.",
     "additional": [
-      {"text": "When dashing, pressing any Special Skill lets {{nickname}} enter Flight Mode, gradually draining stamina and greatly increasing {{possessive}} speed by +25%, height and damage reduction by +50%, and ranged damage by +10% until stamina is depleted or the Dash Skill is used again. Remaining idle does not consume stamina.",
+      {"text": "When dashing, pressing any Special Skill lets {{nickname}} enter Flight Mode,&nbsp;<span>which gradually drains stamina and greatly increases {{possessive}} speed by&nbsp;<b>+<span data-dmg=\"value1\"></span>%</b>, height and damage reduction by&nbsp;<b>+<span data-dmg=\"value2\"></span>%</b>, and ranged damage by&nbsp;<b>+<span data-dmg=\"value3\"></span>%</b>&nbsp;until stamina is depleted or {{subject}} uses the Dash Skill&nbsp;</span>again. Remaining idle does not consume stamina.",
         "style": {"paddingTop": 7}},
       {"text": "<b>Guiding Light</b>: At night or in dark environments, {{nickname}} emits a glow to light {{possessive}}&nbsp;surroundings. {{Subject}} also reveals hidden treasures.",
         "style": {"paddingTop": 7}},
@@ -347,7 +407,17 @@
         "style": {"paddingTop": 5}},
       {"text": "<u>Basic Skill: Lost Lotus Light Beam</u> - {{nickname}} summons a concentration of light that blasts in a flower-like arc in front of {{object}}, blowing opponents away with <b class=\"knockback\">[Knockback]</b>, dealing 230% of {{possessive}} Attack as damage, applying <b class=\"blind\">[Blind]</b>, and <span class=\"undim\">gaining five stacks of <b class=\"goddess-blessing\">[Goddess' Blessing]</b> for {{reflexive}} and allies</span>. Special Skill cooldowns for self are reduced by 3 seconds, and self and allies instantly restore 50 MP. Damage increases by +10% for each level of {{possessive}} equipped Basic Skill.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
-    ]
+    ],
+    "base_damage": {
+      "value1": 25,
+      "value2": 50,
+      "value3": 10
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 25, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 50, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 10, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   }
 
 }

@@ -31,7 +31,7 @@ def text_values(value):
  if isinstance(value,str):yield value
  elif isinstance(value,dict):
   for k,v in value.items():
-   if k not in ['style','base_damage']:yield from text_values(v)
+   if k not in ['style','base_damage','dynamic_values']:yield from text_values(v)
  elif isinstance(value,list):
   for v in value:yield from text_values(v)
 def nickname_text(text,roster,cid,variant=None,damage=None):

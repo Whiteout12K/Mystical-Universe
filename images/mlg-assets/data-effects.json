@@ -1,6 +1,8 @@
 {
 
 
+
+
   "knockback": {
     "name": "Knockback",
     "class": "knockback",
@@ -32,6 +34,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "burn2": {
     "name": "Burn II",
     "class": "burn",
@@ -71,7 +75,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/enlightened.svg",
     "type": "Buff",
     "description": "Increases attack by +15% and receives +15% damage reduction for 20 seconds.",
-    "stat_modifiers": [{"stat": "attack", "operation": "percent", "value": 15, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "attack",
+        "operation": "percent",
+        "value": 15,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -93,7 +104,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/magni-mage.svg",
     "type": "Buff",
     "description": "Gain +150% mana regen and +50% Special Skill cooldown for 30 seconds.",
-    "stat_modifiers": [{"stat": "cooldownRed", "operation": "add", "value": 50, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "cooldownRed",
+        "operation": "add",
+        "value": 50,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -115,7 +133,20 @@
     "icon": "/images/mlg-assets/Effect-Icons/angel-touch.svg",
     "type": "Buff",
     "description": "Increase crit rate and damage by +1% per stack (Duration: 25 seconds).",
-    "stat_modifiers": [{"stat": "critRate", "operation": "add", "value": 1, "per_stack": true}, {"stat": "critDmg", "operation": "add", "value": 1, "per_stack": true}],
+    "stat_modifiers": [
+      {
+        "stat": "critRate",
+        "operation": "add",
+        "value": 1,
+        "per_stack": true
+      },
+      {
+        "stat": "critDmg",
+        "operation": "add",
+        "value": 1,
+        "per_stack": true
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -148,7 +179,22 @@
     "icon": "/images/mlg-assets/Effect-Icons/ice-prince.svg",
     "type": "Buff",
     "description": "Gain a percentage of critical hit rate and crit damage increase equal to each point, up to 0.5% and 1% of max defense respectivaly (Stackable, Duration: 15 seconds).",
-    "stat_modifiers": [{"stat": "critRate", "operation": "from_stat", "source": "defense", "value": 0.5, "per_stack": true}, {"stat": "critDmg", "operation": "from_stat", "source": "defense", "value": 1, "per_stack": true}],
+    "stat_modifiers": [
+      {
+        "stat": "critRate",
+        "operation": "from_stat",
+        "source": "defense",
+        "value": 0.5,
+        "per_stack": true
+      },
+      {
+        "stat": "critDmg",
+        "operation": "from_stat",
+        "source": "defense",
+        "value": 1,
+        "per_stack": true
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -159,7 +205,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/shadow-miasma.svg",
     "type": "Buff",
     "description": "Increases <b class=\"dark\">[Dark]</b> damage by +25%, increases movement speed by +100%, and +30% chance to dodge incoming attacks that would deal damage (Duration: 4 seconds).",
-    "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": 100, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": 100,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3},
     "description2": "The effect will also slow opponents within 10 meters by -15% and applied element auras by self last +100% longer.",
     "descrption2_style": {"paddingTop": 7}
@@ -172,7 +225,20 @@
     "icon": "/images/mlg-assets/Effect-Icons/flash.svg",
     "type": "Buff",
     "description": "Increases attack and piercing by +1% per stack (Infinite Stacks).",
-    "stat_modifiers": [{"stat": "attack", "operation": "percent", "value": 1, "per_stack": true}, {"stat": "piercing", "operation": "percent", "value": 1, "per_stack": true}],
+    "stat_modifiers": [
+      {
+        "stat": "attack",
+        "operation": "percent",
+        "value": 1,
+        "per_stack": true
+      },
+      {
+        "stat": "piercing",
+        "operation": "percent",
+        "value": 1,
+        "per_stack": true
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -183,7 +249,20 @@
     "icon": "/images/mlg-assets/Effect-Icons/fatigue.svg",
     "type": "Debuff",
     "description": "Decreases movement speed and max stamina by -1% per stack (Infinite Stacks).",
-    "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": -1, "per_stack": true}, {"stat": "stamina", "operation": "percent", "value": -1, "per_stack": true}],
+    "stat_modifiers": [
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": -1,
+        "per_stack": true
+      },
+      {
+        "stat": "stamina",
+        "operation": "percent",
+        "value": -1,
+        "per_stack": true
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -194,7 +273,20 @@
     "icon": "/images/mlg-assets/Effect-Icons/icengon.svg",
     "type": "Buff",
     "description": "All special skill cooldown will decrease by -50%, mana regen will increase by +150%, and energy gauge accumulation increases by +25%. This effect lasts for the duration of <b class=\"fatigue\">[Fatigue]</b> present, losing a stack every second and cannot gain stacks during the buff.",
-    "stat_modifiers": [{"stat": "cooldownRed", "operation": "add", "value": 50, "per_stack": false}, {"stat": "gaugeGain", "operation": "add", "value": 25, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "cooldownRed",
+        "operation": "add",
+        "value": 50,
+        "per_stack": false
+      },
+      {
+        "stat": "gaugeGain",
+        "operation": "add",
+        "value": 25,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -229,7 +321,6 @@
   },
 
 
-
   "dazed": {
     "name": "Dazed",
     "class": "dazed",
@@ -247,7 +338,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/gamer.svg",
     "type": "Buff",
     "description": "Increases defense by +30% for 15 seconds.",
-    "stat_modifiers": [{"stat": "defense", "operation": "percent", "value": 30, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "defense",
+        "operation": "percent",
+        "value": 30,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -258,7 +356,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/tinkering.svg",
     "type": "Buff",
     "description": "Crit rate increases by +25% for 15 seconds.",
-    "stat_modifiers": [{"stat": "critRate", "operation": "add", "value": 25, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "critRate",
+        "operation": "add",
+        "value": 25,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -280,7 +385,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/invention.svg",
     "type": "Buff",
     "description": "A specific action may occur with this effect (Infinite Stacks). Reduce movement speed by -20% per stack while this effect is active. Any gained <b class=\"shield\">[Shield]</b> will give damage reduction of +30% while the effect is active.",
-    "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": -20, "per_stack": true}],
+    "stat_modifiers": [
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": -20,
+        "per_stack": true
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -291,25 +403,50 @@
     "icon": "/images/mlg-assets/Effect-Icons/attack-down1.svg",
     "type": "Debuff",
     "description": "Reduces attack by -15% (Duration: 10 seconds).",
-    "stat_modifiers": [{"stat": "attack", "operation": "percent", "value": -15, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "attack",
+        "operation": "percent",
+        "value": -15,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
+
+
   "attack-down2": {
     "name": "Attack Down II",
     "class": "attack-down",
     "icon": "/images/mlg-assets/Effect-Icons/attack-down2.svg",
     "type": "Debuff",
     "description": "Reduces attack by -30% (Duration: 10 seconds).",
-    "stat_modifiers": [{"stat": "attack", "operation": "percent", "value": -30, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "attack",
+        "operation": "percent",
+        "value": -30,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
+
+
   "attack-down3": {
     "name": "Attack Down III",
     "class": "attack-down",
     "icon": "/images/mlg-assets/Effect-Icons/attack-down3.svg",
     "type": "Debuff",
     "description": "Reduces attack by -45% (Duration: 10 seconds).",
-    "stat_modifiers": [{"stat": "attack", "operation": "percent", "value": -45, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "attack",
+        "operation": "percent",
+        "value": -45,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -320,16 +457,32 @@
     "icon": "/images/mlg-assets/Effect-Icons/crit-down1.svg",
     "type": "Debuff",
     "description": "Reduces crit rate by -10% (Duration: 10 seconds).",
-    "stat_modifiers": [{"stat": "critRate", "operation": "add", "value": -10, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "critRate",
+        "operation": "add",
+        "value": -10,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
+
+
   "crit-down2": {
     "name": "Crit Down II",
     "class": "crit-down",
     "icon": "/images/mlg-assets/Effect-Icons/crit-down2.svg",
     "type": "Debuff",
     "description": "Reduces crit rate by -20% (Duration: 10 seconds).",
-    "stat_modifiers": [{"stat": "critRate", "operation": "add", "value": -20, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "critRate",
+        "operation": "add",
+        "value": -20,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -362,7 +515,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/slowness.svg",
     "type": "Debuff",
     "description": "Decreases target’s movement speed by -70% for 3 seconds.",
-    "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": -70, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": -70,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -373,7 +533,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/speed-up.svg",
     "type": "Buff",
     "description": "Increases movement speed and attack speed by +25% for 3 seconds.",
-    "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": 25, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": 25,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -395,7 +562,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/magic-amplification.svg",
     "type": "Buff",
     "description": "Increases energy gauge accumulation by +40% for 15 seconds.",
-    "stat_modifiers": [{"stat": "gaugeGain", "operation": "add", "value": 40, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "gaugeGain",
+        "operation": "add",
+        "value": 40,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -417,7 +591,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/rouge.svg",
     "type": "Buff",
     "description": "Consume 3% of health every second. Increase attack by +30% (Duration: 25 seconds).",
-    "stat_modifiers": [{"stat": "attack", "operation": "percent", "value": 30, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "attack",
+        "operation": "percent",
+        "value": 30,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -495,20 +676,90 @@
     "type": "Unremovable Buff",
     "description": "Gains +10% increase on all stats. Allows all effects of the individual beans to remain in effect without a duration limit. This effect has indefinite duration and cannot be removed.",
     "stat_modifiers": [
-      {"stat": "health", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "attack", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "defense", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "defense", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "mana", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "stamina", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "critRate", "operation": "add", "value": 10, "per_stack": false},
-      {"stat": "critDmg", "operation": "add", "value": 10, "per_stack": false},
-      {"stat": "speed", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "piercing", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "healingRate", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "luck", "operation": "percent", "value": 10, "per_stack": false},
-      {"stat": "gaugeGain", "operation": "add", "value": 10, "per_stack": false},
-      {"stat": "cooldownRed", "operation": "add", "value": 10, "per_stack": false}
+      {
+        "stat": "health",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "attack",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "defense",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "defense",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "mana",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "stamina",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "critRate",
+        "operation": "add",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "critDmg",
+        "operation": "add",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "piercing",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "healingRate",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "luck",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "gaugeGain",
+        "operation": "add",
+        "value": 10,
+        "per_stack": false
+      },
+      {
+        "stat": "cooldownRed",
+        "operation": "add",
+        "value": 10,
+        "per_stack": false
+      }
     ],
     "description_style": {"paddingTop": 3}
   },
@@ -541,9 +792,32 @@
     "class": "inferno",
     "icon": "/images/mlg-assets/Effect-Icons/inferno.svg",
     "type": "Unremovable Buff",
-    "description": "Physically change state and become a being imbued with magical energy, gaining +1500 MP as a base stat and damage increase of +20% on all Skills. Increase defense and mana regen by +100%. All attacks will inflict <b class=\"burn\">[Burn]</b> on opponents. Basic Skill and <b class=\"normal\">normal</b> attacks will also be infused with the <b class=\"fire\">[Fire]</b> element. Dashing will deal Basic Skill Stage 3 damage on hit opponents.",
-    "stat_modifiers": [{"stat": "mana", "operation": "flat", "value": 1500, "per_stack": false}, {"stat": "damageIncrease", "operation": "add", "value": 20, "per_stack": false}, {"stat": "defense", "operation": "percent", "value": 100, "per_stack": false}],
-    "description_style": {"paddingTop": 3}
+    "description": "Physically change state and become a being imbued with magical energy, gaining +1500 MP as a base stat and a +20% damage increase on all Skills. Increase defense and mana regen by +100%.&nbsp;",
+    "description_style": {"paddingTop": 3},
+    "description2": "All attacks will inflict <b class=\"burn\">[Burn]</b> on opponents. Basic Skills and <b class=\"normal\">normal</b> attacks will also be infused with the <b class=\"fire\">[Fire]</b> element. Dashing allows Pyrus to erupt flames from behind {{object}}, dealing Basic Skill Stage 3 damage to opponents.",
+    "description3": "The state becomes too hot for most opponents to come near. Opponents with less defense than Pyrus have their movement speed reduced by -30% within 20 meters. Elemental auras also last for a shorter time within this range.",
+    "stat_modifiers": [
+      {
+        "stat": "mana",
+        "operation": "flat",
+        "value": 1500,
+        "per_stack": false
+      },
+      {
+        "stat": "damageIncrease",
+        "operation": "add",
+        "value": 20,
+        "per_stack": false
+      },
+      {
+        "stat": "defense",
+        "operation": "percent",
+        "value": 100,
+        "per_stack": false
+      }
+    ],
+    "description2_style": {"paddingTop": 7},
+    "description3_style": {"paddingTop": 7}
   },
 
 
@@ -553,7 +827,14 @@
     "icon": "/images/mlg-assets/Effect-Icons/bandage.svg",
     "type": "Buff",
     "description": "Incoming healing’s effectiveness increases by +100% for 10 seconds.",
-    "stat_modifiers": [{"stat": "healingRate", "operation": "add", "value": 100, "per_stack": false}],
+    "stat_modifiers": [
+      {
+        "stat": "healingRate",
+        "operation": "add",
+        "value": 100,
+        "per_stack": false
+      }
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -567,7 +848,7 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
- 
+
 
   "life-drain": {
     "name": "Life Drain",
@@ -609,6 +890,7 @@
     "description5_style": {"paddingTop": 7}
   },
 
+
   "claw-mark": {
     "name": "Claw Mark",
     "class": "claw-mark",
@@ -618,6 +900,7 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
 
   "invincibility": {
     "name": "Invincibility",
@@ -630,12 +913,6 @@
   },
 
 
-
-
-
-
-
-
   "assassin-s-touch": {
     "name": "Assassin’s Touch",
     "class": "assassins-touch",
@@ -645,6 +922,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "marked": {
     "name": "Marked",
     "class": "marked",
@@ -654,6 +933,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "valiant": {
     "name": "Valiant",
     "class": "valiant",
@@ -663,6 +944,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "ultimate-shield": {
     "name": "Ultimate Shield",
     "class": "ultimate-shield",
@@ -672,6 +955,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "swing": {
     "name": "Swing",
     "class": "swing",
@@ -681,6 +966,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "armor-weakness": {
     "name": "Armor Weakness",
     "class": "armor-weakness",
@@ -690,6 +977,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "miss": {
     "name": "Miss",
     "class": "miss",
@@ -699,6 +988,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "tactical-insight": {
     "name": "Tactical Insight",
     "class": "tactical-insight",
@@ -708,6 +999,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "stealth": {
     "name": "Stealth",
     "class": "stealth",
@@ -717,6 +1010,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "pen-testing": {
     "name": "Pen Testing",
     "class": "pen-testing",
@@ -726,6 +1021,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "system-infiltration": {
     "name": "System Infiltration",
     "class": "system-infiltration",
@@ -735,6 +1032,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "skill-disable": {
     "name": "Skill Disable",
     "class": "skill-disable",
@@ -744,6 +1043,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "firewall": {
     "name": "Firewall",
     "class": "firewall",
@@ -753,6 +1054,8 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
+
+
   "holy-aura": {
     "name": "Holy Aura",
     "class": "holy-aura",
@@ -767,6 +1070,8 @@
       "modified": "2026-10-19"
     }
   },
+
+
   "plant-tether": {
     "name": "Plant Tether",
     "class": "plant-tether",
@@ -781,6 +1086,8 @@
       "modified": "2026-10-19"
     }
   },
+
+
   "severance": {
     "name": "Severance",
     "class": "severance",
@@ -795,4 +1102,5 @@
       "modified": "2026-10-19"
     }
   }
+
 }

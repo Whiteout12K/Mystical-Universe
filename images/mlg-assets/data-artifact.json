@@ -5,9 +5,7 @@
     "type": "Artifact",
     "rarities": ["SSR", "SR"],
     "rarity": "SSR",
-    "reference_sections": [
-
-    ],
+    "reference_sections": [],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "quantity": false,
     "level": 20,
@@ -40,9 +38,7 @@
     "type": "Artifact",
     "rarities": ["SSR", "SR"],
     "rarity": "SSR",
-    "reference_sections": [
-
-    ],
+    "reference_sections": [],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "quantity": false,
     "level": 20,
@@ -75,9 +71,7 @@
     "type": "Artifact",
     "rarities": ["SSR", "SR"],
     "rarity": "SSR",
-    "reference_sections": [
-
-    ],
+    "reference_sections": [],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "quantity": false,
     "level": 20,
@@ -110,9 +104,7 @@
     "type": "Artifact",
     "rarities": ["SSR", "SR"],
     "rarity": "SSR",
-    "reference_sections": [
-
-    ],
+    "reference_sections": [],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "quantity": false,
     "level": 20,
@@ -157,9 +149,7 @@
     "xp_level": 0,
     "stat_change_by_level": {"main_stat_formula": "main * (weight * (level - 1))", "sub_stat_formula": "sub * (sub_rolls + 1)", "main_stat_weight": 1},
     "rarities": ["SSR", "SR"],
-    "reference_sections": [
-
-    ],
+    "reference_sections": [],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "artifact_img": "",
     "set_bonuses": [
@@ -192,19 +182,17 @@
     "xp_level": 0,
     "stat_change_by_level": {"main_stat_formula": "main * (weight * (level - 1))", "sub_stat_formula": "sub * (sub_rolls + 1)", "main_stat_weight": 1},
     "rarities": ["SSR", "SR"],
-    "reference_sections": [
-
-    ],
+    "reference_sections": [],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "artifact_img": "",
     "set_bonuses": [
       {
         "pieces": 2,
-        "description": ["Every percentage of healing rate will increase the equipping character’s maximum health and defense by +0.3%. Increase healing rate by +10%."]
+        "description": ["Each percentage point of healing rate increases the equipped character’s maximum health and defense by 0.3%. Increases healing rate by +10%."]
       },
       {
         "pieces": 4,
-        "description": ["Gain an additional +0.3% health and defense increase for self per healing rate percentage.", "When applying a field effect from Special Skills, the health and defense boost will be applied to allies also for the duration of the field effect. In addition to the two stats increased, attack stat will be increased for allies and self by the same percentage based on healing rate. Only equipping character’s healing rate is considered for stat bonus."]
+        "description": ["Gain an additional +0.3% health and defense increase for self per healing rate percentage.", "When applying a field effect from Special Skills, the health and defense boost will also apply to allies for the duration of the field effect. In addition to the two stats increased, the attack stat will be increased for allies and self by the same percentage based on healing rate. Only the equipping character’s healing rate is considered for the stat bonus."]
       }
     ]
   },
@@ -216,7 +204,10 @@
     "rarities": ["SSR", "SR"],
     "rarity": "SSR",
     "reference_sections": [
-      {"title": "Description", "paragraphs": ["A prototype armor based on a more secret design. The armor can amplify the physical extent of one’s attacks but may not channel magic well. When fused with more power (harder to come by) the potential is amplified."]}
+      {
+        "title": "Description",
+        "paragraphs": ["A prototype armor based on a more secret design. The armor can amplify the physical extent of one’s attacks but may not channel magic well. When fused with more power (harder to come by) the potential is amplified."]
+      }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "quantity": false,
@@ -263,7 +254,10 @@
     "stat_change_by_level": {"main_stat_formula": "main * (weight * (level - 1))", "sub_stat_formula": "sub * (sub_rolls + 1)", "main_stat_weight": 1},
     "rarities": ["SSR", "SR"],
     "reference_sections": [
-      {"title": "Description", "paragraphs": ["A legendary Tier 5 artifact with a core for its latent plant powers. Spreading to form a suit, the extent of plant-based magic is enhanced substantially, but just beware of fire though."]}
+      {
+        "title": "Description",
+        "paragraphs": ["A legendary Tier 5 artifact with a core for its latent plant powers. Spreading to form a suit, the extent of plant-based magic is enhanced substantially, but just beware of fire though."]
+      }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "artifact_img": "",

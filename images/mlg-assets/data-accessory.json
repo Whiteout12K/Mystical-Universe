@@ -8,7 +8,7 @@
     "reference_sections": [
       {
         "title": "Passives",
-        "paragraphs": ["Increases <b class=\"dark\">[Dark]</b> element damage by <b class=\"codex-value\">+20%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+10%</b>."]
+        "paragraphs": ["Increases <b class=\"dark\">[Dark]</b> element damage by <b class=\"codex-value\">+<span data-dmg=\"value1\"></span>%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+<span data-dmg=\"value2\"></span>%</b>."]
       }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
@@ -18,12 +18,17 @@
     "accessory_img": "",
     "star_level": 0,
     "reference_stats": [
-      {"name": "Attack", "level_1": 34.0, "level_100": 272.0, "unit": ""},
-      {"name": "Attack", "level_1": 16.0, "level_100": 128.0, "unit": ""}
+      {"name": "Attack", "level_1": 34, "level_100": 272, "unit": ""},
+      {"name": "Attack", "level_1": 16, "level_100": 128, "unit": ""}
     ],
-    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "attack", "main_1_value": 34.0, "main_2": "attack", "main_2_value": 16.0},
+    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "attack", "main_1_value": 34, "main_2": "attack", "main_2_value": 16},
     "restriction": "",
-    "reference_notes": ["Both stat entries are listed as Attack in the current design document."]
+    "reference_notes": ["Both stat entries are listed as Attack in the current design document."],
+    "base_damage": {"value1": 20, "value2": 10},
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 20, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]},
+      "value2": {"order": 2, "base": 10, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "a7": {
@@ -35,7 +40,7 @@
     "reference_sections": [
       {
         "title": "Passives",
-        "paragraphs": ["Increases <b class=\"light\">[Light]</b> element damage by <b class=\"codex-value\">+20%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+10%</b>."]
+        "paragraphs": ["Increases <b class=\"light\">[Light]</b> element damage by <b class=\"codex-value\">+<span data-dmg=\"value1\"></span>%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+<span data-dmg=\"value2\"></span>%</b>."]
       }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
@@ -45,11 +50,16 @@
     "accessory_img": "",
     "star_level": 0,
     "reference_stats": [
-      {"name": "Attack", "level_1": 34.0, "level_100": 272.0, "unit": ""},
-      {"name": "Piercing", "level_1": 6.0, "level_100": 48.0, "unit": ""}
+      {"name": "Attack", "level_1": 34, "level_100": 272, "unit": ""},
+      {"name": "Piercing", "level_1": 6, "level_100": 48, "unit": ""}
     ],
-    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "attack", "main_1_value": 34.0, "main_2": "piercing", "main_2_value": 6.0},
-    "restriction": ""
+    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "attack", "main_1_value": 34, "main_2": "piercing", "main_2_value": 6},
+    "restriction": "",
+    "base_damage": {"value1": 20, "value2": 10},
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 20, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]},
+      "value2": {"order": 2, "base": 10, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "a6": {
@@ -61,7 +71,7 @@
     "reference_sections": [
       {
         "title": "Passives",
-        "paragraphs": ["Increases <b class=\"earth\">[Earth]</b> element damage by <b class=\"codex-value\">+20%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+10%</b>."]
+        "paragraphs": ["Increases <b class=\"earth\">[Earth]</b> element damage by <b class=\"codex-value\">+<span data-dmg=\"value1\"></span>%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+<span data-dmg=\"value2\"></span>%</b>."]
       }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
@@ -71,11 +81,16 @@
     "accessory_img": "",
     "star_level": 0,
     "reference_stats": [
-      {"name": "Defense", "level_1": 65.0, "level_100": 520.0, "unit": ""},
-      {"name": "Piercing", "level_1": 6.0, "level_100": 48.0, "unit": ""}
+      {"name": "Defense", "level_1": 65, "level_100": 520, "unit": ""},
+      {"name": "Piercing", "level_1": 6, "level_100": 48, "unit": ""}
     ],
-    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "defense", "main_1_value": 65.0, "main_2": "piercing", "main_2_value": 6.0},
-    "restriction": ""
+    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "defense", "main_1_value": 65, "main_2": "piercing", "main_2_value": 6},
+    "restriction": "",
+    "base_damage": {"value1": 20, "value2": 10},
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 20, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]},
+      "value2": {"order": 2, "base": 10, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "a5": {
@@ -87,7 +102,7 @@
     "reference_sections": [
       {
         "title": "Passives",
-        "paragraphs": ["Increases <b class=\"wind\">[Wind]</b> element damage by <b class=\"codex-value\">+20%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+10%</b>."]
+        "paragraphs": ["Increases <b class=\"wind\">[Wind]</b> element damage by <b class=\"codex-value\">+<span data-dmg=\"value1\"></span>%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+<span data-dmg=\"value2\"></span>%</b>."]
       }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
@@ -97,11 +112,16 @@
     "accessory_img": "",
     "star_level": 0,
     "reference_stats": [
-      {"name": "Piercing", "level_1": 8.0, "level_100": 64.0, "unit": ""},
-      {"name": "Cooldown Reduction", "level_1": 2.0, "level_100": 16.0, "unit": "%"}
+      {"name": "Piercing", "level_1": 8, "level_100": 64, "unit": ""},
+      {"name": "Cooldown Reduction", "level_1": 2, "level_100": 16, "unit": "%"}
     ],
-    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "piercing", "main_1_value": 8.0, "main_2": "cooldown_red", "main_2_value": 2.0},
-    "restriction": ""
+    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "piercing", "main_1_value": 8, "main_2": "cooldown_red", "main_2_value": 2},
+    "restriction": "",
+    "base_damage": {"value1": 20, "value2": 10},
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 20, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]},
+      "value2": {"order": 2, "base": 10, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "a4": {
@@ -113,7 +133,7 @@
     "reference_sections": [
       {
         "title": "Passives",
-        "paragraphs": ["Increases <b class=\"water\">[Water]</b> element damage by <b class=\"codex-value\">+20%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+10%</b>."]
+        "paragraphs": ["Increases <b class=\"water\">[Water]</b> element damage by <b class=\"codex-value\">+<span data-dmg=\"value1\"></span>%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+<span data-dmg=\"value2\"></span>%</b>."]
       }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
@@ -123,11 +143,16 @@
     "accessory_img": "",
     "star_level": 0,
     "reference_stats": [
-      {"name": "Attack", "level_1": 34.0, "level_100": 272.0, "unit": ""},
-      {"name": "Health", "level_1": 125.0, "level_100": 1000.0, "unit": ""}
+      {"name": "Attack", "level_1": 34, "level_100": 272, "unit": ""},
+      {"name": "Health", "level_1": 125, "level_100": 1000, "unit": ""}
     ],
-    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "attack", "main_1_value": 34.0, "main_2": "health", "main_2_value": 125.0},
-    "restriction": ""
+    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "attack", "main_1_value": 34, "main_2": "health", "main_2_value": 125},
+    "restriction": "",
+    "base_damage": {"value1": 20, "value2": 10},
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 20, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]},
+      "value2": {"order": 2, "base": 10, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "a3": {
@@ -139,7 +164,7 @@
     "reference_sections": [
       {
         "title": "Passives",
-        "paragraphs": ["Increases <b class=\"fire\">[Fire]</b> element damage by <b class=\"codex-value\">+20%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+10%</b>."]
+        "paragraphs": ["Increases <b class=\"fire\">[Fire]</b> element damage by <b class=\"codex-value\">+<span data-dmg=\"value1\"></span>%</b>. The energy gauge of Ultimate Skills only needs to be filled to 90% to be used. The damage of Ultimate Skills will be increased by <b class=\"codex-value\">+<span data-dmg=\"value2\"></span>%</b>."]
       }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
@@ -149,12 +174,17 @@
     "accessory_img": "",
     "star_level": 0,
     "reference_stats": [
-      {"name": "Attack", "level_1": 34.0, "level_100": 272.0, "unit": ""},
-      {"name": "Attack", "level_1": 24.0, "level_100": 192.0, "unit": ""}
+      {"name": "Attack", "level_1": 34, "level_100": 272, "unit": ""},
+      {"name": "Attack", "level_1": 24, "level_100": 192, "unit": ""}
     ],
-    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "attack", "main_1_value": 34.0, "main_2": "attack", "main_2_value": 24.0},
+    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "attack", "main_1_value": 34, "main_2": "attack", "main_2_value": 24},
     "restriction": "",
-    "reference_notes": ["Both stat entries are listed as Attack in the current design document."]
+    "reference_notes": ["Both stat entries are listed as Attack in the current design document."],
+    "base_damage": {"value1": 20, "value2": 10},
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 20, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]},
+      "value2": {"order": 2, "base": 10, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "a2": {
@@ -167,7 +197,7 @@
     "star_level": 0,
     "level": 100,
     "xp_level": 0,
-    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "defense", "main_1_value": 105.0, "main_2": "mana", "main_2_value": 60.0},
+    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "defense", "main_1_value": 105, "main_2": "mana", "main_2_value": 60},
     "previous_name": "Water Spirit Stone",
     "rarities": ["SSR"],
     "reference_sections": [
@@ -178,8 +208,8 @@
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "reference_stats": [
-      {"name": "Defense", "level_1": 105.0, "level_100": 840.0, "unit": ""},
-      {"name": "MP", "level_1": 60.0, "level_100": 480.0, "unit": ""}
+      {"name": "Defense", "level_1": 105, "level_100": 840, "unit": ""},
+      {"name": "MP", "level_1": 60, "level_100": 480, "unit": ""}
     ],
     "restriction": ""
   },
@@ -194,21 +224,26 @@
     "star_level": 0,
     "level": 100,
     "xp_level": 0,
-    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "health", "main_1_value": 185.0, "main_2": "healing_rate", "main_2_value": 4.0},
+    "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "health", "main_1_value": 185, "main_2": "healing_rate", "main_2_value": 4},
     "rarities": ["SSR"],
     "reference_sections": [
       {
         "title": "Passives",
-        "paragraphs": ["Seal Ring (unlocked in the Seal Ritual): In the inventory, place a material into this gear’s slot to convert it in battle into a stat buff for the party (various rarity of materials give differing stat buffs to the party). The material’s stat begins at <b class=\"codex-value\">100%</b> its value.", "The rune will float above the equipping character’s head and provide an unremovable buff <b class=\"holy-aura\">[Holy Aura]</b>. By sensing magic signatures, the rune’s power discerns weaknesses: nearby opponents will have an element resistance reduction of <b class=\"codex-value\">-15%</b> matching the equipping character’s affinity. In trade, 5 MP will drain every <b class=\"codex-value\">2</b> seconds to maintain effect.",
-        "<u>Magnitude</u>: The amount of <b class=\"shield\">[Shield]</b> gain contributes to extending the duration of buffs on the party, +1 second whenever gaining an amount equal to or above 5% of the equipping character’s max health (Cooldown: 5 seconds).", "{{effect:holy-aura}}"]
+        "paragraphs": ["Seal Ring (unlocked in the Seal Ritual): In the inventory, place a material into this gear’s slot to convert it in battle into a party stat buff (different material rarities provide different stat buffs). The material’s stat begins at <b class=\"codex-value\"><span data-dmg=\"value1\"></span>%</b>&nbsp;of its value.", "The rune will float above the equipping character’s head and provide an unremovable buff <b class=\"holy-aura\">[Holy Aura]</b>. By sensing magic signatures, the rune identifies weaknesses: nearby opponents will have a <b><span data-dmg=\"value2\"></span>%</b> resistance reduction to an element matching the equipping character’s affinity.&nbsp;In trade, 5 MP will drain every <b class=\"codex-value\"><span data-dmg=\"value3\"></span></b> seconds to maintain the effect.", "<u>Magnitude</u>: The amount of <b class=\"shield\">[Shield]</b> gain contributes to extending the duration of buffs on the party, +1 second whenever gaining an amount equal to or above 5% of the equipping character’s max health (Cooldown: 5 seconds).", "{{effect:holy-aura}}"]
       }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
     "reference_stats": [
-      {"name": "Health", "level_1": 185.0, "level_100": 1480.0, "unit": ""},
-      {"name": "Healing Rate", "level_1": 4.0, "level_100": 32.0, "unit": "%"}
+      {"name": "Health", "level_1": 185, "level_100": 1480, "unit": ""},
+      {"name": "Healing Rate", "level_1": 4, "level_100": 32, "unit": "%"}
     ],
     "seal_ring_name": "Coronation Ring of Magnitude",
-    "restriction": ""
+    "restriction": "",
+    "base_damage": {"value1": 100, "value2": -15, "value3": 2},
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 100, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": -15, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 2, "unit": "", "type": "duration", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   }
 }

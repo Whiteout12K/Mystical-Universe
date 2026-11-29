@@ -21,7 +21,7 @@ test('every artifact has four image-ready slots and two/four-piece bonuses',()=>
 });
 test('equipment hash routes and optional images are stable without unresolved skill placeholders',()=>{
  assert.equal(equipmentAnchor('accessories','a1'),'accessory-a1');assert.equal(equipmentAnchor('artifacts','o1'),'artifact-o1');assert.equal(equipmentAnchor('weapons','w1'),'weapon-w1');
- for(const e of [...Object.values(weapons),...Object.values(accessories),...Object.values(artifacts)]){assert(!JSON.stringify(e.reference_sections).includes('data-dmg'));assert(e.source.url.startsWith('https://docs.google.com/'));const image=equipmentImage(e);if(image)assert(existsSync(new URL(image.slice(1),root)),image);}
+ for(const e of [...Object.values(weapons),...Object.values(accessories),...Object.values(artifacts)]){assert(!JSON.stringify(equipmentSections(e)).includes('data-dmg'));assert(e.source.url.startsWith('https://docs.google.com/'));const image=equipmentImage(e);if(image)assert(existsSync(new URL(image.slice(1),root)),image);}
  assert.equal(equipmentImage(accessories.a1),'');
 });
 test('equipment highlights only source-bold values and leaves fixed mechanics plain',()=>{

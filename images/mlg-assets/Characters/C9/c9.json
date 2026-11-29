@@ -7,13 +7,13 @@
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Claps lightning between {{possessive}} hands and heals the ally with the lowest health by <b><span data-dmg=\"heal\"></span>%</b> of {{possessive}} own max health. Attacks opponents in the blast for that amount of health amount as damage.",
+        "text": "Claps lightning between {{possessive}} hands and heals the ally with the lowest health by <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} own max health. Attacks opponents in the blast for that amount of health amount as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
         "text": "Clutch a lightning orb and release it forward rapidly, becoming able to absorb and reflect a single incoming attack for its duration. This can also work with AoE attacks.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "Directs a surge of lightning around {{object}} that inflicts <b class=\"knockback\">[Knockback]</b>, damaging and converting <b><span data-dmg=\"effect_num\"></span>x</b> random debuff on self or allies into an applicable buff. Hit opponents are dealt damage equal to <b><span data-dmg=\"dmg1\"></span>%</b> of {{possessive}} health. Skill upgrades can increase the debuff conversion number by a percentage, acting as a percentage rate.",
+        "text": "Directs a surge of lightning around {{object}} that inflicts <b class=\"knockback\">[Knockback]</b>, damaging and converting <b><span data-dmg=\"value2\"></span>x</b> random debuff on self or allies into an applicable buff. Hit opponents are dealt damage equal to <b><span data-dmg=\"value3\"></span>%</b> of {{possessive}} health. Skill upgrades can increase the debuff conversion number by a percentage, acting as a percentage rate.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
@@ -23,12 +23,17 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}}
     ],
     "base_damage": {
-      "heal": 4,
-      "effect_num": 1,
-      "dmg1": 6
+      "value1": 4,
+      "value2": 1,
+      "value3": 6
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 4, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 1, "unit": "", "type": "value", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 6, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "S1": {
@@ -39,7 +44,7 @@
     "additional": [
       {"text": "When the electric sphere is on-field, this skill button can be spammed to raise its charge meter. When the charge meter is filled, the electric sphere will implode and send a shockwave that reduces self, allies, and all opponents’ health within a medium range, dealing 2 instances of <b class=\"wind\">[Wind]</b> <span class=\"empowered\">super empowered</span> damage.",
         "style": {"paddingTop": 7}},
-      {"text": "The amount of damage per target per hit is equal to <b><span data-dmg=\"dmg1\"></span>%</b> of {{nickname}}’s max health, being able to reduce at max 90% of a target character’s health. The damage is tripled on bosses. After 4 seconds, if any character has buffs, they immediately recover their lost health. ",
+      {"text": "The amount of damage per target per hit is equal to <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}’s max health, being able to reduce at max 90% of a target character’s health. The damage is tripled on bosses. After 4 seconds, if any character has buffs, they immediately recover their lost health. ",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:knockback}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -51,19 +56,22 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 100
+      "value1": 100
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 100, "unit": "%", "type": "count", "scaling": "skill-level", "basis": {"stat":"health","owner":"unspecified","measure":"maximum"}, "affected_stats": []}
+    }
   },
 
   "S2": {
     "name": "Electrostatic Engage",
     "type": "Special Skill",
-    "description": "A wave of electricity is expanded outward around {{nickname}}, inflicting the <b class=\"freeze\">[Freeze]</b> debuff on opponents in range. The wave inflicts an effect that transfers buffs from them to self. The amount of buffs is dependent on their debuff resistance. Up to <b><span data-dmg=\"effect_num\"></span>x</b> of 5 buffs can be transferred (above 100% increases the number of buffs even more).",
+    "description": "A wave of electricity is expanded outward around {{nickname}}, inflicting the <b class=\"freeze\">[Freeze]</b> debuff on opponents in range. The wave inflicts an effect that transfers buffs from them to self. The amount of buffs is dependent on their debuff resistance. Up to <b><span data-dmg=\"value1\"></span>x</b> of 5 buffs can be transferred (above 100% increases the number of buffs even more).",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "The buffs transferred go in a time-frozen state in which they do not activate nor tick down their duration. Stolen <b class=\"shield\">[Shield]</b> and the related will take effect and will not be time-frozen. Each buff gained on self will heal self and allies by <b><span data-dmg=\"heal\"></span>%</b> of {{possessive}} max health. ",
+      {"text": "The buffs transferred go in a time-frozen state in which they do not activate nor tick down their duration. Stolen <b class=\"shield\">[Shield]</b> and the related will take effect and will not be time-frozen. Each buff gained on self will heal self and allies by <b><span data-dmg=\"value2\"></span>%</b> of {{possessive}} max health. ",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:freeze}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -75,11 +83,15 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "effect_num": 1,
-      "heal": 1
+      "value1": 1,
+      "value2": 1
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 1, "unit": "", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 1, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []}
+    }
   },
 
   "U1": {
@@ -88,7 +100,7 @@
     "description": "{{nickname}} gathers lightning into {{possessive:c10}} palm and lets it free to implode the space around {{object:c10}}.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "The lightning will send a high current in a wide AoE, dealing <b><span data-dmg=\"dmg1\"></span>%</b> of attack as <b class=\"wind\">[Wind]</b> damage.",
+      {"text": "The lightning will send a high current in a wide AoE, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"wind\">[Wind]</b> damage.",
         "style": {"paddingTop": 7}},
       {"text": "If {{subject}} has an active power meter, consumes 9 points and the AoE is increased further and, upon use, gains 30% of energy gauge back.",
         "style": {"paddingTop": 7}},
@@ -96,10 +108,13 @@
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 1100
+      "value1": 1100
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 1100, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "T1": {

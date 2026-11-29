@@ -36,6 +36,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const CHAR_PATH="/images/mlg-assets/Characters/";
   const EFFECT_PATH="/images/mlg-assets/data-effects.json";
   const MAX_DUPE_LEVEL=16;
+  const {dynamicValue,resolveDynamicHTML,dynamicDefinition}=await import('/assets/js/dynamic-values.js');
   const params=new URLSearchParams(location.search);
 
   const character=(params.get("char")||params.get("character")||"c1").toLowerCase();
@@ -103,6 +104,15 @@ document.addEventListener("DOMContentLoaded",async()=>{
       previewStyle.rel="stylesheet";
       previewStyle.href="/assets/css/skill-editor-preview.css";
       document.head.append(previewStyle);
+      let catalogActive=false,catalogRequest=0,catalogPromise;
+      const catalogLinks=[];
+      async function catalogStyles(){
+        if(!catalogPromise)catalogPromise=Promise.all(['/assets/css/bootstrap-min.css','/assets/css/home.css','/assets/css/mlg.css','/assets/css/site-enhancements.css','/assets/css/game-codex.css','/assets/css/character-builds.css','/assets/css/skill-editor-codex-preview.css'].map(href=>new Promise((resolve,reject)=>{
+          const link=document.createElement('link');link.rel='stylesheet';link.href=href;link.media='not all';link.onload=resolve;link.onerror=()=>reject(Error('Could not load codex preview styling.'));catalogLinks.push(link);document.head.append(link);
+        })));
+        await catalogPromise;
+
+      }
       let lastPreviewFocus='';
       document.addEventListener('pointerdown',event=>{
         const section=event.target.closest('.preview-skill-section');if(!section)return;
@@ -119,11 +129,30 @@ document.addEventListener("DOMContentLoaded",async()=>{
         const target=focus.star&&focus.star!=='base'?[...section.querySelectorAll('[data-star-level]')].find(node=>node.dataset.starLevel===String(focus.star))||section:section;
         window.scrollTo({top:Math.max(0,target.getBoundingClientRect().top+window.scrollY-16),behavior:'instant'});
       }
-      window.addEventListener("message",event=>{
+      window.addEventListener("message",async event=>{
         if(event.origin===location.origin&&event.source===window.parent&&event.data?.type==='ml-skill-preview-focus'){focusPreview(event.data);return;}
         if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=="ml-skill-preview")return;
         try{
           const message=event.data;
+          if(message.equipmentDocument||message.effectsDocument){
+            const request=++catalogRequest;
+            const [{createCodexRenderer}]=await Promise.all([import('/assets/js/site-enhancements/codex-renderer.js'),catalogStyles()]);
+            if(request!==catalogRequest)return;
+        catalogActive=true;document.documentElement.classList.add('catalog-preview');previewStyle.disabled=true;document.querySelector('link[href="/assets/css/mlg-skill.css"]').disabled=true;for(const link of catalogLinks)link.media='all';
+            const content=document.getElementById('skill-content');content.replaceChildren();content.className='ml-tools-page';
+            const host=document.createElement('div');host.id='ml-game-codex';content.append(host);
+            const category=message.equipmentDocument?message.equipmentCategory:'effects';
+            const {gearCard,effectCard}=createCodexRenderer(message.effectsDocument||message.catalogEffects||effects,{linkBase:'/webpages/game-codex.html'});
+            for(const [id,item]of Object.entries(message.equipmentDocument||message.effectsDocument)){
+              const section=document.createElement('section');section.className='preview-skill-section';section.dataset.skill=id;
+              section.append(category==='effects'?effectCard(id,item):gearCard(id,item,category));host.append(section);
+            }
+            document.getElementById('effects').replaceChildren();document.getElementById('level-display').style.display='none';
+            if(message.focus)focusPreview(message.focus);
+            window.parent.postMessage({type:'ml-skill-preview-rendered'},location.origin);return;
+          }
+          ++catalogRequest;
+          if(catalogActive){catalogActive=false;document.documentElement.classList.remove('catalog-preview');for(const link of catalogLinks)link.media='not all';previewStyle.disabled=false;document.querySelector('link[href="/assets/css/mlg-skill.css"]').disabled=false;document.getElementById('skill-content').className='';}
           if(message.all){
             const previousScroll=window.scrollY;
             const content=document.getElementById('skill-content'),kit=document.createDocumentFragment();
@@ -456,7 +485,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
         return getNum(a)-getNum(b);
       })
       .forEach((key,index)=>{
-        const text=effect[key];
+        const text=resolveDynamicHTML(effect[key],effect);
         if(!text)return;
 
         const styleKey=`${key}_style`;
@@ -510,12 +539,12 @@ document.addEventListener("DOMContentLoaded",async()=>{
 
     document.querySelectorAll("[data-dmg]").forEach(element=>{
       const damageId=element.dataset.dmg;
-      const baseDamage=data.base_damage?.[damageId];
+      const baseDamage=dynamicValue(data,damageId,level);
 
       if(baseDamage===undefined)return;
 
       element.textContent=
-        (baseDamage*multiplier).toFixed(1);
+        dynamicDefinition(data,damageId)?.scaling==='fixed'?String(Number(baseDamage.toFixed(6))):baseDamage.toFixed(1);
     });
   }
 });

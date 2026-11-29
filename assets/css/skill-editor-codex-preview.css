@@ -1,0 +1,8 @@
+/* Use public codex cards unchanged; only adapt the surrounding preview document. */
+html.catalog-preview{font-size:16px;background:#1b1819;color-scheme:dark;overflow:auto}
+html.catalog-preview body{background:#1b1819;margin:0;padding:18px 20px 48px;color:var(--ml-ui-ink);overflow:auto}
+.catalog-preview #skill-content{margin:0;padding:0;max-width:none}
+.catalog-preview #ml-game-codex{margin-top:0}
+.catalog-preview .preview-skill-section{padding:0 0 32px;min-width:0;overflow-wrap:anywhere}
+.catalog-preview .preview-skill-section:last-child{padding-bottom:0}
+@media(max-width:600px){html.catalog-preview body{padding:14px 16px 40px}}

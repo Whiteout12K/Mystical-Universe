@@ -6,11 +6,14 @@
     "description": "{{nickname}} lights {{possessive}} hands with bright flames, dealing <b class=\"fire\">[Fire]</b> damage and inflicting <b class=\"life-drain\">[Life Drain]</b> every other hit.",
     "description_style": {"paddingTop": 7},
     "stages": [
-      {"name": "Stage 1", "text": "Blows fluttering butterfly flames at opponents, dealing <b><span data-dmg=\"dmg1\"></span>%</b> of attack as damage.",
+      {"name": "Stage 1",
+        "text": "Blows fluttering butterfly flames at opponents, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
-      {"name": "Stage 2", "text": "Tosses sparkling flames that explode, dealing <b><span data-dmg=\"dmg2\"></span>%</b> of attack as damage.",
+      {"name": "Stage 2",
+        "text": "Tosses sparkling flames that explode, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
-      {"name": "Stage 3", "text": "A fiery flower descends and crushes enemies, dealing <b><span data-dmg=\"dmg3\"></span>%</b> of attack as <span class=\"empowered\">empowered</span> damage.",
+      {"name": "Stage 3",
+        "text": "A fiery flower descends and crushes enemies, dealing <b><span data-dmg=\"value3\"></span>%</b> of attack as <span class=\"empowered\">empowered</span> damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
@@ -18,24 +21,28 @@
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "base_damage": {
-      "dmg1": 85,
-      "dmg2": 95,
-      "dmg3": 140
+      "value1": 85,
+      "value2": 95,
+      "value3": 140
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 85, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 95, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 140, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
-
 
   "S1": {
     "name": "Hellflame Purgatory Prison",
     "type": "Special Skill",
-    "description": "A small flaming cage appears and traps enemies in front in a small radius, clumping them and nearby opponents together and making it more difficult for escape, dealing <b><span data-dmg=\"dmg1\"></span>%</b> of attack as <b class=\"fire\">[Fire]</b> damage per second for 8 seconds.",
+    "description": "A small flaming cage appears and traps enemies in front in a small radius, clumping them and nearby opponents together and making it more difficult for escape, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"fire\">[Fire]</b> damage per second for 8 seconds.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Applies 2 stacks of the <b class=\"life-drain\">[Life Drain]</b> effect on each trapped opponent upon the first instance of damage.",
         "style": {"paddingTop": 7}},
-      {"text": "The attack can be active while {{subject}} is off-field and will deal the same damage per second to opponents that touch the cage. There is then a <b><span data-dmg=\"chance\"></span>%</b> chance for the <b class=\"life-drain\">[Life Drain]</b> effect to apply per hit (amount above 100% counts chance for extra stacks).",
+      {"text": "The attack can be active while {{subject}} is off-field and will deal the same damage per second to opponents that touch the cage. There is then a <b><span data-dmg=\"value2\"></span>%</b> chance for the <b class=\"life-drain\">[Life Drain]</b> effect to apply per hit (amount above 100% counts chance for extra stacks).",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:life-drain}}",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
@@ -45,18 +52,21 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 165,
-      "chance": 40
+      "value1": 165,
+      "value2": 40
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 165, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 40, "unit": "%", "type": "chance", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
-
 
   "S2": {
     "name": "Magic Absorption",
     "type": "Special Skill",
-    "description": "{{nickname}} summons a spiral of flames in front of {{object}} that sucks incoming attacks and converts them into mana proportional to the mana cost of that attack. For every attack sucked, <b><span data-dmg=\"mp1\"></span>%</b> of the mana cost of the attack becomes {{possessive}} own. The field effect will last for 4 seconds starting.",
+    "description": "{{nickname}} summons a spiral of flames in front of {{object}} that sucks incoming attacks and converts them into mana proportional to the mana cost of that attack. For every attack sucked, <b><span data-dmg=\"value1\"></span>%</b> of the mana cost of the attack becomes {{possessive}} own. The field effect will last for 4 seconds starting.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Opponents hit in the vortex also get a single instance of the effects <b class=\"mana-drain\">[Mana Drain]</b> and <b class=\"life-drain\">[Life Drain]</b>.",
@@ -71,20 +81,22 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "mp1": 50
+      "value1": 50
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 50, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"mana","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
-
 
   "U1": {
     "name": "Flame Dragon’s Ascent - True Coming",
     "type": "Ultimate Skill",
-    "description": "Summon a flaming dragon to descend from the skies to burn opponents in a wide line in front, dealing <b><span data-dmg=\"dmg1\"></span>%</b> of attack as <b class=\"fire\">[Fire]</b> AoE <span class=\"empowered\">super empowered</span> damage.",
+    "description": "Summon a flaming dragon to descend from the skies to burn opponents in a wide line in front, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"fire\">[Fire]</b> AoE <span class=\"empowered\">super empowered</span> damage.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "The damage increases by <b>+<span data-dmg=\"dmg_increase\"></span>%</b> for each percentage of MP opponents are missing from their max cap.",
+      {"text": "The damage increases by <b>+<span data-dmg=\"value2\"></span>%</b> for each percentage of MP opponents are missing from their max cap.",
         "style": {"paddingTop": 7}},
       {"text": "<u>Auxiliary Passive</u>: Energy gauge will fill by +2.5% for every 1% MP gained from opponents (based on opponents’ percentage drained from their max). Each instance of natural MP regen and external restoration will fill the energy gauge by +1%. This effect is active indefinitely during the battle.",
         "style": {"paddingTop": 7}},
@@ -92,13 +104,16 @@
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 800,
-      "dmg_increase": 2.5
+      "value1": 800,
+      "value2": 2.5
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 800, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 2.5, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
-
 
   "T1": {
     "name": "Blue Legion",
@@ -115,31 +130,30 @@
     ]
   },
 
-
   "Dupes": {
     "description": "When opponents with <b class=\"life-drain\">[Life Drain]</b> effect attack {{nickname}}, their attack stat is decreased by the percentage value missing from their max health, up to 99.9% attack reduction.",
     "additional": [
       {"text": "When skills inflict damage on opponents with <b class=\"life-drain\">[Life Drain]</b> effect, {{nickname}}’s skills does <b class=\"dark\">[Dark]</b> element damage in addition, adding its aura as well. Excess gained health from the effect will be evenly distributed among allies as a healing effect.",
         "style": {"paddingTop": 7}},
 
-      {"level": 1, 
-      "text": "Every Basic Skill hit on opponents will consume 0.3% of {{nickname}}’s health but will increase Basic Skill damage by +15%, only when above 50% max health.",
+      {"level": 1,
+        "text": "Every Basic Skill hit on opponents will consume 0.3% of {{nickname}}’s health but will increase Basic Skill damage by +15%, only when above 50% max health.",
         "style": {"paddingTop": 5}},
 
-      {"level": 2, 
-      "text": "Restore 5 MP per 0.5% of health taken from <b class=\"life-drain\">[Life Drain]</b> (stackable from multiple targets).",
+      {"level": 2,
+        "text": "Restore 5 MP per 0.5% of health taken from <b class=\"life-drain\">[Life Drain]</b> (stackable from multiple targets).",
         "style": {"paddingTop": 5}},
 
-      {"level": 3, 
-      "text": "Increases the damage of Special Skills by +15%.",
+      {"level": 3,
+        "text": "Increases the damage of Special Skills by +15%.",
         "style": {"paddingTop": 5}},
 
-      {"level": 4, 
-      "text": "So long as MP is at max, crit damage increases by +200% for self.",
+      {"level": 4,
+        "text": "So long as MP is at max, crit damage increases by +200% for self.",
         "style": {"paddingTop": 5}},
 
-      {"level": 5, 
-      "text": "MP gain from all sources increases by +100%, including Mana Regen, for self.",
+      {"level": 5,
+        "text": "MP gain from all sources increases by +100%, including Mana Regen, for self.",
         "style": {"paddingTop": 5}},
       {"text": "<span class=\"undim\">If {{subject}} would gain mana that goes above max MP, give the extra to allies split equally.</span> If allies have max MP, store the extra MP as a surplus that increases <b class=\"fire\">[Fire]</b> elemental damage for the team by each percentage of MP above {{possessive}} max MP.",
         "style": {"paddingTop": 5}},

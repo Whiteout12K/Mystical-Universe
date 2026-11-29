@@ -1,10 +1,11 @@
+import {resolveDynamicHTML} from '../dynamic-values.js';
 // Pure catalogue helpers shared by the codex and its checks.
 export const categories=['effects','weapons','accessories','artifacts'];
 export function equipmentAnchor(category,id){return ({weapons:'weapon',accessories:'accessory',artifacts:'artifact'}[category]||'effect')+'-'+id;}
 export function equipmentSections(item){
- const sections=Array.isArray(item.reference_sections)?item.reference_sections:[];
+ const sections=Array.isArray(item.reference_sections)?item.reference_sections.map(section=>({...section,paragraphs:(section.paragraphs||[]).map(text=>resolveDynamicHTML(text,item))})):[];
  if(!Array.isArray(item.set_bonuses))return sections;
- return [...item.set_bonuses.map(b=>({title:b.pieces+'-Piece Bonus',paragraphs:b.description||[]})),...sections.filter(s=>!/^\d+-Piece Bonus$/.test(s.title))];
+ return [...item.set_bonuses.map(b=>({title:b.pieces+'-Piece Bonus',paragraphs:(b.description||[]).map(text=>resolveDynamicHTML(text,item))})),...sections.filter(s=>!/^\d+-Piece Bonus$/.test(s.title))];
 }
 export function equipmentImage(item){return item.weapon_img||item.accessory_img||item.artifact_img||'';}
 export function equipmentPieces(item){return [1,2,3,4].map((number,index)=>({number,slot:['Headgear','Chestplate','Leggings','Boots'][index],name:item[`piece_num_${number}_name`]||'',image:item[`piece_num_${number}_img`]||''}));}
@@ -12,7 +13,7 @@ export function catalogueSearchText(item,effects){const text=[item.name,item.pre
 export function rarityClass(value){const key=String(value||'').toLowerCase();return ['c','un','r','sr','ssr','ur','lr'].includes(key)?key:'';}
 export const elementClasses={normal:'normal',light:'light',dark:'dark',fire:'fire',water:'water',wind:'wind',earth:'earth',lightning:'lightning',plant:'plant'};
 // Inline equipment definitions resolve live to the shared effect catalogue.
-export function effectDescriptions(effect){return Object.entries(effect).filter(([key,value])=>/^description\d*$/.test(key)&&typeof value==='string').sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).map(([,value])=>value);}
+export function effectDescriptions(effect){return Object.entries(effect).filter(([key,value])=>/^description\d*$/.test(key)&&typeof value==='string').sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).map(([,value])=>resolveDynamicHTML(value,effect));}
 export function equipmentEffectDefinition(text,effects){
  const token=String(text).trim().match(/^\{\{effect:([^}]+)\}\}$/);if(token)return effects[token[1]]?{id:token[1],effect:effects[token[1]]}:null;
  const match=String(text).match(/^\[([^\]]+)\]\s+[^\n]*?\s[-–—]\s/);if(!match)return null;

@@ -7,13 +7,13 @@
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Smash in front, dealing AoE empowered damage equal to <b><span data-dmg=\"dmg1\"></span>%</b> of attack.",
+        "text": "Smash in front, dealing AoE empowered damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Swing hammer in an arc in front, dealing AoE damage equal to <b><span data-dmg=\"dmg2\"></span>%</b> of attack.",
+        "text": "Swing hammer in an arc in front, dealing AoE damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "Smash around three times, forming large craters, dealing AoE empowered damage equal to <b><span data-dmg=\"dmg3\"></span>%</b> of attack. Opponents touching craters get the debuff <b class=\"dazed\">[Dazed]</b>.",
+        "text": "Smash around three times, forming large craters, dealing AoE empowered damage equal to <b><span data-dmg=\"value3\"></span>%</b> of attack. Opponents touching craters get the debuff <b class=\"dazed\">[Dazed]</b>.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
@@ -23,12 +23,17 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}}
     ],
     "base_damage": {
-      "dmg1": 80,
-      "dmg2": 95,
-      "dmg3": 125
+      "value1": 80,
+      "value2": 95,
+      "value3": 125
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 80, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 95, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 125, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "B1-2": {
@@ -38,13 +43,13 @@
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Shoot small bolts ahead, dealing damage equal to <b><span data-dmg=\"dmg1\"></span>%</b> of attack.",
+        "text": "Shoot small bolts ahead, dealing damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Throw a condensed whip of lightning, dealing damage equal to <b><span data-dmg=\"dmg2\"></span>%</b> of attack.",
+        "text": "Throw a condensed whip of lightning, dealing damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "<b>Charged Basic Skill:</b> Costing -5% of energy gauge, charge up an ultra-sized ball of lightning, taking 3 seconds, increasing movement speed by +150% during its charge. When charged, it will be tossed forward, dealing AoE ranged damage equal to <b><span data-dmg=\"dmg3\"></span>%</b> of attack. This stage will be skipped if the energy gauge is empty.",
+        "text": "<b>Charged Basic Skill:</b> Costing -5% of energy gauge, charge up an ultra-sized ball of lightning, taking 3 seconds, increasing movement speed by +150% during its charge. When charged, it will be tossed forward, dealing AoE ranged damage equal to <b><span data-dmg=\"value3\"></span>%</b> of attack. This stage will be skipped if the energy gauge is empty.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
@@ -56,12 +61,17 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}}
     ],
     "base_damage": {
-      "dmg1": 60,
-      "dmg2": 85,
-      "dmg3": 670
+      "value1": 60,
+      "value2": 85,
+      "value3": 670
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 60, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 85, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 670, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "B1-3": {
@@ -71,13 +81,13 @@
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Wields a wind blade and swipes quickly, dealing damage equal to <b><span data-dmg=\"dmg1\"></span>%</b> of attack.",
+        "text": "Wields a wind blade and swipes quickly, dealing damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Send a gust of wind that bewilders opponents, dealing damage equal to <b><span data-dmg=\"dmg2\"></span>%</b> of attack.",
+        "text": "Send a gust of wind that bewilders opponents, dealing damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "Costing -3% of energy gauge, summons a mini-tornado in front, dealing <b><span data-dmg=\"dmg3\"></span>%</b> of attack as damage. The tornado will linger for 5 seconds and absorb the next attack (from self or ally) and buff its damage by +20% (<b class=\"fire\">[Fire]</b> getting +40% instead). This stage will be skipped if the energy gauge is empty.",
+        "text": "Costing -3% of energy gauge, summons a mini-tornado in front, dealing <b><span data-dmg=\"value3\"></span>%</b> of attack as damage. The tornado will linger for 5 seconds and absorb the next attack (from self or ally) and buff its damage by +20% (<b class=\"fire\">[Fire]</b> getting +40% instead). This stage will be skipped if the energy gauge is empty.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
@@ -85,20 +95,23 @@
         "style": {"paddingTop": 7}}
     ],
     "base_damage": {
-      "dmg1": 75,
-      "dmg2": 105,
-      "dmg3": 130
+      "value1": 75,
+      "value2": 105,
+      "value3": 130
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 75, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 105, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 130, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
-
-
 
   "S1-1": {
     "name": "Mound Defense",
     "type": "Special Skill",
-    "description": "{{nickname}} becomes fired up (only temporarily as {{subject}} is lazy often, but chooses to act for {{possessive}} boss). {{Subject}} grants a <b class=\"shield\">[Shield]</b> to allies and self equal to <b><span data-dmg=\"shield\"></span>%</b> of max health if any ally has their health at or below 30%.",
+    "description": "{{nickname}} becomes fired up (only temporarily as {{subject}} is lazy often, but chooses to act for {{possessive}} boss). {{Subject}} grants a <b class=\"shield\">[Shield]</b> to allies and self equal to <b><span data-dmg=\"value1\"></span>%</b> of max health if any ally has their health at or below 30%.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "{{effect:shield}}",
@@ -109,16 +122,19 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "shield": 20
+      "value1": 20
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 20, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []}
+    }
   },
 
   "S1-2": {
     "name": "Mana Zone - Eletrostep Overdrive",
     "type": "Special Skill",
-    "description": "Gathering the surrounding mana, {{nickname}} will gain an enhanced electricity state that will increase {{possessive}} Basic Skill damage by <b><span data-dmg=\"bonus\"></span>%</b> for 15 seconds. {{Possessive}} steps become a blur of lightning, increasing movement speed by an additional +1% for each extra point of movement speed above 100.",
+    "description": "Gathering the surrounding mana, {{nickname}} will gain an enhanced electricity state that will increase {{possessive}} Basic Skill damage by <b><span data-dmg=\"value1\"></span>%</b> for 15 seconds. {{Possessive}} steps become a blur of lightning, increasing movement speed by an additional +1% for each extra point of movement speed above 100.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "In the state, {{possessive}} interruption resistance will increase and {{subject}} can pass through opponents, inflicting <b class=\"electrocute\">[Electrocute]</b>.",
@@ -133,19 +149,22 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "bonus": 20
+      "value1": 20
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 20, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]}
+    }
   },
 
   "S1-3": {
     "name": "Towering Tornado",
     "type": "Special Skill",
-    "description": "Summon a larger swirling tornado for 5 seconds that gathers opponents together, a range of 20 meters, and flattens them, dealing <b><span data-dmg=\"dmg1\"></span>%</b> of attack as <b class=\"wind\">[Wind]</b> damage.",
+    "description": "Summon a larger swirling tornado for 5 seconds that gathers opponents together, a range of 20 meters, and flattens them, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"wind\">[Wind]</b> damage.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Each opponent gathered will struggle, unable to escape easily for the tornado’s duration, and heal self and allies for <b><span data-dmg=\"heal\"></span>%</b> of max health for each opponent gathered.",
+      {"text": "Each opponent gathered will struggle, unable to escape easily for the tornado’s duration, and heal self and allies for <b><span data-dmg=\"value2\"></span>%</b> of max health for each opponent gathered.",
         "style": {"paddingTop": 7}},
       {"text": "Cooldown: 15 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
@@ -153,18 +172,21 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 320,
-      "heal": 5
+      "value1": 320,
+      "value2": 5
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 320, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 5, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []}
+    }
   },
-
 
   "S2": {
     "name": "Prepare to Fight!",
     "type": "Special Skill",
-    "description": "Gather elemental power together and create a ring around self with the respective active subordinate’s element, absorbing <b><span data-dmg=\"absorb\"></span>%</b> of incoming damage, an additional +10% for projectiles, for 10 seconds.",
+    "description": "Gather elemental power together and create a ring around self with the respective active subordinate’s element, absorbing <b><span data-dmg=\"value1\"></span>%</b> of incoming damage, an additional +10% for projectiles, for 10 seconds.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Active character will continuously gain the effect <b class=\"hyped\">[Hyped]</b> while elemental ring is active.",
@@ -177,12 +199,14 @@
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
     "base_damage": {
-      "absorb": 18
+      "value1": 18
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 18, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"damage_received","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
-
 
   "U1": {
     "name": "A Kick, a Punch, and… Serious",
@@ -192,23 +216,26 @@
     "additional": [
       {"text": "<u>Ultimate Skill: A Kick, a Punch, and…</u> - The current subordinate proves their worth to their boss with exclusive talent. Throw a series of fast close-quarters punches via the Basic Skill, imbued with the damage and element of the subordinate’s Stage 3. The state lasts for 15 seconds and will add a rage to the tri-node rage meter per hit, dispersing a shockwave and resistance shred at its prescribed intervals.",
         "style": {"paddingTop": 7}},
-      {"text": "<u>Ultimate Skill: Mountain Truck Rampage</u> - The other two subordinates arrive on the scene and the trio will hop into the newly summoned vehicle, a truck. The vehicle can be controlled and will deal active member’s elemental damage equal to <b><span data-dmg=\"dmg1\"></span>%</b> of attack when ramming any number of enemies. The vehicle gains +20% of speed stat and lasts for 13 seconds.",
+      {"text": "<u>Ultimate Skill: Mountain Truck Rampage</u> - The other two subordinates arrive on the scene and the trio will hop into the newly summoned vehicle, a truck. The vehicle can be controlled and will deal active member’s elemental damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack when ramming any number of enemies. The vehicle gains +20% of speed stat and lasts for 13 seconds.",
         "style": {"paddingTop": 7}},
       {"text": "During the duration, gain 15 combat rage points and other subordinates will perform their Stage 3 Basic Skill attacks per stack, depleting a stack per attack. If {{nickname:c7}} is an ally, {{subject:c7}} will also join the ride and attack with {{possessive:c7}} Stage 3 Basic Skill, consuming a stack. All who can attack will attack every 2 seconds.",
         "style": {"paddingTop": 7}},
-      {"text": "For self and {{nickname:c7}}, heal <b>+<span data-dmg=\"heal\"></span>%</b> of health per second on the ride’s duration.",
+      {"text": "For self and {{nickname:c7}}, heal <b>+<span data-dmg=\"value2\"></span>%</b> of health per second on the ride’s duration.",
         "style": {"paddingTop": 7}},
       {"text": "Energy Gauge: 130% (Requires overflow energy as indicated by a secondary gauge on the Ultimate Skill button)",
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
     "base_damage": {
-      "dmg1": 380,
-      "heal": 4
+      "value1": 380,
+      "value2": 4
     },
     "max_level": 10,
-    "level_multiplier": 0.1
+    "level_multiplier": 0.1,
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 380, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 4, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
-
 
   "T1": {
     "name": "Attack Unison - All for One!",
@@ -222,12 +249,10 @@
         "style": {"paddingTop": 7}},
       {"text": "The damage each subordinate deals upon entry and the damage of the shockwave is further amplified by +10% per level of the highest Special Skill equipped.",
         "style": {"paddingTop": 7}},
-
       {"text": "<b>Resonance:</b> No additional effects.",
         "style": {"paddingTop": 15}}
     ]
   },
-
 
   "Dupes": {
     "description": "{{nickname:c11:0}} will receive a defense bonus of +30%, {{nickname:c11:2}} gains +50% piercing, and {{nickname:c11:1}} receives +20% attack speed and movement speed. The subordinates’ energy gauge accumulation is -20% less effective as other characters but they can gain a max of 200% of energy instead of 100%.",

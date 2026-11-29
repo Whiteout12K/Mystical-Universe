@@ -31,6 +31,15 @@ export function validateDocument(value) {
     if (skill.base_damage !== undefined) {
       if (!isObject(skill.base_damage) || Object.values(skill.base_damage).some(n => typeof n !== 'number' || !Number.isFinite(n))) throw Error(`${id}.base_damage must contain numeric values.`);
     }
+    if(skill.dynamic_values!==undefined){
+      if(!Array.isArray(skill.dynamic_values)&&!isObject(skill.dynamic_values))throw Error(`${id}.dynamic_values must be a value dictionary.`);
+      const legacy=Array.isArray(skill.dynamic_values),entries=legacy?skill.dynamic_values.map(value=>[value?.key,value]):Object.entries(skill.dynamic_values);
+      const seen=new Set();for(const [key,value]of entries){
+        if(!isObject(value)||typeof key!=='string'||seen.has(key)||!Object.hasOwn(skill.base_damage||{},key)||typeof value.unit!=='string'||typeof value.type!=='string'||!['fixed','skill-level'].includes(value.scaling))throw Error(`${id} has invalid dynamic value metadata.`);
+        if(!legacy&&(!Number.isFinite(value.base)||!Number.isInteger(value.order)||value.order<1||!isObject(value.basis)||!(value.basis.stat===null||typeof value.basis.stat==='string')||typeof value.basis.owner!=='string'||typeof value.basis.measure!=='string'||!Array.isArray(value.affected_stats)||value.affected_stats.some(stat=>typeof stat!=='string')))throw Error(`${id} has invalid dynamic stat references.`);
+        seen.add(key);
+      }
+    }
     if (skill.max_level !== undefined && (!Number.isInteger(skill.max_level) || skill.max_level < 1)) throw Error(`${id}.max_level must be a positive integer.`);
     if (skill.level_multiplier !== undefined && (typeof skill.level_multiplier !== 'number' || !Number.isFinite(skill.level_multiplier))) throw Error(`${id}.level_multiplier must be a number, such as 0.1 for 10% per level.`);
   }
@@ -59,9 +68,11 @@ export function serializeDocument(document) {
   const style=value=>'{'+Object.entries(value).map(([key,item])=>JSON.stringify(key)+': '+JSON.stringify(item)).join(', ')+'}';
   function valueText(value,depth,key=''){
     if(value===null||typeof value!=='object')return JSON.stringify(value);
+    if(!Array.isArray(value)&&/^value\d+$/.test(key))return style(value);
     if(!Array.isArray(value)&&/(?:^|_)style$/.test(key)&&Object.values(value).every(item=>item===null||typeof item!=='object'))return style(value);
     if(Array.isArray(value)){
       if(!value.length)return '[]';
+      if(key==='dynamic_values')return '[\n'+value.map(item=>pad(depth+2)+style(item)).join(',\n')+'\n'+pad(depth)+']';
       const paragraphs=key==='stages'||key==='additional';
       const lines=value.map((item,index)=>{
         const gap=paragraphs&&index>0&&item&&typeof item==='object'&&item.level!==undefined?'\n':'';
@@ -106,4 +117,10 @@ export function indentSkillParagraph(entry,delta){
  const target=Object.hasOwn(next,'paddingLeft')?next:(next.style||={});
  target.paddingLeft=Math.max(0,Math.min(120,(Number(target.paddingLeft)||0)+delta));
  return next;
+}
+
+export function starGroupValueKeys(record,level=null){
+ const text=[];if(level===null&&record.description)text.push(record.description);
+ for(const group of groupSkillParagraphs(record.additional||[]))if(group.level===level)for(const {entry}of group.entries)text.push(typeof entry==='string'?entry:entry.text||entry.description||'');
+ return [...new Set(text.flatMap(value=>[...value.matchAll(/data-dmg=["']([^"']+)["']/g)].map(match=>match[1])))];
 }
