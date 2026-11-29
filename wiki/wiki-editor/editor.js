@@ -1,11 +1,13 @@
 (() => {
   const $ = id => document.getElementById(id);
   const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname);
+  const requestedPage=new URLSearchParams(location.search).get('page');
+  const lockedPage=requestedPage&&/^\/wiki\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.html$/i.test(requestedPage)&&!requestedPage.includes('/wiki-editor/')&&!requestedPage.includes('/wiki-code/')?requestedPage.slice(6):null;
   const state = {page:null, source:'', saved:'', pages:[], folder:null, remembered:null, handles:new Map(), mode:'visual', busy:false, history:[], historyIndex:0, lastEdit:0, lastBlock:null};
   const status = (text, error=false) => { $('status').textContent=text; $('status').classList.toggle('error',error); };
   function controls() {
     const dirty=state.source!==state.saved;
-    $('save').disabled=!state.page||!dirty||state.busy||!window.showDirectoryPicker;
+    $('save').disabled=!state.page||!dirty||state.busy||(local&&!window.showDirectoryPicker);
     $('discard').disabled=!state.page||!dirty||state.busy;
     $('undo').disabled=state.busy||state.historyIndex<=0;
     $('redo').disabled=state.busy||state.historyIndex>=state.history.length-1;
@@ -34,6 +36,14 @@
     return {path,html,source:WikiVisual.compactSource(match[1]),revision:html};
   }
   async function savePage(){
+    if(!local){
+      if(!lockedPage||state.page.path!==lockedPage)throw Error('Open Edit This Page on an existing article.');
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(state.page.html));
+      const baseHash=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('');
+      const response=await fetch('/api/wiki-edits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'/wiki/'+lockedPage,source:state.source,baseHash})});
+      const data=await response.json();if(!response.ok)throw Error(data.error||'Could not submit your edit.');
+      return {html:state.page.html,revision:state.page.revision,message:data.message};
+    }
     if(state.folder&&await state.folder.queryPermission({mode:'readwrite'})!=='granted'&&await state.folder.requestPermission({mode:'readwrite'})!=='granted')throw Error('Allow wiki folder access to save directly to this HTML file.');
     if(!state.folder){
       const folder=state.remembered||await window.showDirectoryPicker({id:'mystical-wiki',mode:'readwrite'});
@@ -97,7 +107,7 @@
   function sidebar(open) { $('pages-panel').hidden=!open; $('toggle-pages').setAttribute('aria-expanded',String(open)); }
   function tree() {
     const root={folders:new Map(),pages:[]},query=$('page-filter').value.toLowerCase().trim();
-    for(const page of state.pages){
+    for(const page of state.pages.filter(page=>!lockedPage||page.path===lockedPage)){
       if(query&&!(`${page.path} ${page.title}`.toLowerCase().includes(query)))continue;
       let node=root;const parts=page.path.split('/');parts.pop();
       for(const folder of parts){if(!node.folders.has(folder))node.folders.set(folder,{folders:new Map(),pages:[]});node=node.folders.get(folder);}
@@ -139,11 +149,12 @@
     try{
       const folder=await window.showDirectoryPicker({id:'mystical-wiki',mode:'readwrite',...(state.remembered?{startIn:state.remembered}:{})});
       if(folder.name!=='wiki')throw Error('Select the wiki folder inside your website folder.');
-      state.folder=folder;state.remembered=folder;await rememberFolder(folder);state.page=null;state.source=state.saved='';resetHistory();$('page-title').textContent='Choose a wiki page to begin';$('open-page').hidden=true;state.mode='visual';$('visual-editor').replaceChildren();render();await refresh();sidebar(true);
+      state.folder=folder;state.remembered=folder;await rememberFolder(folder);state.page=null;state.source=state.saved='';resetHistory();$('page-title').textContent='Choose a wiki page to begin';$('open-page').hidden=true;state.mode='visual';$('visual-editor').replaceChildren();render();await refresh();sidebar(!lockedPage);if(lockedPage)await openPage({path:lockedPage,title:lockedPage.split('/').pop().replace(/\.html$/,'')});
     }catch(error){if(error.name!=='AbortError')status(error.message,true);}
   });
   async function openPage(page){
     if(state.busy)return;
+    if(lockedPage&&page.path!==lockedPage)return;
     if(state.source!==state.saved&&!confirm('Discard unsaved changes and open another page?'))return;
     try{const data=await readPage(page.path);state.page=data;state.source=state.saved=data.source;resetHistory();$('page-title').textContent=page.title;$('open-page').href='/wiki/'+page.path;$('open-page').hidden=false;state.mode='visual';render();tree();sidebar(false);status('Editing wiki/'+page.path);}catch(error){status(error.message,true);}
   }
@@ -240,16 +251,23 @@
   $('discard').addEventListener('click',()=>{if(confirm('Discard changes to this page?')){state.source=state.saved;resetHistory();render();status('Changes discarded.');}});
   $('save').addEventListener('click',async()=>{
     state.busy=true;controls();$('editor-container').inert=true;
-    try{const data=await savePage();state.page.html=data.html;state.page.revision=data.revision;state.saved=state.source;await refresh();status('Saved wiki/'+state.page.path+'. Your normal GitHub push publishes it.');}
+    try{const data=await savePage();state.page.html=data.html;state.page.revision=data.revision;state.saved=state.source;await refresh();status(data.message||'Saved wiki/'+state.page.path+'. Your normal GitHub push publishes it.');}
     catch(error){status(error.message,true);}
     finally{state.busy=false;$('editor-container').inert=false;controls();}
   });
   window.addEventListener('beforeunload',event=>{if(state.source!==state.saved){event.preventDefault();event.returnValue='';}});
-  if(!local){document.querySelector('main').inert=true;$('toggle-pages').disabled=true;$('choose-folder').disabled=true;status('This editor is disabled on hosted websites. Open it using your existing localhost server.',true);return;}
+  if(lockedPage){$('toggle-pages').hidden=true;$('pages-panel').hidden=true;}
+  if(!local){
+    $('choose-folder').hidden=true;$('toggle-pages').hidden=true;$('save').textContent='Submit Edit';
+    if(!lockedPage){document.querySelector('main').inert=true;status('Use Edit This Page on an existing wiki article.',true);return;}
+    openPage({path:lockedPage,title:lockedPage.split('/').pop().replace(/\.html$/,'')});
+    return;
+  }
   if(!window.showDirectoryPicker){$('choose-folder').disabled=true;}
   (async()=>{
-    try{state.remembered=await folderStore();if(state.remembered&&await state.remembered.queryPermission({mode:'readwrite'})==='granted')state.folder=state.remembered;}catch{/* Discover served pages if no saved folder is available. */}
-    await refresh();sidebar(true);
+    try{state.remembered=await folderStore();if(state.remembered&&await state.remembered.queryPermission({mode:'readwrite'})==='granted')state.folder=state.remembered;}catch{}
+    await refresh();sidebar(!lockedPage);
+    if(lockedPage)await openPage({path:lockedPage,title:lockedPage.split('/').pop().replace(/\.html$/,'')});
     if(!window.showDirectoryPicker)status('Wiki pages are available to view. Use Chrome or Edge for direct file saving.');
   })();
 })();

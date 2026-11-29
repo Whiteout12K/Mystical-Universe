@@ -15,5 +15,10 @@
     finally{toggle.disabled=false;apply();}
   });
   document.addEventListener('ml-wiki-theme-change',apply);apply();
-  const anchor=document.querySelector('[data-wiki-back-to-top]');if(anchor){anchor.after(toggle);toggle.after(message);}
+  const anchor=document.querySelector('[data-wiki-back-to-top]');if(anchor){anchor.after(toggle);toggle.after(message);
+    if(document.querySelector('script[type="text/x-wiki"]')){
+      const edit=document.createElement('a');edit.className='wiki-theme-toggle';edit.textContent='Edit This Page';
+      let path=location.pathname.replace(/\/$/,'');if(!path.endsWith('.html'))path+='.html';
+      edit.href='/wiki/wiki-editor/?'+new URLSearchParams({page:path});message.after(edit);
+    }}
 })();

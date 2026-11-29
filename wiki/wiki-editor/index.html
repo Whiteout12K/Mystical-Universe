@@ -10,13 +10,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Local Wiki Editor</title>
+  <title>Wiki Editor</title>
   <link rel="stylesheet" href="/wiki/wiki-editor/editor.css">
   <script src="/wiki/wiki-editor/visual.js" defer></script>
   <script src="/wiki/wiki-editor/editor.js" defer></script>
 </head>
 <body>
-  <header><button id="toggle-pages" type="button" aria-controls="pages-panel" aria-expanded="false">Pages</button><div><h1>Wiki Editor</h1><p>Local files · Mystical Legends</p></div><button id="choose-folder" type="button">Open Wiki Folder</button><a class="wiki-home-button" href="/wiki/home">Wiki Home</a><span id="change-state">Choose a page</span></header>
+  <header><button id="toggle-pages" type="button" aria-controls="pages-panel" aria-expanded="false">Pages</button><div><h1>Wiki Editor</h1><p>Mystical Legends · Visual & Source Editor</p></div><button id="choose-folder" type="button">Open Wiki Folder</button><a class="wiki-home-button" href="/wiki/home">Wiki Home</a><a href="/wiki/wiki-editor/review.html">Review Queue</a><span id="change-state">Choose a page</span></header>
   <aside id="pages-panel" hidden><div class="sidebar-top"><h2>Wiki pages</h2><button id="close-pages" type="button">Close</button></div><label for="page-filter">Find a page</label><input id="page-filter" type="search" placeholder="Page or folder…"><button id="refresh-pages" type="button">Refresh files</button><nav id="page-tree" aria-label="Wiki folder structure"></nav></aside>
   <dialog id="category-dialog" aria-labelledby="category-title">
     <form id="category-form">
