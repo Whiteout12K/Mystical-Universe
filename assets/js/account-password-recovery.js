@@ -1,7 +1,7 @@
 import {recoverPlayer} from './player-data.js';
 import {passwordError,emailError} from '../../data/player-registration.mjs';
 import {registrationTurnstile} from './registration-turnstile.js';
-const form=document.getElementById('recovery-form'),button=document.getElementById('recovery-submit'),message=document.getElementById('message');
+const form=document.getElementById('recovery-form'),button=form.querySelector('button[type="submit"]'),message=document.getElementById('message');
 let verified=false,busy=false,challenge;
 form.onsubmit=async event=>{
  event.preventDefault();if(!verified||busy)return;
@@ -11,7 +11,6 @@ form.onsubmit=async event=>{
  busy=true;button.disabled=true;message.textContent='Updating password…';
  try{
   const result=await recoverPlayer(username,email,password,challenge.token());
-  form.reset();
   location.replace('/webpages/account.html?recovered='+(result.connected?'online':'offline'));
  }catch(error){challenge.reset();message.textContent=error.message;}
  finally{busy=false;button.disabled=!verified;}
