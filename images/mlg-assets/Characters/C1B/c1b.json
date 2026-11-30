@@ -50,7 +50,7 @@
     "description": "{{nickname}}’s inherent Star Level grows stronger at the Magni stage. Avery Obtainia’s Star Levels, except for base passives, are deactivated while {{nickname}} is active.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Unlocks Basic Charged Skill: Angel’s Enlightened. {{nickname}}'s Alter Skill describes its state and enhanced Special Skills.",
+      {"text": "<p>{{nickname}} will gain Basic <u>Charged Skill: Angel’s Enlightened</u>, which applies the <span style=\"color: rgb(194, 123, 160);\">[Angel’s Enlightened]</span> effect to {{object}}, consuming 300 MP on activation and lasts 15 seconds.</p>",
         "style": {"paddingTop": 7}},
       {"text": "Stacks of <b class=\"goddess-blessing\">[Goddess’ Blessing]</b> grant equal stacks of <b class=\"attack-up-i\">[Attack Up I]</b> to self, up to 5. Each stack increases the effect’s level and refreshes its duration. At maximum stacks, additional stacks maintain the maximum effect, which also applies to the active character.",
         "style": {"paddingTop": 7}},
