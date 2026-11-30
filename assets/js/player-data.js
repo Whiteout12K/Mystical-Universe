@@ -22,30 +22,31 @@ function requestUnavailable(response) {
     return !response || response.status >= 500 || [404, 405].includes(response.status);
 }
 
-async function postCredentials(path, username, password) {
+async function postCredentials(path, username, password, extra = {}) {
     try {
         return await fetch(path, {method: 'POST', cache: 'no-store',
-            signal: AbortSignal.timeout(5000), headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({username, password})});
+            signal: AbortSignal.timeout(path === '/api/create-user' ? 15000 : 5000), headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({...extra, username, password})});
     } catch {
         return null;
     }
 }
 
-export async function registerPlayer(username, password) {
+export async function registerPlayer(username, password, token = '') {
     username = username.trim();
     password = password.trim();
     const error = registrationError(username, password);
     if (error) throw new Error(error);
     const pending = store.isOfflineRegistration(username);
     if (pending) await store.verifyOfflineCredentials(username, password, true);
-    const response = await postCredentials('/api/create-user', username, password);
+    const response = await postCredentials('/api/create-user', username, password, {'cf-turnstile-response': token});
+    const result = await response?.json().catch(() => null);
+    if (result?.code === 'verification_unavailable') throw new Error(result.error);
     if (requestUnavailable(response)) {
         if (pending) throw new Error('D1 is unavailable. Your offline account is still available.');
         await store.createOfflineAccount(username, password, createInitialData());
         return {connected: false};
     }
-    const result = await response.json().catch(() => null);
     if (!response.ok || !result?.success) throw new Error(result?.error || 'Account registration could not be confirmed.');
     try {
         await signInPlayer(username, password, {requireD1: true});

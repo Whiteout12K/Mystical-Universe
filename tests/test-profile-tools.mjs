@@ -65,5 +65,7 @@ test('public registration reserves owner names while existing authenticated owne
  const {onRequestPost:create}=await import('../functions/api/create-user.js');const f=fixture(t);
  assert.equal((await create(f.context('POST',{username:'Avery',password:'1111'},'','https://game.test'))).status,403);
  assert.equal((await create(f.context('POST',{username:'admin',password:'1111'},'','https://game.test'))).status,403);
- const cookie=await f.session();assert.equal((await create(f.context('POST',{username:'Admin',password:'2222'},cookie,'https://game.test'))).status,409);
+ Object.assign(f.env,{TURNSTILE_SECRET:'test-secret',TURNSTILE_SITEKEY:'test-sitekey',TURNSTILE_HOSTNAMES:'game.test'});
+ t.mock.method(globalThis,'fetch',async()=>Response.json({success:true,hostname:'game.test',action:'signup'}));
+ const cookie=await f.session();assert.equal((await create(f.context('POST',{username:'Admin',password:'2222','cf-turnstile-response':'test-token'},cookie,'https://game.test'))).status,409);
 });

@@ -3,6 +3,7 @@ import {currentPlayerUser,sameOrigin} from '../_player-session.js';
 import {ownerProfiles,isLocalHost} from '../../data/profile-presets.mjs';
 import { jsonResponse } from "../_utils.js";
 import {createInitialData, registrationError} from "../../data/player-registration.mjs";
+import {verifyRegistration} from '../_registration-turnstile.js';
 
 const REGISTRATION_LIMIT = 3;
 const REGISTRATION_WINDOW = 15 * 60;
@@ -206,6 +207,9 @@ export async function onRequestPost(context) {
             if(!ownerProfiles.includes(owner?.username))return jsonResponse({success:false,error:'This username is reserved for the website owner.'},403);
             if(!ownerProfiles.includes(requestedName))return jsonResponse({success:false,error:'Use Avery or Admin with its exact capitalization.'},400);
         }
+
+        const verification = await verifyRegistration(request, env, body['cf-turnstile-response']);
+        if (verification) return verification;
 
         // Get existing device ID
         let deviceId = getDeviceId(request);
