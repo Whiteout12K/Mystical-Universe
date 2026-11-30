@@ -10,7 +10,7 @@ export function registrationChallenge(request, env) {
         configured: Boolean(env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY && hostnames.has(hostname))};
 }
 
-export async function verifyRegistration(request, env, token) {
+export async function verifyRegistration(request, env, token, action='signup') {
     const config = registrationChallenge(request, env);
     // Keep local development/offline accounts independent of Cloudflare.
     if (!config.required) return null;
@@ -30,7 +30,7 @@ export async function verifyRegistration(request, env, token) {
         });
         if (!response.ok) return unavailable();
         const result = await response.json();
-        if (result?.success !== true || result.action !== 'signup' ||
+        if (result?.success !== true || result.action !== action ||
             result.hostname !== config.hostname || !config.hostnames.has(result.hostname)) return denied();
         return null;
     } catch {

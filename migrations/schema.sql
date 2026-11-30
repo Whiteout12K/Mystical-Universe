@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS users (
     username TEXT NOT NULL UNIQUE,
 
     password TEXT NOT NULL,
+    email TEXT NOT NULL DEFAULT '',
 
     save_data TEXT NOT NULL DEFAULT '{}',
 

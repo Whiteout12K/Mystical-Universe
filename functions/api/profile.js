@@ -1,6 +1,7 @@
 import {currentPlayerUser,digest,playerResponse,deletePlayerSession} from '../_player-session.js';
 import {readSaveText,replacePlayerSave} from '../_player-save.js';
 import {localOwner} from '../../data/profile-presets.mjs';
+import {verifyPassword} from '../_password.js';
 const fail=(error,status)=>playerResponse({error},status);
 async function bodyFor(request,limit){
  if(request.headers.get('Origin')!==new URL(request.url).origin)return null;
@@ -13,8 +14,7 @@ export async function onRequestDelete({request,env}){
  const user=await currentPlayerUser(request,env);if(!user)return fail('Sign in again before deleting this account.',401);
  if(body.confirm_username!==user.username||typeof body.password!=='string')return fail('Enter your username and password to confirm deletion.',400);
  const stored=await env.DB.prepare('SELECT password FROM users WHERE id = ?').bind(user.id).first();
- const a=await digest(body.password),b=await digest(stored?.password||'');let different=0;for(let i=0;i<a.length;i++)different|=a.charCodeAt(i)^b.charCodeAt(i);
- if(different||!stored)return fail('Incorrect password. Nothing was deleted.',401);
+ if(!stored||!await verifyPassword(body.password,stored.password))return fail('Incorrect password. Nothing was deleted.',401);
  // Related preferences, sessions, and backup receipts use ON DELETE CASCADE.
  const deleted=await env.DB.prepare('DELETE FROM users WHERE id = ? AND password = ?').bind(user.id,stored.password).run();
  if(!deleted.meta.changes)return fail('Account credentials changed. Sign in again before deleting.',409);

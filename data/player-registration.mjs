@@ -1,12 +1,22 @@
 import {initializeOwnedCharacterBuilds} from './character-build-defaults.mjs';
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]+$/;
-const PASSWORD_REGEX = /^\d{4}$/;
+export const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
+export function emailError(value) {
+ const email=normalizeEmail(value);
+ return email.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Enter a valid email address.';
+}
+export function passwordError(password) {
+ if(typeof password!=='string'||password.length<8)return 'Password must have at least 8 characters.';
+ if(password.length>128)return 'Password must have 128 characters or less.';
+ if(!/[0-9]/.test(password))return 'Password must include at least one number.';
+ return '';
+}
 
 export function registrationError(username, password) {
     if (!username) return "Username is required.";
     if (!USERNAME_REGEX.test(username)) return "Username may only contain letters, numbers, _ and -.";
     if (username.length > 32) return "Username must be 32 characters or less.";
-    if (!PASSWORD_REGEX.test(password)) return "Password must be exactly 4 digits.";
+    const error=passwordError(password);if(error)return error;
     return "";
 }
 

@@ -54,10 +54,10 @@ test('service errors fail closed and local development needs no challenge',async
 test('actual signup writes nothing before verification and rejects a used token',async t=>{
  const sql=new DatabaseSync(':memory:');t.after(()=>sql.close());sql.exec(readFileSync('migrations/schema.sql','utf8'));
  sql.exec('CREATE TABLE registration_limits(ip TEXT PRIMARY KEY,window_start INTEGER,account_count INTEGER)');
- const db={prepare(query){const s=sql.prepare(query),bind=(...args)=>({first:async()=>s.get(...args)??null,run:async()=>({meta:s.run(...args)})});return {...bind(),bind};}};
+ const db={prepare(query){const s=sql.prepare(query),bind=(...args)=>({first:async()=>s.get(...args)??null,all:async()=>({results:s.all(...args)}),run:async()=>({meta:s.run(...args)})});return {...bind(),bind};}};
  const context=(username,token)=>({env:{...env,DB:db},request:new Request('https://mysticallegends.org/api/create-user',{
   method:'POST',headers:{Origin:'https://mysticallegends.org','Content-Type':'application/json'},
-  body:JSON.stringify({username,password:'1234','cf-turnstile-response':token})})});
+  body:JSON.stringify({username,password:'password1',email:'player@example.test','cf-turnstile-response':token})})});
  const used=new Set();t.mock.method(globalThis,'fetch',async(url,{body})=>{
   const token=body.get('response');if(used.has(token))return Response.json({success:false,'error-codes':['timeout-or-duplicate']});
   used.add(token);return Response.json({success:true,action:'signup',hostname:'mysticallegends.org'});

@@ -1,10 +1,11 @@
 import styles from './_account-styles.js';
+import {currentPlayerUser} from './_player-session.js';
 
 export function accountResponse(body,status=200){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Cookie'}});}
 export function accountUsername(request){
  for(const cookie of (request.headers.get('Cookie')||'').split(';')){const [key,...parts]=cookie.trim().split('=');if(key==='username'){try{return decodeURIComponent(parts.join('='));}catch{return null;}}}return null;
 }
-export async function currentAccountUser(context){const username=accountUsername(context.request);if(!username)return null;return context.env.DB.prepare('SELECT id,username,save_data FROM users WHERE username=?').bind(username).first();}
+export async function currentAccountUser(context){return currentPlayerUser(context.request,context.env);}
 export async function ensureAccountTable(env){await env.DB.prepare(`CREATE TABLE IF NOT EXISTS user_account_preferences (
  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
  wiki_theme TEXT NOT NULL DEFAULT 'cookie' CHECK(wiki_theme IN ('cookie','light','dark')),

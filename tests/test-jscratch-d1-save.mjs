@@ -19,6 +19,7 @@ function fixture(t) {
         const stmt = sql.prepare(query);
         const bind = (...args) => ({
             first: async () => stmt.get(...args) ?? null,
+            all: async () => ({results:stmt.all(...args)}),
             run: async () => ({meta: stmt.run(...args)})
         });
         return {...bind(), bind};

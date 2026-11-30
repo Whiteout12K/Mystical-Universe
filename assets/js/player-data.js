@@ -1,7 +1,7 @@
 import {initializeOwnedCharacterBuilds} from '../../data/character-build-defaults.mjs';
 // Main-site adapter. JScratch itself depends only on its own runtime.
 import '../../JScratch/js/player-store.js';
-import {createInitialData, registrationError} from '../../data/player-registration.mjs';
+import {createInitialData, registrationError,emailError,normalizeEmail,passwordError} from '../../data/player-registration.mjs';
 
 const store = globalThis.PlayerStore;
 let cloudRequest;
@@ -32,19 +32,18 @@ async function postCredentials(path, username, password, extra = {}) {
     }
 }
 
-export async function registerPlayer(username, password, token = '') {
+export async function registerPlayer(username, password, token = '',email='') {
     username = username.trim();
-    password = password.trim();
-    const error = registrationError(username, password);
+    const error = registrationError(username, password)||emailError(email);
     if (error) throw new Error(error);
     const pending = store.isOfflineRegistration(username);
     if (pending) await store.verifyOfflineCredentials(username, password, true);
-    const response = await postCredentials('/api/create-user', username, password, {'cf-turnstile-response': token});
+    const response = await postCredentials('/api/create-user', username, password, {email:normalizeEmail(email),'cf-turnstile-response': token});
     const result = await response?.json().catch(() => null);
     if (result?.code === 'verification_unavailable') throw new Error(result.error);
     if (requestUnavailable(response)) {
         if (pending) throw new Error('D1 is unavailable. Your offline account is still available.');
-        await store.createOfflineAccount(username, password, createInitialData());
+        await store.createOfflineAccount(username, password, createInitialData(),email);
         return {connected: false};
     }
     if (!response.ok || !result?.success) throw new Error(result?.error || 'Account registration could not be confirmed.');
@@ -58,7 +57,6 @@ export async function registerPlayer(username, password, token = '') {
 
 export async function signInPlayer(username, password, {requireD1 = false} = {}) {
     username = username.trim();
-    password = password.trim();
     if (!username || !password) throw new Error('Username and password are required.');
     // Finish any pre-login session read before requesting the new session.
     await cloudRequest;
@@ -79,6 +77,21 @@ export async function signInPlayer(username, password, {requireD1 = false} = {})
     }
     if (requireD1) throw new Error("D1 is unavailable.");
     return store.signInOffline(username, password);
+}
+
+export async function recoverPlayer(username,email,password,token=''){
+    username=username.trim();const error=emailError(email)||passwordError(password);
+    if(!username)throw Error('Enter your username.');if(error)throw Error(error);
+    const response=await postCredentials('/api/recover-account',username,password,{email:normalizeEmail(email),'cf-turnstile-response':token});
+    const result=await response?.json().catch(()=>null);
+    if(result?.code==='verification_unavailable')throw Error(result.error);
+    if(requestUnavailable(response)){
+        await store.recoverOfflineAccount(username,email,password);return {connected:false};
+    }
+    if(!response.ok||!result?.success)throw Error(result?.error||'Account recovery failed.');
+    await store.rememberCredentials(username,password,email);
+    if(store.localAccount()?.username===username)store.signOutLocal();
+    return {connected:true};
 }
 
 export async function signOutPlayer() {

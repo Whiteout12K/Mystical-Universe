@@ -1,4 +1,6 @@
 import {readAccountPreferences} from "../../../_account.js";
+import {currentPlayerUser,sameOrigin} from '../../../_player-session.js';
+import {verifyPassword} from '../../../_password.js';
 import {
     jsonResponse,
     getUser
@@ -56,6 +58,9 @@ export async function onRequestGet(context) {
 
 
 export async function onRequestPut(context) {
+    if(!sameOrigin(context.request))return jsonResponse({error:'Use this website to save.'},403);
+    const session=await currentPlayerUser(context.request,context.env);
+    if(!session||session.username!==decodeURIComponent(context.params.username))return jsonResponse({error:'Sign in to the matching account to save.'},401);
 
     const username =
         decodeURIComponent(
@@ -86,12 +91,11 @@ export async function onRequestPut(context) {
     const password =
         String(
             body.password || ""
-        ).trim();
+        );
 
 
     if (
-        password !==
-        user.password
+        !await verifyPassword(password,user.password)
     ) {
 
         return jsonResponse({

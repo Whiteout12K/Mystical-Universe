@@ -1,4 +1,5 @@
 import {profileTools} from './account-profile-tools.js';
+import {accountSecurity} from './account-security.js';
 import {installProfileTransferReceiver} from './account-profile-transfer.js';
 import {loadAccountPreferences,saveAccountPreferences} from './account-preferences.js';
 import {el,link,json} from './site-enhancements/core.js';
@@ -8,7 +9,7 @@ const host=document.getElementById('account-settings');
 function signIn(){
  const form=el('form',{class:'account-signin'});form.append(el('h2',{},'Sign in to your account'),el('p',{},'Your profile choices and wiki theme will be saved to your account.'));
  const username=el('input',{id:'account-login-username',name:'username',autocomplete:'username',required:''}),password=el('input',{id:'account-login-password',name:'password',type:'password',autocomplete:'current-password',required:''}),button=el('button',{type:'submit'},'Sign in'),message=el('p',{role:'status'});
- form.append(el('label',{for:username.id},'Username'),username,el('label',{for:password.id},'Password'),password,button,message,link('Create an account','/webpages/create-user.html'));form.onsubmit=async event=>{event.preventDefault();button.disabled=true;message.textContent='Signing in…';try{await signInPlayer(username.value,password.value);location.reload();}catch(error){message.textContent=error.message;button.disabled=false;}};host.replaceChildren(form);
+ form.append(el('label',{for:username.id},'Username'),username,el('label',{for:password.id},'Password'),password,button,message,link('New user?','/webpages/create-user.html'),link('Forgot?','/webpages/forgot.html'));form.onsubmit=async event=>{event.preventDefault();button.disabled=true;message.textContent='Signing in…';try{await signInPlayer(username.value,password.value);location.reload();}catch(error){message.textContent=error.message;button.disabled=false;}};host.replaceChildren(form);
 }
 async function start(){
  try{
@@ -22,7 +23,7 @@ async function start(){
  for(const [value,title]of [['cookie','Use browser preference'],['light','Light'],['dark','Dark']]){const label=el('label',{class:'account-theme-option'}),radio=el('input',{type:'radio',name:'wiki_theme',value});radio.checked=preferences.wiki_theme===value;label.append(radio,document.createTextNode(title));themeOptions.append(label);}theme.append(themeOptions);
  function picker(group,title,description){const section=fieldset(title,description),options=el('div',{class:group==='avatar'?'account-avatar-options':'account-background-options'});for(const [key,path]of Object.entries(styles[group]).filter(([key])=>/^img_\d+$/.test(key))){const id=Number(key.slice(4)),label=el('label',{class:'account-style-option'}),radio=el('input',{type:'radio',name:group,value:String(id)});radio.checked=preferences[group]===id;const name=styles.labels?.[group]?.[key]||title+' '+id;radio.setAttribute('aria-label',name);label.append(radio);if(path)label.append(el('img',{src:path,alt:'',loading:'lazy',decoding:'async'}));else label.append(el('span',{class:'account-default-background','aria-hidden':'true'}));label.append(el('span',{},name));options.append(label);}section.append(options);}
  picker('avatar','Profile image','Shown in the navigation and on your game profile.');picker('background','Profile background','Choose the artwork behind your profile.');
- const bar=el('div',{class:'account-save-bar'});bar.append(submit,message);form.append(bar);host.replaceChildren(preview,form,playerBackups(account),profileTools(account,{preferences:()=>preferences,refresh:async()=>{await loadAccountPreferences({refresh:true});await start();}}));updatePreview();
+ const bar=el('div',{class:'account-save-bar'});bar.append(submit,message);form.append(bar);host.replaceChildren(preview,form,accountSecurity(account),playerBackups(account),profileTools(account,{preferences:()=>preferences,refresh:async()=>{await loadAccountPreferences({refresh:true});await start();}}));updatePreview();
  form.addEventListener('change',()=>{editing=true;const data=new FormData(form);preferences={wiki_theme:data.get('wiki_theme'),avatar:Number(data.get('avatar')),background:Number(data.get('background'))};updatePreview();message.textContent='You have unsaved changes.';});
  form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;message.textContent='Saving…';try{const result=await saveAccountPreferences(preferences);preferences={...result.preferences};editing=false;message.textContent=result.pendingPreferences?'Account preferences saved in this browser.':'Account preferences saved.';}catch(error){message.textContent=error.message;}finally{submit.disabled=false;}});
  const reconnect=async()=>{

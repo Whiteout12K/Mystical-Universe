@@ -27,7 +27,7 @@ test('local owner controls exclude other usernames and hosted domains',()=>{
 function fixture(t){
  const sql=new DatabaseSync(':memory:');t.after(()=>sql.close());sql.exec('PRAGMA foreign_keys=ON');sql.exec(readFileSync('migrations/schema.sql','utf8'));
  sql.exec(`INSERT INTO users(username,password,save_data) VALUES ('Avery','1111','{"coins":10}'),('Admin','2222','{"coins":20}'),('Other','3333','{}')`);
- const env={DB:{prepare(query){const statement=sql.prepare(query),bind=(...args)=>({first:async()=>statement.get(...args)??null,run:async()=>({meta:statement.run(...args)})});return {...bind(),bind};}}};
+ const env={DB:{prepare(query){const statement=sql.prepare(query),bind=(...args)=>({first:async()=>statement.get(...args)??null,all:async()=>({results:statement.all(...args)}),run:async()=>({meta:statement.run(...args)})});return {...bind(),bind};}}};
  const context=(method,body,cookie='',origin='http://localhost:8788')=>({env,request:new Request(origin+'/api/profile',{method,headers:{Origin:origin,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(body)})});
  async function session(username='Avery',password='1111'){const response=await login(context('POST',{username,password}));assert.equal(response.status,200);return response.headers.getSetCookie().map(cookie=>cookie.split(';')[0]).join('; ');}
  return {sql,env,context,session};
@@ -67,5 +67,5 @@ test('public registration reserves owner names while existing authenticated owne
  assert.equal((await create(f.context('POST',{username:'admin',password:'1111'},'','https://game.test'))).status,403);
  Object.assign(f.env,{TURNSTILE_SECRET:'test-secret',TURNSTILE_SITEKEY:'test-sitekey',TURNSTILE_HOSTNAMES:'game.test'});
  t.mock.method(globalThis,'fetch',async()=>Response.json({success:true,hostname:'game.test',action:'signup'}));
- const cookie=await f.session();assert.equal((await create(f.context('POST',{username:'Admin',password:'2222','cf-turnstile-response':'test-token'},cookie,'https://game.test'))).status,409);
+ const cookie=await f.session();assert.equal((await create(f.context('POST',{username:'Admin',password:'password2',email:'player@example.test','cf-turnstile-response':'test-token'},cookie,'https://game.test'))).status,409);
 });

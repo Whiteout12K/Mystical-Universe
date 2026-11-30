@@ -25,7 +25,7 @@ export function sameOrigin(request) {
     return !origin || origin === new URL(request.url).origin;
 }
 
-export async function createPlayerSession(request, env, userId) {
+export async function createPlayerSession(request, env, userId, expectedPassword) {
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS jscratch_sessions (
         token_hash TEXT PRIMARY KEY,
         user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -36,8 +36,12 @@ export async function createPlayerSession(request, env, userId) {
     const current = sessionToken(request);
     await env.DB.prepare("DELETE FROM jscratch_sessions WHERE expires_at <= ? OR token_hash = ?")
         .bind(now, current ? await digest(current) : "").run();
-    await env.DB.prepare("INSERT INTO jscratch_sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
-        .bind(await digest(token), userId, now + lifetimeSeconds).run();
+    const result=expectedPassword===undefined
+        ? await env.DB.prepare("INSERT INTO jscratch_sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
+            .bind(await digest(token), userId, now + lifetimeSeconds).run()
+        : await env.DB.prepare('INSERT INTO jscratch_sessions(token_hash,user_id,expires_at) SELECT ?,id,? FROM users WHERE id = ? AND password = ?')
+            .bind(await digest(token),now+lifetimeSeconds,userId,expectedPassword).run();
+    if(expectedPassword!==undefined&&!result.meta.changes)throw Error('Account credentials changed. Sign in again.');
     return sessionCookie(request, token, lifetimeSeconds);
 }
 
@@ -50,6 +54,7 @@ export async function deletePlayerSession(request, env) {
 }
 
 export async function currentPlayerUser(request, env) {
+    if(!env.DB)return null;
     const token = sessionToken(request);
     if (!token) return null;
     return env.DB.prepare(`SELECT users.id, users.username, users.save_data FROM jscratch_sessions

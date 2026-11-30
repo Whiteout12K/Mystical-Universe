@@ -1010,6 +1010,8 @@ function resetRuntime(){
 }
 async function startRuntime(options={}){
     const requestRun=ENGINE.runId;
+    if(typeof window.MLGamePlayerGate==='function'&&!await window.MLGamePlayerGate())return;
+    if(requestRun!==ENGINE.runId)return;
     try{await ENGINE.programReady;}catch(error){reportRuntimeError(error);return;}
     if(requestRun!==ENGINE.runId)return;
     await loadCameraConfig();

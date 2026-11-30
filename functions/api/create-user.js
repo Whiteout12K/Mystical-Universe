@@ -2,7 +2,9 @@ import {readSaveText} from '../_player-save.js';
 import {currentPlayerUser,sameOrigin} from '../_player-session.js';
 import {ownerProfiles,isLocalHost} from '../../data/profile-presets.mjs';
 import { jsonResponse } from "../_utils.js";
-import {createInitialData, registrationError} from "../../data/player-registration.mjs";
+import {createInitialData, registrationError, emailError, normalizeEmail} from "../../data/player-registration.mjs";
+import {hashPassword} from '../_password.js';
+import {ensureAuthSchema} from '../_auth-schema.js';
 import {verifyRegistration} from '../_registration-turnstile.js';
 
 const REGISTRATION_LIMIT = 3;
@@ -88,12 +90,14 @@ function createDeviceId() {
 
 
 
-async function createUser(env, username, password, deviceId) {
+async function createUser(env, username, password, email, deviceId) {
     username = String(username ?? "").trim();
-    password = String(password ?? "").trim();
+    password = typeof password === 'string' ? password : '';
 
     const validationError = registrationError(username, password);
     if (validationError) return jsonResponse({success: false, error: validationError}, 400);
+    if(emailError(email))return jsonResponse({success:false,error:emailError(email)},400);
+    await ensureAuthSchema(env);
 
     // Check whether username already exists
     const existing = await env.DB
@@ -133,12 +137,13 @@ async function createUser(env, username, password, deviceId) {
         await env.DB
             .prepare(
                 `INSERT INTO users
-                 (username, password, save_data)
-                 VALUES (?, ?, ?)`
+                 (username, password, email, save_data)
+                 VALUES (?, ?, ?, ?)`
             )
             .bind(
                 username,
-                password,
+                await hashPassword(password),
+                normalizeEmail(email),
                 saveData
             )
             .run();
@@ -226,6 +231,7 @@ export async function onRequestPost(context) {
             env,
             body.username,
             body.password,
+            body.email,
             deviceId
         );
 

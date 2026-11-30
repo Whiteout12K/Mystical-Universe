@@ -2,6 +2,7 @@ import {currentPlayerUser, digest, playerResponse, sameOrigin} from "../_player-
 
 import {maxSaveBytes, maxBackupBytes} from "../../JScratch/js/player-save-format.mjs";
 import {readSaveText, replacePlayerSave} from "../_player-save.js";
+import {ensureAuthSchema} from '../_auth-schema.js';
 
 function readData(raw) {
     try {
@@ -16,8 +17,10 @@ export async function onRequestGet({request, env}) {
     if (!env.DB) return playerResponse({error: "D1 is unavailable."}, 503);
     const user = await currentPlayerUser(request, env);
     if (!user) return playerResponse({authenticated: false});
+    await ensureAuthSchema(env);
+    const identity=await env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(user.id).first();
     return playerResponse({authenticated: true, username: user.username, userId: user.id,
-        data: readData(user.save_data), revision: await digest(user.save_data)});
+        email:identity?.email||'',data: readData(user.save_data), revision: await digest(user.save_data)});
 }
 
 export async function onRequestPost({request, env}) {

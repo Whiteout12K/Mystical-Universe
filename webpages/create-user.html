@@ -438,13 +438,19 @@ input:focus{
     </div>
 
     <div class="form-group">
-      <label for="password">4-Digit Password</label>
+      <label for="email">Email</label>
+      <input type="email" id="email" maxlength="254" autocomplete="email" placeholder="Your recovery email" required>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
       <input
         type="password"
         id="password"
-        placeholder="Enter 4 digits"
-        maxlength="4"
-        inputmode="numeric"
+        placeholder="At least 8 characters and 1 number"
+        minlength="8"
+        maxlength="128"
+        pattern="(?=.*[0-9]).{8,128}"
         autocomplete="new-password"
         required
       >
@@ -455,9 +461,9 @@ input:focus{
       <input
         type="password"
         id="confirmPassword"
-        placeholder="Enter the 4 digits again"
-        maxlength="4"
-        inputmode="numeric"
+        placeholder="Enter your password again"
+        minlength="8"
+        maxlength="128"
         autocomplete="new-password"
         required
       >
@@ -479,9 +485,11 @@ input:focus{
 <script type="module">
 import {registerPlayer} from "/assets/js/player-data.js";
 import {registrationTurnstile} from "/assets/js/registration-turnstile.js";
+import {passwordError,emailError} from '/data/player-registration.mjs';
 
 const form=document.getElementById("createForm"),
 username=document.getElementById("username"),
+email=document.getElementById('email'),
 password=document.getElementById("password"),
 confirmPassword=document.getElementById("confirmPassword"),
 button=document.getElementById("createButton"),
@@ -510,21 +518,13 @@ try{
   });
 }catch(error){setMessage(error.message||'Account verification could not load. Please refresh and try again.','error');}
 
-password.addEventListener("input",()=>{
-  password.value=password.value.replace(/\D/g,"").slice(0,4);
-});
-
-confirmPassword.addEventListener("input",()=>{
-  confirmPassword.value=confirmPassword.value.replace(/\D/g,"").slice(0,4);
-});
-
 form.addEventListener("submit",async e=>{
   e.preventDefault();
   if(button.disabled)return;
 
   const user=username.value.trim(),
-  pass=password.value.trim(),
-  confirm=confirmPassword.value.trim();
+  pass=password.value,
+  confirm=confirmPassword.value;
 
   setMessage("");
 
@@ -534,8 +534,8 @@ form.addEventListener("submit",async e=>{
     return;
   }
 
-  if(!/^\d{4}$/.test(pass)){
-    setMessage("Password must contain exactly 4 digits.","error");
+  if(passwordError(pass)||emailError(email.value)){
+    setMessage(passwordError(pass)||emailError(email.value),"error");
     password.focus();
     return;
   }
@@ -549,7 +549,7 @@ form.addEventListener("submit",async e=>{
   setLoading(true);
 
   try{
-    const result=await registerPlayer(user,pass,challenge.token());
+    const result=await registerPlayer(user,pass,challenge.token(),email.value);
     setMessage(result.connected?"Your D1 account is ready.":"Your offline account is ready in this browser.","success");
     form.reset();
     window.location.href="/webpages/account.html";

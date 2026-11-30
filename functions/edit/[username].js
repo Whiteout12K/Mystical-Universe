@@ -1,5 +1,10 @@
+import {currentPlayerUser,sameOrigin} from '../_player-session.js';
+import {verifyPassword} from '../_password.js';
 export async function onRequest(context) {
+    if(!sameOrigin(context.request))return Response.json({error:'Use this website to edit saves.'},{status:403});
     const username = decodeURIComponent(context.params.username);
+    const session=await currentPlayerUser(context.request,context.env);
+    if(!session||session.username!==username)return Response.json({error:'Sign in to the matching account first.'},{status:401});
     const url = new URL(context.request.url);
     const password = url.searchParams.get("password");
 
@@ -27,7 +32,7 @@ export async function onRequest(context) {
         });
     }
 
-    if (password !== user.password) {
+    if (!await verifyPassword(password,user.password)) {
         return new Response(JSON.stringify({
             success: false,
             error: "Invalid password."

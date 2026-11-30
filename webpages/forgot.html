@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Recover Account | Mystical Legends</title>
+ <link rel="stylesheet" href="/assets/css/account.css">
+ <style>body{margin:0;background:#17191e;color:#eee;font:17px/1.5 Georgia,serif}main{width:min(100% - 40px,420px);margin:8vh auto}h1{font-size:1.8rem}label{display:block;margin:18px 0 5px}input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #62626b;border-radius:7px;background:#23252c;color:inherit;font:inherit}button{margin-top:20px;padding:10px 18px;font:inherit;background:#302c24;color:#f0ddac;border:1px solid #82704d;border-radius:7px}button:disabled{opacity:.5}a{color:#e0c892}.help{font-size:.9rem;color:#babac3}#challenge{margin-top:20px;min-width:0}</style>
+</head>
+<body><main>
+ <a href="/webpages/account.html">← Account</a><h1>Recover Account</h1>
+ <p class="help">Enter your username and the email saved to your account, then choose a new password.</p>
+ <form id="recovery-form">
+  <label for="username">Username</label><input id="username" autocomplete="username" maxlength="32" required>
+  <label for="email">Account email</label><input id="email" type="email" autocomplete="email" maxlength="254" required>
+  <label for="password">New password</label><input id="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="At least 8 characters and 1 number" required>
+  <label for="confirm">Confirm password</label><input id="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+  <div id="challenge" hidden></div><button id="reset" type="submit" disabled>Reset Password</button>
+ </form><p id="message" role="status" aria-live="polite"></p>
+ <script type="module" src="/assets/js/account-recovery.js"></script>
+</main></body></html>

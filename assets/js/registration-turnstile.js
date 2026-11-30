@@ -1,6 +1,6 @@
 import {isLocalHost} from '../../data/profile-presets.mjs';
 
-export async function registrationTurnstile(container, onState) {
+export async function registrationTurnstile(container, onState,action='signup') {
     if (isLocalHost(location.hostname)) {
         onState(true, '');
         return {token: () => '', reset() {}};
@@ -24,7 +24,7 @@ export async function registrationTurnstile(container, onState) {
     container.hidden = false;
     const expired = () => {token = ''; onState(false, 'Please complete account verification.');};
     const widget = window.turnstile.render(container, {
-        sitekey: config.sitekey, action: 'signup', size: 'flexible', theme: 'auto',
+        sitekey: config.sitekey, action, size: 'flexible', theme: 'auto',
         callback(value) {token = value; onState(true, '');},
         'expired-callback': expired,
         'timeout-callback': expired,

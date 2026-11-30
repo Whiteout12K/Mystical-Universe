@@ -24,7 +24,7 @@ const PlayerStore = (() => {
     function localAccount() {
         const username = localStorage.getItem(activeKey);
         const profile = username && read(profileKey(username));
-        return profile ? {mode: profile.mode ?? "local", id: profile.id, username} : null;
+        return profile ? {mode: profile.mode ?? "local", id: profile.id, username,email:profile.email||''} : null;
     }
 
     async function passwordHash(password, salt) {
@@ -66,15 +66,38 @@ const PlayerStore = (() => {
         return activate(username);
     }
 
-    async function createOfflineAccount(username, password, data) {
+    async function createOfflineAccount(username, password, data, email='') {
         const key = profileKey(username);
         if (read(key)) throw new Error("That username already exists in this browser.");
         const verifier = await credentials(password);
         if (read(key)) throw new Error("That username already exists in this browser.");
         const id = crypto.randomUUID();
         put({mode: "local", id, username}, {data, dirty: false});
-        write(key, {...verifier, mode: "local", id, offlineRegistration: true});
+        write(key, {...verifier, email:normalizeEmail(email), mode: "local", id, offlineRegistration: true});
         return activate(username);
+    }
+
+    function normalizeEmail(email){return typeof email==='string'?email.trim().toLowerCase():'';}
+    function syncIdentity(username,email){
+        const key=profileKey(username),profile=read(key);if(!profile)return;
+        write(key,{...profile,email:normalizeEmail(email)});
+        // The two owner profiles share an address, seeded from the signed-in
+        // localhost database rather than publishing that address in source code.
+        if(isLocal()&&['Avery','Admin'].includes(username)&&email){
+            for(const name of ['Avery','Admin']){const other=read(profileKey(name));if(other)write(profileKey(name),{...other,email:normalizeEmail(email)});}
+        }
+    }
+    async function rememberCredentials(username,password,email){
+        const key=profileKey(username),profile=read(key);if(!profile)return;
+        const verifier=await credentials(password);
+        if(read(key)!==profile)throw Error('The local account changed. Sign in again.');
+        write(key,{...profile,...verifier,email:normalizeEmail(email)});
+    }
+    async function recoverOfflineAccount(username,email,password){
+        const profile=read(profileKey(username));
+        if(!profile?.email||normalizeEmail(profile.email)!==normalizeEmail(email))throw Error('The username and email do not match a profile saved in this browser.');
+        await rememberCredentials(username,password,email);
+        if(localAccount()?.username===username)signOutLocal();
     }
 
     async function rememberCloudLogin(snapshot, password) {
@@ -96,6 +119,13 @@ const PlayerStore = (() => {
         if (!snapshot?.authenticated || !snapshot.username || snapshot.userId == null ||
             !isData(snapshot.data) || typeof snapshot.revision !== "string" ||
             (!explicit && localStorage.getItem(signedOutKey))) return null;
+        if(isLocal()&&snapshot.username==='Admin'&&!read(profileKey('Admin'))){
+            const previous=read(profileKey('Admin2'));
+            if(previous?.cloudId===snapshot.userId){
+                write(profileKey('Admin'),previous);localStorage.removeItem(profileKey('Admin2'));
+                if(localStorage.getItem(activeKey)==='Admin2')localStorage.setItem(activeKey,'Admin');
+            }
+        }
         const active = localAccount();
         if (!explicit && active && active.username !== snapshot.username) return null;
         const key = profileKey(snapshot.username);
@@ -110,7 +140,8 @@ const PlayerStore = (() => {
         const reusable = existing?.cloudId === snapshot.userId ? existing : null;
         if (local && oldLink != null && oldLink !== snapshot.userId) account.id = crypto.randomUUID();
         write(key, {...(reusable && account.id === existing.id ? reusable : {}), ...verifier,
-            mode: account.mode, id: account.id, cloudId: snapshot.userId});
+            email:normalizeEmail(snapshot.email??existing?.email??''),mode: account.mode, id: account.id, cloudId: snapshot.userId});
+        if(typeof snapshot.email==='string')syncIdentity(snapshot.username,snapshot.email);
         if (local) write(linkKey(account), snapshot.userId);
         activate(account.username);
         return {account, saved: acceptCloud(snapshot, account)};
@@ -229,6 +260,7 @@ const PlayerStore = (() => {
 
     return {isLocal, localAccount, signInOffline, verifyOfflineCredentials, isOfflineRegistration,
         createOfflineAccount, rememberCloudLogin, signOutLocal, removeProfile, activateCloud,
+        syncIdentity,rememberCredentials,recoverOfflineAccount,
         isSignedOut: () => localStorage.getItem(signedOutKey) === "1", cloudAccount, matchesCloud,
         acceptCloud, acceptRestore, addMissingField, isData, maxSaveBytes, record, stage, uploadBody, markUploaded};
 })();
