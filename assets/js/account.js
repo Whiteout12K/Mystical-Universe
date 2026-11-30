@@ -9,6 +9,9 @@ const host=document.getElementById('account-settings');
 function signIn(){
  const form=el('form',{class:'account-signin'});form.append(el('h2',{},'Sign in to your account'),el('p',{},'Your profile choices and wiki theme will be saved to your account.'));
  const username=el('input',{id:'account-login-username',name:'username',autocomplete:'username',required:''}),password=el('input',{id:'account-login-password',name:'password',type:'password',autocomplete:'current-password',required:''}),button=el('button',{type:'submit'},'Sign in'),message=el('p',{role:'status'});
+ const recovered=new URL(location.href).searchParams.get('recovered');
+ if(recovered==='online')message.textContent='Password updated. Sign in with your new password.';
+ if(recovered==='offline')message.textContent='Offline password updated for this browser only. The server password is unchanged.';
  form.append(el('label',{for:username.id},'Username'),username,el('label',{for:password.id},'Password'),password,button,message,link('New user?','/webpages/create-user.html'),link('Forgot?','/webpages/forgot.html'));form.onsubmit=async event=>{event.preventDefault();button.disabled=true;message.textContent='Signing in…';try{await signInPlayer(username.value,password.value);location.reload();}catch(error){message.textContent=error.message;button.disabled=false;}};host.replaceChildren(form);
 }
 async function start(){

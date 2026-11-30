@@ -11,8 +11,8 @@ form.onsubmit=async event=>{
  busy=true;button.disabled=true;message.textContent='Updating password…';
  try{
   const result=await recoverPlayer(username,email,password,challenge.token());
-  form.reset();form.hidden=true;
-  message.textContent=result.connected?'Password updated. Sign in with your new password.':'Password updated for this browser’s offline profile only. The server password is unchanged.';
+  form.reset();
+  location.replace('/webpages/account.html?recovered='+(result.connected?'online':'offline'));
  }catch(error){challenge.reset();message.textContent=error.message;}
  finally{busy=false;button.disabled=!verified;}
 };
