@@ -1,7 +1,7 @@
 import {recoverPlayer} from './player-data.js';
 import {passwordError,emailError} from '../../data/player-registration.mjs';
 import {registrationTurnstile} from './registration-turnstile.js';
-const form=document.getElementById('recovery-form'),button=document.getElementById('reset'),message=document.getElementById('message');
+const form=document.getElementById('recovery-form'),button=document.getElementById('recovery-submit'),message=document.getElementById('message');
 let verified=false,busy=false,challenge;
 form.onsubmit=async event=>{
  event.preventDefault();if(!verified||busy)return;
