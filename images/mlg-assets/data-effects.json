@@ -1101,6 +1101,18 @@
       "section": "Equipment and Support",
       "modified": "2026-10-19"
     }
+  },
+
+
+  "angels-enlightened": {
+    "name": "Angel’s Enlightened",
+    "class": "angels-enlightened",
+    "icon": "/images/mlg-assets/Effect-Icons/angels-enlightened.svg",
+    "type": "Buff",
+    "description": "",
+    "stat_modifiers": [],
+    "description_style": {"paddingTop": 3},
+    "description2": "<p>Caela’s divine form activated with &nbsp;mage magic at prime. In this state, {{subject}} does not consume stamina or MP. Also, gain the most represented element of the party as an affinity on all Skills in addition to the original element (Duration: 15 seconds). Available elements are: <span style=\"color: rgb(204, 0, 0);\">[Fire]</span>, <span style=\"color: rgb(191, 144, 0);\">[Wind]</span>, <span style=\"color: rgb(106, 168, 79);\">[Earth]</span>, or <span style=\"color: rgb(164, 194, 244);\">[Water]</span>.</p>"
   }
 
 }
