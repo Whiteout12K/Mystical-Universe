@@ -6,6 +6,7 @@ Normalize a Google Docs EPUB into local, chapter-sized reflowable content.
 Usage: python3 books/epub/prepare-epub.py input.epub --archive books/epub/vol-1.epub
 """
 import argparse, copy, hashlib, json, posixpath, re, shutil, zipfile, tempfile, os
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
@@ -126,8 +127,19 @@ def prepare(source,output=None,archive=None):
  with zipfile.ZipFile(source) as z:
   # Read only safe relative paths, never extract traversal entries or execute content.
   files={n:z.read(n) for n in z.namelist() if not n.endswith('/') and not PurePosixPath(n).is_absolute() and '..' not in PurePosixPath(n).parts}
- container=ET.fromstring(files['META-INF/container.xml']);opf_path=next(e.attrib['full-path'] for e in container.iter() if tag(e)=='rootfile');folder=posixpath.dirname(opf_path);package=ET.fromstring(files[opf_path]);manifest=package.find('{'+O+'}manifest');spine=package.find('{'+O+'}spine');items={e.attrib['id']:e for e in manifest};nav_item=next(e for e in manifest if 'nav' in e.get('properties','').split());nav_path=posixpath.normpath(posixpath.join(folder,nav_item.get('href')))
- nav=ET.fromstring(files[nav_path]);nav_labels={unquote(a.get('href','').split('#')[-1]):text(a) for a in nav.iter() if tag(a)=='a' and '#' in a.get('href','')}
+ container=ET.fromstring(files['META-INF/container.xml']);opf_path=next(e.attrib['full-path'] for e in container.iter() if tag(e)=='rootfile');folder=posixpath.dirname(opf_path);package=ET.fromstring(files[opf_path]);manifest=package.find('{'+O+'}manifest');spine=package.find('{'+O+'}spine');items={e.attrib['id']:e for e in manifest}
+ nav_item=next((e for e in manifest if 'nav' in e.get('properties','').split()),None)
+ if nav_item is None:
+  # EPUB 2 books use NCX navigation instead of an EPUB 3 XHTML nav document.
+  # The prepared archive supplies EPUB 3 navigation while retaining an updated
+  # NCX below for older readers.
+  suffix=0
+  while 'reader-navigation'+str(suffix) in items or posixpath.join(folder,f'reader-navigation{suffix}.xhtml') in files:suffix+=1
+  nav_item=ET.SubElement(manifest,'{'+O+'}item',{'id':'reader-navigation'+str(suffix),'href':f'reader-navigation{suffix}.xhtml','media-type':'application/xhtml+xml','properties':'nav'})
+  package.set('version','3.0')
+ nav_path=posixpath.normpath(posixpath.join(folder,nav_item.get('href')))
+ nav=ET.fromstring(files[nav_path]) if nav_path in files else ET.Element('{'+X+'}html')
+ nav_labels={unquote(a.get('href','').split('#')[-1]):text(a) for a in nav.iter() if tag(a)=='a' and '#' in a.get('href','')}
  chunks=[];styles=[];old_documents=set();image_count=0
  for ref in list(spine):
   item=items[ref.get('idref')];path=posixpath.normpath(posixpath.join(folder,item.get('href')));root=ET.fromstring(files[path]);old_documents.add(path);body=root.find('{'+X+'}body');head=root.find('{'+X+'}head')
@@ -211,7 +223,25 @@ def prepare(source,output=None,archive=None):
  files[posixpath.join(folder,'reader.css')]=('\n'.join(styles)+'\n'+BASE_CSS).encode();ET.SubElement(manifest,'{'+O+'}item',{'id':'reader-css','href':'reader.css','media-type':'text/css'})
  nav_html=ET.Element('{'+X+'}html',{'lang':'en'});nh=ET.SubElement(nav_html,'{'+X+'}head');ET.SubElement(nh,'{'+X+'}title').text='Contents';nb=ET.SubElement(nav_html,'{'+X+'}body');nn=ET.SubElement(nb,'{'+X+'}nav',{'{'+EPUB+'}type':'toc'});ol=ET.SubElement(nn,'{'+X+'}ol')
  for chunk in chunks:ET.SubElement(ET.SubElement(ol,'{'+X+'}li'),'{'+X+'}a',{'href':chunk['file']}).text=chunk['title']
- files[nav_path]=ET.tostring(nav_html,encoding='utf-8',xml_declaration=True);files[opf_path]=ET.tostring(package,encoding='utf-8',xml_declaration=True)
+ files[nav_path]=ET.tostring(nav_html,encoding='utf-8',xml_declaration=True)
+ for item in manifest:
+  if item.get('media-type')!='application/x-dtbncx+xml':continue
+  ncx_path=posixpath.normpath(posixpath.join(folder,item.get('href')))
+  ncx_namespace='http://www.daisy.org/z3986/2005/ncx/'
+  ncx=ET.Element('{'+ncx_namespace+'}ncx',{'version':'2005-1'})
+  ET.SubElement(ncx,'{'+ncx_namespace+'}head')
+  title_node=package.find('.//{'+DC+'}title')
+  title=ET.SubElement(ncx,'{'+ncx_namespace+'}docTitle');ET.SubElement(title,'{'+ncx_namespace+'}text').text=text(title_node) if title_node is not None else source.stem
+  nav_map=ET.SubElement(ncx,'{'+ncx_namespace+'}navMap')
+  for number,chunk in enumerate(chunks,1):
+   point=ET.SubElement(nav_map,'{'+ncx_namespace+'}navPoint',{'id':f'reader-nav-{number}','playOrder':str(number)})
+   label=ET.SubElement(point,'{'+ncx_namespace+'}navLabel');ET.SubElement(label,'{'+ncx_namespace+'}text').text=chunk['title']
+   ET.SubElement(point,'{'+ncx_namespace+'}content',{'src':posixpath.relpath(posixpath.join(folder,chunk['file']),posixpath.dirname(ncx_path))})
+  files[ncx_path]=ET.tostring(ncx,encoding='utf-8',xml_declaration=True)
+ metadata=package.find('{'+O+'}metadata')
+ if metadata is not None and not any(e.get('property')=='dcterms:modified' for e in metadata):
+  ET.SubElement(metadata,'{'+O+'}meta',{'property':'dcterms:modified'}).text=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+ files[opf_path]=ET.tostring(package,encoding='utf-8',xml_declaration=True)
  enrich_metadata(files,opf_path)
  files['META-INF/ml-reader.json']=json.dumps({'version':1,'metadata_version':1}).encode()
  # Writing known outputs only leaves user files in the output folder untouched.

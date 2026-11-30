@@ -6,6 +6,26 @@ ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('prepare_epub',ROOT/'books/epub/prepare-epub.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 X='{http://www.w3.org/1999/xhtml}';O='{http://www.idpf.org/2007/opf}';EPUB='{http://www.idpf.org/2007/ops}'
 class EpubTests(unittest.TestCase):
+ def test_epub2_ncx_books_get_working_navigation_without_modifying_source(self):
+  import posixpath
+  with tempfile.TemporaryDirectory() as td:
+   folder=Path(td);source=folder/'legacy.epub';prepared=folder/'prepared.epub'
+   files={'mimetype':'application/epub+zip','META-INF/container.xml':'<container><rootfiles><rootfile full-path="Book/package.opf"/></rootfiles></container>',
+    'Book/package.opf':f'<package xmlns="{O[1:-1]}" version="2.0"><metadata xmlns:dc="{module.DC}"><dc:title>Legacy Book</dc:title></metadata><manifest><item id="main" href="main.xhtml" media-type="application/xhtml+xml"/><item id="ncx" href="nav/toc.ncx" media-type="application/x-dtbncx+xml"/></manifest><spine toc="ncx"><itemref idref="main"/></spine></package>',
+    'Book/nav/toc.ncx':'<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap><navPoint><navLabel><text>Old chapter</text></navLabel><content src="../main.xhtml"/></navPoint></navMap></ncx>',
+    'Book/main.xhtml':f'<html xmlns="{X[1:-1]}"><head><title>Legacy</title></head><body><h1>One</h1><p>Keep <b>this text</b>.</p><h1>Two</h1><p>Second chapter.</p></body></html>'}
+   with zipfile.ZipFile(source,'w')as z:
+    for name,value in files.items():z.writestr(name,value)
+   before=source.read_bytes();report=module.prepare(source,archive=prepared)
+   self.assertEqual(source.read_bytes(),before);self.assertEqual(len(report['chapters']),2);self.assertTrue(module.is_adjusted(prepared))
+   with zipfile.ZipFile(prepared)as z:
+    package=E.fromstring(z.read('Book/package.opf'));self.assertEqual(package.get('version'),'3.0')
+    nav=next(item for item in package.find(O+'manifest')if 'nav' in item.get('properties','').split())
+    navigation=E.fromstring(z.read('Book/'+nav.get('href')))
+    self.assertEqual([a.get('href')for a in navigation.iter(X+'a')],[c['file']for c in report['chapters']])
+    for content in E.fromstring(z.read('Book/nav/toc.ncx')).iter('{http://www.daisy.org/z3986/2005/ncx/}content'):
+     self.assertIn(posixpath.normpath(posixpath.join('Book/nav',content.get('src'))),z.namelist())
+    self.assertIn(b'this text',z.read('Book/chapter-001.xhtml'))
  def test_catalog_archives_contain_all_resources_and_contents(self):
   import posixpath
   catalog=json.loads((ROOT/'books/catalog.json').read_text())
