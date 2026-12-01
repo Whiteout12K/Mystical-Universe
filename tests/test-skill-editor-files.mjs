@@ -81,3 +81,10 @@ test('Save JSON enables only for edits and disables during writes or after savin
   state.updateSaveButton(); assert.equal(button.disabled, true);
   state.local=false;state.updateSaveButton();assert.equal(button.disabled,false);
 });
+
+test('alter saves use the base character folder and retain their own filename',async()=>{
+ const calls=[];
+ const directory={getDirectoryHandle:async name=>{calls.push(name);return {getFileHandle:async name=>{calls.push(name);return {createWritable:async()=>({write:async text=>calls.push(text),close:async()=>{}})};}};}};
+ await writeCharacterFile(directory,'c1b','{}');
+ assert.deepEqual(calls,['C1','c1b.json','{}']);
+});

@@ -73,7 +73,7 @@ change or continuously synchronize the Google design document.
 
 ### Separate Alter skill files
 
-Caela’s authored skill file is `images/mlg-assets/Characters/C1B/c1b.json`.
+Caela’s authored skill file is `images/mlg-assets/Characters/C1/c1b.json`.
 Her roster entry declares `base_character: "c1"` and `skill_file` pointing at that
 file. The existing `skills` list selects which shared and own skills are available.
 Keep skill art paths in `skills_path`; that field does not select the JSON file.
@@ -88,3 +88,5 @@ Retention applies to both wiki and skill queues. New publications record their
 publication time; older records without that timestamp use their submission time.
 Historical rejected revisions are also cleared on the next submission. This only
 removes review records; published HTML/JSON and GitHub history are unaffected.
+
+Alter skill files live alongside the base character file (for example, `C1/c1b.json`). The editor uses the roster’s `skill_file` for loading, local saves, and hosted submissions.

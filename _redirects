@@ -17,3 +17,4 @@
 /index/* /includes/:splat 301
 /webpages/mlg/game-hub /webpages/game-hub.html 301
 /webpages/mlg/game-hub.html /webpages/game-hub.html 301
+/images/mlg-assets/Characters/C1B/c1b.json /images/mlg-assets/Characters/C1/c1b.json 301

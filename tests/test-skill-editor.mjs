@@ -29,7 +29,7 @@ test('editor identifies unresolved dynamic values and effects', () => {
   assert(warnings.some(text => text.includes('unknown')));
 });
 test('preview accepts only the same-origin parent and renders successive drafts using the skill renderer', async () => {
-  const source = read('webpages/apps/skill.html').match(/<script>([\s\S]*?)<\/script>/)[1].replace("await import('/assets/js/character-skill-sources.js')",'skillSources').replace("await import('/assets/js/dynamic-values.js')",'dynamicValues');
+  const source = read('webpages/apps/skill.html').match(/<script>([\s\S]*?)<\/script>/)[1].replace("await import('/assets/js/character-skill-sources.js')",'skillSources').replace("await import('/assets/js/dynamic-values.js')",'dynamicValues').replace("await import('/assets/js/skill-undim.js')",'({prepareUndimText:()=>{}})');
   const nodes = new Map();
   const get = id => { if (!nodes.has(id)) nodes.set(id, {style: {}, innerHTML: '', textContent: ''}); return nodes.get(id); };
   const damage = {dataset: {dmg: 'dmg1'}, textContent: ''};

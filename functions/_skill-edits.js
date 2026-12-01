@@ -7,8 +7,8 @@ import {github} from './_wiki-edits.js';
 import {parseDocument,serializeDocument} from '../assets/js/skill-editor-model.js';
 export function skillPath(value){
  if(value==='/images/mlg-assets/data-effects.json'||Object.values(equipmentEditors).some(config=>value==='/images/mlg-assets/'+config.file))return value;
- const match=String(value||'').match(/^\/images\/mlg-assets\/Characters\/(C\d+[A-Z]?)\/(c\d+[a-z]?)\.json$/);
- if(!match||match[1].toLowerCase()!==match[2])throw Error('Choose an existing character skill file.');
+ const match=String(value||'').match(/^\/images\/mlg-assets\/Characters\/(C\d+)\/(c\d+[a-z]?)\.json$/);
+ if(!match||match[1].toLowerCase()!==match[2].match(/^c\d+/)?.[0])throw Error('Choose an existing character skill file.');
  return value;
 }
 export function safeSkillSource(source,path=''){

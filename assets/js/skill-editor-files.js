@@ -1,3 +1,4 @@
+import {skillSourcePath} from './character-skill-sources.js';
 // File-system handles use IndexedDB's structured cloning so folder approval can be reused.
 export function folderStore(handle,key='characters-folder') {
   return new Promise((resolve, reject) => {
@@ -22,8 +23,8 @@ export async function ensureFolderPermission(directory) {
   if (await directory.requestPermission(options) !== 'granted') throw Error('Allow access to the remembered Characters folder to save JSON.');
 }
 
-export async function writeCharacterFile(directory, id, text) {
-  const folder = await directory.getDirectoryHandle(id.toUpperCase(), {create: true});
+export async function writeCharacterFile(directory, id, text, roster={}) {
+  const folder = await directory.getDirectoryHandle(skillSourcePath(roster,id).split('/').at(-2), {create: true});
   const handle = await folder.getFileHandle(id + '.json', {create: true});
   const writer = await handle.createWritable();
   try {

@@ -22,3 +22,10 @@ test('anonymous changes are queued with their original JSON',async()=>{
 test('authored character skill documents pass the publication validator',()=>{
  for(const name of readdirSync('images/mlg-assets/Characters')){const path='images/mlg-assets/Characters/'+name+'/'+name.toLowerCase()+'.json';if(/^C\d+$/.test(name)&&existsSync(path))assert.doesNotThrow(()=>safeSkillSource(readFileSync(path,'utf8')),name);}
 });
+
+test('alter publication targets only its numbered base folder',()=>{
+ assert.equal(skillPath('/images/mlg-assets/Characters/C1/c1b.json'),'/images/mlg-assets/Characters/C1/c1b.json');
+ assert.equal(skillPath('/images/mlg-assets/Characters/C22/c22b.json'),'/images/mlg-assets/Characters/C22/c22b.json');
+ assert.throws(()=>skillPath('/images/mlg-assets/Characters/C2/c1b.json'));
+ assert.throws(()=>skillPath('/images/mlg-assets/Characters/C1B/c1b.json'));
+});

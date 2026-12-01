@@ -5,5 +5,8 @@ export function skillSourceIds(roster,id,seen=new Set()){
  const inherited=base?skillSourceIds(roster,base,seen):[];
  return [...inherited,...(!base||character.skill_file?[id]:[])];
 }
-export function skillSourcePath(roster,id){return roster[id]?.skill_file||`${roster[id]?.skills_path||'/images/mlg-assets/Characters/'+id.toUpperCase()}/${id}.json`;}
+export function skillSourcePath(roster,id){
+ const base=String(id).match(/^c\d+/i)?.[0]||id;
+ return roster[id]?.skill_file||`${roster[id]?.skills_path||'/images/mlg-assets/Characters/'+base.toUpperCase()}/${id}.json`;
+}
 export function mergeSkillSources(roster,sources,id){return Object.assign({},...skillSourceIds(roster,id).map(key=>sources[key]||{}));}

@@ -6,7 +6,7 @@ import {characterSkillDefinitions} from '../assets/js/site-enhancements/characte
 const roster=JSON.parse(readFileSync('images/mlg-assets/data-character.json','utf8'));
 test('Caela resolves her base and authored source files separately',()=>{
  assert.deepEqual(skillSourceIds(roster,'c1b'),['c1','c1b']);
- assert.equal(skillSourcePath(roster,'c1b'),'/images/mlg-assets/Characters/C1B/c1b.json');
+ assert.equal(skillSourcePath(roster,'c1b'),'/images/mlg-assets/Characters/C1/c1b.json');
 });
 test('shared skill edits resolve automatically without inheriting Original Star Levels',()=>{
  // Test inheritance behavior independently of editable character names and skill
@@ -20,4 +20,9 @@ test('shared skill edits resolve automatically without inheriting Original Star 
 test('legacy forms still share their original source without unnecessary requests',()=>{
  const legacy={c1:{skills_path:'/C1'},c1b:{base_character:'c1'}};
  assert.deepEqual(skillSourceIds(legacy,'c1b'),['c1']);assert.equal(skillSourcePath(legacy,'c1'),'/C1/c1.json');
+});
+
+test('new alter forms default to the numbered character folder',()=>{
+ assert.equal(skillSourcePath({},'c22b'),'/images/mlg-assets/Characters/C22/c22b.json');
+ assert.equal(skillSourcePath({},'c22'),'/images/mlg-assets/Characters/C22/c22.json');
 });

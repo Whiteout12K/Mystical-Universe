@@ -15,7 +15,9 @@
 
 <style>
 .dupe-level{padding-top:10px}
-.dupe-level.dimmed{opacity:.6;filter:grayscale(30%) brightness(70%)}
+.dupe-level.dimmed :is(.skill-dimmed-run,.skill-dimmed-art,.dupe-star){opacity:.6;filter:grayscale(30%) brightness(70%)}
+.dupe-level.dimmed .undim{opacity:.8}
+.dupe-level.dimmed .undim .undim{opacity:1}
 .dupe-star{display:block;height:27px}
 .dupe-star img{height:17px;padding-top:10px}
 .dupe-text,.dupe-line{display:block}
@@ -37,6 +39,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const EFFECT_PATH="/images/mlg-assets/data-effects.json";
   const MAX_DUPE_LEVEL=16;
   const {dynamicValue,resolveDynamicHTML,dynamicDefinition}=await import('/assets/js/dynamic-values.js');
+  const {prepareUndimText}=await import('/assets/js/skill-undim.js');
   const params=new URLSearchParams(location.search);
 
   const character=(params.get("char")||params.get("character")||"c1").toLowerCase();
@@ -553,6 +556,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
       element.textContent=
         dynamicDefinition(data,damageId)?.scaling==='fixed'?String(Number(baseDamage.toFixed(6))):baseDamage.toFixed(1);
     });
+    prepareUndimText();
   }
 });
 </script>

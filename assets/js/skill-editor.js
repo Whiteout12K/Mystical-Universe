@@ -285,7 +285,7 @@ async function selectCharacter(id) {
   const fileId = sourceId;
   $('workspace').hidden = true;
   $('character-title').textContent = roster[id]?.name || id;
-  $('file-path').textContent = `images/mlg-assets/Characters/${fileId.toUpperCase()}/${fileId}.json`;
+  $('file-path').textContent = skillSourcePath(roster,fileId).replace(/^\//,'');
   $('open-character').href = '/webpages/game-c.html?char=' + id;
   $('open-character').hidden = false;
   renderCharacters();
@@ -293,7 +293,7 @@ async function selectCharacter(id) {
   try {
     if (!documents.has(fileId)) {
       let data, missing = false;
-      const path = `/images/mlg-assets/Characters/${fileId.toUpperCase()}/${fileId}.json`;
+      const path = skillSourcePath(roster,fileId);
       const response = await fetch(path,{cache:'no-cache'});
       if (response.status === 404) { data = {}; missing = true; }
       else {
@@ -634,7 +634,7 @@ function renderBlock(host, label, get, set, options = {}) {
     const markup = event.clipboardData.getData('text/html');
     const plain=el('div');plain.textContent=event.clipboardData.getData('text/plain');
     const incoming=markup||plain.innerHTML.replace(/\n/g,'<br>');
-    const pasted=el('div');pasted.innerHTML=cleanHTML(normalizeEditorFormatting(incoming,{paste:true,classes:new Set(bracketNames.values())}));
+    const pasted=el('div');pasted.innerHTML=cleanHTML(normalizeEditorFormatting(incoming,{paste:true,classes:new Set([...bracketNames.values(),'undim'])}));
     pasted.querySelectorAll('[data-dmg]').forEach(node=>{if(node.textContent.trim())node.removeAttribute('data-dmg');});
     const body=el('span');body.dataset.editorPaste='true';body.innerHTML=visualHTML(tokenizePastedHTML(pasted.innerHTML));
     document.execCommand('insertHTML',false,body.outerHTML);
@@ -998,6 +998,7 @@ function setTextBehavior(dynamic){
 }
 $('protect-text').onclick=()=>setTextBehavior(false);
 $('dynamic-text').onclick=()=>setTextBehavior(true);
+$('undim-text').onclick=()=>{closeInsertMenu('style');wrapSelection('undim');};
 $('apply-color').onclick = () => {closeInsertMenu('style');wrapSelection('', $('text-color').value);};
 $('effect-inline').onclick = () => {
   closeInsertMenu('effect');
@@ -1091,15 +1092,15 @@ $('save-file').onclick = async () => {
   updateSaveButton();
   try {
     let onlineMessage='';
-    if(local){await ensureFolderPermission(targetDirectory);if(catalogMode()){const handle=await targetDirectory.getFileHandle(catalogFile());const writer=await handle.createWritable();try{await writer.write(text);await writer.close();}catch(error){await writer.abort().catch(()=>{});throw error;}}else await writeCharacterFile(targetDirectory,id,text);}
+    if(local){await ensureFolderPermission(targetDirectory);if(catalogMode()){const handle=await targetDirectory.getFileHandle(catalogFile());const writer=await handle.createWritable();try{await writer.write(text);await writer.close();}catch(error){await writer.abort().catch(()=>{});throw error;}}else await writeCharacterFile(targetDirectory,id,text,roster);}
     else{
       const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(entry.baseSaved));
       const baseHash=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('');
-      const response=await fetch('/api/skill-edits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:catalogMode()?'/images/mlg-assets/'+catalogFile():'/images/mlg-assets/Characters/'+id.toUpperCase()+'/'+id+'.json',source:text,baseHash})});
+      const response=await fetch('/api/skill-edits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:catalogMode()?'/images/mlg-assets/'+catalogFile():skillSourcePath(roster,id),source:text,baseHash})});
       const result=await response.json();if(!response.ok)throw Error(result.error||'Could not submit skill changes.');onlineMessage=result.message;
     }
     entry.saved = snapshot;
-    if (sourceId === id) { remember(); refreshState(); status(onlineMessage||(catalogMode()?'Saved '+catalogFile()+'.':'Saved ' + id.toUpperCase() + '/' + id + '.json.')); }
+    if (sourceId === id) { remember(); refreshState(); status(onlineMessage||(catalogMode()?'Saved '+catalogFile()+'.':'Saved ' + skillSourcePath(roster,id) + '.')); }
   } catch (error) { status('Could not save: ' + error.message, true); }
   finally { saving = false; updateSaveButton(); }
 };
@@ -1123,7 +1124,7 @@ async function start() {
     bracketNames = bracketClassMap(css, effects).names;
     const classes = bracketClassMap(css, effects).classes;
     for (const effect of Object.values(effects)) if (effect.class) classes.add(effect.class);
-    classes.add('undim');
+    classes.delete('undim');
     for (const name of [...classes].sort()) {
       const option = el('option', name);
       option.value = name;

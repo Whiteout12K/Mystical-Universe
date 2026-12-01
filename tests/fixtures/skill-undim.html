@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Undim partywide text checks</title>
+<style>.dupe-level.dimmed :is(.skill-dimmed-run,.skill-dimmed-art,.dupe-star){opacity:.6;filter:grayscale(30%) brightness(70%)}
+.dupe-level.dimmed .undim{opacity:.8}
+.dupe-level.dimmed .undim .undim{opacity:1}</style>
+<div class="dupe-level dimmed"><div class="dupe-star">Star</div><div class="dupe-text">Personal buff. <span class="undim">Partywide <b>buff</b> <span data-dmg="value1">25%</span></span> More personal text.</div></div>
+<pre id="results">Running…</pre>
+<script type="module">
+import {prepareUndimText} from '/assets/js/skill-undim.js';
+const results=[];const check=(name,ok)=>results.push((ok?'PASS ':'FAIL ')+name);
+prepareUndimText();
+const undim=document.querySelector('.undim');
+check('unmarked text dims',getComputedStyle(document.querySelector('.skill-dimmed-run')).opacity==='0.6');
+check('locked partywide text is softened to 80% opacity',getComputedStyle(undim).opacity==='0.8'&&!undim.querySelector('.skill-dimmed-run'));
+const unlocked=document.createElement('div');unlocked.className='dupe-level';unlocked.innerHTML='<span class="undim">Unlocked partywide text</span>';document.body.append(unlocked);
+check('unlocked partywide text remains at full brightness',getComputedStyle(unlocked.firstChild).opacity==='1');
+check('no ancestor dims partywide text',getComputedStyle(undim.closest('.dupe-level')).opacity==='1');
+const count=document.querySelectorAll('.skill-dimmed-run').length;prepareUndimText();
+check('repeated preparation does not nest or duplicate text',document.querySelectorAll('.skill-dimmed-run').length===count&&!document.querySelector('.skill-dimmed-run .skill-dimmed-run'));
+check('dynamic values retain their keys',undim.querySelector('[data-dmg="value1"]').textContent==='25%');
+const source=await fetch('/images/mlg-assets/Characters/C1/c1b.json');check('alter skill file loads from the base folder',source.ok&&!!Object.keys(await source.json()).length);
+document.getElementById('results').textContent=results.join('\n');
+</script></html>

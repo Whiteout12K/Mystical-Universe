@@ -260,12 +260,12 @@
   "T1": {
     "name": "Transformation",
     "type": "Technical Skill",
-    "description": "<u>Ability</u>: {{nickname}} lets magic pour out and changes parts of {{possessive}} body into water, gaining an aquatic state. By doing so, {{possessive}} skills will become <b class=\"water\">[Water]</b> elemental attacks until this Technical Skill is used again.",
+    "description": "<u>Ability</u>: {{nickname}} lets magic pour out, turning parts of&nbsp;<span class=\"skill-dynamic\">{{possessive_pronoun}}</span>&nbsp;body into water and entering&nbsp;an aquatic state. By doing so, {{possessive}} skills will become <b class=\"water\">[Water]</b> elemental attacks until this Technical Skill is used again.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "While in this state, {{subject}} gains <b class=\"shield\">[Shield]</b> +50% more effectively and consumes a single percentage per second, <span class=\"undim\">increasing {{possessive}} and allies’ damage reduction by +35%</span> until depletion. This functions even while off-field.",
+      {"text": "While in this state, {{subject}} gains <b class=\"shield\">[Shield]</b> +50% more effectively and consumes 1 percentage point per second, increasing&nbsp;<span class=\"skill-dynamic\">{{possessive_pronoun}}</span>&nbsp;and&nbsp;<span class=\"skill-dynamic\">{{possessive_pronoun}}</span>&nbsp;allies’ damage reduction by +35% until it is depleted. This functions even while off-field.",
         "style": {"paddingTop": 7}},
-      {"text": "Speed is enhanced by +25%. Flight Mode will turn {{nickname}} into a stream of water instead called Aqua Mode; collision with opponents in this mode will deal 0.5% of health multiplied by each percentage of healing rate as <b class=\"water\">[Water]</b> damage every 0.3 seconds. A trail of water is made behind {{object}}.",
+      {"text": "Speed is enhanced by +25%. Flight Mode turns&nbsp;<span class=\"skill-dynamic\">{{nickname}}</span>&nbsp;into a stream of water, called <u>Dash Skill: Aqua Mode</u>; collisions with opponents in this mode deal 0.5% of health<span>&nbsp;as <b class=\"water\">[Water]</b> damage every 0.3 seconds, multiplied by each percentage of healing rate</span>. A trail of water is made behind {{object}}.",
         "style": {"paddingTop": 7}},
       {"text": "<b>Resonance</b>: Other characters that are Water Spirit or Naiad species can utilize this ability, including Aqua Mode. If the character has an element affinity other than <b class=\"water\">[Water]</b>, then their element is not overridden by this skill.",
         "style": {"paddingTop": 15}}
@@ -367,9 +367,9 @@
   },
 
   "Dupes": {
-    "description": "<span class=\"undim\">Every third melee hit will grant all allies and self 1 instance of <b class=\"goddess-blessing\">[Goddess’ Blessing]</b>. It can also grant a stack passively once every 3 seconds when off-field.</span>&nbsp;At five stacks, the effect activates.",
+    "description": "<span class=\"undim\">Every third melee hit will grant all allies and self 1 instance of <b class=\"goddess-blessing\">[Goddess’ Blessing]</b></span>. It can also grant a stack passively once every 3 seconds when off-field.&nbsp;At five stacks, the effect activates.",
     "additional": [
-      {"text": "When dashing, pressing any Special Skill lets {{nickname}} enter Flight Mode,&nbsp;<span>which gradually drains stamina and greatly increases {{possessive}} speed by&nbsp;<b>+<span data-dmg=\"value1\"></span>%</b>, height and damage reduction by&nbsp;<b>+<span data-dmg=\"value2\"></span>%</b>, and ranged damage by&nbsp;<b>+<span data-dmg=\"value3\"></span>%</b>&nbsp;until stamina is depleted or {{subject}} uses the Dash Skill&nbsp;</span>again. Remaining idle does not consume stamina.",
+      {"text": "When dashing, pressing any Special Skill lets {{nickname}} enter <u>Dash Skill: Flight Mode</u>,&nbsp;<span>which gradually drains stamina and greatly increases {{possessive}} speed&nbsp;</span><span>(<strong>+<span data-dmg=\"value1\"></span>%</strong>), height and damage reduction (<strong>+<span data-dmg=\"value2\"></span>%</strong>), and ranged damage (<strong>+<span data-dmg=\"value3\"></span>%</strong>)</span><span>&nbsp;until stamina is depleted or {{subject}} uses the Dash Skill&nbsp;</span>again. Remaining idle does not consume stamina.",
         "style": {"paddingTop": 7}},
       {"text": "<b>Guiding Light</b>: At night or in dark environments, {{nickname}} emits a glow to light {{possessive}}&nbsp;surroundings. {{Subject}} also reveals hidden treasures.",
         "style": {"paddingTop": 7}},
@@ -385,7 +385,7 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
       {"level": 2,
-        "text": "<span class=\"undim\">When attacking, after inflicting <b class=\"blind\">[Blind]</b> on any opponent, gain 1 stack of <b class=\"angel-touch\">[Angel's Touch]</b> up to a max of 25 for self and all allies.</span>",
+        "text": "<span class=\"undim\"></span>When attacking, after inflicting <b class=\"blind\">[Blind]</b> on any opponent, <span class=\"undim\">gain 1 stack of <b class=\"angel-touch\">[Angel's Touch]</b> up to a max of 25 for self and all allies.</span>",
         "style": {"paddingTop": 5}},
       {"text": "{{effect:angel-touch}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -395,13 +395,13 @@
         "style": {"paddingTop": 5}},
 
       {"level": 4,
-        "text": "<span class=\"undim\">When an ally drops below 20% health, swap health points with that ally and gain the effect <b class=\"rapid-recovery\">[Rapid Recovery]</b>. This ability can be triggered only&nbsp;</span>when {{nickname}}’s health is greater than the ally’s (Cooldown: 120 seconds).",
+        "text": "<span class=\"undim\">When an ally drops below 20% health, swap health points with that ally and gain the effect <b class=\"rapid-recovery\">[Rapid Recovery]</b>.</span>&nbsp;<span class=\"undim\"><span class=\"undim\"></span></span>This ability can be triggered only&nbsp;<span class=\"undim\"><span class=\"undim\"></span></span>when {{nickname}}’s health is greater than the ally’s (Cooldown: 120 seconds).",
         "style": {"paddingTop": 5}},
       {"text": "{{effect:rapid-recovery}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
       {"level": 5,
-        "text": "After using Stage 3 of the Basic Skill, convert the next Basic Skill attack into Basic Skill: Lotus Wildflare Beam. After use, it reverts to the normal Basic Skill.",
+        "text": "After using Stage 3 of the Basic Skill, convert the next Basic Skill attack into <u>Basic Skill: Lotus Wildflare Beam</u>. After use, it reverts to the normal Basic Skill.",
         "style": {"paddingTop": 5}},
       {"text": "10% of max health will also be added as additional basic damage numbers to all of Avery’s skills that inflict damage (Basic, Special, Ultimate, and Technical, including summons).",
         "style": {"paddingTop": 5}},

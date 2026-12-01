@@ -157,3 +157,5 @@
 .rich-text u{text-decoration-line:underline;text-underline-offset:2px}
 
 .rich-text [data-editor-paste]{color:#fff}
+
+.rich-text .undim{text-decoration:underline solid #8edcff;text-underline-offset:4px}
