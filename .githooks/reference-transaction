@@ -1,0 +1,20 @@
+#!/bin/sh
+# This repository uses main directly. Reject creation of additional branches.
+# Git calls this before committing reference updates, including checkout -b.
+[ "$1" = prepared ] || exit 0
+while read -r old_oid new_oid ref_name; do
+  case "$ref_name" in
+    refs/heads/main) ;;
+    refs/heads/*)
+      case "$old_oid" in
+        *[!0]*) ;;
+        *)
+          printf '%s\n' 'Main-only workflow: creating branches is disabled in this repository.' >&2
+          printf '%s\n' 'Work on main. Change this policy only when explicitly requested.' >&2
+          exit 1
+          ;;
+      esac
+      ;;
+  esac
+done
+exit 0

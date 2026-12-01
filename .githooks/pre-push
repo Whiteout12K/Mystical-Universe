@@ -1,0 +1,13 @@
+#!/bin/sh
+# Keep branch pushes on main; tags are unaffected.
+while read -r local_ref local_oid remote_ref remote_oid; do
+  case "$remote_ref" in
+    refs/heads/*)
+      if [ "$local_ref" != refs/heads/main ] || [ "$remote_ref" != refs/heads/main ]; then
+        printf '%s\n' 'Main-only workflow: only local main may be pushed to remote main.' >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
+exit 0
