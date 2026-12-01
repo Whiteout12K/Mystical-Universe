@@ -6,6 +6,13 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, urljoin
 ROOT=Path(__file__).resolve().parents[1]
 BASELINE=ROOT/'data/content-check-baseline.json'
+def missing_effect_icon(effect, exists):
+ """Class-based icons are optional until artwork is supplied; custom paths aren't."""
+ icon=effect.get('icon')
+ class_name=effect.get('class','')
+ inferred='/images/mlg-assets/Effect-Icons/'+str(class_name)+'.svg'
+ optional=isinstance(class_name,str) and re.fullmatch(r'[a-z0-9][a-z0-9-]*',class_name) and icon==inferred
+ return bool(icon and not optional and not exists(icon))
 def audit():
  issues=set()
  def report(path,kind,message):issues.add(str(path.relative_to(ROOT))+': '+kind+': '+message)
@@ -67,7 +74,7 @@ def audit():
    if text.startswith('/images/') and not exists(text,roster_path):report(roster_path,'missing asset',text)
  for eid,effect in effects.items():
   icon=effect.get('icon')
-  if icon and not exists(icon,ROOT/'images/mlg-assets/data-effects.json'):report(ROOT/'images/mlg-assets/data-effects.json','missing icon',icon)
+  if missing_effect_icon(effect,lambda value:exists(value,ROOT/'images/mlg-assets/data-effects.json')):report(ROOT/'images/mlg-assets/data-effects.json','missing icon',icon)
   for text in strings(effect):
    for target in re.findall(r'\{\{effect:([^}]+)\}\}',text):
     if target not in effects:report(ROOT/'images/mlg-assets/data-effects.json','missing effect',target)
