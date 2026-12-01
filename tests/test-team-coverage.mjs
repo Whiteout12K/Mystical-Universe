@@ -22,8 +22,20 @@ test('Star Level sources use the unlocked level rather than Dupes',()=>{
 test('coverage lists the requested categories in order and separates specialist capabilities',()=>{
  const local={...context,skills:()=>({B1:{name:'Tools',description:'Gains a shield. Reduces incoming damage. Deals fire damage while off-field. Reduces enemy resistance. Increases fire damage.'}})};
  const result=analyzeTeamCoverage(local,plan());
- assert.deepEqual(result.map(c=>c.label),['Healing','Defense','Damage Reduction','Damage','Off-Field Damage','Cleansing','Stat Buffs','Control','Resistance Reduction','Element Buff','Resource Support']);
+ assert.deepEqual(result.map(c=>c.label),['Healing','Defense','Damage Reduction','Damage','Empowered Skills','Off-Field Damage','Cleansing','Stat Buffs','Control','Resistance Reduction','Element Buff','Resource Support']);
  for(const id of ['defense','damage-reduction','damage','off-field-damage','resistance-reduction','element-buff'])assert(result.find(c=>c.id===id).sources.length,id);
+});
+test('Empowered Skills detects styled empowered and super empowered attacks automatically',()=>{
+ for(const description of ['Deals <span class="empowered">empowered</span> damage.','Deals super empowered damage.','Hold to charge empowered shots.']){
+  const local={...context,skills:()=>({B1:{name:'Powered Strike',description}})};
+  const sources=analyzeTeamCoverage(local,plan()).find(c=>c.id==='empowered-skills').sources;
+  assert(sources.some(source=>source.owner==='c1'&&source.name==='Powered Strike'),description);
+  assert(!sources.some(source=>source.owner==='c2'),'Support cannot use a Basic Skill');
+ }
+});
+test('Empowered Skills excludes generic buffs and unequipped empowered skills',()=>{
+ const local={...context,skills:()=>({B1:{name:'Ordinary Strike',description:'Empowers allies by increasing attack.'},S1:{name:'Unequipped',description:'Deals empowered damage.'}})};
+ assert.equal(analyzeTeamCoverage(local,plan()).find(c=>c.id==='empowered-skills').sources.length,0);
 });
 test('ordinary damage and defensive resistance boosts do not imply specialist coverage',()=>{
  const local={...context,skills:()=>({B1:{name:'Basic',description:'Deals damage. Increases resistance.'}})};

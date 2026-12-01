@@ -8,6 +8,7 @@ const categories=[
  ['defense','Defense',/\b(shields?|barriers?|invincib\w*|immun\w*|(?:increas\w*|boost\w*|gain\w*)[^.!;]{0,45}defen[cs]e|defen[cs]e\s+(?:buff|boost|increase))\b/i],
  ['damage-reduction','Damage Reduction',/\b(?:damage reduction|reduc\w*[^.!;]{0,45}(?:damage taken|incoming damage|received damage)|(?:damage taken|incoming damage|received damage)[^.!;]{0,35}(?:reduc\w*|decreas\w*))\b/i],
  ['damage','Damage',/\b(?:deal\w*[^.!;]{0,90}damage|attacks?|burn|bleed|poison)\b/i],
+ ['empowered-skills','Empowered Skills',/\bempowered\b/i],
  ['off-field-damage','Off-Field Damage',/^(?=[\s\S]*\b(?:off[ -]field|not on (?:the )?field|while inactive)\b)(?=[\s\S]*\b(?:damage|attacks?|javelins?|strik\w*|hits?)\b)/i],
  ['cleansing','Cleansing',/\b(cleanse\w*|purif\w*|(?:remov\w*|clear\w*|dispel\w*)[^.!;]{0,35}(?:debuffs?|negative effects?|ailments?))\b/i],
  ['buffs','Stat Buffs',/\b(?:(?:increas\w*|boost\w*|enhanc\w*)[^.!;]{0,65}(?:attack|defen[cs]e|speed|critical|damage|health|healing rate|resistance)|(?:attack|defen[cs]e|speed|critical|healing rate)\s+(?:boost|increase|buff))\b/i],
