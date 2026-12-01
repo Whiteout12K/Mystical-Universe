@@ -26,7 +26,7 @@
     "character-event": "",
 
     "skills": ["B1", "B2", "S1", "S2", "S3", "U1", "U2", "T1", "T2", "T3", "Dupes"],
-    "skills_path": "/images/mlg-assets/Characters/C1",
+    "skills_path": "/images/mlg-assets/Characters/C1", 
 
     "costume_1": { 
         "id": "1",
