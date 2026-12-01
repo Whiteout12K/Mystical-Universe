@@ -1,0 +1,34 @@
+{
+
+  "B1": {
+    "name": "Holy Magic",
+    "type": "Basic Skill",
+    "description": "{{nickname}} strikes with condensed light magic aided with strong healing capabilities, dealing <b class=\"light\">[Light]</b> and <b class=\"wind\">[Wind]</b> damage.",
+    "description_style": {"paddingTop": 7},
+    "additional": [],
+    "stages": [
+      {"name": "Stage 1",
+        "text": "Tosses sparks of exploding light in front, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as damage.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+      {"name": "Stage 2",
+        "text": "Creates a small beam that damages opponents in front, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as damage and healing self for <b><span data-dmg=\"value3\"></span>%</b> of max health.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+      {"name": "Stage 3",
+        "text": "Draws all light into an orb and explodes, dealing <b><span data-dmg=\"value4\"></span>%</b> of attack as empowered damage.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}}
+    ],
+    "base_damage": {
+      "value1": 90,
+      "value2": 112,
+      "value3": 4,
+      "value4": 265
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 90, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 112, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 4, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
+      "value4": {"order": 4, "base": 265, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  }
+
+}
