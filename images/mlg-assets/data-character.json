@@ -30,7 +30,7 @@
 
     "costume_1": { 
         "id": "1",
-        "name": "Default",
+        "name": "Academy",
         "preview_path": "/images/character_art/pixel_art/c1_costume/costume1_idle1.gif",
         "preview_size": [24, 48]
     },
@@ -163,7 +163,7 @@
 
     "costume_1": {
         "id": "1",
-        "name": "Default",
+        "name": "IT Suit",
         "preview_path": "/images/character_art/pixel_art/c2_costume/costume1_idle1.gif",
         "preview_size": [24, 48]
     },
@@ -246,7 +246,7 @@
     
     "costume_1": {
       "id": "1",
-      "name": "Default",
+      "name": "Gamer",
       "preview_path": "/images/character_art/pixel_art/c3_costume/costume_1.png"
     },
 
@@ -699,6 +699,13 @@
 
     "skills": ["B1", "S1", "S2", "U1", "T1", "T2", "Dupes"],
     "skills_path": "/images/mlg-assets/Characters/C10",
+
+    "costume_1": { 
+        "id": "1",
+        "name": "Like Flames",
+        "preview_path": "/images/character_art/pixel_art/c10_costume/costume1_idle1.gif",
+        "preview_size": [24, 48]
+    },
 
     "base_stats": {
         "health": 1000,
