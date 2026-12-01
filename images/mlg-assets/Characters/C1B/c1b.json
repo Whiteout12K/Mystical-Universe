@@ -21,43 +21,20 @@
     ]
   },
 
-  "Alter": {
-    "name": "Angel’s Enlightened",
-    "type": "Alter Skill",
-    "description": "{{nickname}} gains Basic Charged Skill: Angel’s Enlightened, consuming 300 MP on activation and applying the Angel’s Enlightened state for 15 seconds.",
-    "description_style": {"paddingTop": 7},
-    "additional": [
-      {"text": "During Angel’s Enlightened, {{nickname}} consumes no stamina or MP. All Skills gain the most represented eligible element of the party as an affinity in addition to their original element. Eligible elements are <b class=\"fire\">[Fire]</b>, <b class=\"wind\">[Wind]</b>, <b class=\"earth\">[Earth]</b>, and <b class=\"water\">[Water]</b>.",
-        "style": {"paddingTop": 7}},
-      {"text": "After 10 Basic Skill hits, the Special Skills become two distinct skills, with one chosen at a time:",
-        "style": {"paddingTop": 7}},
-      {"text": "<u>Special Skill: Light Finishing</u> - Uses the first equipped Special Skill’s direct damage scaling, if any, and frontloads it into one large sanctification AoE attack. If the damage is dealt over a duration, that damage is added together for the attack.",
-        "style": {"paddingLeft": 15, "paddingTop": 7}},
-      {"text": "<u>Special Skill: Lux Bind</u> - Releases constructs of mana chains to bind the most recently hit opponents and restrict movement for 2 seconds. The opponents’ elemental resistance to the chains’ affinity is reduced by -30%.",
-        "style": {"paddingLeft": 15, "paddingTop": 7}},
-      {"text": "If {{nickname}} goes off-field while the state is active, {{subject}} performs a greater Special Skill: Light Finishing at 1.5 times the original damage and AoE.",
-        "style": {"paddingTop": 7}},
-      {"text": "Activation Cost: 300 MP",
-        "style": {"paddingTop": 15, "fontSize": 7}},
-      {"text": "Duration: 15 seconds",
-        "style": {"paddingTop": 3, "fontSize": 7}}
-    ]
-  },
-
   "Alter-Dupes": {
     "name": "Star Levels",
     "type": "Alter Star Levels",
-    "description": "{{nickname}}’s inherent Star Level grows stronger at the Magni stage. Avery Obtainia’s Star Levels, except for base passives, are deactivated while {{nickname}} is active.",
+    "description": "<u>Alter Exclusive Rule</u>:&nbsp;{{nickname}}’s inherent Star Level grows stronger at the Magni stage. Avery Obtainia’s Star Levels, except for base passives, are deactivated while {{nickname}} is active.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "<p>{{nickname}} will gain Basic <u>Charged Skill: Angel’s Enlightened</u>, which applies the <span style=\"color: rgb(194, 123, 160);\">[Angel’s Enlightened]</span> effect to {{object}}, consuming 300 MP on activation and lasts 15 seconds.</p>",
+      {"text": "{{nickname}} will gain the&nbsp;<u>Basic Charged Skill: Angel’s Enlightened</u>, which applies the <b class=\"angels-enlightened\">[Angel's Enlightened]</b>&nbsp;effect to her, consumes 300 MP on activation, and lasts 15 seconds.",
         "style": {"paddingTop": 7}},
-      {"text": "Stacks of <b class=\"goddess-blessing\">[Goddess’ Blessing]</b> grant equal stacks of <b class=\"attack-up-i\">[Attack Up I]</b> to self, up to 5. Each stack increases the effect’s level and refreshes its duration. At maximum stacks, additional stacks maintain the maximum effect, which also applies to the active character.",
+      {"text": "Stacks of <b class=\"goddess-blessing\">[Goddess’ Blessing]</b> grant equal stacks of <b class=\"attack-up attack-up-i\">[Attack Up I]</b>&nbsp;to self, up to 5. Each stack increases the effect’s level and refreshes its duration. At maximum stacks, additional stacks maintain the maximum effect, which also applies to the active character.",
         "style": {"paddingTop": 7}},
-      {"text": "<b class=\"attack-up-i-v\">[Attack Up I–V]</b> Buff - Increases attack by +15% / +30% / +45% / +60% / +75%.",
-        "style": {"paddingTop": 7}},
-      {"text": "Duration: 10 seconds",
-        "style": {"paddingTop": 3, "fontSize": 7}}
+      {"text": "{{effect:angels-enlightened}}",
+        "style": {"paddingTop": 7, "paddingLeft": 15}},
+      {"text": "{{effect:attack-up1-5}}",
+        "style": {"paddingTop": 7, "paddingLeft": 15}}
     ]
   }
 

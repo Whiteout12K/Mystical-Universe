@@ -1,14 +1,14 @@
 const escapePattern=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const tokenCase=(word,key)=>/^[A-Z]/.test(word)?key[0].toUpperCase()+key.slice(1):key;
 // Text only: callers walk HTML text nodes so attributes and CSS classes stay intact.
-export function tokenizeCharacterText(text,character={}){
+export function tokenizeCharacterText(text,character={}, {pronouns=false}={}){
  const names=[...new Set([character.name,character.nickname].filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim()))].sort((a,b)=>b.length-a.length);
  const namesPattern=names.length?new RegExp('(?<![\\p{L}\\p{N}_])(?:'+names.map(escapePattern).join('|')+')(?![\\p{L}\\p{N}_])','giu'):null;
  return String(text).split(/(\{\{[^}]*\}\}|\[[^\]]*\]|https?:\/\/\S+)/g).map(part=>{
   if(/^(?:\{\{|\[|https?:\/\/)/.test(part))return part;
   if(namesPattern)part=part.replace(namesPattern,'{{nickname}}');
   return part.split(/(\{\{[^}]*\}\})/g).map(segment=>{
-   if(segment.startsWith('{{'))return segment;
+   if(segment.startsWith('{{')||!pronouns)return segment;
    return segment.replace(/\b(he|she|himself|herself|him|hers|his|her)(?:([’'])(s|ll|re))?\b/gi,(word,pronoun,apostrophe,ending,offset,source)=>{
     const lower=pronoun.toLowerCase();let key;
     if(lower==='he'||lower==='she')key='subject';

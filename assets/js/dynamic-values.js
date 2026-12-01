@@ -89,7 +89,7 @@ export function normalizeValueRecord(record,{scales=true,preserveLiterals=false}
    if(part.startsWith('<')){
     const closing=part.match(/^<\/([a-z0-9]+)/i),opening=part.match(/^<([a-z0-9]+)/i);
     if(closing){const at=stack.map(entry=>entry.tag).lastIndexOf(closing[1].toLowerCase());if(at>=0){for(const entry of stack.splice(at))if(entry.bold)bold--;}}
-    else if(opening&&!/\/>$/.test(part)&&!/^<(?:br|img|hr)\b/i.test(part)){const isBold=/^(b|strong)$/i.test(opening[1])||/class\s*=\s*["'][^"']*\bcodex-value\b/i.test(part)||/font-weight\s*:\s*(?:bold|[6-9]00)/i.test(part);stack.push({tag:opening[1].toLowerCase(),bold:isBold});if(isBold)bold++;}
+    else if(opening&&!/\/>$/.test(part)&&!/^<(?:br|img|hr)\b/i.test(part)){const isBold=/^(b|strong)$/i.test(opening[1])||/class\s*=\s*["'][^"']*\bcodex-value\b/i.test(part)||/font-weight\s*:\s*(?:bold|[6-9]00)/i.test(part);stack.push({tag:opening[1].toLowerCase(),bold:isBold,fixed:/class\s*=\s*["'][^"']*\bskill-static\b/i.test(part)});if(isBold)bold++;}
     return part;
    }
    let pieceCursor=0;
@@ -97,7 +97,7 @@ export function normalizeValueRecord(record,{scales=true,preserveLiterals=false}
     const pieceOffset=pieceCursor;pieceCursor+=piece.length;
     const marker=piece.match(/^\uE000(\d+)\uE001$/);
     if(marker){const value=markers[Number(marker[1])];if(!bold&&metadata.has(value.key)&&Number.isFinite(value.base))return String(value.base);const token=add(value.base,value.key,value.context,value.unit)||'<span data-dmg="'+value.key+'"></span>';return bold?token:'<b>'+token+'</b>';}
-    if(!bold||piece.startsWith('[')||piece.startsWith('{{')||/^&[^;]+;$/.test(piece))return piece;
+    if(stack.some(entry=>entry.fixed)||!bold||piece.startsWith('[')||piece.startsWith('{{')||/^&[^;]+;$/.test(piece))return piece;
     return piece.replace(numeric,(match,offset)=>{
      if(/[\w]/.test(piece[offset-1]||'')||/[a-z0-9_]/i.test(piece[offset+match.length]||''))return match;
      const position=partOffset+pieceOffset+offset;

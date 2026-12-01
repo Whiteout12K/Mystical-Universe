@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Embedded effect formatting checks</title>
+<link rel="stylesheet" href="/assets/css/mlg.css">
+<link rel="stylesheet" href="/assets/css/game-skill-content.css">
+<div id="skill-content">
+ <div id="skill-sample"><u>Skill heading</u> <b>Bold</b> <i>Italic</i></div>
+ <div class="effect-text" id="effect-sample"></div>
+</div>
+<pre id="results">Running…</pre>
+<script type="module">
+const effects=await (await fetch('/images/mlg-assets/data-effects.json')).json();
+const host=document.getElementById('effect-sample');
+const actual=Object.values(effects).flatMap(effect=>Object.entries(effect).filter(([key,value])=>/^description\d*$/.test(key)&&typeof value==='string'&&value.includes('skill-body-text')&&value.includes('<u>')).map(([,value])=>value));
+host.innerHTML=actual.join('')+'<span class="skill-body-text"><b>Bold</b><i>Italic</i></span>';
+const results=[];
+function check(name,ok){results.push((ok?'PASS ':'FAIL ')+name);}
+check('real effect descriptions with underlined headings are tested',actual.length>0);
+const reference=getComputedStyle(document.querySelector('#skill-sample u'));
+check('embedded effect underline matches skill emphasis', [...host.querySelectorAll('u')].every(node=>{
+ const style=getComputedStyle(node);return style.color===reference.color&&style.fontWeight===reference.fontWeight&&style.textDecorationLine===reference.textDecorationLine;
+}));
+check('embedded bold matches skill bold',getComputedStyle(host.querySelector('b')).fontWeight===getComputedStyle(document.querySelector('#skill-sample b')).fontWeight);
+check('embedded italic matches skill italic',getComputedStyle(host.querySelector('i')).fontStyle===getComputedStyle(document.querySelector('#skill-sample i')).fontStyle);
+document.getElementById('results').textContent=results.join('\n');
+</script></html>

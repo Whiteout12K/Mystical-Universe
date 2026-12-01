@@ -13,7 +13,21 @@ export function catalogueSearchText(item,effects){const text=[item.name,item.pre
 export function rarityClass(value){const key=String(value||'').toLowerCase();return ['c','un','r','sr','ssr','ur','lr'].includes(key)?key:'';}
 export const elementClasses={normal:'normal',light:'light',dark:'dark',fire:'fire',water:'water',wind:'wind',earth:'earth',lightning:'lightning',plant:'plant'};
 // Inline equipment definitions resolve live to the shared effect catalogue.
-export function effectDescriptions(effect){return Object.entries(effect).filter(([key,value])=>/^description\d*$/.test(key)&&typeof value==='string').sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).map(([,value])=>resolveDynamicHTML(value,effect));}
+export function effectDescriptionParagraphs(effect){
+ return Object.entries(effect).filter(([key,value])=>/^description\d*$/.test(key)&&typeof value==='string')
+  .sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true}))
+  .map(([key,value])=>({text:resolveDynamicHTML(value,effect),style:effect[key+'_style']||{}}));
+}
+export function effectDescriptions(effect){return effectDescriptionParagraphs(effect).map(paragraph=>paragraph.text);}
+export function effectParagraphStyle(style={}){
+ const result={};
+ for(const key of ['paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','marginRight','marginBottom','marginLeft','textAlign','width','fontSize','lineHeight']){
+  const value=style[key];
+  if(value===undefined||value===null||value==='')continue;
+  result[key]=typeof value==='number'?value+'px':String(value);
+ }
+ return result;
+}
 export function equipmentEffectDefinition(text,effects){
  const token=String(text).trim().match(/^\{\{effect:([^}]+)\}\}$/);if(token)return effects[token[1]]?{id:token[1],effect:effects[token[1]]}:null;
  const match=String(text).match(/^\[([^\]]+)\]\s+[^\n]*?\s[-–—]\s/);if(!match)return null;

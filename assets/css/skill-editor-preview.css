@@ -2,5 +2,5 @@
 /* Preview-specific scrolling and document spacing; skill styling is shared. */
 html{overflow:auto!important;background:#1b1819!important;color-scheme:dark}
 body{overflow:auto!important;background:#1b1819!important;padding:18px 20px 48px!important;overflow-wrap:anywhere}
-.preview-skill-section{padding:8px 0 32px}.preview-skill-section+.preview-skill-section{border-top:1px solid #d6aa4526;padding-top:32px}.preview-skill-section:last-child{padding-bottom:32px}
-@media(max-width:600px){body{padding:14px 16px 40px!important}}
+.preview-skill-section{box-sizing:border-box;min-width:0;padding:18px;border:1px solid #d6aa4533;border-radius:12px;background:#211d1e}.preview-skill-section+.preview-skill-section{margin-top:16px}
+@media(max-width:600px){body{padding:14px 16px 40px!important}.preview-skill-section{padding:14px}}

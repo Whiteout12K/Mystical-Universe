@@ -306,14 +306,14 @@
   "T3": {
     "name": "Goddess' Spirit Release",
     "type": "Technical Skill",
-    "description": "<u>Ability</u>: Consume <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}'s health to summon the goddess Lynnhera, acting as an ally to aid {{object}} and the team. When this skill is gained, Lynnhera becomes a character who can use equipment and artifacts, but only the passives and set effects activate initially. Lynnhera is summoned with <b><span data-dmg=\"value2\"></span>%</b> of&nbsp;max health and shares {{nickname}}'s stats. Like any party character, Lynnhera can benefit from buffs and teamwide status effects.",
+    "description": "<u>Ability</u>: Consume <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}'s health to summon the goddess Lynnhera, acting as an ally to aid {{object}} and the team. When this skill is gained, Lynnhera becomes a character who can use equipment and artifacts, but only the passive and set effects activate initially.&nbsp;<span class=\"skill-static\">She</span>&nbsp;is summoned with <b><span data-dmg=\"value2\"></span>%</b> of&nbsp;max health and shares {{nickname}}'s stats. Like any party character,&nbsp;<span class=\"skill-static\">she</span>&nbsp;can benefit from buffs and teamwide status effects.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "The damage of Lynnhera’s skills increases by <b>+<span data-dmg=\"value3\"></span>%</b> for each level of {{nickname}}’s equipped Basic Skill, utilizing the following skills:",
         "style": {"paddingTop": 7}},
       {"text": "<u>Basic Skill: Spell Pulse</u> - Lynnhera shoots a rainbow vibrating bullet that deals <b><span data-dmg=\"value4\"></span>%</b> of attack as damage and inflicts a random debuff. Can continuously charge the shot for increased scaling: <b>+<span data-dmg=\"value5\"></span>%</b> attack increase in the first second, then doubling every second afterward, but must remain idle.",
         "style": {"paddingLeft": 15, "paddingTop": 9}},
-      {"text": "<span><u>Special Skill - Bridge of Fortitude</u>&nbsp;- Lynnhera summons a bridge, gaining <b><span data-dmg=\"value6\"></span>%</b> of&nbsp;health multiplied by each percentage of healing rate, that only self and allies can stand on, elevating them and shielding them from damage until it is destroyed.</span>&nbsp;When standing on the bridge, the party gains&nbsp;<b>+<span data-dmg=\"value7\"></span>%</b> mana regen.",
+      {"text": "<span><u>Special Skill - Bridge of Fortitude</u>&nbsp;- Lynnhera summons a bridge, gaining <b><span data-dmg=\"value6\"></span>%</b> of&nbsp;health multiplied by each percentage of healing rate, that only&nbsp;</span><span class=\"skill-static\">she</span><span>&nbsp;and allies can stand on, elevating them and shielding them from damage until it is destroyed.</span>&nbsp;When standing on the bridge, the party gains&nbsp;<b>+<span data-dmg=\"value7\"></span>%</b> mana regen.",
         "style": {"paddingLeft": 15, "paddingTop": 8}},
       {"text": "Cooldown: 25 seconds",
         "style": {"paddingLeft": 15, "paddingTop": 3, "fontSize": 8}},
@@ -325,11 +325,11 @@
         "style": {"paddingLeft": 15, "paddingTop": 3, "fontSize": 8}},
       {"text": "Mana Cost: 25 seconds",
         "style": {"fontSize": 8, "paddingTop": -3, "paddingLeft": 15, "paddingBottom": 5}},
-      {"text": "Lynnhera’s damage will always be an elemental advantage over opponents (indicated in pink numbers). An additional ability will allow them both&nbsp;to switch as the active user, which can be controlled. In so doing, the other will remain on the field as an ally.",
+      {"text": "Lynnhera’s damage will always be an elemental advantage over opponents (indicated in pink numbers). An additional ability lets&nbsp;<span class=\"skill-static\">her</span>&nbsp;or {{nickname}} switch to the active user, which can be controlled.&nbsp;In so doing, the other will remain on the field as an ally.",
         "style": {"paddingTop": 7}},
-      {"text": "Using this skill again while active will release&nbsp;Lynnhera's astral projection&nbsp;for {{nickname}} to gain the buff <b class=\"magni-mage\">[The Magni Mage]</b>. If&nbsp;defeated in the current battle instead, Lynnhera&nbsp;will grant the buff permanently to {{nickname}} and cannot be re-summoned. If {{nickname}} is defeated, {{subject}} will disappear instead.",
+      {"text": "Using this skill again while active will release&nbsp;Lynnhera's astral projection&nbsp;for {{nickname}} to gain the buff <b class=\"magni-mage\">[The Magni Mage]</b>. If&nbsp;<span class=\"skill-static\">she</span>&nbsp;is defeated in the current battle instead, Lynnhera&nbsp;will grant {{nickname}} the buff permanently and cannot be re-summoned. If {{nickname}} is defeated, {{subject}} will disappear instead, and&nbsp;<span class=\"skill-static\">she</span>&nbsp;remains as the main character.",
         "style": {"paddingTop": 7}},
-      {"text": "<u>Auxiliary Passive</u>: The Goddess’ Meter persists even when Lynnhera is not present. This meter lasts until all MP equal to {{nickname}}’s max is spent.&nbsp;<span>Every <b><span data-dmg=\"value9\"></span></b> MP spent on the meter will send a holy shockwave in an AoE, inflicting a&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;aura and canceling the opponent's Special Skill cast.</span>&nbsp;Every <b><span data-dmg=\"value10\"></span></b> MP spent unlocks <b>+<span data-dmg=\"value11\"></span>%</b> of Lynnhera's equipped equipment and artifact stats and increases their&nbsp;shared stats.",
+      {"text": "<u>Auxiliary Passive - Prevailing Spirit Light</u>: Summon the Goddess’ Meter immediately on the first skill use; it covers the MP bar, persists even when Lynnhera is absent, and does not replenish. This meter lasts until all MP equal to {{nickname}}’s max is spent.&nbsp;<span>Every <b><span data-dmg=\"value9\"></span></b> MP spent on the meter&nbsp;</span><span>sends a holy shockwave in an AoE, inflicting a&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;aura and canceling the opponent's Special Skill cast for 5 seconds</span><span>.</span>&nbsp;Every <b><span data-dmg=\"value10\"></span></b> MP spent unlocks <b>+<span data-dmg=\"value11\"></span>%</b> of Lynnhera's equipped equipment and artifact stats and increases their&nbsp;shared stats.",
         "style": {"paddingTop": 5}},
       {"text": "{{effect:magni-mage}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -348,7 +348,7 @@
       "value7": 25,
       "value8": 200,
       "value9": 300,
-      "value10": 200,
+      "value10": 5,
       "value11": 5
     },
     "dynamic_values": {
@@ -361,7 +361,7 @@
       "value7": {"order": 7, "base": 25, "unit": "%", "type": "resource", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
       "value8": {"order": 8, "base": 200, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value9": {"order": 9, "base": 300, "unit": "", "type": "resource", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
-      "value10": {"order": 10, "base": 200, "unit": "", "type": "resource", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value10": {"order": 10, "base": 5, "unit": "", "type": "resource", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
       "value11": {"order": 11, "base": 5, "unit": "%", "type": "resource", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
     }
   },

@@ -1,8 +1,30 @@
-/* Use public codex cards unchanged; only adapt the surrounding preview document. */
+/* Catalogue previews use JSON-authored spacing rather than public card spacing. */
 html.catalog-preview{font-size:16px;background:#1b1819;color-scheme:dark;overflow:auto}
-html.catalog-preview body{background:#1b1819;margin:0;padding:18px 20px 48px;color:var(--ml-ui-ink);overflow:auto}
+html.catalog-preview body{background:#1b1819;margin:0;padding:0;color:var(--ml-ui-ink);overflow:auto}
 .catalog-preview #skill-content{margin:0;padding:0;max-width:none}
 .catalog-preview #ml-game-codex{margin-top:0}
-.catalog-preview .preview-skill-section{padding:0 0 32px;min-width:0;overflow-wrap:anywhere}
+.catalog-preview .preview-skill-section{padding:0;min-width:0;overflow-wrap:anywhere}
 .catalog-preview .preview-skill-section:last-child{padding-bottom:0}
-@media(max-width:600px){html.catalog-preview body{padding:14px 16px 40px}}
+@media(max-width:600px){html.catalog-preview body{padding:0}}
+
+/* Reset content spacing without stripping layout from icons or card borders.
+   Inline styles from the JSON override these defaults. */
+html.catalog-preview #ml-game-codex :is(.ml-effect-card,.codex-equipment-body,.codex-card-header,.codex-item-section,.codex-embedded-effect,.codex-effect-text,.codex-skill-copy,.codex-effect-type,.codex-skill-title),
+html.catalog-preview #ml-game-codex .ml-effect-card :is(h2,h3,p) {
+ margin:0;
+ padding:0;
+ text-indent:0;
+}
+html.catalog-preview #ml-game-codex .ml-effect-card {
+ display:flow-root;
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+html.catalog-preview #ml-game-codex .codex-embedded-effect {gap:10px}
+html.catalog-preview #ml-game-codex .ml-effect-card h2 {gap:8px;flex-wrap:wrap}
+html.catalog-preview #ml-game-codex .codex-effect-art {flex-shrink:0}
+
+/* Card insets frame the preview without changing JSON paragraph spacing. */
+html.catalog-preview #ml-game-codex .ml-effect-card {padding:18px;box-sizing:border-box}
+.catalog-preview .preview-skill-section+.preview-skill-section {margin-top:16px}
+@media(max-width:600px){html.catalog-preview #ml-game-codex .ml-effect-card{padding:14px}}

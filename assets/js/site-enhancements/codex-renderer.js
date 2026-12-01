@@ -1,6 +1,6 @@
 import {el,link as coreLink,normalize,rich} from './core.js';
 import {usedBy} from './effect-usage.js';
-import {equipmentAnchor,equipmentSections,equipmentImage,equipmentPieces,rarityClass,elementClasses,effectDescriptions,equipmentEffectDefinition} from './equipment-catalog.js';
+import {equipmentAnchor,equipmentSections,equipmentImage,equipmentPieces,rarityClass,elementClasses,effectDescriptionParagraphs,effectParagraphStyle,equipmentEffectDefinition} from './equipment-catalog.js';
 // One renderer for the public codex and live editor drafts.
 export function createCodexRenderer(effects,{linkBase=''}={}){
  const effectNames=new Map(Object.entries(effects).map(([id,e])=>[normalize(e.name),id]));
@@ -22,12 +22,12 @@ export function createCodexRenderer(effects,{linkBase=''}={}){
  if(embedded){
   const row=el('div',{class:'codex-embedded-effect','data-effect':id}),copy=el('div',{class:'codex-effect-text'}),name=link('','#'+id);
   name.className='ml-effect-reference';name.append(el('b',{class:item.class||id},'['+item.name+']'));copy.append(name);
-  effectDescriptions(item).forEach((text,index)=>{const paragraph=el('div',{class:'codex-skill-copy'});if(index===0)paragraph.append(el('span',{class:String(item.type).toLowerCase()==='buff'?'buff':'debuff'},item.type||'Mechanic'),': ');paragraph.append(formatted(text,false));copy.append(paragraph);});
+  effectDescriptionParagraphs(item).forEach(({text,style},index)=>{const paragraph=el('div',{class:'codex-skill-copy'});Object.assign(paragraph.style,effectParagraphStyle(style));if(index===0)paragraph.append(el('span',{class:String(item.type).toLowerCase()==='buff'?'buff':'debuff'},item.type||'Mechanic'),': ');paragraph.append(formatted(text,false));copy.append(paragraph);});
   row.append(imageFrame(item.icon,'codex-effect-art'),copy);return row;
  }
  const card=el(embedded?'section':'article',{class:embedded?'codex-embedded-effect':'ml-effect-card',...(embedded?{'data-effect':id}:{id})}),heading=el(embedded?'h4':'h2'),label=link(item.name,'#'+id);
  label.className=item.class||id;heading.append(imageFrame(item.icon,'codex-effect-art'),label);card.append(heading,el('p',{class:'ml-muted codex-effect-type'},item.type||'Mechanic'));
- for(const text of effectDescriptions(item)){const p=el('p',{class:'codex-skill-copy'});p.append(formatted(text,!embedded));card.append(p);}
+ for(const {text,style} of effectDescriptionParagraphs(item)){const p=el('p',{class:'codex-skill-copy'});Object.assign(p.style,effectParagraphStyle(style));p.append(formatted(text,!embedded));card.append(p);}
  if(!embedded)card.append(link('Open effect details','/webpages/apps/effect.html?effect='+encodeURIComponent(id)),usedBy(id));return card;
  }
  function gearCard(id,item,category){const anchor=equipmentAnchor(category,id),card=el('article',{class:'ml-effect-card codex-equipment',id:anchor}),header=el('div',{class:'codex-card-header'}),heading=el('h2');heading.append(link(item.name,'#'+anchor));const rarityLine=el('span',{class:'codex-category'}),rarities=(item.rarities||[item.rarity]).filter(Boolean);rarities.forEach((r,index)=>{if(index)rarityLine.append(' / ');rarityLine.append(el('span',{class:'codex-rarity '+rarityClass(r)},r));});rarityLine.append(' · '+(item.weapon_type||item.type));header.append(rarityLine,heading);

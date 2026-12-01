@@ -101,3 +101,64 @@ test('per-star value settings include base description and continuation paragrap
  const record={description:'<b><span data-dmg="value1"></span>%</b>',additional:[{text:'<span data-dmg="value2"></span>'},{level:1,text:'<span data-dmg="value3"></span>'},{text:'<span data-dmg="value4"></span>'},{level:2,text:'<span data-dmg="value5"></span>'}]};
  assert.deepEqual(starGroupValueKeys(record,null),['value1','value2']);assert.deepEqual(starGroupValueKeys(record,1),['value3','value4']);assert.deepEqual(starGroupValueKeys(record,2),['value5']);assert.deepEqual(starGroupValueKeys(record,3),[]);
 });
+
+test('dropdown jumps in the visible mobile view and supports repeated jumps',()=>{
+ const source=read('assets/js/skill-editor.js');
+ const start=source.indexOf('function jumpToSelectedSkill(');
+ const end=source.indexOf("$('skill-select').onchange",start);
+ const controls={'skill-select':{value:'freeze'},'preview-level':{},'variant-select':{}};
+ const calls=[];
+ const context={
+  $:id=>controls[id],applySource:()=>true,current:()=>({data:{freeze:{}}}),
+  selectedSkill:'',previewFocus:{},pendingPreviewAnchor:null,browsingUntil:123,
+  roster:{},currentId:'effects',view:'visual',
+  matchMedia:()=>({matches:true}),document:{body:{dataset:{mobileView:'preview'}}},
+  refreshState:()=>calls.push('refresh'),renderEditor:()=>calls.push('render'),
+  requestAnimationFrame:fn=>fn(),settlePreviewAnchor:()=>calls.push('preview'),
+  scrollDocumentAnchor:(...args)=>calls.push(args)
+ };
+ runInNewContext(source.slice(start,end)+'jumpToSelectedSkill();jumpToSelectedSkill();',context);
+ assert.equal(context.previewFocus.skill,'freeze');
+ assert.equal(context.pendingPreviewAnchor.skill,'freeze');
+ assert.equal(context.browsingUntil,0);
+ assert.deepEqual(calls,['refresh','preview','refresh','preview']);
+ context.document.body.dataset.mobileView='editing';calls.length=0;
+ runInNewContext('jumpToSelectedSkill()',context);
+ assert.equal(context.pendingPreviewAnchor,null);
+ assert.equal(calls[1][0],'editing');
+ assert.equal(calls[1][1].skill,'freeze');
+ assert.equal(calls[1][2],'smooth');
+});
+
+test('effect search resolves names and suggestions without jumping on ambiguous text',()=>{
+ const source=read('assets/js/skill-editor.js');
+ const start=source.indexOf('function jumpToEffectSearch(){');
+ const end=source.indexOf("$('effect-search').onchange",start);
+ const calls=[],messages=[];
+ const controls={'effect-search':{value:'freeze',blur:()=>calls.push('blur')},'skill-select':{value:''}};
+ const context={$:id=>controls[id],effectsMode:()=>true,current:()=>({data:{freeze:{name:'Freeze'},frost:{name:'Frost Shield'}}}),jumpToSelectedSkill:id=>calls.push(id),status:message=>messages.push(message)};
+ runInNewContext(source.slice(start,end)+'jumpToEffectSearch()',context);
+ assert.deepEqual(calls,['blur','freeze']);
+ controls['effect-search'].value='f';calls.length=0;
+ runInNewContext('jumpToEffectSearch()',context);
+ assert.equal(calls.length,0);assert.match(messages[0],/narrow/);
+ controls['effect-search'].value='frost · Frost Shield';
+ runInNewContext('jumpToEffectSearch()',context);
+ assert.deepEqual(calls,['blur','frost']);
+});
+
+test('catalogue preview shows the exact active effect and switches without leaking other blocks',()=>{
+ const source=read('webpages/apps/skill.html');
+ const start=source.indexOf('      function catalogPreviewEntries(message){');
+ const end=source.indexOf('      function focusPreview',start);
+ const context={message:{effectsDocument:{freeze:{name:'Freeze'},shield:{name:'Shield'}},skill:'shield'}};
+ runInNewContext(source.slice(start,end)+'result=catalogPreviewEntries(message)',context);
+ assert.equal(context.result.length,1);assert.equal(context.result[0][0],'shield');
+ assert.equal(context.result[0][1],context.message.effectsDocument.shield);
+ context.message.skill='freeze';runInNewContext('result=catalogPreviewEntries(message)',context);
+ assert.equal(context.result.length,1);assert.equal(context.result[0][0],'freeze');
+ context.message.skill='missing';runInNewContext('result=catalogPreviewEntries(message)',context);
+ assert.equal(context.result.length,0);
+ context.message={equipmentDocument:{w1:{},w2:{}},skill:'w1'};
+ runInNewContext('result=catalogPreviewEntries(message)',context);assert.equal(context.result.length,2);
+});

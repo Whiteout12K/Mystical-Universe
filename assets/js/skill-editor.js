@@ -1,3 +1,4 @@
+import {normalizeEditorFormatting,clearEditorSelection} from './skill-editor-formatting.js';
 import {normalizeValueDocument,dynamicValue,dynamicDefinition,fixedSkillValues} from './dynamic-values.js';
 import {equipmentEditors,validateEquipment,serializeEquipment,newEquipment} from './equipment-editor-model.js';
 import {validateEffects,serializeEffects,effectImage,newEffect,editEffectDescriptions} from './effect-editor-model.js';
@@ -77,6 +78,7 @@ function refreshState() {
   const entry = current();
   if (!entry) return;
   const changed = JSON.stringify(entry.data) !== entry.saved;
+  for(const section of $('skill-fields').querySelectorAll('[data-skill-id]'))section.toggleAttribute('data-editor-active',section.dataset.skillId===selectedSkill);
   $('preview-level').max=Math.max(10,...Object.values(entry.data).map(item=>item.max_level||1));
   $('preview-level-label').textContent='Level';
   $('change-state').textContent = changed ? 'Unsaved changes' : 'Loaded JSON';
@@ -377,7 +379,7 @@ window.addEventListener('message', event => {
 // Keep existing HTML, token text, and scaling keys editable without changing the data schema.
 function cleanHTML(html) {
   const template = el('template');
-  template.innerHTML = html;
+  template.innerHTML = normalizeEditorFormatting(html);
   const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'SPAN', 'BR', 'DIV', 'P', 'UL', 'OL', 'LI', 'A', 'SUB', 'SUP']);
   for (const node of [...template.content.querySelectorAll('*')]) {
     if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT'].includes(node.tagName)) { node.remove(); continue; }
@@ -398,10 +400,11 @@ function cleanHTML(html) {
   return template.innerHTML;
 }
 function tokenizePastedHTML(html){
+  if(effectsMode())return cleanHTML(html);
   const holder=el('div');holder.innerHTML=cleanHTML(html);
   const base=roster[currentId]||{},character={...base,...base.skill_variants?.[Number($('variant-select').value||0)]},walker=document.createTreeWalker(holder,NodeFilter.SHOW_TEXT),texts=[];
   while(walker.nextNode())texts.push(walker.currentNode);
-  for(const text of texts)text.textContent=tokenizeCharacterText(text.textContent,character);
+  for(const text of texts)if(!text.parentElement.closest('.skill-static'))text.textContent=tokenizeCharacterText(text.textContent,character);
   return holder.innerHTML;
 }
 function dynamicSourceHTML(html){
@@ -409,7 +412,7 @@ function dynamicSourceHTML(html){
   const walker=document.createTreeWalker(holder,NodeFilter.SHOW_TEXT),texts=[];
   while(walker.nextNode())texts.push(walker.currentNode);
   for(const text of texts){
-    if(text.parentElement.closest('[data-dmg]'))continue;
+    if(text.parentElement.closest('[data-dmg],.skill-static'))continue;
     const parts=dynamicValueParts(text.textContent,skill()?.base_damage||{});
     if(!parts.some(part=>part.key))continue;
     const fragment=document.createDocumentFragment();
@@ -433,6 +436,7 @@ function visualHTML(html) {
   const walker=document.createTreeWalker(holder,NodeFilter.SHOW_TEXT),texts=[];
   while(walker.nextNode())texts.push(walker.currentNode);
   for(const text of texts){
+    if(text.parentElement.closest('.skill-static'))continue;
     const fragment=document.createDocumentFragment();let last=0;
     for(const match of text.textContent.matchAll(editableTokenPattern)){
       fragment.append(document.createTextNode(text.textContent.slice(last,match.index)));
@@ -444,6 +448,7 @@ function visualHTML(html) {
 }
 function sourceHTML(editor) {
   const holder = editor.cloneNode(true);
+  holder.querySelectorAll('[data-editor-paste]').forEach(node=>node.replaceWith(...node.childNodes));
   holder.querySelectorAll('[data-editor-token]').forEach(node=>node.replaceWith(document.createTextNode(node.textContent===node.dataset.editorDisplay?'{{'+node.dataset.editorToken+'}}':node.textContent)));
   // Browsers may extend the last bold/color span as typing continues after ].
   // Recolor only its bracketed terms so the following sentence stays plain.
@@ -464,7 +469,7 @@ function rememberSelection() {
 document.addEventListener('selectionchange', rememberSelection);
 function restoreSelection() {
   if (!activeEditor?.isConnected) { status('Click inside a paragraph first.', true); return false; }
-  activeEditor.focus();
+  activeEditor.focus({preventScroll:true});
   const selection = window.getSelection();
   selection.removeAllRanges();
   if (savedRange && activeEditor.contains(savedRange.commonAncestorContainer)) selection.addRange(savedRange);
@@ -629,9 +634,10 @@ function renderBlock(host, label, get, set, options = {}) {
     const markup = event.clipboardData.getData('text/html');
     const plain=el('div');plain.textContent=event.clipboardData.getData('text/plain');
     const incoming=markup||plain.innerHTML.replace(/\n/g,'<br>');
-    const pasted=el('div');pasted.innerHTML=cleanHTML(incoming);
+    const pasted=el('div');pasted.innerHTML=cleanHTML(normalizeEditorFormatting(incoming,{paste:true,classes:new Set(bracketNames.values())}));
     pasted.querySelectorAll('[data-dmg]').forEach(node=>{if(node.textContent.trim())node.removeAttribute('data-dmg');});
-    document.execCommand('insertHTML',false,visualHTML(tokenizePastedHTML(pasted.innerHTML)));
+    const body=el('span');body.dataset.editorPaste='true';body.innerHTML=visualHTML(tokenizePastedHTML(pasted.innerHTML));
+    document.execCommand('insertHTML',false,body.outerHTML);
     editor.dispatchEvent(new Event('input', {bubbles: true}));
   });
   html.addEventListener('paste',event=>{event.preventDefault();const text=tokenizePastedHTML(event.clipboardData.getData('text/plain'));html.setRangeText(text,html.selectionStart,html.selectionEnd,'end');html.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -785,6 +791,12 @@ function renderEditor() {
     $('skill-select').append(option);
   }
   $('skill-select').value = selectedSkill;
+  $('skill-select').hidden=effectsMode();
+  $('effect-search').hidden=!effectsMode();
+  $('effect-search').value='';
+  $('effect-search-options').replaceChildren(...Object.entries(effectsMode()?data:{}).map(([id,entry])=>{
+    const option=el('option');option.value=id+(entry.name?' · '+entry.name:'');return option;
+  }));
   $('preview-level').max = Math.max(10,...Object.values(data).map(item=>item.max_level||1));
   $('preview-level-label').textContent = 'Level';
   $('preview-level').value = Math.min(Number($('preview-level').max), Math.max(1, Math.trunc(Number($('preview-level').value)) || 1));
@@ -821,7 +833,7 @@ function renderEditor() {
       const group=event.target.closest('[data-star-level]'),star=group?.dataset.starLevel??null;
       previewFocus={skill:id,star};
       if(matchMedia('(min-width:701px)').matches&&previewReady)$('preview').contentWindow.postMessage({type:'ml-skill-preview-focus',skill:id,star},location.origin);
-      if(selectedSkill===id)return;selectedSkill=id;$('skill-select').value=id;refreshState();
+      if(selectedSkill===id)return;selectedSkill=id;$('skill-select').value=id;refreshState();if(effectsMode()){clearTimeout(previewTimer);sendPreview();}
     };
     for(const event of ['focusin','pointerdown','click'])section.addEventListener(event,activate,true);
     if(equipmentMode()){renderEquipment(section,id);host.append(section);continue;}
@@ -891,15 +903,42 @@ $('new-skill').onclick = () => openSkillDialog('new');
 $('duplicate-skill').onclick = () => openSkillDialog('duplicate');
 $('rename-skill').onclick = () => openSkillDialog('rename');
 $('delete-skill').onclick = () => { if (applySource() && confirm(`Remove ${selectedSkill}? You can undo this change.`)) change(data => { delete data[selectedSkill]; }, true); };
-$('skill-select').onchange = event => {
-  const next = event.target.value;
-  if (!applySource()) { event.target.value = selectedSkill; return; }
+function jumpToSelectedSkill(next=$('skill-select').value) {
+  if (!applySource()) { $('skill-select').value = selectedSkill; return; }
+  if (!current()?.data[next]) return;
   selectedSkill = next;
+  previewFocus={skill:next,star:null};
+  pendingPreviewAnchor=null;
+  browsingUntil=0;
   if (/(?:^|-)Dupes$/i.test(next)) $('preview-level').value = 16;
   const variant = next.match(/-(\d+)$/);
   if (variant && roster[currentId]?.skill_variants?.[Number(variant[1]) - 1]) $('variant-select').value = Number(variant[1]) - 1;
-  if(view==='visual'){$('skill-fields').querySelector('[data-skill-id="'+CSS.escape(next)+'"]')?.scrollIntoView({behavior:'smooth',block:'start'});refreshState();}else renderEditor();
-};
+  const preview=matchMedia('(max-width:700px)').matches&&document.body.dataset.mobileView==='preview';
+  if(preview)pendingPreviewAnchor={skill:next,star:null,behavior:'smooth'};
+  if(view==='visual')refreshState();else renderEditor();
+  const anchor={skill:next,star:null};
+  requestAnimationFrame(()=>{
+    if(selectedSkill!==next)return;
+    if(preview)settlePreviewAnchor();
+    else if(view==='visual')scrollDocumentAnchor('editing',anchor,'smooth');
+  });
+}
+$('skill-select').onchange=()=>jumpToSelectedSkill();
+function jumpToEffectSearch(){
+ if(!effectsMode()){jumpToSelectedSkill();return;}
+ const query=$('effect-search').value.trim().toLowerCase();
+ if(!query){jumpToSelectedSkill();return;}
+ const entries=Object.entries(current()?.data||{});
+ const exact=entries.find(([id,entry])=>[id,entry.name,id+(entry.name?' · '+entry.name:'')].some(value=>String(value||'').toLowerCase()===query));
+ const matches=exact?[exact]:entries.filter(([id,entry])=>(id+' '+(entry.name||'')).toLowerCase().includes(query));
+ if(matches.length!==1){status(matches.length?'Choose an effect from the suggestions or narrow your search.':'No matching effect found.',true);return;}
+ $('skill-select').value=matches[0][0];
+ $('effect-search').blur();
+ jumpToSelectedSkill(matches[0][0]);
+}
+$('effect-search').onchange=()=>jumpToEffectSearch();
+$('effect-search').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();jumpToEffectSearch();}};
+$('jump-selected').onclick=()=>jumpToEffectSearch();
 $('visual-tab').onclick = () => { if (applySource()) { view = 'visual'; renderEditor(); } };
 $('source-tab').onclick = () => { if (view === 'source') return; if (applySource()) { view = 'source'; renderEditor(); } };
 $('source').oninput = () => { sourceDirty = true; $('change-state').textContent = 'JSON changes awaiting Apply'; updateSaveButton(); };
@@ -922,9 +961,11 @@ $('preview-max').onclick = () => { $('preview-level').value=$('preview-level').m
 $('preview-stars').oninput=updatePreview;
 $('variant-select').onchange = ()=>{for(const field of $('skill-fields').querySelectorAll('[data-editor-token]')){if(field.textContent===field.dataset.editorDisplay){field.textContent=tokenDisplayText(field.dataset.editorToken,roster,currentId,$('variant-select').value||0);field.dataset.editorDisplay=field.textContent;}}updatePreview();};
 for (const node of document.querySelectorAll('[data-command]')) {
+  node.addEventListener('pointerdown', event => {rememberSelection();event.preventDefault();});
   node.addEventListener('mousedown', event => event.preventDefault());
-  node.onclick = () => { node.closest('dialog')?.close(); if (restoreSelection()) { document.execCommand(node.dataset.command); activeEditor.dispatchEvent(new Event('input', {bubbles: true})); } };
+  node.onclick = () => { node.closest('dialog')?.close(); if (restoreSelection()) { document.execCommand(node.dataset.command); activeEditor.dispatchEvent(new Event('input', {bubbles: true}));rememberSelection(); } };
 }
+$('clear-format').addEventListener('pointerdown',event=>{rememberSelection();event.preventDefault();});
 $('clear-format').addEventListener('mousedown',event=>event.preventDefault());
 $('clear-format').onclick=()=>{
  if(!restoreSelection())return;
@@ -932,9 +973,8 @@ $('clear-format').onclick=()=>{
  if(!selection.rangeCount||selection.isCollapsed){status('Highlight text to reset it to the default body style.',true);return;}
  const range=selection.getRangeAt(0);
  if(!activeEditor.contains(range.commonAncestorContainer)){status('Select text within one paragraph.',true);return;}
- const text=selection.toString(),wrapper=el('span');wrapper.className='skill-body-text';wrapper.textContent=text;
- document.execCommand('removeFormat');
- document.execCommand('insertHTML',false,wrapper.outerHTML);
+ if(!clearEditorSelection(activeEditor,range))return;
+ selection.removeAllRanges();selection.addRange(range);
  activeEditor.dispatchEvent(new Event('input',{bubbles:true}));rememberSelection();
 };
 for(const kind of ['effect','style']){
@@ -943,6 +983,21 @@ for(const kind of ['effect','style']){
 }
 function closeInsertMenu(kind){$(kind+'-menu').close();}
 $('text-class').onchange = () => { if ($('text-class').value) {closeInsertMenu('style');wrapSelection($('text-class').value);} $('text-class').value = ''; };
+function setTextBehavior(dynamic){
+ closeInsertMenu('style');
+ if(!restoreSelection())return;
+ const selection=window.getSelection();
+ if(!selection.rangeCount||selection.isCollapsed){status('Highlight text to set its behavior.',true);return;}
+ const wrapper=el('span');wrapper.className=dynamic?'skill-dynamic':'skill-static';
+ // Freeze the displayed text, including any existing token/value fields.
+ const text=selection.toString();
+ wrapper.textContent=dynamic&&!effectsMode()?tokenizeCharacterText(text,roster[currentId]||{},{pronouns:true}):text;
+ if(dynamic&&effectsMode()){status('Effects keep their authored names and pronouns.',true);return;}
+ document.execCommand('insertHTML',false,visualHTML(wrapper.outerHTML));
+ activeEditor.dispatchEvent(new Event('input',{bubbles:true}));rememberSelection();
+}
+$('protect-text').onclick=()=>setTextBehavior(false);
+$('dynamic-text').onclick=()=>setTextBehavior(true);
 $('apply-color').onclick = () => {closeInsertMenu('style');wrapSelection('', $('text-color').value);};
 $('effect-inline').onclick = () => {
   closeInsertMenu('effect');
@@ -1102,7 +1157,7 @@ function settlePreviewAnchor(){
  const anchor=pendingPreviewAnchor;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(!anchor||pendingPreviewAnchor!==anchor||document.body.dataset.mobileView!=='preview')return;
-  scrollDocumentAnchor('preview',anchor);
+  scrollDocumentAnchor('preview',anchor,anchor.behavior||'instant');
   const iframe=$('preview');
   if(iframe.getBoundingClientRect().height>=(iframe.contentDocument?.body.getBoundingClientRect().height||Infinity)-2)pendingPreviewAnchor=null;
  }));
@@ -1125,7 +1180,7 @@ function documentAnchor(mode,preferFocus=true){
  const section=target?.closest(mode==='preview'?'[data-skill]':'[data-skill-id]');
  return section?{skill:mode==='preview'?section.dataset.skill:section.dataset.skillId,star:target.dataset.starLevel??null}:{skill:selectedSkill,star:null};
 }
-function scrollDocumentAnchor(mode,anchor){
+function scrollDocumentAnchor(mode,anchor,behavior='instant'){
  const iframe=$('preview'),doc=mode==='preview'?iframe.contentDocument:document;
  const section=[...doc.querySelectorAll(mode==='preview'?'[data-skill]':'[data-skill-id]')].find(node=>(mode==='preview'?node.dataset.skill:node.dataset.skillId)===anchor.skill);
  if(!section)return;
@@ -1133,7 +1188,7 @@ function scrollDocumentAnchor(mode,anchor){
  if(target.tagName==='DETAILS')target.open=true;
  const offset=mode==='preview'?iframe.getBoundingClientRect().top+iframe.contentWindow.scrollY:0;
  const toolbar=document.querySelector('.document-toolbar-host').getBoundingClientRect().height;
- window.scrollTo({top:Math.max(0,window.scrollY+offset+target.getBoundingClientRect().top-toolbar-12),behavior:'instant'});
+ window.scrollTo({top:Math.max(0,window.scrollY+offset+target.getBoundingClientRect().top-toolbar-12),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':behavior});
 }
 function setMobileView(mode){
  if(mode==='preview'&&!applySource())return;

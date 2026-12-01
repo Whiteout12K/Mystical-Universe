@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Skill editor formatting checks</title>
+<h1>Skill editor formatting checks</h1><pre id="results">Running…</pre>
+<script type="module">
+import {normalizeEditorFormatting as normalize,clearEditorSelection} from '../../assets/js/skill-editor-formatting.js';
+const results=[];
+function check(name,run){try{run();results.push('PASS '+name);}catch(error){results.push('FAIL '+name+': '+error.message);}}
+function assert(value,message){if(!value)throw Error(message);}
+function parse(html,options){const root=document.createElement('div');root.innerHTML=normalize(html,options);return root;}
+check('clipboard colors, fonts and unknown classes are removed',()=>{
+ const root=parse('<span class="external" style="color:red;background:black;font-size:36px;font-family:serif">Plain</span>',{paste:true});
+ assert(!root.querySelector('[style],[class]'),'outside formatting remains');assert(root.textContent==='Plain','text changed');
+});
+check('styled spans preserve bold, italic and underline as semantic HTML',()=>{
+ const root=parse('<span style="font-weight:700;font-style:italic;text-decoration:underline">Styled</span>',{paste:true});
+ assert(['b','i','u'].every(tag=>root.querySelector(tag)?.textContent==='Styled'),'missing semantic formatting');
+});
+check('Google Docs normal-weight bold wrapper does not bold all pasted text',()=>{
+ const root=parse('<b style="font-weight:normal">Plain <span style="font-weight:700">Bold</span></b>',{paste:true});
+ assert(root.firstChild.tagName==='SPAN','wrapper is still bold');assert(root.querySelector('b')?.textContent==='Bold','explicit bold lost');
+});
+check('recognized special classes and protected text survive pasting',()=>{
+ const root=parse('<b class="water external">[Water]</b><span class="skill-static">She</span>',{paste:true,classes:new Set(['water'])});
+ assert(root.querySelector('.water')?.className==='water','special class lost');assert(root.querySelector('.skill-static')?.textContent==='She','protected text lost');
+});
+check('ordinary edits keep explicit authored colors',()=>{
+ const root=parse('<span style="color:red;font-weight:bold;text-decoration-line:underline">Styled</span>');
+ assert(root.firstChild.style.color==='red','explicit color lost');assert(['b','u'].every(tag=>root.querySelector(tag)?.textContent==='Styled'),'B/U lost');
+});
+check('repeated normalization does not add formatting wrappers',()=>{
+ const html=normalize('<span style="font-weight:700;text-decoration:underline">Styled</span>');
+ assert(normalize(html)===html,'normalization is not stable');
+});
+check('clear formatting replaces only the selection and never duplicates it',()=>{
+ const editor=document.createElement('div');editor.innerHTML='<b>Before <u>selected</u> after</b>';
+ const range=document.createRange();range.selectNodeContents(editor.querySelector('u'));
+ const replacement=clearEditorSelection(editor,range);
+ assert(editor.textContent==='Before selected after','text duplicated or lost');
+ assert(!replacement.querySelector('b,u'),'formatting remains');
+ assert(!replacement.closest('b,u'),'inherited formatting remains');
+ clearEditorSelection(editor,range);
+ assert(editor.textContent==='Before selected after','repeat duplicated text');
+ assert(editor.querySelector('b')?.textContent==='Before ','surrounding formatting lost');
+});
+check('clear formatting preserves explicit line breaks',()=>{
+ const editor=document.createElement('div');editor.innerHTML='<b>First<br>Second</b>';
+ const range=document.createRange();range.selectNodeContents(editor);
+ clearEditorSelection(editor,range);
+ assert(editor.textContent==='FirstSecond'&&editor.querySelectorAll('br').length===1,'line breaks lost');
+});
+document.getElementById('results').textContent=results.join('\n');
+</script></html>

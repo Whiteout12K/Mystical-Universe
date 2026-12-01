@@ -57,3 +57,10 @@ test('Technical Skills and Star Levels store retrievable stat values without lev
 test('Technical Skill normalization overrides stale scalable metadata',()=>{
  const record={type:'Technical Skill',description:'<b><span data-dmg="value1"></span>%</b> of defense.',base_damage:{value1:20},dynamic_values:{value1:{base:20,scaling:'skill-level'}}};normalizeValueDocument({T1:record});assert.equal(record.dynamic_values.value1.scaling,'fixed');assert.equal(dynamicValue(record,'value1',10),20);
 });
+
+test('protected bold numbers stay literal through repeated normalization',()=>{
+ const record={description:'<span class="skill-static"><b>25%</b> for her</span> <b>40</b>'};
+ normalizeValueRecord(record);normalizeValueRecord(record);
+ assert.match(record.description,/<span class="skill-static"><b>25%<\/b> for her<\/span>/);
+ assert.deepEqual(Object.values(record.base_damage),[40]);
+});

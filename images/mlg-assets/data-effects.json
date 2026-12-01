@@ -314,8 +314,8 @@
     "description5": "Effect lasts for 4 seconds and resets cooldown when gaining a new stack. The statuses of each stack are stacked and can act simultaneously.",
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3},
-    "description2_style": {"paddingTop": 7, "paddingLeft": 15},
-    "description3_style": {"paddingTop": 7, "paddingLeft": 15},
+    "description2_style": {"paddingLeft": 15, "paddingTop": 7},
+    "description3_style": {"paddingLeft": 15, "paddingTop": 7},
     "description4_style": {"paddingTop": 7, "paddingLeft": 15},
     "description5_style": {"paddingTop": 7}
   },
@@ -885,9 +885,9 @@
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3},
     "description2_style": {"paddingTop": 7},
-    "description3_style": {"paddingTop": 7},
-    "description4_style": {"paddingTop": 7},
-    "description5_style": {"paddingTop": 7}
+    "description3_style": {"paddingTop": 3},
+    "description4_style": {"paddingTop": 3},
+    "description5_style": {"paddingTop": 3}
   },
 
 
@@ -1109,10 +1109,38 @@
     "class": "angels-enlightened",
     "icon": "/images/mlg-assets/Effect-Icons/angels-enlightened.svg",
     "type": "Buff",
-    "description": "",
+    "description": "Caela’s divine form activates when&nbsp;<span class=\"skill-static\">her</span>&nbsp;mage magic is at its prime. In this state, she consumes no stamina or MP. In this state, gain the most represented element of the party as an affinity on all Skills in addition to the original element (Duration: 15 seconds). Available elements are: <b class=\"fire\">[Fire]</b>, <b class=\"wind\">[Wind]</b>, <b class=\"earth\">[Earth]</b>, or <b class=\"water\">[Water]</b>.&nbsp;",
     "stat_modifiers": [],
+    "description2": "<span class=\"skill-body-text\">Special Skills will become two distinct skills when 10 hits of the Basic Skill hit and one may be chosen at a time:&nbsp;</span>",
+    "description3": "<span class=\"skill-body-text\"><span><u>Special Skill: Light Finishing</u>&nbsp;- Uses the first equipped Special Skill’s direct damage scaling (if any) in a simulated move and frontloads it into one large sanctification AoE attack.</span>&nbsp;If damage is over a duration, add the damage together for the single attack.&nbsp;&nbsp;</span>",
+    "description3_style": {"paddingLeft": 15, "paddingTop": 7},
+    "description2_style": {"paddingTop": 7},
+    "description4": "<span class=\"skill-body-text\"><u>Special Skill: Lux Bind</u> - Releases mana-chain constructs that bind the most recently hit opponents and restrict their movement for 2 seconds. The opponents’ elemental resistance is also reduced by -30% based on the chains' affinity.</span>",
+    "description4_style": {"paddingTop": 7, "paddingLeft": 15},
+    "description5": "When the state is still active and Caela goes off-field, she will use a stronger Special Skill: Light Finishing, dealing <b>1.5x</b> the original damage and AoE.",
+    "description5_style": {"paddingTop": 7},
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "attack-up": {
+    "name": "Attack Up I",
+    "class": "attack-up",
+    "icon": "/images/mlg-assets/Effect-Icons/attack-up.svg",
+    "type": "Buff",
+    "stat_modifiers": [],
+    "description2": "Increases attack by +15% (Duration: 10 seconds)."
+  },
+
+
+  "attack-up1-5": {
+    "name": "Attack Up I-V",
+    "class": "attack-up",
+    "icon": "/images/mlg-assets/Effect-Icons/attack-up.svg",
+    "type": "Buff",
+    "description": "Increases attack by +15%/+30%/+45%/+60%/+75% (Duration: 10 seconds).",
     "description_style": {"paddingTop": 3},
-    "description2": "<p>A divine form activates with a surge of mage magic at prime. In this state, self does&nbsp;not consume stamina or MP. Also, gain the most represented element of the party as an affinity on all Skills in addition to the original element (Duration: 15 seconds). Available elements are: <span style=\"color: rgb(204, 0, 0);\">[Fire]</span>, <span style=\"color: rgb(191, 144, 0);\">[Wind]</span>, <span style=\"color: rgb(106, 168, 79);\">[Earth]</span>, or <span style=\"color: rgb(164, 194, 244);\">[Water]</span>.</p>"
+    "stat_modifiers": []
   }
 
 }

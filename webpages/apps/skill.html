@@ -119,6 +119,12 @@ document.addEventListener("DOMContentLoaded",async()=>{
         document.querySelector('[data-preview-active]')?.removeAttribute('data-preview-active');section.dataset.previewActive='true';section.dataset.previewStar=event.target.closest('[data-star-level]')?.dataset.starLevel??'';
         window.parent.postMessage({type:'ml-skill-preview-active',skill:section.dataset.skill,star:event.target.closest('[data-star-level]')?.dataset.starLevel??null},location.origin);
       });
+      function catalogPreviewEntries(message){
+        const data=message.equipmentDocument||message.effectsDocument||{};
+        // Keep the full catalogue available for references, but show the active effect.
+        if(message.effectsDocument)return Object.hasOwn(data,message.skill)?[[message.skill,data[message.skill]]]:[];
+        return Object.entries(data);
+      }
       function focusPreview(focus){
         if(!focus?.skill)return;
         const section=[...document.querySelectorAll('.preview-skill-section')].find(node=>node.dataset.skill===focus.skill);
@@ -143,12 +149,16 @@ document.addEventListener("DOMContentLoaded",async()=>{
             const host=document.createElement('div');host.id='ml-game-codex';content.append(host);
             const category=message.equipmentDocument?message.equipmentCategory:'effects';
             const {gearCard,effectCard}=createCodexRenderer(message.effectsDocument||message.catalogEffects||effects,{linkBase:'/webpages/game-codex.html'});
-            for(const [id,item]of Object.entries(message.equipmentDocument||message.effectsDocument)){
+            for(const [id,item]of catalogPreviewEntries(message)){
               const section=document.createElement('section');section.className='preview-skill-section';section.dataset.skill=id;
               section.append(category==='effects'?effectCard(id,item):gearCard(id,item,category));host.append(section);
             }
             document.getElementById('effects').replaceChildren();document.getElementById('level-display').style.display='none';
-            if(message.focus)focusPreview(message.focus);
+            lastPreviewFocus='';
+            if(message.effectsDocument){
+              host.querySelector('.preview-skill-section')?.setAttribute('data-preview-active','true');
+              window.scrollTo({top:0,behavior:'instant'});
+            }else if(message.focus)focusPreview(message.focus);
             window.parent.postMessage({type:'ml-skill-preview-rendered'},location.origin);return;
           }
           ++catalogRequest;

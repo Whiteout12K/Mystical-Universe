@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {equipmentAnchor,equipmentImage,equipmentPieces,equipmentSections,catalogueSearchText,equipmentEffectDefinition,effectDescriptions} from '../assets/js/site-enhancements/equipment-catalog.js';
+import {equipmentAnchor,equipmentImage,equipmentPieces,equipmentSections,catalogueSearchText,equipmentEffectDefinition,effectDescriptions,effectDescriptionParagraphs,effectParagraphStyle} from '../assets/js/site-enhancements/equipment-catalog.js';
 const root=new URL('../',import.meta.url),read=name=>JSON.parse(readFileSync(new URL('images/mlg-assets/'+name,root),'utf8'));
 const weapons=read('data-weapon.json'),accessories=read('data-accessory.json'),artifacts=read('data-artifact.json');
 test('complete equipment catalogue retains stable IDs and separate item-specific descriptions',()=>{
@@ -84,3 +84,14 @@ test('all equipment uses skill-style effect tokens and explicit inline classes w
  assert(catalogueSearchText(accessories.a1,effects).includes('Holy Aura'));
  assert(!catalogueSearchText(accessories.a1,effects).includes('{{effect:'));
 });
+
+ test('effect paragraphs retain their own spacing and indentation in numeric description order',()=>{
+ const effect={description10:'Last',description10_style:{paddingLeft:30},description:'First',description_style:{paddingTop:0,paddingLeft:15},description2:'Second',description2_style:{marginLeft:12,textAlign:'right'}};
+ const paragraphs=effectDescriptionParagraphs(effect);
+ assert.deepEqual(paragraphs.map(p=>p.text),['First','Second','Last']);
+ assert.deepEqual(effectParagraphStyle(paragraphs[0].style),{paddingTop:'0px',paddingLeft:'15px'});
+ assert.deepEqual(effectParagraphStyle(paragraphs[1].style),{marginLeft:'12px',textAlign:'right'});
+ assert.deepEqual(effectParagraphStyle(paragraphs[2].style),{paddingLeft:'30px'});
+ assert.deepEqual(effectDescriptions(effect),['First','Second','Last']);
+ assert.deepEqual(effectParagraphStyle({paddingRight:'2em',width:'80%',unknown:4}),{paddingRight:'2em',width:'80%'});
+ });

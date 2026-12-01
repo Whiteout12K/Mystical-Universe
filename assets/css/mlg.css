@@ -62,6 +62,7 @@
 .letm-cook { color: #e06666; }
 .overwhelming-mana { color: #3c78d8 }
 .speed-up { color: #458cc7 }
+.attack-up { color: #cc4125}
 .mana-recovery { color: #8560b1 }
 .magic-amplification { color: #798de3 }
 .resistance { color: #2538c5 }
@@ -78,6 +79,7 @@
 .bandage { color: #38761d; }
 .invincibility { color: #f0ca69; }
 .surge { color: #4a86e8 }
+.angels-enlightened { color: #c27ba0 }
 
 /* Debuffs */
 .debuff { color: #969595ad; }
