@@ -118,10 +118,10 @@
   "U1": {
     "name": "Transformation",
     "type": "Ultimate Skill",
-    "description": "Sprays a wide area of water on the field that slows the advance of opponents and aides with allies' movement, lasting 12 seconds. Opponents in the water get the debuff <b class=\"slowness\">[Slowness]</b> and allies and self get <b class=\"speed-up\">[Speed Up]</b>. {{nickname}}’s movement speed will additionally increase by <b>+<span data-dmg=\"value1\"></span>%</b> for each stack of <b class=\"overwhelming-mana\">[Overwhelming Mana]</b> owned while on the field.",
+    "description": "Sprays a wide area of water on the field that slows the advance of opponents and aids allies' movement, lasting 12 seconds. Opponents in the water get the debuff <b class=\"slowness\">[Slowness]</b>, and allies and self get <b class=\"speed-up\">[Speed Up]</b>. {{nickname}}’s movement speed will additionally increase by <b>+<span data-dmg=\"value1\"></span>%</b> for each stack of <b class=\"overwhelming-mana\">[Overwhelming Mana]</b> owned while on the field.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "{{nickname}} gains an aquatic state which will make {{possessive}} immune to non-elemental, <b class=\"fire\">[Fire]</b>, and <b class=\"wind\">[Wind]</b> attacks, lasting the duration of the field effect. {{Possessive}} water attacks will absorb any incoming attack’s element, changing color, and return it as the same elemental attack in addition to {{possessive}} own. Multiple elements can be mixed and returned.",
+      {"text": "{{nickname}} gains an aquatic state&nbsp;<span>that makes&nbsp;</span><span class=\"skill-dynamic\">{{possessive}}</span><span>&nbsp;immune to non-elemental,&nbsp;<strong class=\"fire\">[Fire]</strong>, and&nbsp;<strong class=\"wind\">[Wind]</strong>&nbsp;attacks</span>&nbsp;for the duration of the field effect. {{Possessive}} water attacks absorb the element of any incoming attack, change color, and return it as the same elemental attack in addition to {{possessive}} own. Multiple elements can be mixed and returned.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:slowness}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},

@@ -25,7 +25,7 @@
     "formatted_name": "<b>Avery Obtainia</b>",
     "character-event": "",
 
-    "skills": ["B1", "B2", "S1", "S2", "S3", "U1", "U2", "T1", "T2", "T3", "Dupes", "C20.U1"],
+    "skills": ["B1", "B2", "S1", "S2", "S3", "U1", "U2", "T1", "T2", "T3", "Dupes", "C5.U1", "C20.U1"],
     "skills_path": "/images/mlg-assets/Characters/C1", 
 
     "costume_1": { 
@@ -503,7 +503,7 @@
     "formatted_name": "<b>Pyrus Bourn</b>",
     "character-event": "<div class=\"character-event\" style=\"background-color: #e3b733ab;\">Version 1.1</div>",
 
-    "skills": ["B1", "S1", "S2", "U1", "T1", "Dupes"],
+    "skills": ["B1", "S1", "S2", "U1", "T1", "Dupes", "C8.S1"],
     "skills_path": "/images/mlg-assets/Characters/C7",
 
     "base_stats": {
