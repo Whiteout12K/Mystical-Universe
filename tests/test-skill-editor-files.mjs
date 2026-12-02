@@ -64,7 +64,7 @@ test('Save JSON enables only for edits and disables during writes or after savin
   const {runInNewContext} = await import('node:vm');
   const {parseDocument} = await import('../assets/js/skill-editor-model.js');
   const source = readFileSync(new URL('../assets/js/skill-editor.js', import.meta.url), 'utf8');
-  const button = {}, sourceInput = {value: '{"B1":{"description":"Original"}}'};
+  const button = {attributes:{},setAttribute(key,value){this.attributes[key]=value;}}, sourceInput = {value: '{"B1":{"description":"Original"}}'};
   const entry = {data: {B1: {description: 'Original'}}, saved: '{"B1":{"description":"Original"}}'};
   const state = {local:true,catalogMode:()=>false,effectsMode:()=>false,current: () => entry, directory: {}, sourceDirty: false, saving: false, $: id => id === 'source' ? sourceInput : button, parseDocument, colorSkillDocument: value => value, colorHTML: value => value};
   runInNewContext(source.slice(source.indexOf('function updateSaveButton()'), source.indexOf('function refreshState()')), state);
@@ -72,9 +72,9 @@ test('Save JSON enables only for edits and disables during writes or after savin
   entry.data.B1.description = 'Edited';
   state.updateSaveButton(); assert.equal(button.disabled, false);
   state.saving = true;
-  state.updateSaveButton(); assert.equal(button.disabled, true);
+  state.updateSaveButton(); assert.equal(button.disabled, true);assert.equal(button.textContent,'Saving…');assert.equal(button.attributes['aria-busy'],'true');
   entry.saved = JSON.stringify(entry.data); state.saving = false;
-  state.updateSaveButton(); assert.equal(button.disabled, true);
+  state.updateSaveButton(); assert.equal(button.disabled, true);assert.equal(button.textContent,'Save');assert.equal(button.attributes['aria-busy'],'false');
   state.sourceDirty = true; sourceInput.value = '{"B1":{"description":"Source edit"}}';
   state.updateSaveButton(); assert.equal(button.disabled, false);
   state.directory = null;

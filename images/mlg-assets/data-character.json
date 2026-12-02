@@ -1354,7 +1354,7 @@
     "formatted_name": "<b>Lux Luces</b>",
     "character-event": "<div class=\"character-event\" style=\"background-color: #597994b9;\">Later Release</div>",
 
-    "skills": ["B1", "S1", "S2", "U1", "T1", "Dupes"],
+    "skills": ["B1", "S1", "S2", "U1", "T1", "Dupes",  "C1.B2", "C1.S1"],
     "skills_path": "/images/mlg-assets/Characters/C20",
 
     "base_stats": {

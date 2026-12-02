@@ -29,3 +29,51 @@ test('alter publication targets only its numbered base folder',()=>{
  assert.throws(()=>skillPath('/images/mlg-assets/Characters/C2/c1b.json'));
  assert.throws(()=>skillPath('/images/mlg-assets/Characters/C1B/c1b.json'));
 });
+
+test('Avery can publish successive saves while deployed assets still contain the old file',async t=>{
+ const {onRequestGet}=await import('../functions/api/skill-edits.js');
+ const path='/images/mlg-assets/Characters/C1/c1.json',published=[],inserts=[];
+ let live=source,sha='original-sha';
+ const env={WIKI_GITHUB_TOKEN:'test-only-token',ASSETS:{fetch:async()=>new Response(source)},DB:{prepare:sql=>({
+  all:async()=>({results:[{name:'base_source'},{name:'published_at'}]}),run:async()=>({}),
+  bind:(...args)=>({first:async()=>sql.includes('FROM jscratch_sessions')?{id:1,username:'Avery'}:{count:0},run:async()=>{if(sql.startsWith('INSERT'))inserts.push(args);return {};}})
+ })}};
+ t.mock.method(globalThis,'fetch',async(url,options={})=>{
+  assert.match(String(url),/^https:\/\/api.github.com\/repos\//);
+  if(options.method==='PUT'){
+   const body=JSON.parse(options.body);assert.equal(body.sha,sha);
+   live=new TextDecoder().decode(Uint8Array.from(atob(body.content),c=>c.charCodeAt(0)));sha='sha-'+(published.length+1);published.push(live);
+   return Response.json({commit:{sha}});
+  }
+  return Response.json({type:'file',sha,content:btoa(live)});
+ });
+ const headers={Origin:'https://test',Cookie:'username=Avery; jscratch_session=11111111-1111-1111-1111-111111111111'};
+ const post=body=>onRequestPost({env,request:new Request('https://test/api/skill-edits',{method:'POST',headers,body:JSON.stringify(body)})});
+ const first=await post({path,source:source.replace('Strike','First save'),baseHash:await skillHash(source)});
+ assert.equal(first.status,200);const one=await first.json();assert.equal(one.published,true);assert.equal(one.baseHash,await skillHash(live));
+ const second=await post({path,source:source.replace('Strike','Second save'),baseHash:one.baseHash});
+ assert.equal(second.status,200);const two=await second.json();assert.equal(two.published,true);assert.equal(published.length,2);assert.equal(JSON.parse(live).B1.name,'Second save');
+ const latest=await onRequestGet({env,request:new Request('https://test/api/skill-edits?path='+encodeURIComponent(path),{headers})});
+ const latestBody=await latest.json();assert.equal(latestBody.baseHash,two.baseHash);assert.equal(JSON.parse(latestBody.source).B1.name,'Second save');
+ const stale=await post({path,source:source.replace('Strike','Stale save'),baseHash:await skillHash(source)});
+ assert.equal(stale.status,409);assert.equal(inserts.length,2);assert.equal(published.length,2);
+});
+test('Avery receives an explicit queued result if publication is unavailable',async()=>{
+ const env={ASSETS:{fetch:async()=>new Response(source)},DB:{prepare:sql=>({all:async()=>({results:[{name:'base_source'},{name:'published_at'}]}),run:async()=>({}),bind:()=>({first:async()=>sql.includes('FROM jscratch_sessions')?{id:1,username:'Avery'}:{count:0},run:async()=>({})})})}};
+ const response=await onRequestPost({env,request:new Request('https://test/api/skill-edits',{method:'POST',headers:{Origin:'https://test',Cookie:'username=Avery; jscratch_session=11111111-1111-1111-1111-111111111111'},body:JSON.stringify({path:'/images/mlg-assets/Characters/C1/c1.json',source,baseHash:await skillHash(source)})})});
+ const result=await response.json();assert.equal(response.status,200);assert.equal(result.published,false);assert.match(result.message,/review queue/);assert(!result.baseHash);
+});
+test('source access is restricted and capability checks do not create queue tables',async()=>{
+ const {onRequestGet}=await import('../functions/api/skill-edits.js');
+ const env={DB:{prepare:()=>{throw Error('Unexpected database query');}}};
+ const capabilities=await onRequestGet({env,request:new Request('https://test/api/skill-edits?capabilities=1')});
+ assert.deepEqual(await capabilities.json(),{canPublish:false});
+ const sourceRead=await onRequestGet({env,request:new Request('https://test/api/skill-edits?path=/images/mlg-assets/Characters/C1/c1.json')});assert.equal(sourceRead.status,403);
+});
+
+test('older skill queues acquire the original-source column before inserting edits',async()=>{
+ const {ensureSkillEdits}=await import('../functions/_skill-edits.js');
+ const statements=[];
+ await ensureSkillEdits({DB:{prepare:sql=>({all:async()=>({results:[{name:'published_at'}]}),run:async()=>statements.push(sql)})}});
+ assert(statements.includes('ALTER TABLE skill_edits ADD COLUMN base_source TEXT'));
+});

@@ -1,3 +1,4 @@
+import {localSkillId} from '../character-skill-sources.js';
 import {normalizeLoadout,maxCharacterStarLevel,characterSkillDefinitions} from './character-build-model.js';
 // Validated, versioned team plans. These describe selections, not simulated combat.
 export const PLAN_VERSION=1;
@@ -9,7 +10,7 @@ export function normalizePlan(raw,roster,catalogues,skillData={}){
  const team=Array.from({length:3},(_,i)=>{const id=raw?.team?.[i];if(!valid(id))return '';used.add(id);families.add(family(id));return id;});
  const support=valid(raw?.support)?raw.support:'';if(support){used.add(support);families.add(family(support));}
  let resonance=null;const r=raw?.resonance;
- if(r&&Object.hasOwn(roster,r.id)&&roster[r.id].skills?.includes(r.skill)&&/^T\d+$/.test(r.skill))resonance={id:r.id,skill:r.skill};
+ if(r&&Object.hasOwn(roster,r.id)&&roster[r.id].skills?.includes(r.skill)&&/^T\d+$/.test(localSkillId(r.skill)))resonance={id:r.id,skill:r.skill};
  const equipment={},technical={},loadouts={},stars={},forms={};
  for(const id of used){const character={...(roster[roster[id]?.base_character]||{}),...roster[id]},definitions=characterSkillDefinitions(skillData[id]||skillData[roster[id]?.base_character]||{},character);const input=raw?.equipment?.[id]||{},gear={weapon:'',accessory:'',artifacts:['','','',''],artifactRarity:'SSR'};
   for(const [key,kind]of [['weapon','weapons'],['accessory','accessories']])if(Object.hasOwn(catalogues[kind]||{},input[key])&&canEquip(character,catalogues[kind][input[key]]))gear[key]=input[key];

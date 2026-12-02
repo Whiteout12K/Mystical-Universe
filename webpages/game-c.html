@@ -272,6 +272,7 @@ hr.my-4{
 
 .skill-sidebar{
   display:flex;
+  align-items:center;
   gap:12px;
   overflow-x:auto;
   padding:7px 5px 15px;
@@ -502,6 +503,23 @@ hr.my-4{
   #page-heading{font-size:1rem;letter-spacing:.05em}
 }
 
+
+/* Borrowed skills remain distinct from the character's own kit. */
+.skill-btn.skill-btn-inherited{
+ width:60px;height:60px;
+ border-color:rgba(214,170,69,.42);
+ box-shadow:0 0 9px rgba(240,202,105,.2),0 3px 8px rgba(0,0,0,.4);
+}
+.skill-btn.skill-btn-inherited img{width:55px;height:55px}
+.skill-btn.skill-btn-inherited.active{
+ border-color:var(--character-button-color);
+ box-shadow:0 0 12px rgba(240,202,105,.3),inset 0 0 8px rgba(116,27,34,.25);
+}
+@media(max-width:767px){
+ .skill-btn.skill-btn-inherited{width:54px;height:54px}
+ .skill-btn.skill-btn-inherited img{width:49px;height:49px}
+}
+
 #characterTeamsSection{padding-top:16px;padding-bottom:48px}
 .character-team-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
 .character-team-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:12px;color:var(--fantasy-text);text-decoration:none;border:1px solid var(--fantasy-border);border-radius:10px;background:linear-gradient(145deg,#242021,#151314)}
@@ -668,6 +686,7 @@ function createListItems(items,species=false){
 }
 
 function getSkillCategory(skill){
+  skill=skill.split(".").at(-1);
   if(/(?:^|-)Dupes$/i.test(skill))return"Dupes";
   if(skill.startsWith("B"))return"Basic";
   if(skill.startsWith("S"))return"Special";
@@ -677,6 +696,8 @@ function getSkillCategory(skill){
 }
 
 function getSkillIcon(skill,path){
+  const reference=skill.match(/^(c\d+[a-z]*)\.(.+)$/i);
+  if(reference){path=characterData?.skills_path||path;const owner=characterRoster?.[reference[1].toLowerCase()];path=owner?.skills_path||'/images/mlg-assets/Characters/'+reference[1].toUpperCase();skill=reference[2];}
   return /(?:^|-)Dupes$/i.test(skill)
     ?"/images/mlg-assets/Stars/dupe.svg"
     :`${path}/skill_b/${skill.split("-")[0].toLowerCase()}.svg`;
@@ -693,13 +714,15 @@ function createSkillButtons(character){
   const sidebar=$("skillSidebar");
   sidebar.innerHTML="";
   const overrides=character.skill_variants?.[activeSkillVariant]?.skill_overrides||{};
-  skills=(Array.isArray(character.skills)?character.skills:[]).map(skill=>overrides[skill]||skill);
+  const listed=[...new Set((Array.isArray(character.skills)?character.skills:[]).map(skill=>overrides[skill]||skill))];
+  const inherited=key=>/^c\d+[a-z]*\./i.test(key),dupes=key=>/(?:^|-)Dupes$/i.test(key);
+  skills=[...listed.filter(key=>!inherited(key)&&!dupes(key)),...listed.filter(key=>!inherited(key)&&dupes(key)),...listed.filter(inherited)];
   sidebar.style.display=skills.length?"flex":"none";
 
   let previousCategory=null;
 
   skills.forEach((skill,index)=>{
-    const category=getSkillCategory(skill);
+    const category=/^c\d+[a-z]*\./i.test(skill)?"Inherited":getSkillCategory(skill);
 
     if(previousCategory!==null&&category!==previousCategory){
       const divider=document.createElement("div");
@@ -709,7 +732,7 @@ function createSkillButtons(character){
 
     const button=document.createElement("button");
     button.type="button";
-    button.className=`skill-btn${index===0?" active":""}`;
+    button.className=`skill-btn${inherited(skill)?" skill-btn-inherited":""}${index===0?" active":""}`;
     button.dataset.index=index;
     button.addEventListener("click",()=>showSkill(index));
 

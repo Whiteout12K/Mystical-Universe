@@ -279,9 +279,9 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const rarityClass=r=>{r=String(r||"c").toLowerCase();return rarityColors[r]?r:"c"};
 const rarityColor=r=>rarityColors[rarityClass(r)];
 const skills=c=>Array.isArray(c?.skills)?c.skills:[];
-const technicalSkills=c=>skills(c).filter(s=>/^T\d+$/i.test(s));
+const technicalSkills=c=>skills(c).filter(s=>/^T\d+$/i.test(String(s).split(".").at(-1)));
 const dupeSkills=c=>skills(c).filter(s=>/(?:^|-)Dupes$/i.test(String(s)));
-const abilitySkills=c=>skills(c).filter(s=>/^T\d+$/i.test(s)||/(?:^|-)Dupes$/i.test(String(s)));
+const abilitySkills=c=>{const list=skills(c),inherited=s=>/^c\d+[a-z]*\./i.test(s);return [...list.filter(s=>!inherited(s)&&/^T\d+$/i.test(s)),...list.filter(s=>!inherited(s)&&/(?:^|-)Dupes$/i.test(s)),...list.filter(inherited)];};
 const activeIds=()=>[...team,support].filter(Boolean);
 const getCharacters=d=>Object.fromEntries(Object.entries(d||{}).filter(([id,c])=>/^c\d+[a-z]?$/i.test(id)&&c?.id).map(([id,c])=>[id,{...(d[c.base_character]||{}),...c,character_synergies:Array.isArray(c.character_synergies)?c.character_synergies:[]}]));
 const characterFamily=id=>characters[id]?.base_character||id;
@@ -386,21 +386,30 @@ function renderCharacters(){
 }
 
 /* SKILLS */
-const skillIcon=(s,p)=>/(?:^|-)Dupes$/i.test(String(s))?"/images/mlg-assets/Stars/dupe.svg":`${p}/skill_b/${String(s).toLowerCase()}.svg`;
+const skillIcon=(s,p)=>{const reference=String(s).match(/^(c\d+[a-z]*)\.(.+)$/i);if(reference){p=characters[reference[1].toLowerCase()]?.skills_path||'/images/mlg-assets/Characters/'+reference[1].toUpperCase();s=reference[2];}return /(?:^|-)Dupes$/i.test(String(s))?"/images/mlg-assets/Stars/dupe.svg":`${p}/skill_b/${String(s).toLowerCase()}.svg`;};
 const skillUrl=(s,id)=>`${SKILL_VIEW_PATH}?char=${encodeURIComponent(characterFamily(id))}&form=${encodeURIComponent(id)}&skill=${encodeURIComponent(s)}&id=${/(?:^|-)Dupes$/i.test(String(s))?(enhancements?.starLevel(id)??0):1}`;
-const skillLabel=s=>/(?:^|-)Dupes$/i.test(String(s))?"Star Level":`Technical Skill ${String(s).replace(/^T/i,"")}`;
+const skillLabel=s=>/(?:^|-)Dupes$/i.test(String(s))?"Star Level":`Technical Skill ${String(s).split(".").at(-1).replace(/^T/i,"")}`;
 
 function abilitySkill(s,id,c){
- const label=skillLabel(s);
+ const label=enhancements?.skillData[id]?.[s]?.name||skillLabel(s),source=enhancements?.skillData[id]?.[s]?.skill_source;
  return `<div class="ability-skill">
   <button class="ability-skill-head" type="button">
    <img class="ability-skill-icon" src="${esc(skillIcon(s,c.skills_path))}" alt="${esc(label)}" loading="lazy" draggable="false">
-   <span class="ability-skill-name">${esc(label)}</span><span class="ability-skill-arrow">▼</span>
+   <span class="ability-skill-name">${esc(label)}${source?`<small class="skill-source-attribution">From ${esc(source.name)}</small>`:""}</span><span class="ability-skill-arrow">▼</span>
   </button>
   <div class="ability-skill-content"><div class="ability-skill-frame-wrap">
    <iframe class="ability-skill-frame" title="${esc(c.name)} ${esc(label)}" data-src="${esc(skillUrl(s,id))}"></iframe>
   </div></div>
  </div>`;
+}
+
+function abilityList(list,id,c){
+ let inherited=false;
+ return list.map(skill=>{
+  const borrowed=/^c\d+[a-z]*\./i.test(skill),heading=borrowed&&!inherited?'<div class="ability-inherited-heading">Inherited skills</div>':'';
+  if(borrowed)inherited=true;
+  return heading+(skill==='SkillTree'?skillTreeAbility():abilitySkill(skill,id,c));
+ }).join('');
 }
 
 function skillTreeAbility(){
@@ -429,9 +438,9 @@ function renderAbilities(){
 
  ids.forEach(id=>{
   const c=characters[id],list=enhancements?.abilitySkills(id)||abilitySkills(c);
-  if(id.toLowerCase()==="c4"){html+=abilityGroup(esc(c.name),`<div class="ability-skills">${list.map(s=>abilitySkill(s,id,c)).join("")}${skillTreeAbility()}</div>`);return;}
+  if(id.toLowerCase()==="c4"){html+=abilityGroup(esc(c.name),`<div class="ability-skills">${abilityList(list,id,c)}${skillTreeAbility()}</div>`);return;}
   html+=abilityGroup(esc(c.name),list.length
-   ?`<div class="ability-skills">${list.map(s=>abilitySkill(s,id,c)).join("")}</div>`
+   ?`<div class="ability-skills">${abilityList(list,id,c)}</div>`
    :`<div class="ability-empty">No technical skills or star levels listed.</div>`);
  });
 
@@ -439,7 +448,7 @@ function renderAbilities(){
   const c=characters[support],list=enhancements?.abilitySkills(support)||abilitySkills(c);
   if(support.toLowerCase()==="c4")list.push("SkillTree");
   html+=abilityGroup(`Support — ${esc(c.name)}`,list.length
-   ?`<div class="ability-skills">${list.map(s=>s==="SkillTree"?skillTreeAbility():abilitySkill(s,support,c)).join("")}</div>`
+   ?`<div class="ability-skills">${abilityList(list,support,c)}</div>`
    :`<div class="ability-empty">No star levels listed.</div>`,
    'style="border-top-color:#d6aa4560"');
  }
@@ -635,7 +644,7 @@ function renderSynergy(){
 /* RESONANCE */
 function renderResonanceList(){
  const list=$("#resonance-skill-list"),entries=Object.entries(characters)
-  .map(([id,c])=>({id,c,skills:technicalSkills(c)}))
+  .map(([id,c])=>({id,c,skills:technicalSkills(c).filter(skill=>!enhancements?.canUseSkill||enhancements.canUseSkill(id,skill))}))
   .filter(x=>x.skills.length);
 
  if(!entries.length){
@@ -653,10 +662,10 @@ function renderResonanceList(){
      return `<div class="rb-choice"><button class="rb-skill${active?" rb-selected":""}" type="button"
       data-rb-character="${esc(id)}" data-rb-skill="${esc(s)}" title="${esc(fullName)}" aria-label="${esc(c.name+" — "+fullName)}">
       <img class="rb-skill-icon" src="${esc(skillIcon(s,c.skills_path))}" alt="" loading="lazy">
-      <span class="rb-skill-number">${esc(String(s).replace(/^T/i,""))}</span>
+      <span class="rb-skill-number">${esc(String(s).split(".").at(-1).replace(/^T/i,""))}</span>
       ${active?`<span class="rb-skill-check">✓</span>`:""}
       <span class="rb-skill-tooltip">${esc(skillLabel(s))}</span>
-     </button><span class="rb-choice-name">${esc(fullName)}</span></div>`;
+     </button><span class="rb-choice-name">${esc(fullName)}${enhancements?.skillData[id]?.[s]?.skill_source?`<small class="skill-source-attribution">From ${esc(enhancements.skillData[id][s].skill_source.name)}</small>`:""}</span></div>`;
     }).join("")}
    </div>
   </div>`).join("");
@@ -795,6 +804,7 @@ $("#resonance-skill-list").addEventListener("click",e=>{
  if(!b)return;
 
  const id=b.dataset.rbCharacter,skill=b.dataset.rbSkill,c=characters[id];
+ if(enhancements?.canUseSkill&&!enhancements.canUseSkill(id,skill))return;
  if(!c||!technicalSkills(c).some(s=>s.toLowerCase()===String(skill).toLowerCase()))return;
 
  resonance={id,skill};

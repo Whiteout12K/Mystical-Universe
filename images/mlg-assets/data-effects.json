@@ -1141,6 +1141,17 @@
     "description": "Increases attack by +15%/+30%/+45%/+60%/+75% (Duration: 10 seconds).",
     "description_style": {"paddingTop": 3},
     "stat_modifiers": []
+  },
+
+
+  "lifelink": {
+    "name": "Lifelink",
+    "class": "lifelink",
+    "icon": "/images/mlg-assets/Effect-Icons/lifelink.svg",
+    "type": "Buff",
+    "description": "All characters with the same effect share the same stats, calculated by combining each character's highest stats. The characters will share the same health. Status effects and artifact stat buffs (excluding artifact effects and conditions) will be shared among the characters but may only be triggered by the equipping character.",
+    "stat_modifiers": [],
+    "description_style": {"paddingTop": 3}
   }
 
 }

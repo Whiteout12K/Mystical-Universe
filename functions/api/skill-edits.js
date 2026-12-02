@@ -1,10 +1,13 @@
 import {prunePublishedReviews} from '../_review-retention.js';
 import {sameOrigin,currentPlayerUser,digest,playerResponse} from '../_player-session.js';
-import {skillPath,safeSkillSource,skillReviewer as reviewer,ensureSkillEdits,skillHash,publishSkillEdit} from '../_skill-edits.js';
+import {skillPath,safeSkillSource,skillReviewer as reviewer,ensureSkillEdits,skillHash,publishSkillEdit,readSkillSource} from '../_skill-edits.js';
 export async function onRequestGet(context){
  try{
   const user=await reviewer(context);
+  const params=new URL(context.request.url).searchParams;
+  if(params.has('capabilities'))return playerResponse({canPublish:Boolean(user)});
   if(!user)return playerResponse({error:'Sign in as a skill reviewer (Avery).'},403);
+  if(params.has('path')){const path=skillPath(params.get('path')),source=await readSkillSource(context,path,true);return playerResponse({source,baseHash:await skillHash(source)});}
   await ensureSkillEdits(context.env);
   const result=await context.env.DB.prepare("SELECT id,path,source,base_source,base_hash,author,status,created_at,reviewer,commit_sha FROM skill_edits WHERE status != 'rejected' ORDER BY created_at DESC LIMIT 100").all();
   return playerResponse({edits:result.results||[],reviewer:user.username});
@@ -28,25 +31,16 @@ export async function onRequestPost(context){
    const commit=await publishSkillEdit(context,edit,user);return playerResponse({message:'Published to GitHub. Deployment will update the page.',commit});
   }
   const path=skillPath(body.path);
-  let assetURL=new URL(path,request.url),asset;
-  for(let hop=0;hop<4;hop++){
-   asset=await env.ASSETS.fetch(assetURL);
-   if(![301,302,307,308].includes(asset.status))break;
-   const next=new URL(asset.headers.get('Location'),assetURL);
-   if(next.origin!==new URL(request.url).origin)throw Error('Invalid article redirect.');
-   assetURL=next;
-  }
-  if(!asset.ok)throw Error('Only existing character files can be edited.');
-  const html=await asset.text();
+  const html=await readSkillSource(context,path,Boolean(user));
   const safeSource=safeSkillSource(body.source,path);safeSkillSource(html,path);
-  if(await skillHash(html)!==body.baseHash)throw Error('This page changed. Reopen it before submitting your edit.');
+  if(await skillHash(html)!==body.baseHash)throw Object.assign(Error('This file changed. Reopen it and merge your draft before saving again.'),{status:409});
   const now=Date.now(),client=await digest(request.headers.get('CF-Connecting-IP')||'unknown');
   const count=await env.DB.prepare('SELECT COUNT(*) AS count FROM skill_edits WHERE client_hash=? AND created_at>?').bind(client,now-3600000).first();
-  if(!user&&count.count>=10)return playerResponse({error:'Please wait before submitting more revisions.'},429);
-  const account=await currentPlayerUser(request,env),edit={id:crypto.randomUUID(),path,source:safeSource,base_hash:body.baseHash};
+  if(!user&&count?.count>=10)return playerResponse({error:'Please wait before submitting more revisions.'},429);
+  const account=user||await currentPlayerUser(request,env),edit={id:crypto.randomUUID(),path,source:safeSource,base_hash:body.baseHash};
   await env.DB.prepare('INSERT INTO skill_edits (id,path,source,base_hash,author,client_hash,created_at,base_source) VALUES (?,?,?,?,?,?,?,?)').bind(edit.id,path,safeSource,body.baseHash,account?.username||'Visitor',client,now,safeSkillSource(html,path)).run();
   await prunePublishedReviews(env.DB,'skill_edits',now);
-  if(user){try{const commit=await publishSkillEdit(context,edit,user);return playerResponse({message:'Published to GitHub. Deployment will update the page.',commit,id:edit.id});}catch(error){return playerResponse({message:'Saved to the review queue. '+error.message,id:edit.id});}}
-  return playerResponse({message:'Your edit was submitted for review.',id:edit.id});
- }catch(error){return playerResponse({error:error.message||'Unable to save the revision.'},400);}
+  if(user){try{const commit=await publishSkillEdit(context,edit,user);return playerResponse({message:'Published to GitHub. Deployment will update the page.',published:true,baseHash:await skillHash(safeSource),commit,id:edit.id});}catch(error){return playerResponse({message:'Saved to the review queue. '+error.message,published:false,id:edit.id});}}
+  return playerResponse({message:'Your edit was submitted for review.',published:false,id:edit.id});
+ }catch(error){return playerResponse({error:error.message||'Unable to save the revision.'},error.status||400);}
 }

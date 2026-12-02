@@ -1,3 +1,4 @@
+import {groupInheritedSkills,parseSkillReference} from '../character-skill-sources.js';
 import {el} from './core.js';
 import {equipmentImage, rarityClass} from './equipment-catalog.js';
 import {skillGroups, availableSkills, loadoutLimits, normalizeLoadout, legalEquipment} from './character-build-model.js';
@@ -5,9 +6,10 @@ import {skillGroups, availableSkills, loadoutLimits, normalizeLoadout, legalEqui
 export function gameSkillURL(id, skill) { return '/webpages/game-c.html?' + new URLSearchParams(skill.startsWith('tree-')?{char:id,view:'tree',node:skill.slice(5)}:{char:id,skill}); }
 function skillIconButton(character, definitions, key, caption) {
         const title = key ? (definitions[key] ? definitions[key].name || key : key + ' · Details pending') : 'Unselected';
-        const button = el('button', {type: 'button', class: 'build-skill-choice', title, 'aria-label': caption || title});
+        const source=definitions[key]?.skill_source,description=title+(source?' · From '+source.name:'');
+        const button = el('button', {type: 'button', class: 'build-skill-choice', title:description, 'aria-label': caption || description});
         if (key && character.skills_path) {
-          const image = el('img', {src: /(?:^|-)Dupes$/i.test(key) ? '/images/mlg-assets/Stars/dupe.svg' : character.skills_path + '/skill_b/' + key.split('-')[0].toLowerCase() + '.svg', alt: '', loading: 'lazy'});
+          const image = el('img', {src: /(?:^|-)Dupes$/i.test(key) ? '/images/mlg-assets/Stars/dupe.svg' : (definitions[key]?.skill_source?.skills_path||character.skills_path) + '/skill_b/' + (definitions[key]?.skill_source?.skill_id||key).split('-')[0].toLowerCase() + '.svg', alt: '', loading: 'lazy'});
           image.addEventListener('error', () => { image.remove(); button.append(el('span', {}, key)); }, {once: true});
           button.append(image);
         } else button.append(el('span', {}, key || '+'));
@@ -38,7 +40,9 @@ export function loadoutControls(character, definitions, loadout, onChange, {supp
       trigger.setAttribute('aria-expanded', 'false');
       trigger.setAttribute('aria-controls', pickerId);
       const menu = el('div', {id: pickerId, class: 'build-skill-options', role: 'group', 'aria-label': character.name + ' ' + label + ' choices', hidden: ''});
-      for (const key of options) {
+      let inheritedHeading=false;
+      for (const key of groupInheritedSkills(options)) {
+        if(parseSkillReference(key)&&!inheritedHeading){menu.append(el('div',{class:'build-inherited-group-label'},'Inherited skills'));inheritedHeading=true;}
         const option = skillIconButton(character, definitions, key);
         option.setAttribute('aria-pressed', String(key === selected));
         option.disabled = loadout[group.key].some((chosen, slot) => slot !== index && chosen === key);

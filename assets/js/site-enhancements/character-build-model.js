@@ -1,3 +1,4 @@
+import {localSkillId,parseSkillReference,groupInheritedSkills} from '../character-skill-sources.js';
 export const skillGroups = [
   {key: 'basic', prefix: 'B', label: 'Basic', count: 1},
   {key: 'special', prefix: 'S', label: 'Special', count: 2},
@@ -9,7 +10,10 @@ const nameKey = value => textOnly(value).toLowerCase().replace(/[’']/g, '').re
 export function availableSkills(character, definitions, prefix, variant = 0) {
   const listed = Array.isArray(character?.skills) ? character.skills : Object.keys(definitions || {});
   const overrides = character?.skill_variants?.[variant]?.skill_overrides || character?.skill_overrides || {};
-  return [...new Set(listed.map(id => overrides[id] || id))].filter(id => new RegExp('^' + prefix + '\\d+', 'i').test(id));
+  return [...new Set(listed.map(id => overrides[id] || id))].filter(id => {
+    const local=localSkillId(id);
+    return local[0]?.toUpperCase()===prefix.toUpperCase()&&/^[BSUT]\d+/i.test(local)&&(!parseSkillReference(id)||Boolean(definitions?.[id]));
+  });
 }
 export function loadoutLimits(character) {
   return Object.fromEntries(skillGroups.map(group => {
@@ -37,7 +41,7 @@ export function normalizeLoadout(input, character, definitions = {}, legacyTechn
 export const isStarSkill=key=>/(?:^|-)Dupes$/i.test(key);
 export function characterSkillDefinitions(definitions,character){
  if(!Array.isArray(character?.skills)||Number(character.id)===4)return definitions;
- const allowed=new Set([...character.skills,...(character.skill_variants||[]).flatMap(variant=>Object.values(variant.skill_overrides||{}))]);
+ const allowed=new Set([...character.skills,...Object.values(character.skill_overrides||{}),...(character.skill_variants||[]).flatMap(variant=>Object.values(variant.skill_overrides||{}))]);
  return Object.fromEntries(Object.entries(definitions).filter(([key])=>allowed.has(key)));
 }
 export function maxCharacterStarLevel(definitions = {}) {
@@ -147,4 +151,8 @@ export function legalEquipment(character, item) {
   if (!item) return false;
   if (item.weapon_type && !character.weapon_type?.includes(item.weapon_type)) return false;
   return !item.restriction || !/angelor/i.test(item.restriction) || character.species?.includes('Angelor');
+}
+
+export function abilitySkillKeys(character,definitions,loadout){
+ return groupInheritedSkills([...selectedSkills(loadout).filter(key=>/^T\d+/i.test(localSkillId(key))||parseSkillReference(key)),...Object.keys(characterSkillDefinitions(definitions,character)).filter(isStarSkill)]).filter(key=>definitions[key]);
 }

@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Inherited skill checks</title>
+<link rel="stylesheet" href="/assets/css/character-builds.css">
+<style>body{background:#191516;color:white;font:16px Arial;padding:24px}iframe{width:100%;height:300px;border:1px solid #bba77e;margin-top:20px}#controls{max-width:600px}</style>
+<h1>Inherited skill checks</h1><pre id="results">Loading…</pre><div id="controls" class="character-builds"></div><iframe id="preview" title="Inherited skill preview" src="/webpages/apps/skill.html?editor=1&char=c1&form=c1"></iframe>
+<script type="module">
+import {skillSourceIds,skillSourcePath,mergeSkillSources} from '../../assets/js/character-skill-sources.js';
+import {availableSkills,normalizeLoadout,characterSkillDefinitions} from '../../assets/js/site-enhancements/character-build-model.js';
+import {accountSkillAvailability} from '../../assets/js/site-enhancements/account-skill-access.js';
+import {loadoutControls} from '../../assets/js/site-enhancements/character-build-ui.js';
+const results=[],out=document.getElementById('results'),iframe=document.getElementById('preview');
+const check=(name,value)=>{results.push((value?'PASS ':'FAIL ')+name);out.textContent=results.join('\n');};
+const roster=await fetch('/images/mlg-assets/data-character.json').then(r=>r.json());
+roster.c1={...roster.c1,skills:['B1','c20.B1']};
+const sources=Object.fromEntries(await Promise.all(skillSourceIds(roster,'c1').map(async id=>[id,await fetch(skillSourcePath(roster,id)).then(r=>r.json())])));
+const definitions=characterSkillDefinitions(mergeSkillSources(roster,sources,'c1'),roster.c1);
+check('Own basic and borrowed basic remain separate',definitions.B1&&definitions['c20.B1']&&definitions.B1!==definitions['c20.B1']);
+check('Source name is automatic',definitions['c20.B1'].skill_source.name===roster.c20.name);
+check('Borrowed basic is a selectable Basic',availableSkills(roster.c1,definitions,'B').includes('c20.B1'));
+const account={c_owned:Array(20).fill(1),c_skill1_owned:Array.from({length:20},()=>[0])};
+check('Account hides unowned source skill',!accountSkillAvailability(account,roster,'c1',definitions).basic.includes('c20.B1'));
+account.c_skill1_owned[19][0]=1;
+check('Account shows owned source skill',accountSkillAvailability(account,roster,'c1',definitions).basic.includes('c20.B1'));
+document.getElementById('controls').append(loadoutControls(roster.c1,definitions,normalizeLoadout({basic:['c20.B1']},roster.c1,definitions),()=>{}));
+function send(){iframe.contentWindow.postMessage({type:'ml-skill-preview',skills:definitions,skill:'c20.B1',level:1,all:false},location.origin);}
+window.addEventListener('message',event=>{
+ if(event.source!==iframe.contentWindow||event.origin!==location.origin)return;
+ if(event.data?.type==='ml-skill-preview-ready')send();
+ if(event.data?.type==='ml-skill-preview-rendered'){
+ const doc=iframe.contentDocument;
+ check('Preview renders the source skill',doc.querySelector('.skill-name')?.textContent===definitions['c20.B1'].name);
+ check('Preview attributes the source below its name',doc.querySelector('.skill-source-attribution')?.textContent==='From '+roster.c20.name);
+ }
+});
+iframe.addEventListener('load',send);
+send();
+</script></html>

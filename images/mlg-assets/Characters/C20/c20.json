@@ -29,6 +29,20 @@
       "value3": {"order": 3, "base": 4, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
       "value4": {"order": 4, "base": 265, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
     }
+  },
+
+  "Dupes": {
+    "description": "Whenever Basic Skill is used three times, automatically remove a debuff on self, overriding other status effects which may prevent it. This can also trigger every 2 seconds from&nbsp;<span class=\"skill-dynamic\">{{nickname}}</span>'s off-field damage and can <span class=\"undim\">remove a debuff from each ally</span>.&nbsp;",
+    "additional": [
+      {"text": "If an attack would eliminate this character, instead, reduce health to 1 and gain a <b class=\"shield\">[Shield]</b> equal to 10% of max health (Cooldown: 120 seconds).",
+        "style": {"paddingTop": 7}},
+      {"text": "Nuntios allies receive +15% max health. Permanently gain the effect <b class=\"lifelink\">[Lifelink]</b> with fellow Angelors who can also gain it.",
+        "style": {"paddingTop": 7}},
+      {"text": "{{effect:shield}}",
+        "style": {"paddingTop": 7, "paddingLeft": 15}},
+      {"text": "{{effect:lifelink}}",
+        "style": {"paddingTop": 7, "paddingLeft": 15}}
+    ]
   }
 
 }

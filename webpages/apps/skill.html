@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const character=(params.get("char")||params.get("character")||"c1").toLowerCase();
   const skillParam=params.get("skill")||"B1";
   const skill=skillParam.toLowerCase()==="dupes"?"Dupes":skillParam.toUpperCase();
-  const isTechnical=/^T\d+$/i.test(skill);
+  const isTechnical=/^T\d+$/i.test(skill.split(".").at(-1));
   const isDupe=/(?:^|-)Dupes\d*$/i.test(skill);
 
   let level=parseInt(params.get("id"),10);
@@ -369,7 +369,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
     return `
       <div>
         <b class="skill-title" style="font-size:14px">
-          <span class="skill-type">${data.type||"Skill"}</span><span class="skill-title-separator">: </span><span class="skill-name">${data.name||""}</span>
+          <span class="skill-type">${data.type||"Skill"}</span><span class="skill-title-separator">: </span><span class="skill-name">${data.name||""}</span>${data.skill_source?'<span class="skill-source-attribution">From '+String(data.skill_source.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span>':''}
         </b>
       </div>
     `;
