@@ -5,7 +5,10 @@ import {skillSourceIds,skillSourcePath,mergeSkillSources} from '../assets/js/cha
 import {characterSkillDefinitions} from '../assets/js/site-enhancements/character-build-model.js';
 const roster=JSON.parse(readFileSync('images/mlg-assets/data-character.json','utf8'));
 test('Caela resolves her base and authored source files separately',()=>{
- assert.deepEqual(skillSourceIds(roster,'c1b'),['c1','c1b']);
+ const sources=skillSourceIds(roster,'c1b');
+ assert.deepEqual(sources.slice(0,2),['c1','c1b']);
+ assert.equal(new Set(sources).size,sources.length);
+ // Extra referenced characters are valid when the authored kit borrows skills.
  assert.equal(skillSourcePath(roster,'c1b'),'/images/mlg-assets/Characters/C1/c1b.json');
 });
 test('shared skill edits resolve automatically without inheriting Original Star Levels',()=>{

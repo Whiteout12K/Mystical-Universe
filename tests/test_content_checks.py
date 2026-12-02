@@ -19,5 +19,17 @@ class OptionalEffectIconTests(unittest.TestCase):
   self.assertFalse(module.missing_effect_icon(effect,lambda _:True))
   self.assertTrue(module.missing_effect_icon({'class':'../wrong','icon':'/images/mlg-assets/Effect-Icons/../wrong.svg'},lambda _:False))
 
+class SharedSkillTests(unittest.TestCase):
+ def test_shared_skills_resolve_the_referenced_character_case_insensitively(self):
+  roster={'c1':{},'c20':{},'c20b':{'base_character':'c20','skill_file':'/alter.json'}}
+  definitions={'c1':{'B1':{}},'c20':{'U1':{}},'c20b':{'S1b':{}}}
+  self.assertTrue(module.has_skill_reference(roster,definitions,'c1','C20.U1'))
+  self.assertTrue(module.has_skill_reference(roster,definitions,'c1','C20B.S1B'))
+  self.assertTrue(module.has_skill_reference(roster,definitions,'c20b','U1'))
+  for key in ['C20.missing','C99.U1','missing']:
+   self.assertFalse(module.has_skill_reference(roster,definitions,'c1',key))
+ def test_cycles_do_not_recurse_forever(self):
+  self.assertEqual(module.available_skills({'c1':{'base_character':'c2'},'c2':{'base_character':'c1'}},{},'c1'),set())
+
 
 if __name__=='__main__':unittest.main()

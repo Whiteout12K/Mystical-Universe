@@ -13,6 +13,21 @@ def missing_effect_icon(effect, exists):
  inferred='/images/mlg-assets/Effect-Icons/'+str(class_name)+'.svg'
  optional=isinstance(class_name,str) and re.fullmatch(r'[a-z0-9][a-z0-9-]*',class_name) and icon==inferred
  return bool(icon and not optional and not exists(icon))
+def available_skills(roster, definitions, cid, seen=None):
+ """Match runtime inheritance, including an Alter's explicitly owned file."""
+ seen=set() if seen is None else seen
+ if cid in seen:return set()
+ seen.add(cid);character=roster.get(cid,{})
+ base=character.get('base_character')
+ keys=available_skills(roster,definitions,base,seen) if base else set()
+ if not base or character.get('skill_file'):keys.update(key.lower() for key in definitions.get(cid,{}))
+ return keys
+
+def has_skill_reference(roster,definitions,cid,key):
+ reference=re.fullmatch(r'(c\d+[a-z]*)\.([A-Za-z][\w-]*)',key,re.I)
+ owner,skill=(reference[1].lower(),reference[2]) if reference else (cid,key)
+ return owner in roster and skill.lower() in available_skills(roster,definitions,owner)
+
 def audit():
  issues=set()
  def report(path,kind,message):issues.add(str(path.relative_to(ROOT))+': '+kind+': '+message)
@@ -50,7 +65,7 @@ def audit():
      if token.startswith('effect:'):
       if token[7:] not in effects:report(path,'missing effect',token[7:])
      else:
-      match=re.fullmatch(r'(?:nickname|[Ss]ubject|[Oo]bject|[Pp]ossessive_pronoun|[Pp]ossessive|[Rr]eflexive)(?::(c\d+[a-z]?)(?::(\d+))?)?',token)
+      match=re.fullmatch(r'(?:nickname|[Ss]ubject|[Oo]bject|[Pp]ossessive_pronoun|[Pp]ossessive|[Rr]eflexive)(?::(c\d+[a-z]?)(?::(\d+))?)?',token,re.I)
       if not match:report(path,'unknown placeholder',token)
       elif match[1] and match[1] not in roster:report(path,'missing placeholder character',match[1])
       elif match[2] and int(match[2])>=len(roster[match[1]].get('skill_variants',[])):report(path,'missing placeholder variant',token)
@@ -65,11 +80,9 @@ def audit():
   for variant in c.get('skill_variants',[]):
    if not variant.get('nickname') or variant.get('gender') not in ['male','female','neutral']:report(roster_path,'variant metadata',cid+'/'+variant.get('name','?'))
    keys.extend(variant.get('skill_overrides',{}).values())
-  own=definitions.get(cid,{}) if c.get('skill_file') else {}
-  available={key.lower() for key in {**definitions.get(base,{}),**own}}
   overrides={k for v in c.get('skill_variants',[]) for k in v.get('skill_overrides',{})}
   for key in keys:
-   if key.lower() not in available and key not in overrides:report(roster_path,'missing skill',cid+'/'+key+' in '+base+'.json')
+   if not has_skill_reference(roster,definitions,cid,key) and key not in overrides:report(roster_path,'missing skill',cid+'/'+key+' in '+base+'.json')
   for text in strings(c):
    if text.startswith('/images/') and not exists(text,roster_path):report(roster_path,'missing asset',text)
  for eid,effect in effects.items():
