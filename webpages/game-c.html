@@ -636,11 +636,20 @@ const $=id=>document.getElementById(id);
 
 function getCharacterId(){
   const id=(new URLSearchParams(location.search).get("char")||"c1").toLowerCase();
-  return id==="c1b"?"c1":id;
+  return characterRoster?.[id]?.base_character||id;
+}
+
+function characterFormHash(id,baseId){
+  if(id===baseId)return "#a";
+  return id.startsWith(baseId)&&id.length>baseId.length?"#"+id.slice(baseId.length):"#form="+encodeURIComponent(id);
 }
 
 function getSelectedCharacterId(){
-  return getCharacterId()==="c1"&&location.hash==="#b"?"c1b":getCharacterId();
+  const requested=(new URLSearchParams(location.search).get("char")||"c1").toLowerCase();
+  const baseId=getCharacterId();
+  const forms=Object.keys(characterRoster||{}).filter(id=>id===baseId||characterRoster[id].base_character===baseId);
+  const selected=forms.find(id=>characterFormHash(id,baseId)===location.hash);
+  return selected||(forms.includes(requested)?requested:baseId);
 }
 
 // Explicit skill lists take priority; forms without one inherit the base kit.
@@ -667,7 +676,9 @@ function createCharacterFormSelector(){
     if(form.formatted_name)link.innerHTML=form.formatted_name;
     else link.textContent=form.name;
     link.setAttribute("aria-label",form.name);
-    link.href=id===baseId?"#a":"#"+id.slice(baseId.length);
+    const url=new URL(location.href);
+    url.searchParams.set("char",baseId);url.hash=characterFormHash(id,baseId);
+    link.href=url.href;
     if(id===getSelectedCharacterId())link.setAttribute("aria-current","true");
     selector.appendChild(link);
   });
@@ -1205,10 +1216,13 @@ async function loadCharacter(){
 
     const data=await response.json();
     characterRoster=data;
-    if((new URLSearchParams(location.search).get("char")||"").toLowerCase()==="c1b"){
+    const requested=(new URLSearchParams(location.search).get("char")||"c1").toLowerCase();
+    const baseId=getCharacterId();
+    if(requested!==baseId){
       const url=new URL(location.href);
-      url.searchParams.set("char","c1");
-      url.hash="b";
+      const selected=getSelectedCharacterId();
+      url.searchParams.set("char",baseId);
+      url.hash=characterFormHash(selected,baseId);
       history.replaceState(null,"",url);
     }
     const character=resolveCharacter(getSelectedCharacterId());
