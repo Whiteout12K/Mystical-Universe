@@ -948,7 +948,6 @@ function observeIframeHeight(iframe,panel,token){
 --------------------------------------------------------- */
 
 async function showSkill(index){
-  if(characterData?.id===4){document.getElementById("c4-tree-tab")?.click();return;}
   if(!characterData||!skills[index])return;
   const panel=$("skillPanel"),oldIframe=panel.querySelector(".skill-frame:not(.skill-frame-pending):not(.skill-frame-outgoing)");
   if(oldIframe)oldIframe.style.opacity="1";
@@ -1195,7 +1194,14 @@ function setupCharacter(character){
 
   const requestedSkill=new URLSearchParams(location.search).get("skill");
   const requestedIndex=skills.indexOf(requestedSkill);
-  if(skills.length&&getCharacterId()!=="c4")showSkill(requestedIndex>=0?requestedIndex:0);
+  if(skills.length)showSkill(requestedIndex>=0?requestedIndex:0);
+  else{
+    ++skillLoadToken;pendingSkillIframe?.remove();pendingSkillIframe=null;requestedSkillIndex=-1;
+    skillResizeObserver?.disconnect();skillResizeObserver=null;
+    const panel=$("skillPanel"),message=document.createElement("p");
+    message.textContent="No skills available yet.";message.setAttribute("role","status");
+    panel.replaceChildren(message);panel.style.height="auto";panel.setAttribute("aria-busy","false");
+  }
 }
 
 /* ---------------------------------------------------------

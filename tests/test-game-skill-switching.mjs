@@ -13,7 +13,25 @@ test('inline scripts parse after the transition changes',()=>{for(const match of
 
 test('a new request keeps the committed frame visible before its first fade frame',async()=>{const h=harness(),queue=[];h.state.requestAnimationFrame=f=>queue.push(f);const a=h.state.showSkill(1);h.waiters[0].resolve();await a;const committed=h.waiters[0].f;assert.equal(committed.style.opacity,'0');const b=h.state.showSkill(2);assert.equal(committed.style.opacity,'1');h.waiters[1].resolve();await b;queue.forEach(f=>f());assert.equal(h.state.activeSkillIndex,2)});
 
-test('the Main Character opens the available skill tree without requesting an absent conventional skill file',async()=>{
+test('the Main Character renders configured skills without switching tabs',async()=>{
  const h=harness();let opened=0;h.state.characterData={id:4};h.state.document={getElementById:()=>({click:()=>opened++})};
- await h.state.showSkill(0);assert.equal(opened,1);assert.equal(h.waiters.length,0);
+ const pending=h.state.showSkill(1);assert.equal(opened,0);assert.equal(h.waiters.length,1);h.waiters[0].resolve();await pending;assert.equal(h.state.activeSkillIndex,1);
+});
+
+test('empty skill lists render a status and clear stale frames without leaving Skills',()=>{
+ const start=html.indexOf('  const requestedSkill=new URLSearchParams(location.search).get("skill");',html.indexOf('function setupCharacter'));
+ const code=html.slice(start,html.indexOf('\n}\n',start));let message,invalidated=false;
+ const panel={style:{height:'240px'},replaceChildren(node){message=node;},setAttribute(){}};
+ const state={URLSearchParams,location:{search:'?char=c4&view=skills'},skills:[],skillLoadToken:3,pendingSkillIframe:{remove(){invalidated=true;}},requestedSkillIndex:1,skillResizeObserver:{disconnect(){}},$:()=>panel,document:{createElement:()=>({setAttribute(){}})},showSkill:()=>assert.fail('No iframe for an empty kit')};
+ vm.createContext(state);vm.runInContext(code,state);assert.equal(message.textContent,'No skills available yet.');assert.equal(panel.style.height,'auto');assert.equal(state.skillLoadToken,4);assert(invalidated);
+});
+
+test('C4 tabs preserve their selection in the URL and default to Skills',()=>{
+ const script=readFileSync(new URL('../assets/js/c4-skill-tree.js',import.meta.url),'utf8');
+ const select=script.slice(script.indexOf(' function select(index)'),script.indexOf(' tabs.forEach((tab,i)=>'));
+ for(const initial of ['', '?view=skills','?view=tree']){
+  const nodes=new Map(),tabs=[{setAttribute(){}},{setAttribute(){}}];const location={href:'https://example.org/webpages/game-c.html?char=c4'+initial.replace('?', '&'),search:initial};let loads=0;
+  const state={tabs,location,URL,URLSearchParams,el:id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);},load:()=>loads++,history:{replaceState(a,b,url){location.href=url.href;location.search=url.search;}}};
+  vm.createContext(state);vm.runInContext(select,state);assert.equal(nodes.get('skills-view').hidden,initial==='?view=tree');state.select(0);assert.equal(nodes.get('skills-view').hidden,false);assert.equal(new URL(location.href).searchParams.get('view'),'skills');state.select(1);assert.equal(new URL(location.href).searchParams.get('view'),'tree');assert(loads>0);
+ }
 });

@@ -247,7 +247,7 @@
   catch(error) {data=null;console.error('Unable to load c4 skill tree:',error);el('c4-tree-status').textContent='The skill tree could not be loaded. ';const retry=make('button','c4-tree-retry','Try again');retry.type='button';retry.onclick=load;el('c4-tree-status').append(retry);}
   finally {loading=false;view.setAttribute('aria-busy','false');}
  }
- function select(index) {tabs.forEach((t,i)=>{t.setAttribute('aria-selected',String(i===index));t.tabIndex=i===index?0:-1;});el('skills-view').hidden=index!==0;el('c4-tree-view').hidden=index!==1;if(index===1)load();}
- if(new URLSearchParams(location.search).get('view')!=='skills')select(1);
+ function select(index) {tabs.forEach((t,i)=>{t.setAttribute('aria-selected',String(i===index));t.tabIndex=i===index?0:-1;});el('skills-view').hidden=index!==0;el('c4-tree-view').hidden=index!==1;const url=new URL(location.href);url.searchParams.set('view',index===0?'skills':'tree');history.replaceState(null,'',url);if(index===1)load();}
+ select(new URLSearchParams(location.search).get('view')==='tree'?1:0);
  tabs.forEach((tab,i)=>{tab.onclick=()=>select(i);tab.onkeydown=e=>{const next=e.key==='Home'?0:e.key==='End'?1:e.key==='ArrowRight'||e.key==='ArrowLeft'?1-i:null;if(next!==null){e.preventDefault();select(next);tabs[next].focus();}};});
 })();
