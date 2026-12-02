@@ -269,3 +269,5 @@ html[data-wiki-theme=light] .wiki-map-drawer{background:#f5efdf}
 
 /* Headings may label list items without breaking their bullet indentation. */
 .wiki-article li>.wiki-list-heading{display:inline;font:700 1em/1.6 Georgia,serif;color:var(--wiki-gold);border:0;padding:0;margin:0;scroll-margin-top:110px}.wiki-list-heading a{font:inherit}.wiki-section h6{font:700 18px/1.4 Georgia,serif;color:var(--wiki-gold);scroll-margin-top:100px}
+
+.wiki-character-quote{margin:20px 0;padding:10px 18px;border-left:2px solid currentColor;color:var(--wiki-text,inherit)}.wiki-character-quote blockquote{margin:0;font-family:Georgia,serif;font-style:italic;font-size:1.1em;line-height:1.65}.wiki-character-quote blockquote::before{content:'“'}.wiki-character-quote blockquote::after{content:'”'}.wiki-character-quote figcaption{margin-top:7px;font-size:.85em;opacity:.72}

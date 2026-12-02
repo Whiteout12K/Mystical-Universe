@@ -47,6 +47,14 @@
     const slots=[];const slot=n=>{slots.push(n);return `\uE000${slots.length-1}\uE001`;};
     let remaining=value;
     for(const t of templates(value).reverse()){
+      if(t.name==='quote'){
+        const fields=Object.fromEntries(params(t.parts)),quoteText=fields.text||fields['']||'';
+        if(!quoteText.trim()){remaining=remaining.slice(0,t.start)+remaining.slice(t.end);continue;}
+        const quote=make('figure','wiki-character-quote'),body=make('blockquote');inline(body,quoteText,allowExternal);quote.append(body);
+        const attribution=[fields.speaker,fields.source].filter(Boolean).join(' — ');
+        if(attribution){const caption=make('figcaption');inline(caption,attribution,allowExternal);quote.append(caption);}
+        remaining=remaining.slice(0,t.start)+slot(quote)+remaining.slice(t.end);continue;
+      }
       if(t.name!=='spoiler')continue;
       const d=make('details','wiki-spoiler'),s=make('summary');s.innerHTML='<span class="wiki-show-spoiler">Show Spoiler</span><span class="wiki-hide-spoiler">Hide Spoiler</span>';const c=make('div','wiki-inline-spoiler');const parts=[...t.parts],book=parts[0]?.match(/^book=(\d+)$/i);if(book)parts.shift();inline(c,parts.join('|'),allowExternal);d.append(s,c);remaining=remaining.slice(0,t.start)+slot(d)+remaining.slice(t.end);
     }

@@ -181,7 +181,7 @@
     for(const template of templates(source)){
       article(position,template.start);position=template.end;const block={...template};blocks.push(block);const parameters=parts(template.value),namePart=parameters.shift(),name=namePart.value.trim().toLowerCase();
       const section=make(name==='spoiler'||name==='credits'?'section':'details','visual-template');block.element=section;
-      const names={page:'Page information',infobox:'Infobox',character:'Infobox',references:'References',characters:'Character list',randomarticle:'Random article',categorypages:'Category pages',tabs:'Tabs',gallery:'Gallery',credits:'Credits',spoiler:'Spoiler',collapse:'Expandable section'};
+      const names={page:'Page information',infobox:'Infobox',character:'Infobox',references:'References',characters:'Character list',randomarticle:'Random article',categorypages:'Category pages',tabs:'Tabs',gallery:'Gallery',credits:'Credits',quote:'Character quote',spoiler:'Spoiler',collapse:'Expandable section'};
       title(section,names[name]||namePart.value.trim(),block);
       if(name==='collapse'){
         const settings=Object.fromEntries(parameters.map(part=>{const i=part.value.indexOf('=');return [part.value.slice(0,i).trim(),part.value.slice(i+1).trim()];}));
