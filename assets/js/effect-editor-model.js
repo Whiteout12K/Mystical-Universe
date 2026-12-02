@@ -17,7 +17,7 @@ export function serializeEffects(data,original=''){
  // Keep the same keyed records, property order, inline styles and compact arrays.
  return serializeDocument(data).replace(/^\{\n/,'{\n\n\n').replace(/\n\n  "/g,'\n\n\n  "');
 }
-export function newEffect(id){return {name:id.split('-').map(word=>word[0].toUpperCase()+word.slice(1)).join(' '),class:id,icon:effectImage(id),type:'Buff',description:'',stat_modifiers:[],description_style:{paddingTop:3}};}
+export function newEffect(id){return {name:id.split('-').map(word=>word[0].toUpperCase()+word.slice(1)).join(' '),class:id,icon:effectImage(id),type:'Buff',description:'',stat_modifiers:[],description_style:{paddingTop:7}};}
 
 export function editEffectDescriptions(effect,index,action){
  const keys=Object.keys(effect).filter(key=>/^description\d*$/.test(key));

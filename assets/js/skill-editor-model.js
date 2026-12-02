@@ -105,11 +105,12 @@ export function groupSkillParagraphs(entries = []) {
   return groups;
 }
 
-export function splitSkillParagraph(entry,before,after){
- if(typeof entry==='string')return [before,after];
+export function splitSkillParagraph(entry,before,after,defaults){
+ if(typeof entry==='string')return [before,defaults?{text:after,style:{...defaults}}:after];
  const field=Object.hasOwn(entry,'description')&&!Object.hasOwn(entry,'text')?'description':'text';
  const first={...clone(entry),[field]:before},next={...clone(entry),[field]:after};
  delete next.level;
+ if(defaults){next.style={...next.style,...defaults};for(const key of Object.keys(defaults))if(Object.hasOwn(next,key))next[key]=defaults[key];}
  return [first,next];
 }
 export function indentSkillParagraph(entry,delta){

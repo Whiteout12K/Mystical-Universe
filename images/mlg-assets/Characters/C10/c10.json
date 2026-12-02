@@ -66,10 +66,12 @@
   "S2": {
     "name": "Lynx Prowl",
     "type": "Special Skill",
-    "description": "{{nickname}} quickens {{possessive}} pace so {{subject}} strikes before any refute. This skill has 9 charges which can be used anytime.",
+    "description": "{{nickname}} quickens {{possessive}} pace, striking before anyone can refute. This skill has 9 charges, which can be used at any time.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "A charge consumed will enable {{nickname}}’s <b>Golden Flash</b> state for 9 seconds if {{subject}} has it inactive. Each charge used (including first) will increase {{possessive}} movement speed by +20% and all damage from Skills by <b>+<span data-dmg=\"value1\"></span>%</b> during the state, stackable. Each stage of {{possessive}} Basic Skill unleashed will phase {{possessive}} forward rapidly before dealing the Basic Skill stage’s damage.",
+      {"text": "Consuming a charge&nbsp;<span>enables&nbsp;<span class=\"skill-dynamic\">{{nickname}}</span>’s&nbsp;<strong>Golden Flash</strong>&nbsp;state for 9 seconds if it is</span>&nbsp;inactive.&nbsp;<span>Each charge used (including the first) will increase&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;movement speed by +20% and all damage from Skills by&nbsp;<strong>+<span data-dmg=\"value1\"></span>%</strong>&nbsp;during the state, and is stackable.</span>",
+        "style": {"paddingTop": 7}},
+      {"text": "In the state, each stage of&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;Basic Skill will rapidly phase&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;forward, passing through any objects in&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;path before dealing the Basic Skill’s damage.",
         "style": {"paddingTop": 7}},
       {"text": "Whenever a charge is consumed, {{nickname}}’s health will decrease by -8% and {{possessive}} defense will decrease by -5% for the duration of {{possessive}} Golden Flash state, stacking per charge.",
         "style": {"paddingTop": 7}},
@@ -84,7 +86,7 @@
     "max_level": 10,
     "level_multiplier": 0.1,
     "dynamic_values": {
-      "value1": {"order": 1, "base": 9, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["movement_speed","damage"]}
+      "value1": {"order": 1, "base": 9, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
@@ -131,10 +133,14 @@
   "T2": {
     "name": "Contamination",
     "type": "Technical Skill",
-    "description": "One of the Eight Forces, now wielded by {{nickname}} {{reflexive}}. If {{nickname}} has unlocked up to 2 unique Special Skills that infuse {{possessive}} Basic Skill with two unique elements, then any Special Skill that has infusion will apply both elements simultaneously to Basic Skill, allowing simultaneous aura application. Only one of these Special Skills need to be equipped.",
+    "description": "One of the Eight Forces, now wielded by {{nickname}} herself.&nbsp;<span>If&nbsp;</span><span class=\"skill-dynamic\">{{subject}}</span><span>&nbsp;has unlocked up to 2 unique Special Skills that infuse&nbsp;</span><span class=\"skill-dynamic\">{{object}}</span><span>&nbsp;Basic Skill with two unique elements, any Special Skill with an infusion applies both elements to&nbsp;</span><span class=\"skill-dynamic\">{{object}}</span><span>&nbsp;Basic Skill at once, allowing simultaneous aura application, with&nbsp;<strong class=\"wind\">[Wind]</strong>&nbsp;as the primary.</span>&nbsp;Only one of these Special Skills need to be equipped.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "<b>Resonance</b>: No additional effects. Condition remains the same for lightning-based attack requirements.",
+      {"text": "This condition may also be triggered if she gains an infusion from an Ultimate Skill and then another from her Special Skill.",
+        "style": {"paddingTop": 7}},
+      {"text": "With two unique infusions active at once, {{nickname}}’s damage increases by +60% and&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;movement speed increases by +30%.",
+        "style": {"paddingTop": 7}},
+      {"text": "<b>Resonance</b>: No additional effects. The condition remains the same for lightning-based attack requirements.",
         "style": {"paddingTop": 15}}
     ]
   },
@@ -144,7 +150,7 @@
     "additional": [
       {"text": "{{effect:claw-mark}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
-      {"text": "<span>When the party consists only of&nbsp;<strong class=\"wind\">[Wind]</strong>&nbsp;and&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;elements, the opponent’s resistance to those elements is reduced by -25% within battle proximity.</span>",
+      {"text": "<span>When the party consists only of&nbsp;<strong class=\"wind\">[Wind]</strong>&nbsp;and&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;elements (if a dual-element character satisfies one element condition, the other is not penalized), the opponent's resistance to elements of the party is reduced by -25% within battle proximity.</span>",
         "style": {"paddingTop": 7}},
 
       {"level": 1,

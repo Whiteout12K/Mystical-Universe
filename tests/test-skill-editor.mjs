@@ -163,3 +163,11 @@ test('catalogue preview shows the exact active effect and switches without leaki
  context.message={equipmentDocument:{w1:{},w2:{}},skill:'w1'};
  runInNewContext('result=catalogPreviewEntries(message)',context);assert.equal(context.result.length,2);
 });
+
+test('new lines use their paragraph spacing default while preserving the previous line',async()=>{
+ const {splitSkillParagraph}=await import('../assets/js/skill-editor-model.js');
+ const original={text:'Before after',style:{paddingTop:20,paddingLeft:15},level:4};
+ const [first,next]=splitSkillParagraph(original,'Before','after',{paddingTop:5});
+ assert.equal(first.style.paddingTop,20);assert.equal(next.style.paddingTop,5);assert.equal(next.style.paddingLeft,15);assert.equal(next.level,undefined);
+ assert.deepEqual(splitSkillParagraph('Before after','Before','after',{paddingTop:7}),['Before',{text:'after',style:{paddingTop:7}}]);
+});

@@ -31,18 +31,192 @@
     }
   },
 
+  "S1": {
+    "name": "Light Purification",
+    "type": "Special Skill",
+    "description": "{{nickname}} creates a large area-wide effect that clears all debuffs on self and allies and negative environment effects, lasting 16 seconds. Slowly heals self and allies for <b><span data-dmg=\"value1\"></span>%</b> of&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;health per second during the area effect. Doubled healing for Angelor and allies with the same synergy affiliation.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "<span>While in the area of effect, all&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;and&nbsp;<strong class=\"wind\">[Wind]</strong>&nbsp;elemental damage for the team increases by&nbsp;<strong></strong></span><b>+<span data-dmg=\"value2\"></span>%</b>, and incoming&nbsp;<b class=\"dark\">[Dark]</b>&nbsp;elemental damage from opponents decreases by&nbsp;<b><span data-dmg=\"value3\"></span>%</b>.&nbsp;In addition, the element of the respective Angelor and same-synergy affiliation members in the party will also increase for each of them.",
+        "style": {"paddingTop": 7}},
+      {"text": "When {{nickname}} dashes in the field,&nbsp;<span class=\"skill-dynamic\">{{subject}}</span>&nbsp;instead teleports 15 meters in the direction&nbsp;<span class=\"skill-dynamic\">{{subject}}</span>&nbsp;is facing and gains brief invincibility during that time. So long as&nbsp;<span class=\"skill-dynamic\">{{subject}}</span>&nbsp;touches the field,&nbsp;<span class=\"skill-dynamic\">{{subject}}</span>&nbsp;can even teleport outside it for the same distance.",
+        "style": {"paddingTop": 7}},
+      {"text": "Cooldown: 20 seconds",
+        "style": {"paddingTop": 15, "fontSize": 7}},
+      {"text": "Mana Cost: 180 MP",
+        "style": {"fontSize": 7, "paddingTop": 2}}
+    ],
+    "base_damage": {
+      "value1": 2,
+      "value2": 15,
+      "value3": -15
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 2, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 15, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": -15, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "S2": {
+    "name": "Wraith of the Goddess",
+    "type": "Special Skill",
+    "description": "{{nickname}} pounds the ground in front of&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;with a massive conjured fist of wind, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"light\">[Light]</b> and <b class=\"wind\">[Wind]</b>&nbsp;<span class=\"empowered\">empowered</span>&nbsp;damage.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "The winds pick up and gather enemies&nbsp;<span>for a few seconds, inflicting&nbsp;<strong class=\"slowness\">[Slowness]</strong>&nbsp;on them&nbsp;</span>before dispersing.",
+        "style": {"paddingTop": 7}},
+      {"text": "If {{nickname}} has full health at the beginning of the attack, lose -10% of health and the wind fist will clutch together to deal an additional <b><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"light\">[Light]</b> and <b class=\"wind\">[Wind]</b> <span class=\"empowered\">empowered</span> damage.",
+        "style": {"paddingTop": 7}},
+      {"text": "{{effect:slowness}}",
+        "style": {"paddingTop": 7, "paddingLeft": 15}},
+      {"text": "Cooldown: 18 seconds",
+        "style": {"paddingTop": 15, "fontSize": 7}},
+      {"text": "Mana Cost: 135 MP",
+        "style": {"fontSize": 7, "paddingTop": 2}}
+    ],
+    "base_damage": {
+      "value1": 430,
+      "value2": 570
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 430, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 570, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "S3": {
+    "name": "Holy Purification Domain",
+    "type": "Special Skill",
+    "description": "The area around {{nickname}} in a small radius becomes a rejuvenation spot for 15 seconds.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "Allies or self that stand within the field gain <b>+<span data-dmg=\"value1\"></span>%</b> mana regeneration and additional mana points equal to 50% of stolen mana from nearby opponents. Opponents lose -<b><span data-dmg=\"value2\"></span>%</b> of their MP per second within the field.",
+        "style": {"paddingTop": 7}},
+      {"text": "<span>Heals</span>&nbsp;<b><span data-dmg=\"value3\"></span>%</b><span><strong></strong>&nbsp;of total health per second for self and allies whilst in the field, but movement speed is reduced by 15%.</span>&nbsp;Doubles healing for Angelor and allies with the same synergy affiliation.",
+        "style": {"paddingTop": 7}},
+      {"text": "Cooldown: 25 seconds",
+        "style": {"paddingTop": 15, "fontSize": 7}},
+      {"text": "Mana Cost: 250 MP",
+        "style": {"fontSize": 7, "paddingTop": 2}}
+    ],
+    "base_damage": {
+      "value1": 15,
+      "value2": 2,
+      "value3": 2
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 15, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 2, "unit": "%", "type": "resource", "scaling": "skill-level", "basis": {"stat":"mana","owner":"target","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 2, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "U1": {
+    "name": "Enlightened Body",
+    "type": "Ultimate Skill",
+    "description": "Cloaking&nbsp;<span class=\"skill-dynamic\">{{reflexive}}</span>&nbsp;with a massive flux of light,&nbsp;<span class=\"skill-dynamic\">{{nickname}}</span>&nbsp;skyrockets to the next tier of magical prowess for up to 50 seconds.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "<span class=\"skill-dynamic\">{{Object}}</span>&nbsp;body is enveloped in unstable magic;&nbsp;<span>as a result,&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;damage increases by&nbsp;<strong></strong></span><b>+<span data-dmg=\"value1\"></span>%</b><span><strong></strong>, plus</span>&nbsp;an additional <b>+<span data-dmg=\"value2\"></span>%</b> for each Nuntios or Angelor ally. Consumes 2 seconds for each Basic or Special Skill used, but increases crit rate by +3% per second consumed during the skill.",
+        "style": {"paddingTop": 7}},
+      {"text": "While in the state,&nbsp;<span class=\"skill-dynamic\">{{subject}}</span>&nbsp;gains +50% damage reduction and +40% movement speed.&nbsp;<span class=\"skill-dynamic\">{{Subject}}</span>&nbsp;gains <b><span data-dmg=\"value3\"></span>%</b> of a random stat of the highest-health character (in your party) for the duration of the effect.",
+        "style": {"paddingTop": 7}},
+      {"text": "The random stat can be: health, attack, or crit damage.",
+        "style": {"paddingTop": 7}},
+      {"text": "Energy Gauge: 100%",
+        "style": {"paddingTop": 15, "fontSize": 7}}
+    ],
+    "base_damage": {
+      "value1": 30,
+      "value2": 15,
+      "value3": 25
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 30, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 15, "unit": "%", "type": "duration", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 25, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "T1": {
+    "name": "Luxengan Eye",
+    "type": "Technical Skill",
+    "description": "<u>Ability</u>:&nbsp;With the magic eye unveiled, {{nickname}}’s senses are sharpened as if time slows down.&nbsp;<span>A semi-arc appears before&nbsp;</span><span class=\"skill-dynamic\">{{object}}</span><span>&nbsp;for 3 seconds, inflicting the&nbsp;<strong class=\"vulnerable\">[Vulnerable]</strong>&nbsp;effect on opponents within its range.</span>",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "Calculate moves and anticipate counterattacks.&nbsp;<span>Apply the&nbsp;<strong class=\"valiant\">[Valiant]</strong>&nbsp;effect to self and allies when opponents come within range.</span>",
+        "style": {"paddingTop": 7}},
+      {"text": "{{effect:vulnerable}}",
+        "style": {"paddingTop": 7, "paddingLeft": 15}},
+      {"text": "{{effect:valiant}}",
+        "style": {"paddingTop": 7, "paddingLeft": 15}},
+      {"text": "<b>Resonance</b>:&nbsp;Only Angelors can additionally activate this ability.",
+        "style": {"paddingTop": 15}}
+    ]
+  },
+
+  "T2": {
+    "name": "Divine Touch",
+    "type": "Technical Skill",
+    "description": "Every hit on an opponent during the Ultimate Skill: Enlightened Body gives&nbsp;<span class=\"skill-dynamic\">{{nickname}}</span>&nbsp;1 point on&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;light meter, which appears&nbsp;beside&nbsp;<span class=\"skill-dynamic\">{{object}}</span>, up to a max of 20. Every 4 points will increase&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;and&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;allies’ crit rate by +10%. The meter stays active when&nbsp;<span class=\"skill-dynamic\">{{nickname}}</span>&nbsp;is off-field and even after the Ultimate Skill ends; after that, 1 point depletes&nbsp;every second.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "The party's crit rate doesn't cap at 100%; in fact, it lets characters crit more than once in a single attack, applying crit damage to the crit damage, scaled additively. This effect works as long as there are points on the light meter.",
+        "style": {"paddingTop": 7}},
+      {"text": "The stacking crit will only be enabled for all characters during an active light meter.",
+        "style": {"paddingTop": 7}},
+      {"text": "<b>Resonance</b>:&nbsp;Avery Obtainia can fulfill the conditions the same as {{nickname}}, instead, hits during his light meter duration can activate the crit rate bonus and special effect.",
+        "style": {"paddingTop": 15}}
+    ]
+  },
+
   "Dupes": {
-    "description": "Whenever Basic Skill is used three times, automatically remove a debuff on self, overriding other status effects which may prevent it. This can also trigger every 2 seconds from&nbsp;<span class=\"skill-dynamic\">{{nickname}}</span>'s off-field damage and can <span class=\"undim\">remove a debuff from each ally</span>.&nbsp;",
+    "description": "Whenever Basic Skill is used three times, automatically remove a debuff on self, overriding other status effects that may prevent it. This can also trigger every 2 seconds from&nbsp;<span class=\"skill-dynamic\">{{nickname}}</span>'s off-field damage and can <span class=\"undim\">remove a debuff from each ally</span>.&nbsp;",
     "additional": [
       {"text": "If an attack would eliminate this character, instead, reduce health to 1 and gain a <b class=\"shield\">[Shield]</b> equal to 10% of max health (Cooldown: 120 seconds).",
-        "style": {"paddingTop": 7}},
+        "style": {"paddingTop": 5}},
       {"text": "Nuntios allies receive +15% max health. Permanently gain the effect <b class=\"lifelink\">[Lifelink]</b> with fellow Angelors who can also gain it.",
-        "style": {"paddingTop": 7}},
+        "style": {"paddingTop": 5}},
       {"text": "{{effect:shield}}",
-        "style": {"paddingTop": 7, "paddingLeft": 15}},
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
       {"text": "{{effect:lifelink}}",
-        "style": {"paddingTop": 7, "paddingLeft": 15}}
-    ]
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+
+      {"level": 1,
+        "text": "All <span class=\"undim\">healing from any Angelor or self will become harmful to nearby opponents</span>, dealing the healing value&nbsp;as AoE damage with the respective elements of the healers.",
+        "style": {"paddingTop": 5}},
+      {"text": "Create a food item that pops up near the currently active character (7-second interval) whenever they take damage or deal damage with Basic Skill.&nbsp;<span>Heals&nbsp;<strong><span data-dmg=\"value1\"></span>%</strong>&nbsp;of the active character's max health and grants the buff&nbsp;<strong class=\"deliciousness\">[Deliciousness]</strong>&nbsp;upon pickup.</span>",
+        "style": {"paddingTop": 5}},
+      {"text": "{{effect:deliciousness}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+
+      {"level": 2,
+        "text": "When {{nickname}} is off-field,&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;activated Ultimate Skill: Enlightened Body triggers damage and effects equal to&nbsp;<span class=\"skill-dynamic\">{{object}}</span>&nbsp;Stage 3 Basic Skill damage every 1 second for the duration of the Ultimate. The Ultimate's effects will still take effect, and the damage reduction and speed-up will apply to the current active character.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 3,
+        "text": "Increases the damage of Special Skills by +15%.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 4,
+        "text": "When {{nickname}} uses a Special Skill, all allies’ skill cooldowns are reduced by 3 seconds. Other Nuntios and Angelor allies will have their skill cooldowns end.",
+        "style": {"paddingTop": 5}},
+      {"text": "The effect <b class=\"deliciousness\">[Deliciousness]</b> will last for twice its duration.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 5,
+        "text": "Any buff/debuff that changes elemental damage (element damage increase or element resistance reduction) from any source will be doubled (without a maximum cap) on self.",
+        "style": {"paddingTop": 5}},
+      {"text": "Increases healing rate by +40% for self as a buff, also given to an Angelor with <b class=\"lifelink\">[Lifelink]</b>, effective after battle starts and with no duration limit. Max health for all party members is increased by an amount equal to the percentage of healing rate present on each character, added together.",
+        "style": {"paddingTop": 5}}
+    ],
+    "base_damage": {
+      "value1": 5
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 5, "unit": "%", "type": "healing", "scaling": "fixed", "basis": {"stat":"health","owner":"target","measure":"maximum"}, "affected_stats": []}
+    }
   }
 
 }

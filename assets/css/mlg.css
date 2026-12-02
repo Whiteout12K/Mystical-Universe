@@ -24,8 +24,8 @@
 .name-ur{background:linear-gradient(180deg,#fc292900,#532323cb);}
 .name-lr{background:linear-gradient(180deg,#ff44b700,#673157b3);}    
 
-
-
+.splash-color-test { color: drop-shadow(0 0 18px rgba(239, 167, 52, 0.725)) }
+.button-color-test { color: #a2700b }
 
 
 
@@ -81,6 +81,7 @@
 .surge { color: #4a86e8 }
 .angels-enlightened { color: #c27ba0 }
 .lifelink { color: #c27ba0 }
+.deliciousness { color: #e69138 }
 
 /* Debuffs */
 .debuff { color: #969595ad; }
@@ -117,6 +118,7 @@
 .holy-aura { color: #ecd39b; }
 .plant-tether { color: #97bf80; }
 .severance { color: #b89bd9; }
+.vulnerable { color: #b45f06; }
 
 /* Mystical Legends Faction */
 .mystical-legends { color: #ff0000; }
@@ -166,6 +168,7 @@
 .species-larvan {color: #fff; background: #a83a13;}
 .species-felior {color: #fff; background: #251b09;}
 .species-vulpivor {color: #fff; background: #7b4166;}
+.species-nymph {color: #fff; background: #919342;}
 
 .species-wentor {color: #fff; background: #b8984e;}
 

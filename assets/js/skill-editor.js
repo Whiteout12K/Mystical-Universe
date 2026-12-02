@@ -1,7 +1,7 @@
 import {submitSkillSave,completeSkillSave} from './skill-editor-save.js';
 import {normalizeEditorFormatting,clearEditorSelection} from './skill-editor-formatting.js';
 import {normalizeValueDocument,dynamicValue,dynamicDefinition,fixedSkillValues} from './dynamic-values.js';
-import {equipmentEditors,validateEquipment,serializeEquipment,newEquipment} from './equipment-editor-model.js';
+import {equipmentEditors,validateEquipment,serializeEquipment,newEquipment,editEquipmentParagraphs} from './equipment-editor-model.js';
 import {validateEffects,serializeEffects,effectImage,newEffect,editEffectDescriptions} from './effect-editor-model.js';
 import {skillSourceIds,skillSourcePath,mergeSkillSources,parseSkillReference} from './character-skill-sources.js';
 import {characterSkillDefinitions} from './site-enhancements/character-build-model.js';
@@ -249,17 +249,17 @@ function renderEquipment(host,id){
   if(Array.isArray(value)){
    const group=el('div',undefined,'equipment-editor-list');group.append(el('h3',label(path.at(-1))));
    value.forEach((entry,index)=>{
-    const entryPath=[...path,index];
+    const entryPath=[...path,index],paragraph=['paragraphs','description'].includes(path.at(-1)),owner=()=>at(path.slice(0,-1)),key=path.at(-1);
     const actions={connected:true,first:index===0,last:index===value.length-1,
-     move:delta=>change(()=>{const list=at(path);[list[index],list[index+delta]]=[list[index+delta],list[index]];},true),
-     duplicate:()=>change(()=>{at(path).splice(index+1,0,clone(at(entryPath)));},true),
-     remove:()=>change(()=>{at(path).splice(index,1);},true)};
-    if(typeof entry==='string'&&['paragraphs','description'].includes(path.at(-1)))renderBlock(group,'Paragraph '+(index+1),()=>at(entryPath),next=>assign(entryPath,next),actions);
+     move:delta=>change(()=>{if(paragraph){editEquipmentParagraphs(owner(),key,index,delta);return;}const list=at(path);[list[index],list[index+delta]]=[list[index+delta],list[index]];},true),
+     duplicate:()=>change(()=>{if(paragraph)editEquipmentParagraphs(owner(),key,index,'duplicate');else at(path).splice(index+1,0,clone(at(entryPath)));},true),
+     remove:()=>change(()=>{if(paragraph)editEquipmentParagraphs(owner(),key,index,'remove');else at(path).splice(index,1);},true)};
+    if(typeof entry==='string'&&['paragraphs','description'].includes(path.at(-1)))renderBlock(group,'Paragraph '+(index+1),()=>({text:at(entryPath),style:owner()[key+'_styles']?.[index]||{}}),next=>{assign(entryPath,next.text);if(Object.keys(next.style||{}).length||owner()[key+'_styles']){const styles=owner()[key+'_styles']||Array.from(at(path),()=>({}));styles[index]=next.style||{};owner()[key+'_styles']=styles;}},actions);
     else{const row=el('div',undefined,'equipment-editor-entry');fields(row,entryPath,entry);const tools=el('div',undefined,'block-head');for(const [delta,text]of [[-1,'↑'],[1,'↓']]){const b=button(text,()=>actions.move(delta));b.disabled=delta<0?actions.first:actions.last;tools.append(b);}tools.append(button('Duplicate',actions.duplicate),button('Remove',actions.remove));row.append(tools);group.append(row);}
    });
-   group.append(button('Add '+(['paragraphs','description'].includes(path.at(-1))?'Paragraph':'Entry'),()=>change(()=>{at(path).push(clone(arrayDefault(path.at(-1))));},true)));parent.append(group);
+   group.append(button('Add '+(['paragraphs','description'].includes(path.at(-1))?'Paragraph':'Entry'),()=>change(()=>{if(['paragraphs','description'].includes(path.at(-1)))editEquipmentParagraphs(at(path.slice(0,-1)),path.at(-1),0,'add');else at(path).push(clone(arrayDefault(path.at(-1))));},true)));parent.append(group);
   }else if(value!==null&&typeof value==='object'){
-   if(['reference_sections','set_bonuses'].includes(path[0])){for(const [key,child]of Object.entries(value))fields(parent,[...path,key],child);return;}
+   if(['reference_sections','set_bonuses'].includes(path[0])){for(const [key,child]of Object.entries(value))if(!key.endsWith('_styles'))fields(parent,[...path,key],child);return;}
    const group=el('section',undefined,'equipment-object-group');
    group.append(el('h4',typeof path.at(-1)==='number'?'Entry '+(path.at(-1)+1):label(path.at(-1))));
    if(path.at(-1)==='stat_change_by_level'){
@@ -696,7 +696,7 @@ function renderList(host, key, heading) {
   top.setAttribute('aria-label',heading+' Tools');
   const actions = el('div');
   const append = entry => change(() => { (skill()[key] ||= []).push(entry); }, true);
-  actions.append(button(key==='stages'?'Add Stage':'Add Paragraph', () => append(key === 'stages' ? {name: 'Stage ' + ((skill().stages?.length || 0) + 1), text: '', style: {paddingLeft: 15, paddingTop: 7}} : {text: '', style: {paddingTop: 7}})));
+  actions.append(button(key==='stages'?'Add Stage':'Add Paragraph', () => append(key === 'stages' ? {name: 'Stage ' + ((skill().stages?.length || 0) + 1), text: '', style: {paddingLeft: 15, paddingTop: 7}} : {text: '', style: {paddingTop:/(?:^|-)Dupes$/i.test(selectedSkill)?5:7}})));
   if (key === 'additional') {
     actions.append(button('Add cooldown', () => append({text: 'Cooldown: 15 seconds', style: {paddingTop: 15, fontSize: 7}})));
     if (/(?:^|-)Dupes$/i.test(selectedSkill)) actions.append(button('Add Star Level', () => {
@@ -722,7 +722,7 @@ function renderList(host, key, heading) {
     for(const {entry,index}of group.entries){
       renderBlock(surface,key==='stages'?`Stage ${index+1}`:`Paragraph ${index+1}`,()=>skill()[key][index],value=>{skill()[key][index]=value;},{
         connected:true,index,list:key,
-        newLine:([before,after])=>{change(()=>{const items=skill()[key],entries=splitSkillParagraph(items[index],before,after);if(key==='stages')entries[1].name='Stage '+(index+2);items.splice(index,1,...entries);if(key==='stages')items.forEach((item,position)=>{if(/^Stage \d+$/.test(item.name||''))item.name='Stage '+(position+1);});},true);const next=$('skill-fields').querySelector('[data-skill-id="'+CSS.escape(selectedSkill)+'"] [data-list="'+key+'"][data-index="'+(index+1)+'"] .rich-text');if(next){next.focus();const caret=document.createRange();caret.selectNodeContents(next);caret.collapse(true);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(caret);}},
+        newLine:([before,after])=>{change(()=>{const items=skill()[key],entries=splitSkillParagraph(items[index],before,after,{paddingTop:starMode?5:7});if(key==='stages')entries[1].name='Stage '+(index+2);items.splice(index,1,...entries);if(key==='stages')items.forEach((item,position)=>{if(/^Stage \d+$/.test(item.name||''))item.name='Stage '+(position+1);});},true);const next=$('skill-fields').querySelector('[data-skill-id="'+CSS.escape(selectedSkill)+'"] [data-list="'+key+'"][data-index="'+(index+1)+'"] .rich-text');if(next){next.focus();const caret=document.createRange();caret.selectNodeContents(next);caret.collapse(true);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(caret);}},
         stage:key==='stages',dupe:starMode,first:index===0,last:index===list.length-1,
         move:delta=>change(()=>{const items=skill()[key];[items[index],items[index+delta]]=[items[index+delta],items[index]];},true),
         duplicate:()=>change(()=>{skill()[key].splice(index+1,0,clone(skill()[key][index]));},true),
@@ -730,7 +730,7 @@ function renderList(host, key, heading) {
       });
     }
     if(starMode)target.append(button('Add paragraph',()=>change(()=>{
-      skill()[key].splice(group.entries.length?group.entries.at(-1).index+1:0,0,{text:'',style:{paddingTop:7}});
+      skill()[key].splice(group.entries.length?group.entries.at(-1).index+1:0,0,{text:'',style:{paddingTop:5}});
     },true)));
     if(starMode){
       const settings=el('details',undefined,'skill-settings');settings.dataset.panel=selectedSkill+'-settings-'+(group.level??'base');settings.append(el('summary','Stat Values & Advanced Settings'));
@@ -871,7 +871,7 @@ function renderEditor() {
         move:delta=>change(()=>{current().data[id]=editEffectDescriptions(current().data[id],index,delta);},true),
         duplicate:()=>change(()=>{current().data[id]=editEffectDescriptions(current().data[id],index,'duplicate');},true),
         remove:()=>change(()=>{current().data[id]=editEffectDescriptions(current().data[id],index,'remove');},true)});
-      section.append(button('Add Description',()=>change(()=>{const keys=Object.keys(skill()).filter(key=>/^description\d*$/.test(key));const n=Math.max(1,...keys.map(key=>Number(key.slice(11))||1))+1;skill()['description'+n]='';},true)));
+      section.append(button('Add Description',()=>change(()=>{const keys=Object.keys(skill()).filter(key=>/^description\d*$/.test(key));const n=Math.max(1,...keys.map(key=>Number(key.slice(11))||1))+1;const key=keys.length?'description'+n:'description';skill()[key]='';skill()[key+'_style']={paddingTop:7};},true)));
       const advanced=el('details',undefined,'skill-settings');advanced.append(el('summary','Effect JSON · Advanced Fields'));const source=el('textarea');source.value=JSON.stringify(data[id],null,2);source.setAttribute('aria-label','Effect JSON '+id);const apply=button('Apply Effect JSON',()=>{try{const value=validateEffects({[id]:JSON.parse(source.value)})[id];change(()=>{current().data[id]=value;},true);}catch(error){status(error.message,true);}});advanced.append(source,apply);section.append(advanced);host.append(section);continue;
     }
     const fields = el('div', undefined, 'field-row');
@@ -918,7 +918,7 @@ $('skill-form').addEventListener('submit', event => {
     if (skillAction === 'rename') {
       if(equipmentMode())data[previous][sourceId==='artifacts'?'artifact_id':'id']=Number(id.slice(1));
       current().data = Object.fromEntries(Object.entries(data).map(([key, value]) => [key === previous ? id : key, value]));
-    } else data[id] = equipmentMode()?(skillAction==='duplicate'?{...clone(data[previous]),[sourceId==='artifacts'?'artifact_id':'id']:Number(id.slice(1))}:newEquipment(sourceId,id,Object.values(data)[0]||equipmentTemplates[sourceId])):effectsMode()?(skillAction==='duplicate'?clone(data[previous]):newEffect(id)):skillAction === 'duplicate' ? clone(data[previous]) : id === 'Dupes' ? {description: '', additional: []} : {name: '', type: /^B/.test(id) ? 'Basic Skill' : /^S/.test(id) ? 'Special Skill' : /^U/.test(id) ? 'Ultimate Skill' : 'Technical Skill', description: '', description_style: {paddingTop: 7}, additional: []};
+    } else data[id] = equipmentMode()?(skillAction==='duplicate'?{...clone(data[previous]),[sourceId==='artifacts'?'artifact_id':'id']:Number(id.slice(1))}:newEquipment(sourceId,id,Object.values(data)[0]||equipmentTemplates[sourceId])):effectsMode()?(skillAction==='duplicate'?clone(data[previous]):newEffect(id)):skillAction === 'duplicate' ? clone(data[previous]) : id === 'Dupes' ? {description: '',description_style:{paddingTop:5}, additional: []} : {name: '', type: /^B/.test(id) ? 'Basic Skill' : /^S/.test(id) ? 'Special Skill' : /^U/.test(id) ? 'Ultimate Skill' : 'Technical Skill', description: '', description_style: {paddingTop: 7}, additional: []};
     selectedSkill = id;
   }, true);
   $('skill-dialog').close();
@@ -1158,6 +1158,8 @@ async function start() {
     const classes = bracketClassMap(css, effects).classes;
     for (const effect of Object.values(effects)) if (effect.class) classes.add(effect.class);
     classes.delete('undim');
+    // Empowered is pinned near the top of the style picker.
+    classes.delete('empowered');
     for (const name of [...classes].sort()) {
       const option = el('option', name);
       option.value = name;

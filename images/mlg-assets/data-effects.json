@@ -1149,7 +1149,29 @@
     "class": "lifelink",
     "icon": "/images/mlg-assets/Effect-Icons/lifelink.svg",
     "type": "Buff",
-    "description": "All characters with the same effect share the same stats, calculated by combining each character's highest stats. The characters will share the same health. Status effects and artifact stat buffs (excluding artifact effects and conditions) will be shared among the characters but may only be triggered by the equipping character.",
+    "description": "All characters with the same effect share the same stats, calculated by combining each character's highest stats. The characters will share the same health. Status effects from Skills/Star Level and artifact stat buffs (excluding artifact effects and conditions) will be shared among the characters but may only be triggered by the equipping character.",
+    "stat_modifiers": [],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "deliciousness": {
+    "name": "Deliciousness",
+    "class": "deliciousness",
+    "icon": "/images/mlg-assets/Effect-Icons/deliciousness.svg",
+    "type": "Buff",
+    "description": "Stamina bar does not go down for 5 seconds.",
+    "stat_modifiers": [],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "vulnerable": {
+    "name": "Vulnerable",
+    "class": "vulnerable",
+    "icon": "/images/mlg-assets/Effect-Icons/vulnerable.svg",
+    "type": "Buff",
+    "description": "When an attack is dealt on the target’s back, its damage increases by +25% (Duration: 5 seconds).",
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   }

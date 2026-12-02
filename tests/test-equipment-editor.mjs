@@ -18,3 +18,18 @@ for(const [kind,config]of Object.entries(equipmentEditors)){
   const next=structuredClone(data);next[id][kind==='artifacts'?'artifact_id':'id']=999;assert.throws(()=>safeSkillSource(JSON.stringify(next),path));
  });
 }
+
+test('new equipment paragraphs default to 7px and retain spacing through reorder and duplication',async()=>{
+ const {editEquipmentParagraphs}=await import('../assets/js/equipment-editor-model.js');
+ const section={title:'Passives',paragraphs:['Existing']};
+ editEquipmentParagraphs(section,'paragraphs',0,'add');
+ assert.deepEqual(section.paragraphs_styles,[{},{paddingTop:7}]);
+ section.paragraphs[1]='New';editEquipmentParagraphs(section,'paragraphs',1,-1);
+ assert.equal(section.paragraphs[0],'New');assert.equal(section.paragraphs_styles[0].paddingTop,7);
+ editEquipmentParagraphs(section,'paragraphs',0,'duplicate');
+ assert.equal(section.paragraphs_styles[1].paddingTop,7);
+ editEquipmentParagraphs(section,'paragraphs',0,'remove');assert.equal(section.paragraphs.length,section.paragraphs_styles.length);
+ const item={id:99,type:'Weapon',name:'Test',reference_sections:[section]};
+ assert.doesNotThrow(()=>serializeEquipment({w99:item},'weapons'));
+ const bonus={description:[]};editEquipmentParagraphs(bonus,'description',0,'add');assert.deepEqual(bonus.description_styles,[{paddingTop:7}]);
+});

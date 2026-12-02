@@ -28,7 +28,8 @@ test('Resonance checks species, element, owner presence and exclusive abilities'
  assert.deepEqual(assess(['c2','c5','c6'],'c3','T1','c3').eligible,[]);
  assert(assess(['c2','c5','c6'],'c3','T1').notes.some(n=>/owner is outside/.test(n)));
  assert.deepEqual(assess(['c1','c5','c6'],'c7','T1').eligible,['c1','c5','c6']);
- assert.equal(assess(['c1'],'c20','T1').status,'Skill details unavailable');
+ const missingDetails={...data,c20:{}};
+ assert.equal(resonanceAssessment({team:['c1'],resonance:{id:'c20',skill:'T1'}},roster,missingDetails).status,'Skill details unavailable');
 });
 test('equipment interaction notes are conditional and source-specific',()=>{
  assert(equipmentInteractions('c1',{weapon:'w1',accessory:'a1',artifacts:Array(4).fill('o1')},roster,catalogues,data).some(n=>n.id==='w1'));

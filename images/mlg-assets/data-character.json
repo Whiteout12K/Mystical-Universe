@@ -25,7 +25,7 @@
     "formatted_name": "<b>Avery Obtainia</b>",
     "character-event": "",
 
-    "skills": ["B1", "B2", "S1", "S2", "S3", "U1", "U2", "T1", "T2", "T3", "Dupes"],
+    "skills": ["B1", "B2", "S1", "S2", "S3", "U1", "U2", "T1", "T2", "T3", "Dupes", "C20.U1"],
     "skills_path": "/images/mlg-assets/Characters/C1", 
 
     "costume_1": { 
@@ -1354,7 +1354,7 @@
     "formatted_name": "<b>Lux Luces</b>",
     "character-event": "<div class=\"character-event\" style=\"background-color: #597994b9;\">Later Release</div>",
 
-    "skills": ["B1", "S1", "S2", "U1", "T1", "Dupes",  "C1.B2", "C1.S1"],
+    "skills": ["B1", "S1", "S2", "S3", "U1", "T1", "T2", "Dupes",  "C1.B2", "C1.S1"],
     "skills_path": "/images/mlg-assets/Characters/C20",
 
     "base_stats": {
@@ -1374,6 +1374,53 @@
     },
 
     "weapon_type": []
+  },
+
+  "c20b": {
+    "id": 20,
+    "profile_image": "/images/character_art/Character_Heads/ceresara_head.png",
+
+    "splash_image": "/images/character_art/ceresara_empowered.png",
+    "splash_color": "drop-shadow(0 0 18px rgba(239, 167, 52, 0.725))",
+    "button_color": "#a2700b", 
+
+    "name": "Ceresara (Alter)",
+    "nickname": "Ceresara",
+    "gender": "female",
+    "rarity": "UR",
+    "rarity_img": "/images/mlg-assets/Characters/c-roles/c20b_role.svg",
+
+    "species": ["Nymph"],
+    "specialty": ["DPS", "Support", "Crowd Controlling", "Debuffer"],
+    "affinity": ["Light"],
+    "role": ["Fighter"],
+
+    "affiliation": [],
+    "attributes": ["Charging"],
+
+    "formatted_name": "<div style=\"font-size:12px\"><b>Ceresara</b> <span class=\"alter\">Alter</span></div>",
+    "character-event": "<div class=\"character-event\" style=\"background-color: #597994b9;\">Later Release</div>",
+
+    "character_synergies": [],
+    "base_character": "c20",
+    "skills": ["S1b", "Alter-Dupes"],
+    "skill_file": "/images/mlg-assets/Characters/C20/c20b.json",
+    "skills_path": "/images/mlg-assets/Characters/C20"
+
   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }

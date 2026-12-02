@@ -95,3 +95,10 @@ test('all equipment uses skill-style effect tokens and explicit inline classes w
  assert.deepEqual(effectDescriptions(effect),['First','Second','Last']);
  assert.deepEqual(effectParagraphStyle({paddingRight:'2em',width:'80%',unknown:4}),{paddingRight:'2em',width:'80%'});
  });
+
+test('equipment and artifact bonus spacing passes to preview sections without changing paragraph text',()=>{
+ const item={reference_sections:[{title:'Passives',paragraphs:['Skill'],paragraphs_styles:[{paddingTop:7}]}],set_bonuses:[{pieces:2,description:['Bonus'],description_styles:[{paddingTop:7}]}]};
+ const sections=equipmentSections(item);
+ assert.equal(sections[0].paragraphs[0],'Bonus');assert.deepEqual(sections[0].paragraphs_styles,[{paddingTop:7}]);
+ assert.equal(sections[1].paragraphs[0],'Skill');assert.deepEqual(sections[1].paragraphs_styles,[{paddingTop:7}]);
+});

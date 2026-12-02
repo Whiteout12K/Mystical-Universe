@@ -33,3 +33,19 @@ export function newEquipment(kind,id,template){
  item.reference_sections=[];if(item.set_bonuses)item.set_bonuses=[];delete item.source;delete item.reference_notes;
  return item;
 }
+
+// Equipment paragraphs remain strings; matching style arrays keep spacing editable.
+export function editEquipmentParagraphs(section,key,index,action){
+ const list=section[key],styleKey=key+'_styles';
+ if(action==='add'){
+  const styles=section[styleKey]||Array.from(list,()=>({}));
+  list.push('');styles.push({paddingTop:7});section[styleKey]=styles;return;
+ }
+ const styles=section[styleKey];
+ if(action==='duplicate'){list.splice(index+1,0,list[index]);if(styles)styles.splice(index+1,0,structuredClone(styles[index]||{}));}
+ else if(action==='remove'){list.splice(index,1);if(styles)styles.splice(index,1);}
+ else if((action===-1||action===1)&&index+action>=0&&index+action<list.length){
+  [list[index],list[index+action]]=[list[index+action],list[index]];
+  if(styles)[styles[index],styles[index+action]]=[styles[index+action]||{},styles[index]||{}];
+ }
+}

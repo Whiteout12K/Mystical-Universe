@@ -5,7 +5,7 @@ export function equipmentAnchor(category,id){return ({weapons:'weapon',accessori
 export function equipmentSections(item){
  const sections=Array.isArray(item.reference_sections)?item.reference_sections.map(section=>({...section,paragraphs:(section.paragraphs||[]).map(text=>resolveDynamicHTML(text,item))})):[];
  if(!Array.isArray(item.set_bonuses))return sections;
- return [...item.set_bonuses.map(b=>({title:b.pieces+'-Piece Bonus',paragraphs:(b.description||[]).map(text=>resolveDynamicHTML(text,item))})),...sections.filter(s=>!/^\d+-Piece Bonus$/.test(s.title))];
+ return [...item.set_bonuses.map(b=>({title:b.pieces+'-Piece Bonus',...(b.description_styles?{paragraphs_styles:b.description_styles}:{}),paragraphs:(b.description||[]).map(text=>resolveDynamicHTML(text,item))})),...sections.filter(s=>!/^\d+-Piece Bonus$/.test(s.title))];
 }
 export function equipmentImage(item){return item.weapon_img||item.accessory_img||item.artifact_img||'';}
 export function equipmentPieces(item){return [1,2,3,4].map((number,index)=>({number,slot:['Headgear','Chestplate','Leggings','Boots'][index],name:item[`piece_num_${number}_name`]||'',image:item[`piece_num_${number}_img`]||''}));}
