@@ -1329,6 +1329,8 @@
   },
 
 
+
+
   "c20": {
     "id": 20,
     "profile_image": "/images/character_art/Character_Heads/lux_luces_head.png",
@@ -1344,7 +1346,7 @@
     "rarity_img": "/images/mlg-assets/Characters/c-roles/c20_role.svg",
 
     "species": ["Angelor"],
-    "specialty": ["Support", "Healing", "Crowd Controlling", "Single-Target Damage", "Debuffer", "Disrupter"],
+    "specialty": ["Support", "Healing", "Crowd Controlling", "Single-Target Damage", "Debuffer", "Disrupter", "Agility"],
     "affinity": ["Light", "Wind"],
     "role": ["Healer"],
 
@@ -1373,7 +1375,7 @@
         "luck": 12
     },
 
-    "weapon_type": []
+    "weapon_type": ["Catalyst"]
   },
 
   "c20b": {
@@ -1391,9 +1393,9 @@
     "rarity_img": "/images/mlg-assets/Characters/c-roles/c20b_role.svg",
 
     "species": ["Nymph"],
-    "specialty": ["DPS", "Support", "Crowd Controlling", "Debuffer"],
-    "affinity": ["Light"],
-    "role": ["Fighter"],
+    "specialty": ["Support", "Crowd Controlling", "Debuffer"],
+    "affinity": ["Light", "Wind"],
+    "role": ["Defense"],
 
     "affiliation": [],
     "attributes": ["Charging"],
@@ -1407,12 +1409,131 @@
     "skill_file": "/images/mlg-assets/Characters/C20/c20b.json",
     "skills_path": "/images/mlg-assets/Characters/C20"
 
+  },
+
+
+
+
+  "c21": {
+    "id": 21,
+    "profile_image": "/images/character_art/Character_Heads/josh_picard_head.png",   
+
+    "splash_image": "/images/character_art/josh_picard_full.png",
+    "splash_color": "drop-shadow(0 0 18px rgba(180, 203, 255, 0.43))",
+    "button_color": "#81d5fc",
+
+    "name": "Josh Picard",
+    "nickname": "Josh",
+    "gender": "male",
+    "rarity": "SR",
+    "rarity_img": "/images/mlg-assets/Characters/c-roles/c21_role.svg",
+
+    "species": ["Non-Mystical"],
+    "specialty": ["Defense", "Support"],
+    "affinity": ["Water"],
+    "role": ["Defense"],
+
+    "affiliation": ["IT Agency"],
+    "attributes": [],
+
+    "formatted_name": "<b>Josh Picard</b>",
+    "character-event": "<div class=\"character-event\" style=\"background-color: #597994b9;\">Later Release</div>",
+
+    "skills": ["B1", "S1", "S2", "U1", "T1", "Dupes"],
+    "skills_path": "/images/mlg-assets/Characters/C21",
+
+    "base_stats": {
+        "health": 1000,
+        "attack": 54,
+        "defense": 90,
+        "mana": 850,
+        "mana_regen": 10,
+        "stamina": 1000,
+        "stamina_regen": 10,
+        "crit_rate": 15,
+        "crit_dmg": 35,
+        "speed": 115,
+        "piercing": 5,
+        "healing_rate": 0,
+        "luck": 9,
+        "gauge_gain": 0,
+        "cooldown_red": 0
+    },
+
+    "stat_change_by_level": {
+      "main_stat_formula": "base_stat * (weight * (level - 1))",
+      "main_stat_weight": 0.08,
+      "unique_stat_weight": 0.025,
+
+      "main_stat": ["health", "defense", "attack"],
+      "unique_stat": "speed"
+    },
+
+    "weapon_type": ["Catalyst", "Spear"]
+
+  },
+
+
+
+
+  "c22": {
+    "id": 22,
+    "profile_image": "/images/character_art/Character_Heads/marin_kne_head.png",   
+
+    "splash_image": "/images/character_art/marin_kne_hunter.png",
+    "splash_color": "drop-shadow(0 0 18px rgba(180, 203, 255, 0.43))",
+    "button_color": "#81d5fc",
+
+    "name": "Marin Kne",
+    "nickname": "Marin",
+    "gender": "female",
+    "rarity": "SSR",
+    "rarity_img": "/images/mlg-assets/Characters/c-roles/c22_role.svg",
+
+    "species": ["Elementor"],
+    "specialty": ["DPS", "Sub-DPS", "Enforcer", "Accuracy"],
+    "affinity": ["Earth"],
+    "role": ["Agent"],
+
+    "affiliation": ["IT Agency"],
+    "attributes": [],
+
+    "formatted_name": "<b>Marin Kne</b>",
+    "character-event": "<div class=\"character-event\" style=\"background-color: #597994b9;\">Later Release</div>",
+
+    "skills": ["B1", "S1", "S2", "U1", "T1", "Dupes"],
+    "skills_path": "/images/mlg-assets/Characters/C22",
+
+    "base_stats": {
+        "health": 1000,
+        "attack": 54,
+        "defense": 90,
+        "mana": 850,
+        "mana_regen": 10,
+        "stamina": 1000,
+        "stamina_regen": 10,
+        "crit_rate": 15,
+        "crit_dmg": 35,
+        "speed": 115,
+        "piercing": 5,
+        "healing_rate": 0,
+        "luck": 9,
+        "gauge_gain": 0,
+        "cooldown_red": 0
+    },
+
+    "stat_change_by_level": {
+      "main_stat_formula": "base_stat * (weight * (level - 1))",
+      "main_stat_weight": 0.08,
+      "unique_stat_weight": 0.025,
+
+      "main_stat": ["health", "defense", "attack"],
+      "unique_stat": "speed"
+    },
+
+    "weapon_type": ["Bow", "Gun"]
+
   }
-
-
-
-
-
 
 
 
