@@ -3,8 +3,17 @@ export const matchTokenCase=(word,value)=>word===word.toUpperCase()?value.toUppe
 const tokenCase=matchTokenCase;
 // Her is an object in “give her a shield”, but possessive in “give her weapon”.
 // Work with the surrounding visible text, including across inline formatting.
+const visibleText=text=>text.replace(/<[^>]*>/g,'').replace(/&nbsp;|&#160;|&#xa0;/gi,' ').replace(/\u00a0/g,' ');
+function objectComplement(after,before=''){
+ const previous=visibleText(before),next=visibleText(after).trimStart();
+ // Causative/result clauses take an object before an adjective or verb.
+ // “makes her immune” differs from “makes her weapon immune”.
+ if(!/\b(?:mak(?:e|es|ing)|made|render(?:s|ed|ing)?|keep(?:s|ing)?|kept|leav(?:e|es|ing)|left|turn(?:s|ed|ing)?)\s*$/i.test(previous))return false;
+ return /^(?:(?:temporarily|completely|fully|briefly|nearly|almost|more|less|very|highly|especially|increasingly)\s+)*(?:immune|invulnerable|invincible|invisible|visible|untargetable|uncontrollable|unstoppable|intangible|unaffected|unable|able|resistant|stronger|weaker|faster|slower|strong|weak|fast|slow|vulnerable|immobile|mobile|stationary|airborne|afloat|unconscious|conscious|silent|alive|dead|safe|hidden|stunned|frozen|rooted|protected|empowered|charged|attack|heal|move|cast|gain|use|take|deal|run|fight)\b/i.test(next);
+}
 function possessiveContext(after,before=''){
- const next=after.replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').trimStart();
+ if(objectComplement(after,before))return false;
+ const next=visibleText(after).trimStart();
  if(!next||/^[.,;:!?)}]/.test(next))return false;
  if(/^(?:a|an|the|another|him|her|them|his|hers|and|or|but|who|whom|which|that|is|was|has|had|will|would|can|could|does|did|to|for|with|from|on|in|as|than|when|while|until|after|before|during|without|at|by|into|through)\b/i.test(next))return false;
  const transfer=/\b(?:giv(?:e|es|ing)|gave|grant(?:s|ed|ing)?|offer(?:s|ed|ing)?|send(?:s|ing)?|sent|provid(?:e|es|ed|ing))\s*$/i.test(before);
@@ -14,7 +23,9 @@ function possessiveContext(after,before=''){
  return /^(?:\{\{|\[|[a-z])/i.test(next);
 }
 export function repairPronounTokens(text){
- return String(text).replace(/\{\{(object)(:c\d+[a-z]?(?::\d+)?)?\}\}/gi,(token,kind,reference='',offset,source)=>{
+ return String(text).replace(/\{\{(object|possessive)(:c\d+[a-z]?(?::\d+)?)?\}\}/gi,(token,kind,reference='',offset,source)=>{
+  const following=source.slice(offset+token.length),preceding=source.slice(0,offset);
+  if(kind.toLowerCase()==='possessive')return objectComplement(following,preceding)?'{{'+tokenCase(kind,'object')+reference+'}}':token;
   // Only repair clear possessive noun phrases; ambiguous clauses stay authored.
   const after=source.slice(offset+token.length),visible=after.replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').trimStart();
   if(!/^(?:own\s+|(?:max(?:imum)?|base|current|total|remaining|elemental|physical|basic|special|ultimate|technical)\s+)*(?:attack|health|defen[cs]e|mana|energy|damage|crit(?:ical)?|resistance|weapon|accessor(?:y|ies)|artifacts?|skills?|abilities|allies|team|shield|body|hands?|sword|power|movement|speed)\b/i.test(visible))return token;

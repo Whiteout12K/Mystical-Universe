@@ -51,3 +51,17 @@ test('legacy object tokens before clear possessive nouns are repaired without ch
  const {repairPronounTokens}=await import('../assets/js/skill-editor-tokens.js');
  assert.equal(repairPronounTokens('Increase {{object}} <b>max health</b>. Watch {{object:c2}} attack. Give {{Object:c1b}} a shield. {{OBJECT}} own weapon.'),'Increase {{possessive}} <b>max health</b>. Watch {{object:c2}} attack. Give {{Object:c1b}} a shield. {{POSSESSIVE}} own weapon.');
 });
+
+test('causative adjective complements use direct objects instead of possessives',async()=>{
+ const {repairPronounTokens,tokenDisplayText}=await import('../assets/js/skill-editor-tokens.js');
+ for(const phrase of ['makes her immune to attacks','renders her completely invulnerable','keeps her safe','leaves her unable to move','makes her attack']){
+  assert.match(tokenizeCharacterText(phrase,avery,{pronouns:true}),/\{\{object\}\}/,phrase);
+ }
+ assert.equal(tokenizeCharacterText('makes her weapon immune',avery,{pronouns:true}),'makes {{possessive}} weapon immune');
+ assert.equal(tokenizeCharacterText('makes her attacks stronger',avery,{pronouns:true}),'makes {{possessive}} attacks stronger');
+ const river='that makes&nbsp;</span><span class="skill-dynamic">{{possessive}}</span><span>&nbsp;immune to non-elemental attacks';
+ const fixed=repairPronounTokens(river);assert.match(fixed,/\{\{object\}\}/);assert.equal(repairPronounTokens(fixed),fixed);
+ assert.equal(repairPronounTokens('MAKES {{POSSESSIVE:c1b}} fully immune'),'MAKES {{OBJECT:c1b}} fully immune');
+ assert.equal(tokenDisplayText('object',{c1:avery},'c1'),'him');
+ assert.equal(repairPronounTokens('makes {{possessive}} weapon immune'),'makes {{possessive}} weapon immune');
+});
