@@ -70,6 +70,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
       return person?.nickname||person?.name?.split(" ")[0]||entry?.nickname||entry?.name||"Character";
     };
     const currentNickname=variant?.nickname||variant?.name?.split(" ")[0]||selected?.nickname||selected?.name||"Character";
+    const {repairPronounTokens,matchTokenCase}=await import('/assets/js/skill-editor-tokens.js');
     function fillNicknames(value){
       if(typeof value==="string"){
         const personFor=(id,index)=>id?(index===undefined?roster[id]:roster[id]?.skill_variants?.[index]):(variant||selected);
@@ -81,11 +82,12 @@ document.addEventListener("DOMContentLoaded",async()=>{
         };
         // Singular they takes plural verb forms; preserve the original forms for he/she.
         const verbs={is:"are",has:"have",does:"do",gains:"gain",loses:"lose",controls:"control",launches:"launch",strikes:"strike",applies:"apply",hurls:"hurl",surfs:"surf",reveals:"reveal",shoots:"shoot",lets:"let",gets:"get",uses:"use"};
+        value=repairPronounTokens(value);
         value=value.replace(/(\{\{[Ss]ubject(?::(c\d+[a-z]?)(?::(\d+))?)?\}\}\s+(?:(?:also|instead|additionally|only|periodically)\s+)?)([a-z]+)\b/g,(match,prefix,id,index,verb)=>pronounsFor(personFor(id,index)).subject==="they"&&verbs[verb]?prefix+verbs[verb]:match);
-        return value.replace(/\{\{(nickname|[Ss]ubject|[Oo]bject|[Pp]ossessive_pronoun|[Pp]ossessive|[Rr]eflexive)(?::(c\d+[a-z]?)(?::(\d+))?)?\}\}/g,(_,kind,id,index)=>{
-          if(kind==="nickname")return escapeHTML(id?nickname(id,index):currentNickname);
+        return value.replace(/\{\{(nickname|subject|object|possessive_pronoun|possessive|reflexive)(?::(c\d+[a-z]?)(?::(\d+))?)?\}\}/gi,(_,kind,id,index)=>{
+          if(kind.toLowerCase()==="nickname")return escapeHTML(id?nickname(id,index):currentNickname);
           let text=pronounsFor(personFor(id,index))[kind.toLowerCase()];
-          if(kind[0]===kind[0].toUpperCase())text=text[0].toUpperCase()+text.slice(1);
+          text=matchTokenCase(kind,text);
           return escapeHTML(text);
         });
       }

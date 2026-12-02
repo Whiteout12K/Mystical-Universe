@@ -7,7 +7,7 @@ import {skillSourceIds,skillSourcePath,mergeSkillSources,parseSkillReference} fr
 import {characterSkillDefinitions} from './site-enhancements/character-build-model.js';
 import {historyShortcut} from './skill-editor-shortcuts.js';
 import {dynamicValueParts} from './skill-editor-values.js';
-import {tokenizeCharacterText,editableTokenPattern,tokenDisplayText} from './skill-editor-tokens.js';
+import {tokenizeCharacterText,editableTokenPattern,tokenDisplayText,repairPronounTokens} from './skill-editor-tokens.js';
 import {starGroupValueKeys, clone, isObject, parseDocument, serializeDocument, validateDocument, skillWarnings, groupSkillParagraphs, splitSkillParagraph, indentSkillParagraph} from './skill-editor-model.js';
 
 import {createBracketColorizer, colorSkillDocument, bracketClassMap, resolveBracketClass} from './skill-editor-colors.js';
@@ -424,7 +424,7 @@ function cleanHTML(html) {
 }
 function tokenizePastedHTML(html){
   if(effectsMode())return cleanHTML(html);
-  const holder=el('div');holder.innerHTML=cleanHTML(html);
+  const holder=el('div');holder.innerHTML=repairPronounTokens(cleanHTML(html));
   const base=roster[currentId]||{},character={...base,...base.skill_variants?.[Number($('variant-select').value||0)]},walker=document.createTreeWalker(holder,NodeFilter.SHOW_TEXT),texts=[];
   while(walker.nextNode())texts.push(walker.currentNode);
   for(const text of texts)if(!text.parentElement.closest('.skill-static'))text.textContent=tokenizeCharacterText(text.textContent,character);
@@ -446,7 +446,7 @@ function dynamicSourceHTML(html){
 }
 function visualHTML(html) {
   const holder = el('div');
-  holder.innerHTML = cleanHTML(html);
+  holder.innerHTML = repairPronounTokens(cleanHTML(html));
   holder.querySelectorAll('b[class],strong[class],span[class]').forEach(node => {
     const term = node.textContent.match(/^\[([^\[\]]+)\]$/);
     if (term && node.childNodes.length === 1 && !node.style.color && node.classList.contains(resolveBracketClass(term[1], bracketNames))) node.dataset.editorBracket = node.textContent;
@@ -1016,7 +1016,10 @@ function setTextBehavior(dynamic){
  const wrapper=el('span');wrapper.className=dynamic?'skill-dynamic':'skill-static';
  // Freeze the displayed text, including any existing token/value fields.
  const text=selection.toString();
- wrapper.textContent=dynamic&&!effectsMode()?tokenizeCharacterText(text,roster[currentId]||{},{pronouns:true}):text;
+ const selectedRange=selection.getRangeAt(0),surrounding=selectedRange.cloneRange();
+ surrounding.selectNodeContents(activeEditor);surrounding.setEnd(selectedRange.startContainer,selectedRange.startOffset);const before=surrounding.toString();
+ surrounding.selectNodeContents(activeEditor);surrounding.setStart(selectedRange.endContainer,selectedRange.endOffset);const after=surrounding.toString();
+ wrapper.textContent=dynamic&&!effectsMode()?tokenizeCharacterText(text,roster[currentId]||{},{pronouns:true,before,after}):text;
  if(dynamic&&effectsMode()){status('Effects keep their authored names and pronouns.',true);return;}
  document.execCommand('insertHTML',false,visualHTML(wrapper.outerHTML));
  activeEditor.dispatchEvent(new Event('input',{bubbles:true}));rememberSelection();

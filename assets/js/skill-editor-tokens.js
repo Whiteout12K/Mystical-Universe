@@ -1,10 +1,33 @@
 const escapePattern=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const tokenCase=(word,key)=>/^[A-Z]/.test(word)?key[0].toUpperCase()+key.slice(1):key;
+export const matchTokenCase=(word,value)=>word===word.toUpperCase()?value.toUpperCase():/^[A-Z]/.test(word)?value[0].toUpperCase()+value.slice(1):value;
+const tokenCase=matchTokenCase;
+// Her is an object in “give her a shield”, but possessive in “give her weapon”.
+// Work with the surrounding visible text, including across inline formatting.
+function possessiveContext(after,before=''){
+ const next=after.replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').trimStart();
+ if(!next||/^[.,;:!?)}]/.test(next))return false;
+ if(/^(?:a|an|the|another|him|her|them|his|hers|and|or|but|who|whom|which|that|is|was|has|had|will|would|can|could|does|did|to|for|with|from|on|in|as|than|when|while|until|after|before|during|without|at|by|into|through)\b/i.test(next))return false;
+ const transfer=/\b(?:giv(?:e|es|ing)|gave|grant(?:s|ed|ing)?|offer(?:s|ed|ing)?|send(?:s|ing)?|sent|provid(?:e|es|ed|ing))\s*$/i.test(before);
+ if(transfer&&/^(?:\[|\{\{effect:|[+−-]?\d|some\b|more\b)/i.test(next))return false;
+ // Clear action clauses follow an object: “watch her attack”, “let her heal”.
+ if(/\b(?:let|lets|watch|watches|see|sees|help|helps|make|makes|made)\s*$/i.test(before)&&/^(?:attack|heal|move|cast|gain|use|take|deal|run|fight)\b/i.test(next))return false;
+ return /^(?:\{\{|\[|[a-z])/i.test(next);
+}
+export function repairPronounTokens(text){
+ return String(text).replace(/\{\{(object)(:c\d+[a-z]?(?::\d+)?)?\}\}/gi,(token,kind,reference='',offset,source)=>{
+  // Only repair clear possessive noun phrases; ambiguous clauses stay authored.
+  const after=source.slice(offset+token.length),visible=after.replace(/<[^>]*>/g,'').replace(/&nbsp;/gi,' ').trimStart();
+  if(!/^(?:own\s+|(?:max(?:imum)?|base|current|total|remaining|elemental|physical|basic|special|ultimate|technical)\s+)*(?:attack|health|defen[cs]e|mana|energy|damage|crit(?:ical)?|resistance|weapon|accessor(?:y|ies)|artifacts?|skills?|abilities|allies|team|shield|body|hands?|sword|power|movement|speed)\b/i.test(visible))return token;
+  return possessiveContext(after,source.slice(0,offset))?'{{'+tokenCase(kind,'possessive')+reference+'}}':token;
+ });
+}
 // Text only: callers walk HTML text nodes so attributes and CSS classes stay intact.
-export function tokenizeCharacterText(text,character={}, {pronouns=false}={}){
+export function tokenizeCharacterText(text,character={}, {pronouns=false,before='',after=''}={}){
  const names=[...new Set([character.name,character.nickname].filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim()))].sort((a,b)=>b.length-a.length);
  const namesPattern=names.length?new RegExp('(?<![\\p{L}\\p{N}_])(?:'+names.map(escapePattern).join('|')+')(?![\\p{L}\\p{N}_])','giu'):null;
- return String(text).split(/(\{\{[^}]*\}\}|\[[^\]]*\]|https?:\/\/\S+)/g).map(part=>{
+ const input=repairPronounTokens(String(text));let position=0;
+ return input.split(/(\{\{[^}]*\}\}|\[[^\]]*\]|https?:\/\/\S+)/g).map(part=>{
+  const partStart=position;position+=part.length;
   if(/^(?:\{\{|\[|https?:\/\/)/.test(part))return part;
   if(namesPattern)part=part.replace(namesPattern,'{{nickname}}');
   return part.split(/(\{\{[^}]*\}\})/g).map(segment=>{
@@ -16,10 +39,9 @@ export function tokenizeCharacterText(text,character={}, {pronouns=false}={}){
     else if(lower==='himself'||lower==='herself')key='reflexive';
     else if(lower==='hers')key='possessive_pronoun';
     else{
-     const next=source.slice(offset+word.length).trimStart();
-     const possessive=/^(?:\{\{|\[|own\b|[a-z][a-z’-]*\b)/i.test(next)&&! /^(?:a|an|the|another|and|or|but|who|whom|which|that|is|was|has|had|will|would|can|could|does|did|to|for|with|from|on|in|as|than)\b/i.test(next);
-     const indirectObject=lower==='her'&&/\b(?:give|gives|gave|grant|grants|offer|offers|send|sends)\s+$/i.test(source.slice(0,offset));
-     key=possessive&&!indirectObject?'possessive':lower==='his'?'possessive_pronoun':'object';
+     const next=(source.slice(offset+word.length)+input.slice(partStart+part.length)+after).trimStart();
+     const possessive=possessiveContext(next,before+source.slice(0,offset));
+     key=possessive?'possessive':lower==='his'?'possessive_pronoun':'object';
     }
     return '{{'+tokenCase(pronoun,key)+'}}'+(ending?({s:' is',ll:' will',re:' are'}[ending.toLowerCase()]||''):'');
    });
@@ -36,5 +58,5 @@ export function tokenDisplayText(token,roster,currentId,variantIndex=0){
  const gender=String(person.gender||'neutral').toLowerCase();
  const forms=gender==='male'?{subject:'he',object:'him',possessive:'his',possessive_pronoun:'his',reflexive:'himself'}:gender==='female'?{subject:'she',object:'her',possessive:'her',possessive_pronoun:'hers',reflexive:'herself'}:{subject:'they',object:'them',possessive:'their',possessive_pronoun:'theirs',reflexive:'themself'};
  const word=forms[kind.toLowerCase()];
- return word?kind[0]===kind[0].toUpperCase()?word[0].toUpperCase()+word.slice(1):word:'{{'+token+'}}';
+ return word?matchTokenCase(kind,word):'{{'+token+'}}';
 }

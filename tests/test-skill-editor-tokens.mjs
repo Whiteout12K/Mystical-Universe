@@ -34,3 +34,20 @@ test('visual token fields show names and pronouns while cross-character and vari
 });
 
 test('authored pronouns stay literal by default',()=>{assert.equal(tokenizeCharacterText('She protects her allies.',avery),'She protects her allies.');});
+
+test('possessive her retains the noun phrase across effect and token boundaries',()=>{
+ const text='Boost her [Lightning Element] damage and her {{nickname:c2}} skill. Give her weapon power. Grant her +20% attack. Heal her while moving. Watch her attack.';
+ assert.equal(tokenizeCharacterText(text,avery,{pronouns:true}),'Boost {{possessive}} [Lightning Element] damage and {{possessive}} {{nickname:c2}} skill. Give {{possessive}} weapon power. Grant {{object}} +20% attack. Heal {{object}} while moving. Watch {{object}} attack.');
+ assert.equal(tokenizeCharacterText('her',avery,{pronouns:true,before:'Increase ',after:' attack.'}),'{{possessive}}');
+ assert.equal(tokenizeCharacterText('her',avery,{pronouns:true,before:'Give ',after:' a shield.'}),'{{object}}');
+});
+test('uppercase grammatical roles survive conversion and gender switching',async()=>{
+ const {tokenDisplayText}=await import('../assets/js/skill-editor-tokens.js');
+ assert.equal(tokenizeCharacterText('SHE protects HER weapon. Heal HER.',avery,{pronouns:true}),'{{SUBJECT}} protects {{POSSESSIVE}} weapon. Heal {{OBJECT}}.');
+ assert.equal(tokenDisplayText('POSSESSIVE',{c1:avery},'c1'),'HIS');
+ assert.equal(tokenDisplayText('Object',{c1:avery},'c1'),'Him');
+});
+test('legacy object tokens before clear possessive nouns are repaired without changing real objects',async()=>{
+ const {repairPronounTokens}=await import('../assets/js/skill-editor-tokens.js');
+ assert.equal(repairPronounTokens('Increase {{object}} <b>max health</b>. Watch {{object:c2}} attack. Give {{Object:c1b}} a shield. {{OBJECT}} own weapon.'),'Increase {{possessive}} <b>max health</b>. Watch {{object:c2}} attack. Give {{Object:c1b}} a shield. {{POSSESSIVE}} own weapon.');
+});
