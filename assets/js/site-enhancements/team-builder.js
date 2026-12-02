@@ -97,7 +97,20 @@ export async function setupTeamBuilder(api){
   if(context.guides[id]?.tree)builds.append(link('Explore Skill Tree','/webpages/game-c.html?char='+id+'&view=tree'));
   card.append(builds);return card;
  }
- function render(){const opened=[...overview.querySelectorAll('[data-build-member][open]')].map(node=>node.dataset.buildMember);const focused=document.activeElement?.getAttribute('aria-label');const plan=state();equipment=plan.equipment;technical=plan.technical;loadouts=plan.loadouts;stars=plan.stars;formStates=plan.forms||{};overview.replaceChildren(el('h2',{},'Team Overview'));for(const [index,id]of plan.team.entries())if(id)overview.append(renderMember(id,index,false,plan));if(plan.support)overview.append(renderMember(plan.support,0,true,plan));if(!plan.team.some(Boolean))overview.append(el('p',{},'Select a character slot above to start planning.'));const sharedURL=new URL(location.href);sharedURL.hash=planHash(plan);shareField.value=sharedURL.href;const effectPlan=buildMode==='account'?{...plan,team:plan.team.filter(id=>ownsCharacter(accountData,id)),support:ownsCharacter(accountData,plan.support)?plan.support:'',resonance:ownsCharacter(accountData,plan.resonance?.id)?plan.resonance:null}:plan;overview.append(teamCoverage(context,effectPlan,profileBuilds),teamEffects(context,effectPlan,profileBuilds));miniTeam(plan);filterPicker();for(const id of opened){const details=overview.querySelector('[data-build-member="'+id+'"]');if(details)details.open=true;}if(focused){const target=[...root.querySelectorAll('[aria-label]')].find(e=>e.getAttribute('aria-label')===focused);target?.focus({preventScroll:true});}if(!loading&&equipmentAvailable)saveStorage(draftKey(),plan);}
+ function teamStarToggle(plan){
+  const members=[...new Set([...plan.team,plan.support].filter(Boolean))];
+  if(buildMode==='account'||!members.length)return null;
+  const hasStars=members.some(id=>(plan.stars[id]||0)>0);
+  const atMax=members.every(id=>(plan.stars[id]||0)===Math.min(5,starLimit(id)));
+  return {max:hasStars,label:hasStars&&!atMax?'Custom Star Levels':undefined,change:()=>{
+   if(buildMode==='account')return;
+   const updated=state(),level=hasStars?0:5;
+   for(const id of members)updated.stars[id]=Math.min(level,starLimit(id));
+   apply(updated);
+   for(const id of members)persistBuild(id,updated);
+  }};
+ }
+ function render(){const opened=[...overview.querySelectorAll('[data-build-member][open]')].map(node=>node.dataset.buildMember);const focused=document.activeElement?.getAttribute('aria-label');const plan=state();equipment=plan.equipment;technical=plan.technical;loadouts=plan.loadouts;stars=plan.stars;formStates=plan.forms||{};overview.replaceChildren(el('h2',{},'Team Overview'));for(const [index,id]of plan.team.entries())if(id)overview.append(renderMember(id,index,false,plan));if(plan.support)overview.append(renderMember(plan.support,0,true,plan));if(!plan.team.some(Boolean))overview.append(el('p',{},'Select a character slot above to start planning.'));const sharedURL=new URL(location.href);sharedURL.hash=planHash(plan);shareField.value=sharedURL.href;const effectPlan=buildMode==='account'?{...plan,team:plan.team.filter(id=>ownsCharacter(accountData,id)),support:ownsCharacter(accountData,plan.support)?plan.support:'',resonance:ownsCharacter(accountData,plan.resonance?.id)?plan.resonance:null}:plan;overview.append(teamCoverage(context,effectPlan,profileBuilds),teamEffects(context,effectPlan,profileBuilds,teamStarToggle(plan)));miniTeam(plan);filterPicker();for(const id of opened){const details=overview.querySelector('[data-build-member="'+id+'"]');if(details)details.open=true;}if(focused){const target=[...root.querySelectorAll('[aria-label]')].find(e=>e.getAttribute('aria-label')===focused);target?.focus({preventScroll:true});}if(!loading&&equipmentAvailable)saveStorage(draftKey(),plan);}
  function resetExtras(){equipment={};technical={};loadouts={};stars={};formStates={};}
  
  document.querySelector('#support-slot').setAttribute('aria-label','Choose support character');

@@ -33,9 +33,15 @@ export function collectTeamEffects(context, plan, builds = {}) {
   }
   return [...rows.values()];
 }
-export function teamEffects(context, plan, builds) {
+export function teamEffects(context, plan, builds, starToggle) {
   const panel = el('section',{class:'character-builds team-effects'});
-  panel.append(el('h2',{},'Team Effects'));
+  const heading=el('div',{class:'team-effects-heading'});
+  heading.append(el('h2',{},'Team Effects'));
+  if(starToggle){
+    const toggle=el('button',{type:'button',class:'team-effects-star-toggle','aria-label':'Switch team Star Levels to '+(starToggle.max?'0':'5'),'title':'Set all selected team characters to Star Level '+(starToggle.max?'0':'5')},starToggle.label||(starToggle.max?'Max Star Level (5)':'0 Star Level'));
+    toggle.addEventListener('click',starToggle.change);heading.append(toggle);
+  }
+  panel.append(heading);
   const rows = collectTeamEffects(context,plan,builds);
   for (const [target,label] of [['self','Self'],['allies','Allies'],['enemies','Opponents'],['unconfirmed','Other / target unspecified']]) {
     const entries=rows.filter(row=>row.target===target);
