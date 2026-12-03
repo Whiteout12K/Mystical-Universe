@@ -9,7 +9,7 @@ function skillIconButton(character, definitions, key, caption) {
         const source=definitions[key]?.skill_source,description=title+(source?' · From '+source.name:'');
         const button = el('button', {type: 'button', class: 'build-skill-choice', title:description, 'aria-label': caption || description});
         if (key && character.skills_path) {
-          const image = el('img', {src: /(?:^|-)Dupes$/i.test(key) ? '/images/mlg-assets/Stars/dupe.svg' : (definitions[key]?.skill_source?.skills_path||character.skills_path) + '/skill_b/' + (definitions[key]?.skill_source?.skill_id||key).split('-')[0].toLowerCase() + '.svg', alt: '', loading: 'lazy'});
+          const image = el('img', {src: /(?:^|-)Dupes$/i.test(key) ? '/images/mlg-assets/Stars/dupe.svg' : (definitions[key]?.skill_source?.skills_path||character.skills_path) + '/skill_b/' + (definitions[key]?.skill_source?.skill_id||key).toLowerCase() + '.svg', alt: '', loading: 'lazy'});
           image.addEventListener('error', () => { image.remove(); button.append(el('span', {}, key)); }, {once: true});
           button.append(image);
         } else button.append(el('span', {}, key || '+'));

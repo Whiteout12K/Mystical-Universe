@@ -712,7 +712,7 @@ function getSkillIcon(skill,path){
   if(reference){path=characterData?.skills_path||path;const owner=characterRoster?.[reference[1].toLowerCase()];path=owner?.skills_path||'/images/mlg-assets/Characters/'+reference[1].toUpperCase();skill=reference[2];}
   return /(?:^|-)Dupes$/i.test(skill)
     ?"/images/mlg-assets/Stars/dupe.svg"
-    :`${path}/skill_b/${skill.split("-")[0].toLowerCase()}.svg`;
+    :`${path}/skill_b/${skill.toLowerCase()}.svg`;
 }
 
 function getSkillFile(skill,charId){

@@ -43,3 +43,162 @@ html.ml-mobile-navigation .game-character-page .skill-sidebar{background:transpa
 @media(max-width:600px){.hero #reading-continue{bottom:18px}.hero .ml-continue{font-size:13px;padding:10px 14px}}
 
 .ml-local-editors-heading{list-style:none;border-top:1px solid #d6aa4530;margin-top:8px;padding:10px 16px 4px;color:#bcae96;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.wiki-nav-tree>.ml-local-editors-heading{padding-left:8px}
+
+/* Faint gold technology details, layered onto the existing fantasy frames.
+   Pure decoration: no layout changes, continuous animation, or pointer interception. */
+:root { --ml-tech-circle: url('/assets/images/gold-tech-circle.svg'); }
+.character-image-wrapper,
+.mlg-tool-icon,
+.album-inner,
+.codex-art,
+.codex-effect-art,
+.codex-piece-art {
+  position: relative;
+  isolation: isolate;
+}
+:is(.character-image-wrapper,.mlg-tool-icon,.album-inner,.codex-art,.codex-effect-art,.codex-piece-art)::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  z-index: -1;
+  background: var(--ml-tech-circle) center / contain no-repeat;
+  pointer-events: none;
+}
+.character-image-wrapper::before { inset: 8% 0; }
+.mlg-tool-icon::before { inset: -6px 0; }
+/* Cover art is opaque, so its quiet circular tracing sits above the image. */
+.album-inner::before { z-index: 1; opacity: .55; }
+/* Portrait art stays above its circle; existing backgrounds and borders remain. */
+.wiki-page .wiki-portrait img {
+  background-image: var(--ml-tech-circle), radial-gradient(ellipse,#362326,#161214 70%);
+  background-position: center;
+  background-size: contain, auto;
+  background-repeat: no-repeat;
+}
+html[data-wiki-theme=light] .wiki-page .wiki-portrait img {
+  background-image: var(--ml-tech-circle), radial-gradient(ellipse,#e8dcc5,#f7f1e5 70%);
+}
+/* Inset corner brackets complement, rather than replace, the embroidery. */
+:is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame,.codex-art,.codex-effect-art,.codex-piece-art)::after {
+  --ml-tech-edge: #d6b77566;
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: 2;
+  border-radius: 2px;
+  background:
+    url('/assets/images/gold-tech-trace.svg') center top / 120px 18px,
+    url('/assets/images/gold-tech-trace.svg') center bottom / 120px 18px,
+    linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)) left top / 18px 1px,
+    linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)) left top / 1px 18px,
+    linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)) right top / 18px 1px,
+    linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)) right top / 1px 18px,
+    linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)) left bottom / 18px 1px,
+    linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)) left bottom / 1px 18px,
+    linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)) right bottom / 18px 1px,
+    linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)) right bottom / 1px 18px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+:is(.codex-effect-art,.codex-piece-art)::after { inset: 3px; background-image: linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)),linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)),linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)),linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)),linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)),linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)),linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)),linear-gradient(var(--ml-tech-edge),var(--ml-tech-edge)); background-position: left top,left top,right top,right top,left bottom,left bottom,right bottom,right bottom; background-size: 7px 1px,1px 7px,7px 1px,1px 7px,7px 1px,1px 7px,7px 1px,1px 7px; }
+@media print {
+  :is(.character-image-wrapper,.mlg-tool-icon,.album-inner,.codex-art,.codex-effect-art,.codex-piece-art)::before,
+  :is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame,.codex-art,.codex-effect-art,.codex-piece-art)::after { display: none; }
+}
+
+/* Warm runecraft detailing: fine traces and light held inside the old frames. */
+:root { --ml-portrait-light: 214 170 69; }
+:is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame,.codex-art,.codex-effect-art,.codex-piece-art)::after {
+  opacity: .72;
+  transition: opacity .35s ease;
+}
+:is(.character-image-wrapper,.mlg-tool-icon,.album-inner,.codex-art,.codex-effect-art,.codex-piece-art)::before {
+  opacity: .78;
+  transition: opacity .35s ease, filter .35s ease;
+}
+.album-inner::before { opacity: .45; }
+:is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame) {
+  transition: box-shadow .35s ease, border-color .35s ease, transform .35s ease;
+}
+/* An inner metal rim and a little amber light behind each game-tool symbol. */
+.mlg-tool-item {
+  background: radial-gradient(ellipse at 50% 32%,#c9a84c0c,transparent 68%),linear-gradient(145deg,#28202288,#13111488);
+  box-shadow: inset 0 0 0 4px #0e0b0b40,inset 0 0 0 5px #d6b7750b,0 6px 20px #00000020;
+}
+.mlg-tool-icon {
+  background: radial-gradient(circle at center,#d6aa4512,transparent 62%);
+}
+/* Link focus gets the same luminous treatment as hover. */
+:is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame):focus-within {
+  border-color: #d6b77599;
+  box-shadow: 0 14px 36px #00000060,0 0 25px #d6aa451a,inset 0 0 20px #d6aa450a;
+}
+:is(.mlg-tool-item,.book-image):focus-visible { outline: 2px solid #efd477; outline-offset: 4px; }
+:is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame):focus-within::after { opacity: 1; }
+@media(hover:hover) {
+  :is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame):hover {
+    border-color: #d6b77599;
+    box-shadow: 0 14px 36px #00000060,0 0 25px #d6aa451a,inset 0 0 20px #d6aa450a;
+  }
+  :is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame,.codex-art,.codex-effect-art,.codex-piece-art):hover::after { opacity: 1; }
+  :is(.character-image-frame,.mlg-tool-item,.album-frame):hover :is(.character-image-wrapper,.mlg-tool-icon,.album-inner)::before,
+  :is(.codex-art,.codex-effect-art,.codex-piece-art):hover::before {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px #d6b77533);
+  }
+  .album-frame:hover .album-inner::before { opacity: .65; }
+}
+/* A geometric rune bridges the existing fine gold section rules. */
+:is(.heading-line,.timeline-divider) { position: relative; overflow: visible; }
+:is(.heading-line,.timeline-divider)::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 64px; height: 28px;
+  transform: translate(-50%,-50%);
+  background: url('/assets/images/gold-rune-divider.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.footer-divider span {
+  display: inline-block;
+  width: 64px; height: 28px;
+  font-size: 0;
+  background: url('/assets/images/gold-rune-divider.svg') center / contain no-repeat;
+}
+/* Selected home characters and wiki portraits share quiet, desaturated light.
+   Gold stays dominant; these accents follow the characters' existing magic. */
+.character-display:has(.char-thumb.active[data-name="Avery Obtainia"]),
+.wiki-infobox:has(.wiki-portrait img[src*="avery_"]) { --ml-portrait-light: 225 192 111; }
+.character-display:has(.char-thumb.active[data-name="Teddric Tech"]),
+.wiki-infobox:has(.wiki-portrait img[src*="teddric_"]) { --ml-portrait-light: 173 139 91; }
+.character-display:has(.char-thumb.active[data-name="River Grant"]),
+.wiki-infobox:has(.wiki-portrait img[src*="river_"]) { --ml-portrait-light: 101 154 148; }
+.character-display:has(.char-thumb.active[data-name="Kaden Icelander"]),
+.wiki-infobox:has(.wiki-portrait img[src*="kaden_"]) { --ml-portrait-light: 139 163 183; }
+.character-display:has(.char-thumb.active[data-name="Amos Black"]),
+.wiki-infobox:has(.wiki-portrait img[src*="amos_"]) { --ml-portrait-light: 155 116 156; }
+.character-display:has(.char-thumb.active[data-name="Lucy Terner"]),
+.wiki-infobox:has(.wiki-portrait img[src*="lucy_"]) { --ml-portrait-light: 170 165 181; }
+.character-display:has(.char-thumb.active[data-name="Kiara Katzol"]),
+.wiki-infobox:has(.wiki-portrait img[src*="kiara_"]) { --ml-portrait-light: 207 164 81; }
+.character-display:has(.char-thumb.active[data-name="Pyrus Bourn"]),
+.wiki-infobox:has(.wiki-portrait img[src*="pyrus_"]) { --ml-portrait-light: 183 93 68; }
+.character-image-wrapper {
+  background: radial-gradient(ellipse at 50% 56%,rgb(var(--ml-portrait-light) / .18),transparent 68%),radial-gradient(ellipse at 50% 90%,#65151512,transparent 60%);
+}
+.wiki-page .wiki-portrait img {
+  background-image: var(--ml-tech-circle),radial-gradient(ellipse at 50% 55%,rgb(var(--ml-portrait-light) / .18),transparent 70%),linear-gradient(#1b1518,#161214);
+  background-size: contain,auto,auto;
+}
+html[data-wiki-theme=light] .wiki-page .wiki-portrait img {
+  background-image: var(--ml-tech-circle),radial-gradient(ellipse at 50% 55%,rgb(var(--ml-portrait-light) / .13),transparent 70%),linear-gradient(#f7f1e5,#eee6d6);
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame),
+  :is(.character-image-wrapper,.mlg-tool-icon,.album-inner,.codex-art,.codex-effect-art,.codex-piece-art)::before,
+  :is(.character-image-frame,.mlg-tool-item,.book-image,.album-frame,.codex-art,.codex-effect-art,.codex-piece-art)::after { transition: none; }
+}
+@media print {
+  :is(.heading-line,.timeline-divider)::after { display: none; }
+  .character-image-wrapper,.mlg-tool-item,.mlg-tool-icon,.wiki-page .wiki-portrait img { background: transparent; box-shadow: none; }
+}

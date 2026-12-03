@@ -1433,7 +1433,7 @@
     "affinity": ["Water"],
     "role": ["Defense"],
 
-    "affiliation": ["IT Agency"],
+    "affiliation": ["Nuntios", "IT Agency", "Captain"],
     "attributes": [],
 
     "formatted_name": "<b>Josh Picard</b>",
@@ -1495,7 +1495,7 @@
     "affinity": ["Earth"],
     "role": ["Agent"],
 
-    "affiliation": ["IT Agency"],
+    "affiliation": ["Nuntios", "IT Agency"],
     "attributes": [],
 
     "formatted_name": "<b>Marin Kne</b>",
