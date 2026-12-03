@@ -33,8 +33,8 @@ def trim(root=ROOT):
     # Unpublished commits remain reachable from HEAD. Remove only reflog entries
     # for versions no longer reachable from any branch or tag.
     git('reflog', 'expire', '--expire-unreachable=now', '--all')
-    # Git's normal two-week grace period protects objects from concurrent writers.
-    git('gc', '--prune=2.weeks.ago', timeout=120)
+    # The post-commit hook runs threshold-based gc --auto. Avoid a full repack
+    # after every commit: cloud sync would version the rewritten media pack.
 
 
 if __name__ == '__main__':
