@@ -1,4 +1,5 @@
 {
+
   "Mystical Legends 1": {
     "version": 1,
     "team": ["c1", "c2", "c3"],
@@ -23,6 +24,8 @@
       "c5": 0
     }
   },
+
+
   "Tempest Aquia (Water Premium)": {
     "version": 1,
     "team": ["c6", "c1", "c18"],
@@ -47,30 +50,9 @@
       "c20": 0
     }
   },
-  "Tempest Aquia (Water)": {
-    "version": 1,
-    "team": ["c6", "c1", "c18"],
-    "support": "c5",
-    "resonance": {"id": "c1", "skill": "T2"},
-    "equipment": {
-      "c6": {"weapon": "", "accessory": "", "artifacts": ["", "", "", ""], "artifactRarity": "SSR"},
-      "c1": {"weapon": "", "accessory": "", "artifacts": ["", "", "", ""], "artifactRarity": "SSR"},
-      "c18": {"weapon": "", "accessory": "", "artifacts": ["", "", "", ""], "artifactRarity": "SSR"},
-      "c5": {"weapon": "", "accessory": "", "artifacts": ["", "", "", ""], "artifactRarity": "SSR"}
-    },
-    "loadouts": {
-      "c6": {"basic": ["B1"], "special": ["S1", "S2"], "ultimate": ["U1"], "technical": ["T1"]},
-      "c1": {"basic": ["B1"], "special": ["S1", "S2"], "ultimate": ["U1"], "technical": ["T1"]},
-      "c18": {"basic": ["B1"], "special": ["S1", "S2"], "ultimate": ["U1"], "technical": ["T1"]},
-      "c5": {"basic": ["B1"], "special": ["S1", "S2"], "ultimate": ["U1"], "technical": ["T1"]}
-    },
-    "stars": {
-      "c6": 0,
-      "c1": 0,
-      "c18": 0,
-      "c5": 0
-    }
-  },
+
+
+
   "Blue Legion (Dark)": {
     "version": 1,
     "team": ["c8", "c2", "c1"],
@@ -95,6 +77,8 @@
       "c11": 0
     }
   },
+
+
   "Black Rampart (Lighting/Glass)": {
     "version": 1,
     "team": ["c10", "c9", "c17"],
@@ -119,6 +103,8 @@
       "c1": 0
     }
   },
+
+
   "District 3 (Fire)": {
     "version": 1,
     "team": ["c7", "c11", "c8"],
@@ -143,6 +129,8 @@
       "c1": 0
     }
   },
+
+
   "Starting": {
     "version": 1,
     "team": ["c4", "c5", "c3"],
@@ -164,4 +152,19 @@
       "c3": 0
     }
   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
