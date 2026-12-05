@@ -6,18 +6,18 @@
  --tcg-rule-def:#b76824;--tcg-rule-int:#287c9f;--tcg-rule-dp:#c5a04b;
 }
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) :is(b,strong){color:var(--tcg-bold);font-weight:700;text-shadow:none}
-:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .light{color:var(--tcg-rule-light);font-weight:700}
-:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .fire{color:var(--tcg-rule-fire);font-weight:700}
-:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .water{color:var(--tcg-rule-water);font-weight:700}
-:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .wind{color:var(--tcg-rule-wind);font-weight:700}
-:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .earth{color:var(--tcg-rule-earth);font-weight:700}
-:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .shadow{color:var(--tcg-rule-shadow);font-weight:700}
+:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .tcg-affinity-light{color:var(--tcg-rule-light);font-weight:700}
+:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .tcg-affinity-fire{color:var(--tcg-rule-fire);font-weight:700}
+:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .tcg-affinity-water{color:var(--tcg-rule-water);font-weight:700}
+:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .tcg-affinity-wind{color:var(--tcg-rule-wind);font-weight:700}
+:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .tcg-affinity-earth{color:var(--tcg-rule-earth);font-weight:700}
+:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .tcg-affinity-shadow{color:var(--tcg-rule-shadow);font-weight:700}
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .card-hp{color:var(--tcg-rule-hp);font-weight:700}
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .card-atk{color:var(--tcg-rule-atk);font-weight:700}
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .card-def{color:var(--tcg-rule-def);font-weight:700}
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .card-int{color:var(--tcg-rule-int);font-weight:700}
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .card-dp{color:var(--tcg-rule-dp);font-weight:700}
-:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .colorless{color:#fff;font-weight:700;text-shadow:0 1px 2px #0004}
+:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .tcg-affinity-colorless{color:#fff;font-weight:700;text-shadow:0 1px 2px #0004}
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) :is(.box1,.box2,.box3){display:inline-block;padding:2px 5px;border:1px solid #987b5260;border-radius:3px;background:#63443d;color:#fff0d2;font:700 .8em/1.35 Arial,sans-serif;vertical-align:baseline;white-space:nowrap}
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .flavor{font-style:italic;font-weight:400;opacity:.8}
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .additional+.additional{margin-top:5px}

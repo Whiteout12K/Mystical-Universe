@@ -1,0 +1,39 @@
+import {definition,abilityState} from './engine.js';
+import {cardAbilities} from './abilities.js';
+import {cardFace,fitCard} from './card-face.js';
+import {appendCardRules} from './formatter.js';
+import {cardIcon,cardIconKind} from './card-icons.js';
+const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+function mini(item){const face=el('span','tcg-mini-face');face.setAttribute('aria-hidden','true');face.append(cardFace(definition(item)));fitCard(face);return face;}
+export function attachmentDetails(character,{inspectItem,back}){
+ const section=el('section','tcg-attachment-details'),slots=new Map();
+ for(const [label,items]of [['Skills',character.skills],['Equipment',character.equipment]]){
+  if(!items.length)continue;section.append(el('h4','',label));
+  for(const item of items){
+   const d=definition(item),entry=el('article','tcg-attachment-entry'),heading=el('div','tcg-attachment-row'),copy=el('span','tcg-attachment-name'),open=el('button','tcg-attachment-arrow','↗'),rules=el('div','tcg-detail-rules tcg-attachment-rules');
+   open.type='button';open.setAttribute('aria-label','View attached '+d.name);open.title='Open '+d.name;open.onclick=()=>inspectItem(item,back);
+   const type=el('small','');type.append(cardIcon(d),document.createTextNode(d.subtype||d.type));copy.append(el('strong','',d.name),type);heading.append(mini(item),copy,open);slots.set(item.uid,appendCardRules(rules,d));entry.append(heading,rules);section.append(entry);
+  }
+ }
+ return {element:section,slots};
+}
+export function mountAttachments(card,character,{inspectItem,inspectCharacter}){
+ for(const [index,item]of character.equipment.entries()){
+  const d=definition(item),layer=el('span','tcg-equipment-underlay tcg-mini-face'),tab=el('span','tcg-equipment-tab');layer.style.setProperty('--equipment-offset',(index+1)*14+'px');layer.style.zIndex=String(-1-index);layer.dataset.equipmentUid=item.uid;tab.tabIndex=0;tab.setAttribute('role','button');tab.setAttribute('aria-label','View attached '+d.name);tab.title=d.name+' · '+d.subtype;
+  layer.append(cardFace(d),tab);fitCard(layer);tab.addEventListener('pointerdown',e=>e.stopPropagation());tab.addEventListener('click',e=>{e.stopPropagation();inspectItem(item,inspectCharacter);});tab.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();inspectItem(item,inspectCharacter);}});card.append(layer);
+ }
+ card.dataset.stackPeek=String(character.equipment.length*14);
+ if(character.skills.length||character.equipment.length){
+  const strip=el('span','tcg-skill-strip');strip.setAttribute('aria-label','Attached Cards');
+  for(const item of [...character.skills.slice(0,3),...character.equipment]){const d=definition(item),button=el('button','tcg-attachment-kind-'+cardIconKind(d));button.append(cardIcon(d));button.type='button';button.setAttribute('aria-label','View attached '+d.name);button.title=d.name;button.addEventListener('pointerdown',e=>e.stopPropagation());button.onclick=e=>{e.stopPropagation();inspectItem(item,inspectCharacter);};strip.append(button);}
+  if(character.skills.length>3){const more=el('button','','+'+(character.skills.length-3));more.type='button';more.setAttribute('aria-label','View all attached skills');more.addEventListener('pointerdown',e=>e.stopPropagation());more.onclick=e=>{e.stopPropagation();inspectCharacter();};strip.append(more);}card.append(strip);
+ }
+}
+export function mountStatus(card,character,game,interactive){
+ const status=el('span','tcg-field-status');
+ if(character.rested)status.append(el('span','is-resting','Resting'));else if(character.attacked)status.append(el('span','is-used','Acted'));
+ const buffs={ATK:character.tempAtk||0,...Object.fromEntries(Object.entries(character.tempStats||{}).map(([k,v])=>[k.toUpperCase(),v])),HP:character.tempHp||0};
+ for(const [stat,value]of Object.entries(buffs))if(value)status.append(el('span','is-buffed','+'+value+' '+stat));
+ if(interactive){const available=[character,...character.skills,...character.equipment].flatMap(source=>cardAbilities(definition(source)).filter(a=>abilityState(game,source,a).enabled));const attacks=!character.attacked&&(character.skills.length||(definition(character).attacks||[]).length);if(available.length||attacks){const ready=el('span','is-ready','◇ '+(available.length+(attacks?1:0)));ready.title=available.length+' available abilities'+(attacks?' · Attack available':'');ready.setAttribute('aria-label',ready.title);status.append(ready);}}
+ if(status.children.length)card.append(status);
+}

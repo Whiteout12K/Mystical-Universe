@@ -1,0 +1,96 @@
+/* The lobby stays separate from the full-screen battle layout. */
+body.tcg-menu{background:radial-gradient(ellipse at 18% 22%,#6e593c20,transparent 55%),radial-gradient(ellipse at 90% 80%,#37617619,transparent 50%),#0c1118}
+.tcg-menu #subheader-placeholder,.tcg-menu #subfooter-placeholder{display:none}
+.tcg-menu .tcg{max-width:980px;min-height:100svh;padding:24px 28px 32px;display:flex;flex-direction:column}
+.tcg-menu .tcg-heading{margin:0 0 22px;padding:0 0 17px;gap:16px;border-bottom:1px solid #cab17b26;align-items:center}
+.tcg-menu .tcg-heading h1{font-size:29px;letter-spacing:.06em;line-height:1.2}
+.tcg-menu .tcg-heading .tcg-eyebrow{font-size:9px;margin:0 0 5px;color:#a7987d;letter-spacing:.16em}
+.tcg-menu .tcg-heading p:last-child{display:none}
+.tcg-menu .tcg-heading>a{font-size:12px;text-decoration:none;color:#a8b1b9;white-space:nowrap}
+.tcg-menu .tcg-text-button{padding:7px 0;border:0;background:none;box-shadow:none;font-size:12px;color:#cbbb9a}
+.tcg-menu .tcg-text-button:hover{background:none;border:0;color:#fff0cb}
+.tcg-mode-screen{width:100%;max-width:800px;margin:auto; padding:28px 0 54px}
+.tcg-menu-heading{text-align:center;margin-bottom:26px}
+.tcg-menu-heading .tcg-eyebrow{margin:0 0 6px}
+.tcg-menu .tcg-menu-heading h2{font-size:32px;margin:0 0 10px;line-height:1.2}
+.tcg-menu-heading p:last-child{margin:0;font-size:13px}
+.tcg-mode-choices{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tcg .tcg-mode-choice{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:25px;min-width:0;min-height:275px;border:1px solid #c5a36580;border-radius:14px;background:radial-gradient(ellipse at 25% 0,#cfad6d19,transparent 70%),linear-gradient(140deg,#21272d,#121a23);box-shadow:0 16px 35px #0003,inset 0 1px #e2c28c18;transition:transform .18s,border-color .18s,box-shadow .18s}
+.tcg .tcg-mode-choice:hover:not(:disabled){transform:translateY(-3px);border-color:#e4c082;background-color:#202a34;box-shadow:0 18px 38px #0005,0 0 25px #d3ad6710}
+.tcg .tcg-mode-choice:disabled{opacity:1;cursor:not-allowed;border-color:#abb4bf25;background:linear-gradient(145deg,#1b222a,#111820);box-shadow:none}
+.tcg-mode-emblem{height:78px;position:relative;display:block;width:110px;margin:0 0 14px}
+.tcg-mode-emblem .tcg-card-back{position:absolute;top:2px;left:10px;width:42px;height:59px;transform:rotate(-14deg);box-shadow:0 6px 12px #0005}
+.tcg-mode-emblem .tcg-card-back:nth-child(2){left:44px;top:5px;transform:rotate(14deg)}
+.tcg-mode-symbol{position:absolute;top:21px;left:28px;z-index:1;font:bold 18px Georgia,serif;color:#f5ddb1;text-shadow:0 2px 4px #000}
+.tcg-mode-copy{display:flex;flex-direction:column;gap:8px}
+.tcg-mode-status{font:9px/1.3 Arial,sans-serif;letter-spacing:.13em;color:#ccb07b}
+.tcg-mode-copy strong{font:25px/1.2 Georgia,serif;color:#f3dfb8}
+.tcg-mode-description{font-size:12px;line-height:1.6;color:#aeb7bd;max-width:230px}
+.tcg-mode-arrow{margin-top:auto;padding-top:18px;font-size:12px;color:#ecd19b}
+.is-unavailable .tcg-mode-emblem{opacity:.45;filter:grayscale(1)}
+.is-unavailable .tcg-mode-copy strong{color:#a6aeb6}
+.is-unavailable .tcg-mode-status,.is-unavailable .tcg-mode-arrow{color:#85909a}
+.tcg-mode-footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font:11px/1.4 Arial,sans-serif;color:#909b9f}
+.tcg-mode-footer>span+span{border-left:1px solid #c3a66f33;padding-left:22px}
+.tcg-setup-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px}
+.tcg-setup-heading>div{text-align:center}
+.tcg-setup-heading .tcg-eyebrow{margin:0 0 4px;font-size:9px}
+.tcg-menu .tcg-setup-heading h2{font-size:26px;margin:0;line-height:1.2}
+.tcg-local-badge{font-size:10px;color:#a2afb6}
+.tcg-menu .tcg-setup{grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.tcg-menu .tcg-setup-player{padding:19px 20px 0;border:1px solid #c7ac742e;border-radius:12px;background:linear-gradient(145deg,#202934cc,#131c25e6);overflow:hidden}
+.tcg-player-heading{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.tcg-player-number{font:11px/1 Georgia,serif;letter-spacing:.05em;color:#cbb47e;display:grid;place-items:center;width:27px;height:27px;border:1px solid #c4a66d42;border-radius:50%;background:#d1b0710a}
+.tcg-menu .tcg-player-heading h3{margin:0;font-size:20px}
+.tcg-setup-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tcg-setup-fields .tcg-field:first-child{grid-column:1/-1}
+.tcg-menu .tcg-field{font-size:10px;gap:5px;margin:0;color:#aab2b7;min-width:0}
+.tcg-menu .tcg-field input,.tcg-menu .tcg-field select{width:100%;font-size:12px;padding:8px 9px;min-height:36px;background:#0f1721a6;border-color:#aebcc128;border-radius:6px;color:#e5e1d7}
+.tcg-menu .tcg-setup-preview{display:flex;justify-content:center;gap:16px;margin:18px 0 16px}
+.tcg-menu .tcg-setup-preview .tcg-card{flex:0 0 110px;width:110px;height:154px;min-width:0;margin:0;padding:0;border:0;background:none;border-radius:8px;box-shadow:none}
+.tcg-menu .tcg-deck-editor{margin:0 -20px;padding:12px 20px;border:0;border-top:1px solid #bca16f26;border-radius:0;background:#070d152e;max-height:250px}
+.tcg-menu .tcg-deck-editor summary{font-size:11px;color:#c5b490}
+.tcg-menu .tcg-deck-editor.is-invalid summary{color:#f1aaa0}
+.tcg-menu .tcg-deck-editor>p{margin:12px 0;font-size:10px}
+.tcg-menu .tcg-deck-row{font-size:11px;padding:6px 0;gap:12px}
+.tcg-menu .tcg-deck-row select{width:49px;flex-shrink:0;padding:4px 6px;font-size:11px}
+.tcg-menu .tcg-setup-footer{padding:4px 0 0;gap:16px;justify-content:space-between}
+.tcg-menu .tcg-setup-footer .tcg-primary{padding:11px 25px;font-size:13px;border-color:#d7b6777a;background:linear-gradient(120deg,#746043,#3d4650);box-shadow:0 5px 16px #0003;min-height:44px}
+.tcg-menu .tcg-setup>.tcg-error{grid-column:1/-1;margin:0;font-size:12px}
+.tcg-player-switcher{display:none}
+@media(max-width:640px){
+ .tcg-menu .tcg{padding:17px 17px 25px}
+ .tcg-menu .tcg-heading{margin-bottom:20px;padding-bottom:14px}
+ .tcg-menu .tcg-heading h1{font-size:25px}
+ .tcg-menu .tcg-heading .tcg-eyebrow{font-size:8px;letter-spacing:.1em}
+ .tcg-menu .tcg-heading>a{font-size:10px}
+ .tcg-mode-screen{padding:15px 0 30px}
+ .tcg-menu .tcg-menu-heading h2{font-size:28px}
+ .tcg-menu-heading{margin-bottom:22px}
+ .tcg-mode-choices{grid-template-columns:1fr;gap:13px}
+ .tcg .tcg-mode-choice{min-height:160px;padding:20px 20px 18px 109px;justify-content:center}
+ .tcg-mode-emblem{position:absolute;top:40px;left:12px;transform:scale(.82);transform-origin:left top}
+ .tcg-mode-copy strong{font-size:23px}
+ .tcg-mode-description{font-size:11px;max-width:220px}
+ .tcg-mode-arrow{margin-top:0;padding-top:10px;font-size:11px}
+ .tcg-mode-footer{gap:10px 16px;margin-top:17px;font-size:10px}
+ .tcg-mode-footer>span+span{padding-left:16px}
+ .tcg-menu .tcg-setup-heading h2{font-size:22px}
+ .tcg-setup-heading{gap:10px;margin-bottom:18px;flex-wrap:wrap}
+ .tcg-setup-heading>div{order:2;text-align:right}
+ .tcg-local-badge{display:none}
+ .tcg-menu .tcg-setup{grid-template-columns:minmax(0,1fr);gap:14px}
+ .tcg-player-switcher{display:flex;gap:4px;padding:4px;border:1px solid #bca16f25;border-radius:8px;background:#080e1666}
+ .tcg-menu .tcg-player-switcher button{flex:1;padding:8px;border:0;border-radius:5px;background:none;font-size:12px;color:#99a6af}
+ .tcg-menu .tcg-player-switcher button[aria-pressed=true]{background:#c4a66d19;color:#ead3a3;box-shadow:inset 0 0 0 1px #c4a66d25}
+ .tcg-menu .tcg-setup-player{padding:16px 18px 0}
+ .tcg-menu .tcg-setup-player:not(.is-active){display:none}
+ .tcg-player-heading{margin-bottom:13px}
+ .tcg-menu .tcg-setup-preview{margin:15px 0 12px}
+ .tcg-menu .tcg-setup-preview .tcg-card{flex-basis:100px;width:100px;height:140px}
+ .tcg-menu .tcg-deck-editor{margin:0 -18px;padding:12px 18px}
+ .tcg-menu .tcg-setup-footer{flex-wrap:wrap;gap:10px}
+ .tcg-menu .tcg-setup-footer>.tcg-muted{font-size:10px}
+ .tcg-menu .tcg-setup-footer .tcg-primary{padding:10px 18px}
+}
+@media(prefers-reduced-motion:reduce){.tcg .tcg-mode-choice{transition:none}}

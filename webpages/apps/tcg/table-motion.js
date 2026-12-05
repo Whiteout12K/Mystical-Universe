@@ -1,24 +1,41 @@
-// Cosmetic placement belongs to the player's battlefield, never to card inspection.
-const positions=new Map(),mounted=new Map();
-const bound=n=>Math.max(0,Math.min(1,n));
-function layout(card){const config=mounted.get(card);if(!config||!card.parentElement)return;const field=card.parentElement,p=positions.get(config.key);if(!p)return;
- card.style.left=Math.max(0,field.clientWidth-card.offsetWidth)*p.x+'px';
- card.style.top=Math.max(0,field.clientHeight-card.offsetHeight)*p.y+'px';
+// Cosmetic positions are normalized to the field and survive resize/re-render.
+const positions=new Map(),mounted=new Map(),dirty=new Set();
+const bound=n=>Math.max(0,Math.min(1,n));let frame=0;
+function paint(card){const config=mounted.get(card),p=config&&positions.get(config.key);if(!config||!p)return;
+ config.x=config.minX+(config.maxX-config.minX)*p.x;config.y=config.minY+(config.maxY-config.minY)*p.y;
+ if(config.paintX===config.x&&config.paintY===config.y)return;
+ card.style.transform='translate3d('+config.x+'px,'+config.y+'px,0)';config.paintX=config.x;config.paintY=config.y;
 }
-const resize=new ResizeObserver(()=>{for(const card of mounted.keys())layout(card);});
-export function releasePlacements(){resize.disconnect();mounted.clear();}
+function schedule(card){dirty.add(card);if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const item of dirty)paint(item);dirty.clear();});}
+function measure(){
+ // Read every size first, then write positions; pointer movement never reads layout.
+ for(const [card,config]of mounted){
+  const field=card.parentElement;if(!field)continue;
+  const rect=card.getBoundingClientRect(),hud=[...card.querySelectorAll(':scope>.tcg-live-stats,:scope>.tcg-field-status,:scope>.tcg-skill-strip')].map(el=>el.getBoundingClientRect());
+  // Reserve the actual HUD overhang, rather than letting a stat panel leave the screen.
+  config.minX=Math.ceil(Math.max(0,...hud.map(r=>rect.left-r.left)));
+  config.minY=Math.ceil(Math.max(0,...hud.map(r=>rect.top-r.top)));
+  const right=Math.ceil(Math.max(0,...hud.map(r=>r.right-rect.right))),bottom=Math.ceil(Math.max(Number(card.dataset.stackPeek)||0,...hud.map(r=>r.bottom-rect.bottom)));
+  config.maxX=Math.max(config.minX,field.clientWidth-card.offsetWidth-right);config.maxY=Math.max(config.minY,field.clientHeight-card.offsetHeight-bottom);
+ }
+ for(const card of mounted.keys())paint(card);
+}
+const resize=new ResizeObserver(measure);
+export function releasePlacements(){resize.disconnect();cancelAnimationFrame(frame);frame=0;dirty.clear();mounted.clear();}
 export function clearPlacements(){releasePlacements();positions.clear();}
 export function movable(card,key,{index=0,total=1,enabled=true}={}){
  if(!positions.has(key))positions.set(key,{x:total===1?.5:(index+.5)/total,y:.5});
- mounted.set(card,{key});card.classList.add('tcg-field-card');
- requestAnimationFrame(()=>{if(!mounted.has(card)||!card.isConnected)return;resize.observe(card);resize.observe(card.parentElement);layout(card);});
+ const config={key,minX:0,minY:0,maxX:0,maxY:0,x:0,y:0};mounted.set(card,config);card.classList.add('tcg-field-card');
+ resize.observe(card);resize.observe(card.parentElement);
  if(!enabled)return;
  let moved=false,start=null;card.classList.add('tcg-movable');card.setAttribute('aria-description','Drag anywhere in your battlefield, or use Alt and arrow keys. Click to inspect.');
- function place(x,y){const field=card.parentElement;positions.set(key,{x:bound(x/Math.max(1,field.clientWidth-card.offsetWidth)),y:bound(y/Math.max(1,field.clientHeight-card.offsetHeight))});layout(card);}
- card.addEventListener('pointerdown',e=>{if(e.button!==0)return;start={x:e.clientX,y:e.clientY,left:card.offsetLeft,top:card.offsetTop};moved=false;card.setPointerCapture(e.pointerId);});
- card.addEventListener('pointermove',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;card.classList.add('tcg-dragging');place(start.left+dx,start.top+dy);});
- const finish=()=>{start=null;card.classList.remove('tcg-dragging');};card.addEventListener('pointerup',finish);card.addEventListener('pointercancel',finish);
+ function place(x,y){const p={x:bound((x-config.minX)/Math.max(1,config.maxX-config.minX)),y:bound((y-config.minY)/Math.max(1,config.maxY-config.minY))};positions.set(key,p);config.x=config.minX+p.x*(config.maxX-config.minX);config.y=config.minY+p.y*(config.maxY-config.minY);schedule(card);}
+ card.addEventListener('pointerdown',e=>{if(e.button!==0||e.isPrimary===false||start)return;start={id:e.pointerId,x:e.clientX,y:e.clientY,left:config.x,top:config.y};moved=false;card.setPointerCapture(e.pointerId);});
+ card.addEventListener('pointermove',e=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;card.classList.add('tcg-dragging');place(start.left+dx,start.top+dy);});
+ const finish=e=>{if(!start||e.pointerId!==start.id)return;paint(card);dirty.delete(card);start=null;card.classList.remove('tcg-dragging');if(card.hasPointerCapture(e.pointerId))card.releasePointerCapture(e.pointerId);};
+ card.addEventListener('pointerup',finish);card.addEventListener('pointercancel',finish);card.addEventListener('lostpointercapture',finish);
  card.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();e.preventDefault();moved=false;}},true);
- card.addEventListener('keydown',e=>{if(!e.altKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();place(card.offsetLeft+(e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0),card.offsetTop+(e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0));});
+ card.addEventListener('keydown',e=>{if(!e.altKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();place(config.x+(e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0),config.y+(e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0));});
 }
-export function announce(text){if(!text)return;document.querySelector('.tcg-action-toast')?.remove();const toast=document.createElement('div');toast.className='tcg-action-toast';toast.setAttribute('role','status');toast.textContent=text;document.body.append(toast);setTimeout(()=>toast.remove(),2800);}
+let noticeTimer=0;
+export function announce(text){if(!text)return;clearTimeout(noticeTimer);document.querySelector('.tcg-action-toast')?.remove();const toast=document.createElement('div');toast.className='tcg-action-toast';toast.setAttribute('role','status');toast.textContent=text;document.body.append(toast);noticeTimer=setTimeout(()=>toast.remove(),2800);}

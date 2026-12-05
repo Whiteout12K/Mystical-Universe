@@ -1,111 +1,881 @@
 {
   "default_card": "001",
-
   "cards": {
-
-
-
-
     "001": {
-      "id": "001", "card_number": "001 S1", "sample": false,
-
+      "id": "001",
+      "card_number": "001 S1",
+      "sample": false,
       "name": "Avery Obtainia",
       "rarity": "LR",
       "art": "/images/character_art/Pixel_Splashes/pixel_avery.jpeg",
       "role": "/images/mlg-assets/Characters/c-roles/c1_role.svg",
-      "category": "Character", 
-
-      "stats": {"hp": 12, "attack": 5, "intelligence": 8},
-      "labels": {"hp": "HP", "attack": "ATK", "intelligence": "INT"},
-
+      "category": "Character",
+      "stats": {"hp": 12, "attack": 5, "defense": 1, "intelligence": 4},
+      "labels": {"hp": "HP", "attack": "ATK", "defense": "DEF", "intelligence": "INT"},
       "additional": [
-        {"text": "<b class=\"box;box1\">On Summon</b> Attach one <b>Skill</b> or <b>Artifact</b> from hand to self. Self and chosen ally gain <b class=\"card-atk\">+3 ATK</b> and <b class=\"card-hp\">+4 HP</b> until the end of turn.",
-        "style": {"paddingTop": 5}},
-        {"text": "Rest self to create <b>2</b> <b class=\"light\">[Light]</b> mana.",
-        "style": {"paddingTop": 5}},
-        {"text": "When self is resting, can still block 1 incoming attack, reducing it by <b>-2</b>. Have <b class=\"card-dp\">+1 DP</b> while resting. For each ally that blocks an attack while self is resting, spend <b>1</b> <b class=\"light\">[Light]</b> mana to draw a card.",
-        "style": {"paddingTop": 5}},
-        {"text": "<span class=\"flavor\">“The heaven's will, made mine.”</span>",
-        "style": {"paddingTop": 5}}
+        {
+          "text": "<b class=\"box;box1\">On Summon</b> Attach one <b>Skill</b> or <b>Artifact</b> from hand to self. Self and chosen ally gain <b class=\"card-atk\">+{{abilities.summon-effect.effects.0.stats.atk}} ATK</b> and <b class=\"card-hp\">+{{abilities.summon-effect.effects.0.stats.hp}} HP</b> until the end of turn.",
+          "style": {"paddingTop": 5},
+          "abilityIds": ["summon-effect", "summon-attachment"]
+        },
+        {
+          "text": "Rest self to create <b>{{abilities.channel.effects.0.amounts.light}}</b> <b class=\"light\">[Light]</b> mana.",
+          "style": {"paddingTop": 5},
+          "abilityId": "channel"
+        },
+        {
+          "text": "When self is resting, can still block 1 incoming attack, reducing it by <b>-{{restBlock}}</b>. Have <b class=\"card-dp\">+{{restDP}} DP</b> while resting. For each ally that blocks an attack while self is resting, spend <b>1</b> <b class=\"light\">[Light]</b> mana to draw a card.",
+          "style": {"paddingTop": 5}
+        },
+        {
+          "text": "<span class=\"flavor\">“The heaven's will, made mine.”</span>",
+          "style": {"paddingTop": 5}
+        }
       ],
       "subtype": "<span class=\"box;species-angelor\">Angelor</span> / <span class=\"box;species-waterspirit\">Water Spirit</span> / Mystical Legends / Tempest Aquia",
-
-      "design": {"art_position": "center 50%"}
+      "design": {"art_position": "center 50%"},
+      "flavor": "“The heaven’s will, made mine.”",
+      "game": {
+        "id": "avery",
+        "type": "character",
+        "affinity": "light",
+        "cost": {"colorless": 3, "light": 1},
+        "passive": "",
+        "useAuthoredRules": true,
+        "restBlock": 2,
+        "restDP": 1,
+        "allyBlockDraw": true,
+        "abilities": [
+          {
+            "id": "summon-effect",
+            "trigger": "on-summon",
+            "limit": "summon",
+            "target": "self-and-ally",
+            "effects": [
+              {
+                "type": "buff",
+                "stats": {"atk": 3, "hp": 4}
+              }
+            ]
+          },
+          {
+            "id": "summon-attachment",
+            "trigger": "on-summon",
+            "limit": "summon",
+            "effects": [
+              {
+                "type": "attach",
+                "cardTypes": ["skill", "artifact"]
+              }
+            ]
+          },
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"light": 2}
+              }
+            ]
+          }
+        ],
+        "artFallback": "/images/character_art/avery_obtainia_winged.png"
+      }
     },
-
-
     "002": {
-      "id": "002", "card_number": "002 S1", "sample": false,
-
+      "id": "002",
+      "card_number": "002 S1",
+      "sample": false,
       "name": "Kiara Katzol",
       "rarity": "UR",
       "art": "/images/character_art/kiara_god_of_death.png",
       "role": "/images/mlg-assets/Characters/c-roles/c10_role.svg",
-      "category": "Character", 
-
-      "stats": {"hp": 8, "attack": 7, "intelligence": 6},
-      "labels": {"hp": "HP", "attack": "ATK", "intelligence": "INT"},
-
-      "additional": [
-        {"text": "<b class=\"box;box1\">Summon Requirement</b> Place 1 of your <b>Characters</b> with <b>8 or more Power</b> in your discard pile.",
-        "style": {"paddingTop": 5}},
-        {"text": "<b class=\"box;box2\">On Summon</b> Restore <b>2 HP</b>. Then choose 1 allied Character. It gains <b class=\"light\">+3 Light Damage</b> until the end of the turn.",
-        "style": {"paddingTop": 5}},
-        {"text": "If <b>Avery Obtainia</b> has <b>10 or more Power</b>, reduce all damage dealt to him by <b>1</b>.",
-        "style": {"paddingTop": 5}},
-        {"text": "<span class=\"flavor\">“Even the smallest light can become a beacon of hope.”</span>",
-        "style": {"paddingTop": 5}}
-      ],
+      "category": "Character",
+      "stats": {"hp": 10, "attack": 5, "defense": 1, "intelligence": 4},
+      "labels": {"hp": "HP", "attack": "ATK", "defense": "DEF", "intelligence": "INT"},
       "subtype": "<span class=\"box;species-felior\">Felior</span> / Mystical Legends / District 10 / Deity Contract",
-
-      "design": {"art_position": "center 30%"}
+      "design": {"art_position": "center 30%"},
+      "draft_additional": [
+        {
+          "text": "<b class=\"box;box1\">Summon Requirement</b> Place 1 of your <b>Characters</b> with <b>8 or more Power</b> in your discard pile.",
+          "style": {"paddingTop": 5}
+        },
+        {
+          "text": "<b class=\"box;box2\">On Summon</b> Restore <b>2 HP</b>. Then choose 1 allied Character. It gains <b class=\"light\">+3 Light Damage</b> until the end of the turn.",
+          "style": {"paddingTop": 5}
+        },
+        {
+          "text": "If <b>Avery Obtainia</b> has <b>10 or more Power</b>, reduce all damage dealt to him by <b>1</b>.",
+          "style": {"paddingTop": 5}
+        },
+        {
+          "text": "<span class=\"flavor\">“Even the smallest light can become a beacon of hope.”</span>",
+          "style": {"paddingTop": 5}
+        }
+      ],
+      "draft_stats": {"hp": 8, "attack": 7, "intelligence": 6},
+      "game": {
+        "id": "kiara",
+        "type": "character",
+        "affinity": "fire",
+        "cost": {"colorless": 3, "fire": 1},
+        "passive": "",
+        "summonDraw": 0,
+        "onAttackHeal": 2,
+        "guard": 0,
+        "affinityAttack": 0,
+        "abilities": [
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"fire": 1}
+              }
+            ]
+          }
+        ],
+        "artFallback": "/images/character_art/kiara_katzol_cultivator.png"
+      }
     },
-
-
-
     "003": {
-      "id": "003", "card_number": "003 S1", "sample": false,
-
+      "id": "003",
+      "card_number": "003 S1",
+      "sample": false,
       "name": "Pyrus Bourn",
       "rarity": "SSR",
       "art": "/images/character_art/Sketches/pyrus.png",
       "role": "/images/mlg-assets/Characters/c-roles/c7_role.svg",
-      "category": "Character", 
-
-      "stats": {"hp": 9, "attack": 8, "intelligence": 5},
+      "category": "Character",
+      "stats": {"hp": 8, "attack": 5, "defense": 0, "intelligence": 3},
       "labels": {"hp": "HP", "attack": "ATK", "intelligence": "INT"},
-
-      "additional": [
-        {"text": "<b class=\"box;box1\">On Summon</b> Search deck for any <b>District 3</b> ally and place on field, then shuffle deck.",
-        "style": {"paddingTop": 5}},
-        {"text": "<b class=\"box;box2\">Attack</b> <b>Inferno Raine</b>: Deal self's total <b class=\"card-atk\">ATK - 2</b> to up to 2 targets, then rest self. Apply <b class=\"burn\">[Burn]</b> to targets, where targets have <b class=\"card-hp\">-3 HP</b>, lasting 2 turns.",
-        "style": {"paddingTop": 5}},
-        {"text": "<span class=\"flavor\">“The world shall be mine for the taking!”</span>",
-        "style": {"paddingTop": 5}}
-      ],
       "subtype": "<span class=\"box;species-larvan\">Larvan</span> / <span class=\"box;species-none\">Non-Mystical</span> / Villain / District 3",
-
-      "design": {"art_position": "center 30%"}
+      "design": {"art_position": "center 30%"},
+      "draft_additional": [
+        {
+          "text": "<b class=\"box;box1\">On Summon</b> Search deck for any <b>District 3</b> ally and place on field, then shuffle deck.",
+          "style": {"paddingTop": 5}
+        },
+        {
+          "text": "<b class=\"box;box2\">Attack</b> <b>Inferno Raine</b>: Deal self's total <b class=\"card-atk\">ATK - 2</b> to up to 2 targets, then rest self. Apply <b class=\"burn\">[Burn]</b> to targets, where targets have <b class=\"card-hp\">-3 HP</b>, lasting 2 turns.",
+          "style": {"paddingTop": 5}
+        },
+        {
+          "text": "<span class=\"flavor\">“The world shall be mine for the taking!”</span>",
+          "style": {"paddingTop": 5}
+        }
+      ],
+      "draft_stats": {"hp": 9, "attack": 8, "intelligence": 5},
+      "game": {
+        "id": "pyrus",
+        "type": "character",
+        "affinity": "fire",
+        "cost": {"colorless": 2, "fire": 1},
+        "passive": "",
+        "summonDraw": 0,
+        "onAttackHeal": 0,
+        "guard": 0,
+        "affinityAttack": 2,
+        "abilities": [
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"fire": 1}
+              }
+            ]
+          }
+        ],
+        "artFallback": "/images/character_art/pyrus_bourn_full.png"
+      }
+    },
+    "kaden": {
+      "id": "kaden",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Kaden Icelander",
+      "rarity": "SSR",
+      "category": "Character",
+      "art": "/images/character_art/kaden_icelander_cultivator.png",
+      "stats": {"hp": 11, "attack": 4, "defense": 2, "intelligence": 5},
+      "game": {
+        "id": "kaden",
+        "type": "character",
+        "affinity": "water",
+        "cost": {"colorless": 3, "water": 1},
+        "passive": "",
+        "summonDraw": 0,
+        "onAttackHeal": 0,
+        "guard": 1,
+        "affinityAttack": 0,
+        "abilities": [
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"water": 1}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ted": {
+      "id": "ted",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Teddric Tech",
+      "rarity": "SR",
+      "category": "Character",
+      "art": "/images/character_art/teddric_tech_cultivator.png",
+      "stats": {"hp": 9, "attack": 3, "defense": 1, "intelligence": 6},
+      "game": {
+        "id": "ted",
+        "type": "character",
+        "affinity": "earth",
+        "cost": {"colorless": 2, "earth": 1},
+        "passive": "",
+        "summonDraw": 1,
+        "onAttackHeal": 0,
+        "guard": 0,
+        "affinityAttack": 0,
+        "abilities": [
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"earth": 1}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "river": {
+      "id": "river",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "River Grantia",
+      "rarity": "SR",
+      "category": "Character",
+      "art": "/images/character_art/river_grant_cultivator.png",
+      "stats": {"hp": 9, "attack": 3, "defense": 1, "intelligence": 5},
+      "game": {
+        "id": "river",
+        "type": "character",
+        "affinity": "water",
+        "cost": {"colorless": 2, "water": 1},
+        "passive": "heal",
+        "summonDraw": 0,
+        "onAttackHeal": 2,
+        "guard": 0,
+        "affinityAttack": 0,
+        "abilities": [
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"water": 1}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "site-light": {
+      "id": "site-light",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Luminous Sanctuary",
+      "rarity": "UN",
+      "category": "Location",
+      "art": "",
+      "stats": {"hp": 7, "defense": 1, "dp": 2},
+      "game": {
+        "id": "site-light",
+        "type": "location",
+        "affinity": "light",
+        "cost": {"colorless": 2},
+        "dp": 2,
+        "production": {"light": 2},
+        "turnHeal": 0,
+        "intAura": 0,
+        "matchAttack": 0,
+        "summonDraw": 0,
+        "turnMana": 1,
+        "guardAura": 0,
+        "abilities": []
+      }
+    },
+    "site-shadow": {
+      "id": "site-shadow",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Shadow Observatory",
+      "rarity": "UN",
+      "category": "Location",
+      "art": "",
+      "stats": {"hp": 7, "defense": 1, "dp": 2},
+      "game": {
+        "id": "site-shadow",
+        "type": "location",
+        "affinity": "shadow",
+        "cost": {"colorless": 2},
+        "dp": 2,
+        "production": {"shadow": 2},
+        "turnHeal": 0,
+        "intAura": 1,
+        "matchAttack": 0,
+        "summonDraw": 0,
+        "turnMana": 0,
+        "guardAura": 0,
+        "abilities": []
+      }
+    },
+    "site-fire": {
+      "id": "site-fire",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Ember Foundry",
+      "rarity": "UN",
+      "category": "Location",
+      "art": "",
+      "stats": {"hp": 7, "defense": 1, "dp": 2},
+      "game": {
+        "id": "site-fire",
+        "type": "location",
+        "affinity": "fire",
+        "cost": {"colorless": 2},
+        "dp": 2,
+        "production": {"fire": 2},
+        "turnHeal": 0,
+        "intAura": 0,
+        "matchAttack": 1,
+        "summonDraw": 0,
+        "turnMana": 0,
+        "guardAura": 0,
+        "abilities": []
+      }
+    },
+    "site-water": {
+      "id": "site-water",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Aquia Harbor",
+      "rarity": "UN",
+      "category": "Location",
+      "art": "",
+      "stats": {"hp": 7, "defense": 1, "dp": 2},
+      "game": {
+        "id": "site-water",
+        "type": "location",
+        "affinity": "water",
+        "cost": {"colorless": 2},
+        "dp": 2,
+        "production": {"water": 2},
+        "turnHeal": 1,
+        "intAura": 0,
+        "matchAttack": 0,
+        "summonDraw": 0,
+        "turnMana": 0,
+        "guardAura": 0,
+        "abilities": []
+      }
+    },
+    "site-wind": {
+      "id": "site-wind",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Sky Passage",
+      "rarity": "UN",
+      "category": "Location",
+      "art": "",
+      "stats": {"hp": 7, "defense": 1, "dp": 2},
+      "game": {
+        "id": "site-wind",
+        "type": "location",
+        "affinity": "wind",
+        "cost": {"colorless": 2},
+        "dp": 2,
+        "production": {"wind": 2},
+        "turnHeal": 0,
+        "intAura": 0,
+        "matchAttack": 0,
+        "summonDraw": 1,
+        "turnMana": 0,
+        "guardAura": 0,
+        "abilities": []
+      }
+    },
+    "site-earth": {
+      "id": "site-earth",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Stone Workshop",
+      "rarity": "UN",
+      "category": "Location",
+      "art": "",
+      "stats": {"hp": 7, "defense": 1, "dp": 2},
+      "game": {
+        "id": "site-earth",
+        "type": "location",
+        "affinity": "earth",
+        "cost": {"colorless": 2},
+        "dp": 2,
+        "production": {"earth": 2},
+        "turnHeal": 0,
+        "intAura": 0,
+        "matchAttack": 0,
+        "summonDraw": 0,
+        "turnMana": 0,
+        "guardAura": 1,
+        "abilities": []
+      }
+    },
+    "skill-radiance": {
+      "id": "skill-radiance",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Radiant Strike",
+      "rarity": "SR",
+      "category": "Skill",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "skill-radiance",
+        "type": "skill",
+        "affinity": "light",
+        "cost": {"colorless": 1, "light": 1},
+        "bonus": 3,
+        "pierceInt": 0,
+        "attackHeal": 1,
+        "abilities": []
+      }
+    },
+    "skill-frost": {
+      "id": "skill-frost",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Glacial Edge",
+      "rarity": "SR",
+      "category": "Skill",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "skill-frost",
+        "type": "skill",
+        "affinity": "water",
+        "cost": {"colorless": 1, "water": 1},
+        "bonus": 2,
+        "pierceInt": 5,
+        "attackHeal": 0,
+        "abilities": []
+      }
+    },
+    "skill-inferno": {
+      "id": "skill-inferno",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Inferno Burst",
+      "rarity": "SR",
+      "category": "Skill",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "skill-inferno",
+        "type": "skill",
+        "affinity": "fire",
+        "cost": {"colorless": 1, "fire": 1},
+        "bonus": 4,
+        "pierceInt": 0,
+        "attackHeal": 0,
+        "abilities": []
+      }
+    },
+    "skill-shadow": {
+      "id": "skill-shadow",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Shadow Severance",
+      "rarity": "SR",
+      "category": "Skill",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "skill-shadow",
+        "type": "skill",
+        "affinity": "shadow",
+        "cost": {"colorless": 1, "shadow": 1},
+        "bonus": 3,
+        "pierceInt": 4,
+        "attackHeal": 0,
+        "abilities": []
+      }
+    },
+    "weapon-sword": {
+      "id": "weapon-sword",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Runic Blade",
+      "rarity": "R",
+      "category": "Equipment",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "weapon-sword",
+        "type": "equipment",
+        "subtype": "weapon",
+        "affinity": "light",
+        "cost": {"colorless": 2},
+        "onEquipHeal": 0,
+        "abilities": [],
+        "atk": 2
+      }
+    },
+    "weapon-staff": {
+      "id": "weapon-staff",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Mana Conduit",
+      "rarity": "R",
+      "category": "Equipment",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "weapon-staff",
+        "type": "equipment",
+        "subtype": "weapon",
+        "affinity": "wind",
+        "cost": {"colorless": 1},
+        "onEquipHeal": 0,
+        "abilities": [],
+        "int": 2
+      }
+    },
+    "artifact-aegis": {
+      "id": "artifact-aegis",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Aegis Sigil",
+      "rarity": "R",
+      "category": "Equipment",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "artifact-aegis",
+        "type": "equipment",
+        "subtype": "artifact",
+        "affinity": "earth",
+        "cost": {"colorless": 2},
+        "onEquipHeal": 2,
+        "abilities": [],
+        "def": 2
+      }
+    },
+    "artifact-mind": {
+      "id": "artifact-mind",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Sage Insignia",
+      "rarity": "R",
+      "category": "Equipment",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "artifact-mind",
+        "type": "equipment",
+        "subtype": "artifact",
+        "affinity": "shadow",
+        "cost": {"colorless": 1},
+        "onEquipHeal": 0,
+        "abilities": [],
+        "int": 3
+      }
+    },
+    "lucy": {
+      "id": "lucy",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Lucy Terner",
+      "rarity": "R",
+      "category": "Character",
+      "art": "/images/character_art/lucy_terner_full.png",
+      "stats": {"hp": 9, "attack": 4, "defense": 1, "intelligence": 4},
+      "game": {
+        "id": "lucy",
+        "type": "character",
+        "affinity": "wind",
+        "cost": {"colorless": 2, "wind": 1},
+        "summonDraw": 1,
+        "onAttackHeal": 0,
+        "guard": 0,
+        "affinityAttack": 0,
+        "abilities": [
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"wind": 1}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "atlas": {
+      "id": "atlas",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Atlas Aquia",
+      "rarity": "SSR",
+      "category": "Character",
+      "art": "/images/character_art/atlas_aquia_full.png",
+      "stats": {"hp": 14, "attack": 4, "defense": 3, "intelligence": 5},
+      "game": {
+        "id": "atlas",
+        "type": "character",
+        "affinity": "water",
+        "cost": {"colorless": 4, "water": 1},
+        "summonDraw": 0,
+        "onAttackHeal": 0,
+        "guard": 1,
+        "affinityAttack": 0,
+        "abilities": [
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"water": 1}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "charlotte": {
+      "id": "charlotte",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Charlotte Levy",
+      "rarity": "SR",
+      "category": "Character",
+      "art": "/images/character_art/charlotte_levy_full.png",
+      "stats": {"hp": 9, "attack": 4, "defense": 1, "intelligence": 7},
+      "game": {
+        "id": "charlotte",
+        "type": "character",
+        "affinity": "shadow",
+        "cost": {"colorless": 3, "shadow": 1},
+        "summonDraw": 1,
+        "onAttackHeal": 0,
+        "guard": 0,
+        "affinityAttack": 0,
+        "abilities": [
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"shadow": 1}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "amos": {
+      "id": "amos",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Amos Black",
+      "rarity": "R",
+      "category": "Character",
+      "art": "/images/character_art/amos_black_military.png",
+      "stats": {"hp": 10, "attack": 4, "defense": 2, "intelligence": 3},
+      "game": {
+        "id": "amos",
+        "type": "character",
+        "affinity": "earth",
+        "cost": {"colorless": 2, "earth": 1},
+        "summonDraw": 0,
+        "onAttackHeal": 0,
+        "guard": 1,
+        "affinityAttack": 0,
+        "abilities": [
+          {
+            "id": "channel",
+            "trigger": "activated",
+            "exhaust": true,
+            "effects": [
+              {
+                "type": "mana",
+                "amounts": {"earth": 1}
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "skill-gale": {
+      "id": "skill-gale",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Gale Lance",
+      "rarity": "SR",
+      "category": "Skill",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "skill-gale",
+        "type": "skill",
+        "affinity": "wind",
+        "cost": {"wind": 1, "colorless": 1},
+        "bonus": 3,
+        "attackHeal": 1,
+        "abilities": []
+      }
+    },
+    "skill-stone": {
+      "id": "skill-stone",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Stone Breaker",
+      "rarity": "SR",
+      "category": "Skill",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "skill-stone",
+        "type": "skill",
+        "affinity": "earth",
+        "cost": {"earth": 1, "colorless": 2},
+        "bonus": 4,
+        "attackHeal": 0,
+        "abilities": []
+      }
+    },
+    "weapon-axe": {
+      "id": "weapon-axe",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Foundry Axe",
+      "rarity": "R",
+      "category": "Equipment",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "weapon-axe",
+        "type": "equipment",
+        "subtype": "weapon",
+        "affinity": "fire",
+        "cost": {"colorless": 3},
+        "onEquipHeal": 0,
+        "abilities": [],
+        "atk": 3
+      }
+    },
+    "artifact-ward": {
+      "id": "artifact-ward",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Harbor Ward",
+      "rarity": "R",
+      "category": "Equipment",
+      "art": "",
+      "stats": {},
+      "game": {
+        "id": "artifact-ward",
+        "type": "equipment",
+        "subtype": "artifact",
+        "affinity": "water",
+        "cost": {"colorless": 1},
+        "onEquipHeal": 2,
+        "abilities": [],
+        "def": 1
+      }
+    },
+    "regnum": {
+      "id": "regnum",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "Regnum Academy",
+      "rarity": "SSR",
+      "category": "District",
+      "art": "",
+      "stats": {"hp": 24, "defense": 2, "dp": 0},
+      "game": {
+        "id": "regnum",
+        "type": "district",
+        "affinity": "light",
+        "production": {"colorless": 3},
+        "abilities": [],
+        "governingStats": {"int": 1}
+      }
+    },
+    "agency": {
+      "id": "agency",
+      "card_number": "PROTOTYPE",
+      "sample": true,
+      "name": "IT Agency",
+      "rarity": "SSR",
+      "category": "District",
+      "art": "",
+      "stats": {"hp": 24, "defense": 2, "dp": 0},
+      "game": {
+        "id": "agency",
+        "type": "district",
+        "affinity": "earth",
+        "production": {"colorless": 3},
+        "abilities": [],
+        "governingStats": {"def": 1}
+      }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  }
-
-
+  },
+  "decks": [
+    {
+      "id": "starter",
+      "name": "Starter Deck",
+      "leader": "avery",
+      "district": "regnum",
+      "deck": ["avery", "avery", "kaden", "kaden", "ted", "ted", "river", "river", "kiara", "kiara", "pyrus", "pyrus", "site-light", "site-light", "site-shadow", "site-shadow", "site-fire", "site-fire", "site-water", "site-water", "site-wind", "site-wind", "site-earth", "site-earth", "skill-radiance", "skill-radiance", "skill-frost", "skill-frost", "skill-inferno", "skill-inferno", "skill-shadow", "skill-shadow", "weapon-sword", "weapon-sword", "weapon-staff", "weapon-staff", "artifact-aegis", "artifact-aegis", "artifact-mind"]
+    },
+    {
+      "id": "frozen-watch",
+      "name": "Frozen Watch",
+      "leader": "kaden",
+      "district": "agency",
+      "deck": ["kaden", "kaden", "site-light", "site-light", "site-shadow", "site-shadow", "site-fire", "site-fire", "site-water", "site-water", "site-wind", "site-wind", "site-earth", "site-earth", "river", "river", "skill-frost", "skill-frost", "atlas", "atlas", "artifact-ward", "artifact-ward", "avery", "avery", "ted", "ted", "kiara", "kiara", "pyrus", "pyrus", "skill-radiance", "skill-radiance", "skill-inferno", "skill-inferno", "skill-shadow", "skill-shadow", "weapon-sword", "weapon-sword", "weapon-staff"]
+    },
+    {
+      "id": "ember-engine",
+      "name": "Ember Engine",
+      "leader": "pyrus",
+      "district": "agency",
+      "deck": ["pyrus", "pyrus", "site-light", "site-light", "site-shadow", "site-shadow", "site-fire", "site-fire", "site-water", "site-water", "site-wind", "site-wind", "site-earth", "site-earth", "kiara", "kiara", "skill-inferno", "skill-inferno", "weapon-axe", "weapon-axe", "avery", "avery", "kaden", "kaden", "ted", "ted", "river", "river", "skill-radiance", "skill-radiance", "skill-frost", "skill-frost", "skill-shadow", "skill-shadow", "weapon-sword", "weapon-sword", "weapon-staff", "weapon-staff", "artifact-aegis"]
+    }
+  ]
 }

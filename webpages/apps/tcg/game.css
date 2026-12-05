@@ -59,10 +59,6 @@ body.tcg-match{height:100dvh;overflow:hidden;background:radial-gradient(ellipse 
 .tcg-card:has(.maker-shell)::before,.tcg-card:has(.maker-shell)::after{display:none}
 .tcg-card .maker-shell{position:absolute;left:50%;top:50%;width:430px;height:602px;transform:translate(-50%,-50%) scale(var(--maker-scale,.3));transform-origin:center;pointer-events:none;filter:drop-shadow(0 12px 15px #0009)}
 .tcg-card .tcg-card-meta{display:none!important}.tcg-card>.tcg-badge{z-index:50;background:#1b2632e8;color:#e5d7b8;left:5%;top:4%;font-size:8px}
-.maker-shell .maker-card{background:radial-gradient(ellipse at 50% 30%,var(--a),transparent 80%),linear-gradient(135deg,var(--b),#100e12)}
-.maker-shell .maker-location-art{position:absolute;inset:0;display:grid;place-items:center;color:#eee1be;font:180px Georgia,serif;background:repeating-linear-gradient(45deg,transparent 0 50px,#ffffff09 51px,transparent 52px 100px);text-shadow:0 0 60px var(--a);z-index:-8}
-.maker-shell .maker-cost{margin-top:5px;font-size:11px;font-weight:bold}
-.maker-shell .card-info{font-size:14.4px;line-height:1.27}.maker-shell .card-subtype{color:#eee9}
 /* An arena, not a document: felt, etched playmats, deck piles and a fanned hand. */
 body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151b70 45%,#06090e 100%),repeating-linear-gradient(100deg,#ffffff02 0 1px,transparent 1px 4px),#10131b}
 .tcg-match .tcg{position:relative;max-width:none;padding:10px 24px;isolation:isolate}
@@ -82,7 +78,6 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.tcg-table .tcg-board .tcg-card:hover{filter:drop-shadow(0 0 10px #d4c08d22)}}
 @media(max-width:700px){.tcg-match .tcg{padding:6px}.tcg-table{grid-template-rows:36px 22px minmax(0,1fr) minmax(0,1fr) minmax(90px,23%)}.tcg-table .tcg-board{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);padding:4px}.tcg-table .tcg-card-row{padding:5px 8px 8px;gap:12px;justify-content:flex-start}.tcg-table .tcg-toolbar .tcg-primary{padding:7px 12px}.tcg-table .tcg-toolbar>div{font-size:9px;letter-spacing:.04em}.tcg-table .tcg-mana span{font-size:8px;padding:2px}.tcg-table .tcg-mana span::before{font-size:7px!important;margin-right:2px!important}.tcg-dock .tcg-card-row{padding-left:18px}.tcg-dock-tabs span{display:none}.tcg-inspect-layout .tcg-card-enlarged{width:min(100%,280px);max-height:none}}
 @media(prefers-reduced-motion:reduce){.tcg-dock .tcg-card{transition:none}}
-.maker-shell .maker-location-art{background:radial-gradient(ellipse at 50% 35%,var(--a),transparent 75%),repeating-linear-gradient(45deg,transparent 0 50px,#ffffff09 51px,transparent 52px 100px),linear-gradient(140deg,var(--b),#10131a)}
 .tcg-game-menu{display:grid;gap:12px;min-width:220px}.tcg-game-menu button{width:100%}
 /* Modern duel HUD: readable fixed-size controls and asymmetric play space. */
 .tcg-match .tcg{padding:10px 18px;background:radial-gradient(ellipse at 60% 60%,#8065410f,transparent 60%)}
@@ -114,10 +109,7 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 @media(max-height:600px){.tcg-table{grid-template-rows:32px minmax(70px,.5fr) minmax(90px,1fr) minmax(70px,.7fr);gap:4px}.tcg-table .tcg-mana{gap:0;padding:2px}.tcg-mana img{height:19px;width:19px}.tcg-mana strong{font-size:12px}.tcg-table .tcg-mana>span:not(:first-child){padding:1px}.tcg-table .tcg-board{grid-template-rows:19px minmax(0,1fr)}.tcg-table .tcg-board-title h2{font-size:10px}.tcg-table .tcg-card-row{padding:4px 8px}.tcg-table .tcg-area-title{display:none}}
 @media(max-width:480px){.tcg-table .tcg-board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tcg-table .tcg-board-active .tcg-card{height:min(100%,182px);max-width:100%}.tcg-table .tcg-board-active .tcg-card-row{padding:14px 8px;justify-content:flex-start}.tcg-resting .maker-shell{rotate:4deg}.tcg-movable{max-width:100%}}
 /* Mana costs are one colored pip per mana, outside the rules textbox. */
-.maker-shell .maker-mana-cost{position:absolute;right:14px;bottom:14px;z-index:25;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:3px;max-width:100px;padding:0;background:none;border:0;pointer-events:none}.maker-shell .maker-mana-cost:empty{display:none}
-.maker-shell .maker-mana-dot{display:block;width:10px;height:10px;border:1px solid #fff9;border-radius:50%;box-shadow:inset 0 0 4px #fff9,0 1px 4px #0009;background:radial-gradient(circle at 30% 25%,#fff8,transparent 55%),var(--pip,#d6d7dd)}
 .mana-dot-light{--pip:#f5d592}.mana-dot-shadow{--pip:#a174d9}.mana-dot-fire{--pip:#f17850}.mana-dot-water{--pip:#5fb9ef}.mana-dot-wind{--pip:#6ed3b9}.mana-dot-earth{--pip:#b5c165}.mana-dot-colorless{--pip:#c7c9d0}
-.maker-shell .card-info{bottom:101px}
 /* Leader and district identity is carried by the physical card aura. */
 .tcg-leader-aura>.maker-shell{filter:drop-shadow(0 0 7px #f0d07a9c) drop-shadow(0 0 19px #d6a94c55)}
 .tcg-district-aura>.maker-shell{filter:drop-shadow(0 0 7px #91d3e18c) drop-shadow(0 0 18px #56a8c044)}
@@ -128,36 +120,16 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 .tcg-table .tcg-free-field>.tcg-field-card{position:absolute;height:min(82%,270px);width:auto;max-width:none;aspect-ratio:446/618;translate:none;animation:none;transition:filter .18s;z-index:1}
 .tcg-table .tcg-board-opponent .tcg-free-field>.tcg-field-card{height:min(84%,160px)}
 .tcg-table .tcg-free-field>.tcg-field-card:focus-visible{z-index:10}.tcg-table .tcg-free-field>.tcg-field-card.tcg-dragging{z-index:20}
-.tcg-inspect-layout .tcg-card-enlarged{position:relative!important;inset:auto!important;translate:none!important;transform:none!important;rotate:none!important;margin:0!important}
+.tcg-inspect-layout .tcg-card-enlarged{position:relative;inset:auto;translate:none!important;transform:none!important;rotate:none!important;margin:0!important}
 .tcg-inspect-layout .tcg-card-enlarged .maker-shell{rotate:none!important}
 @media(max-width:700px){.tcg-table .tcg-board{grid-template-rows:24px minmax(0,1fr)}.tcg-table .tcg-free-field>.tcg-field-card{height:min(80%,210px)}.tcg-table .tcg-board-opponent .tcg-free-field>.tcg-field-card{height:min(80%,125px)}}
 @media(prefers-reduced-motion:no-preference){.tcg-leader-aura:not(.tcg-dragging)>.maker-shell{animation:leader-glimmer 4s ease-in-out infinite}@keyframes leader-glimmer{50%{filter:drop-shadow(0 0 10px #f0d07ab3) drop-shadow(0 0 23px #d6a94c66)}}}
 /* Printed values never change; runtime combat values sit outside the card. */
-.maker-shell .stats{right:12px;top:24px;width:56px;gap:13px}
-.maker-shell .stat{width:56px;height:67px;display:flex;justify-content:flex-end;align-items:center;gap:0;background:linear-gradient(90deg,transparent,#06070a80);border-radius:7px;padding:3px 5px}
-.maker-shell .stat-text{display:flex;align-items:flex-end;padding:0;gap:4px}
-.maker-shell .stat-label{font-size:8px;letter-spacing:.09em;color:#f8eedc}
-.maker-shell .stat-value{font-size:25px;line-height:1;color:#fff;text-shadow:0 1px 4px #000,0 0 6px var(--c);-webkit-text-stroke:0;letter-spacing:-.025em}
-.maker-shell .stat.defense{--c:#ed913e}.maker-shell .stat.defense .stat-value,.maker-shell .stat.defense .stat-label{color:#ffae65}
-.maker-shell .stat-meter,.maker-shell .stat-level{display:none}
-.maker-shell .card-info{bottom:78px;padding:10px 12px;background:linear-gradient(135deg,#faf1dfed,#e9dfcde8);color:#29231e;border:1px solid #f7e6c18c;border-left:3px solid #b29563;box-shadow:0 4px 18px #0009;backdrop-filter:blur(5px);text-shadow:none;max-height:365px}
-.maker-shell .card-info .box{display:inline-block;background:#563a35;color:#fff0d1;border-color:#704c43;padding:2px 5px;text-shadow:none}
-.maker-shell .card-info .additional{color:#2c2721}.maker-shell .card-info .tcg-value{color:#71500e}.maker-shell .card-info .flavor{color:#67533d}
-.maker-shell .card-info .light{color:#a83c78}.maker-shell .card-info .fire{color:#b83f22}.maker-shell .card-info .water{color:#246a9a}.maker-shell .card-info .wind{color:#8d6c0b}.maker-shell .card-info .earth{color:#49782b}.maker-shell .card-info .shadow{color:#74419b}
-.maker-shell .maker-mana-cost{right:22px;bottom:17px;gap:4px;max-width:112px;padding:2px 3px}
-.maker-shell .mana-dot-light{--pip:#ffc7e6}.maker-shell .mana-dot-fire{--pip:#f36c37}.maker-shell .mana-dot-water{--pip:#4baceb}.maker-shell .mana-dot-wind{--pip:#f0cd55}.maker-shell .mana-dot-earth{--pip:#79bb5d}.maker-shell .mana-dot-shadow{--pip:#a574d6}
-.maker-shell .mana-dot-colorless{background:radial-gradient(circle at 30% 25%,#fff,transparent 58%),conic-gradient(#d9dce5,#bfcfe4,#d2c4df,#c6ddd6,#f0e4ce,#d9dce5);box-shadow:inset 0 0 3px #fff8,0 1px 3px #0008}
 .tcg-live-stats{position:absolute;bottom:calc(100% + 4px);left:50%;translate:-50% 0;display:flex;align-items:center;justify-content:center;gap:3px;padding:4px 6px;border:1px solid #d3bd8d55;border-radius:7px;background:#091019ed;white-space:nowrap;z-index:30;pointer-events:none;box-shadow:0 4px 12px #0007;font:10px/1.2 Arial,sans-serif;color:#eee3cd}
 .tcg-live-stats>span{display:flex;align-items:center;gap:3px}.tcg-live-stats small{font-size:7px;color:#b5b9b9}.tcg-live-stats strong{font-size:10px}.tcg-live-stats em{font-size:8px;font-style:normal}.tcg-live-stats .live-positive{color:#b2db8b}.tcg-live-stats .live-negative{color:#f49b8b}.tcg-live-stats .live-def strong{color:#ffb66d}.tcg-live-stats .live-hp strong{color:#a5d897}.tcg-live-stats .live-int strong{color:#9ccfe5}
 .tcg-inspect-layout{padding-top:30px}.tcg-card-enlarged>.tcg-live-stats{gap:12px;padding:7px 12px;bottom:calc(100% + 8px)}.tcg-card-enlarged>.tcg-live-stats small{font-size:10px}.tcg-card-enlarged>.tcg-live-stats strong{font-size:14px}.tcg-card-enlarged>.tcg-live-stats em{font-size:11px}
 @media(max-width:700px){.tcg-card-enlarged>.tcg-live-stats{gap:7px;padding:6px 9px}.tcg-card-enlarged>.tcg-live-stats strong{font-size:12px}.tcg-card-enlarged>.tcg-live-stats small{font-size:9px}}
 /* A single compact visual treatment for every printed stat. */
-.maker-shell .stats{top:23px;right:14px;width:55px;gap:5px}
-.maker-shell .stat{width:55px;height:50px;flex:none;padding:4px 6px;border-radius:5px;background:linear-gradient(90deg,transparent,#080a10c9);border-right:1px solid color-mix(in srgb,var(--stat-color) 65%,transparent)}
-.maker-shell .stat.hp{--stat-color:#a3de88}.maker-shell .stat.attack{--stat-color:#f5838a}.maker-shell .stat.defense{--stat-color:#ffad62}.maker-shell .stat.intelligence{--stat-color:#8bd3ed}
-.maker-shell .stat-text{gap:3px;align-items:flex-end;line-height:1;padding:0}
-.maker-shell .stat .stat-label{font:700 8px/1 Arial,sans-serif;letter-spacing:.1em;color:var(--stat-color);margin:0;opacity:.9}
-.maker-shell .stat .stat-value{font:900 24px/1 Arial,sans-serif;letter-spacing:-.02em;color:var(--stat-color);text-shadow:0 1px 3px #000,0 0 6px color-mix(in srgb,var(--stat-color) 25%,transparent);-webkit-text-stroke:0}
 /* Floating combat numbers: a compact illuminated rail on the card's right edge. */
 .tcg-card>.tcg-live-stats{left:auto;right:2px;top:12%;bottom:auto;translate:none;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;width:48px;padding:4px;border-radius:10px 3px 10px 3px;background:linear-gradient(115deg,#28221df5,#0d1623f5);border:1px solid #d8bc7d99;box-shadow:0 3px 14px #0009,inset 0 0 0 1px #f1dab510}
 .tcg-live-stats>span{--live-color:#e8ca8b;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 3px;padding:5px 2px;border-bottom:1px solid #e9ce8f24;border-left:2px solid color-mix(in srgb,var(--live-color) 55%,transparent);padding-left:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--live-color) 7%,transparent),transparent)}
@@ -179,7 +151,6 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 .tcg-table .tcg-board-opponent .tcg-live-stats{right:-25px;top:0;width:33px;padding:2px;border-radius:5px;background:#111820f5}.tcg-table .tcg-board-opponent .tcg-live-stats>span{padding:2px 1px;gap:1px;border-left-width:1px}.tcg-table .tcg-board-opponent .tcg-live-stats small{font-size:6px}.tcg-table .tcg-board-opponent .tcg-live-stats strong{font-size:9px}.tcg-table .tcg-board-opponent .tcg-live-stats em{font-size:6px}
 .tcg-free-field::before{width:auto;height:75%;max-height:180px;aspect-ratio:1}
 /* A little artwork shows through character rules without losing text contrast. */
-.maker-shell .maker-type-character .card-info{background:linear-gradient(135deg,#faf1dfc9,#e9dfcdbd);backdrop-filter:blur(3px)}
 .tcg-card>.tcg-live-stats,.tcg-table .tcg-board-opponent .tcg-live-stats{background:linear-gradient(125deg,#61584bf2,#354251f2);border-color:#ead3a18c;box-shadow:0 3px 12px #0007,inset 0 1px #fff2}
 .tcg-card>.tcg-live-stats small{display:none}
 .tcg-card>.tcg-live-stats>span{grid-template-rows:auto;min-height:20px}
@@ -188,7 +159,7 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 .tcg-inspection-stats small{display:block;grid-column:1/-1;font-size:10px;letter-spacing:.08em}.tcg-inspection-stats strong{font-size:18px;line-height:1.3}.tcg-inspection-stats em{font-size:10px}
 .tcg-inspect-actions .tcg-detail-cost{margin:7px 0 15px;color:#dac9aa;font-size:14px;line-height:1.6}.tcg-detail-cost .tcg-value{color:#f0d49a}
 
-.tcg-detail-cost .colorless{color:#fff}
+.tcg-detail-cost .tcg-affinity-colorless{color:#fff}
 /* Translucent combat rails share one treatment on both sides of the table. */
 .tcg-table .tcg-card>.tcg-live-stats,.tcg-defense .tcg-card>.tcg-live-stats{
  background:linear-gradient(135deg,#27313d9e,#131b2678);border:1px solid #e2c89060;border-radius:9px;padding:4px;
@@ -288,7 +259,8 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 .tcg-pile>.tcg-card-back,.tcg-discard-slot{width:100%;aspect-ratio:430/602}
 .tcg-deck-pile>.tcg-card-back{box-shadow:2px 2px #1d2637,3px 3px #cfb77655,4px 4px #111722,5px 5px #cfb77633,0 4px 9px #0008}
 .tcg-pile-empty>.tcg-card-back{opacity:.3;box-shadow:none}
-.tcg-discard-slot{position:relative;display:grid;place-items:center;border:1px dashed #cbb47b70;border-radius:6px;background:#0b121938}
+.tcg-discard-slot{position:relative;display:grid;place-items:center;overflow:hidden;border:1px dashed #cbb47b70;border-radius:6px;background:#0b121938}
+.tcg-discard-slot .maker-shell{transform:translate(-50%,-50%) scale(var(--maker-scale,.05));filter:none;pointer-events:none}
 .tcg-discard-mark{color:#cbb47b66;font:21px Georgia,serif}
 .tcg-pile-label{font:9px/1.2 Georgia,serif;white-space:nowrap;letter-spacing:.02em;text-shadow:0 1px 3px #000}
 .tcg-discard-browser{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:10px 4px 20px}
@@ -405,3 +377,80 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 @media(max-height:500px){.tcg-table .tcg-mana strong{font-size:12px;min-width:12px}}
 .tcg-ability-description{margin:0;font:14px/1.5 Arial,sans-serif;color:#c8c3b6}
 .tcg-ability-source{margin:0;color:#b7aa8e;font:12px/1.4 Georgia,serif}
+
+/* Transform-only placement and low, deliberate turn controls. */
+.tcg-table .tcg-free-field>.tcg-field-card{left:0;top:0;transform:translate3d(var(--field-x,0px),var(--field-y,0px),0)}
+.tcg-table .tcg-free-field>.tcg-field-card.tcg-dragging{will-change:transform}
+.tcg-table>.tcg-turn-panel{position:absolute;left:10px;bottom:max(16px,env(safe-area-inset-bottom));z-index:70;width:max-content;max-width:calc(100% - 20px);padding:5px 8px;border-left:1px solid #d4b77540;border-radius:0 8px 8px 0;background:linear-gradient(100deg,#182330e0,#131c28a6);box-shadow:0 3px 12px #0002}
+.tcg-table .tcg-turn-actions button{min-width:115px}
+.tcg-table .tcg-turn-actions .tcg-turn-armed{border-color:#f2c77c;background:#795a31;color:#fff4dc}
+@media(max-width:700px),(pointer:coarse){
+ .tcg-table{--hand-height:clamp(108px,16dvh,142px);--hand-bottom:-22px}
+ #tcg-app.tcg-table{gap:0}
+ .tcg-table .tcg-board-active .tcg-free-field>.tcg-field-card{height:clamp(104px,17dvh,146px)}
+ .tcg-table .tcg-board-opponent .tcg-free-field>.tcg-field-card{height:clamp(94px,15dvh,128px)}
+ .tcg-table>.tcg-turn-panel{left:7px;padding:4px 6px}
+ .tcg-table .tcg-turn-toggle{min-height:38px;width:38px}
+ .tcg-table .tcg-turn-actions button{min-height:38px}
+ .tcg-table .tcg-card,.tcg-table .tcg-card .maker-shell,.tcg-table .tcg-mana img{animation:none;transition:none;will-change:auto}
+ .tcg-table .tcg-card .maker-shell,.tcg-table .tcg-mana img,.tcg-table .tcg-field-embroidery{filter:none}
+ .tcg-table .tcg-leader-aura{box-shadow:0 0 10px #e8c46b66;border-radius:7px}
+ .tcg-table .tcg-district-aura{box-shadow:0 0 9px #86cdd554;border-radius:7px}
+ .tcg-table .maker-shell .card-info,.tcg-table .tcg-card>.tcg-live-stats,.tcg-table .tcg-mana,.tcg-table .tcg-side-controls,.tcg-table .tcg-toolbar{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .tcg-table .tcg-card>.tcg-live-stats{width:30px;right:-18px;top:2px;padding:2px;background:#1b2733d1}
+ .tcg-table .tcg-live-stats>span{padding:2px;min-height:16px}
+ .tcg-table .tcg-board-active .tcg-live-stats strong{font-size:11px}
+ .tcg-table .tcg-dock .tcg-card-row>.tcg-card{filter:none;transition:none}
+ .tcg-table .tcg-dragging{filter:none!important}
+ .tcg-zoom::backdrop{backdrop-filter:none}
+ .tcg-action-toast{animation:none;padding:8px 12px;font-size:11px}
+}
+@media(max-height:500px){
+ .tcg-table{--hand-height:clamp(90px,25dvh,120px);--hand-bottom:-25px}
+ .tcg-table .tcg-board-active .tcg-free-field>.tcg-field-card{height:min(58%,108px)}
+ .tcg-table .tcg-board-opponent .tcg-free-field>.tcg-field-card{height:min(54%,98px)}
+ .tcg-turn-panel.is-open .tcg-turn-actions{min-width:245px}
+}
+
+/* More room for the active side, with the opposing hand held in a small fan. */
+#tcg-app.tcg-table{grid-template-rows:minmax(0,2fr) minmax(0,3fr)}
+.tcg-concealed-fan{position:relative;display:block;width:var(--back-width,130px);height:51px;padding:0;flex:none}
+.tcg-concealed-fan .tcg-card-back,.tcg-concealed-fan .tcg-card-back+.tcg-card-back{position:absolute;left:calc(50% + var(--back-x,0px));top:0;width:30px;height:42px;margin:0;transform:translateX(-50%) translateY(var(--back-y,0px)) rotate(var(--back-angle,0deg));transform-origin:50% 15%}
+.tcg-opponent-hand{align-items:center;top:44px;gap:20px}
+.tcg-table :is(.tcg-board-active,.tcg-board-opponent) .tcg-live-stats strong{font-size:16px}
+.tcg-table :is(.tcg-board-active,.tcg-board-opponent) .tcg-live-stats em{font-size:9px}
+.tcg-table .tcg-card>.tcg-live-stats{min-width:36px}
+.tcg-inline-controls{margin:12px 0 17px;padding:0;border:0;display:grid;gap:10px}
+.tcg-inspect-actions .tcg-inline-controls :is(button,select){display:block;width:100%;margin:0;font-size:14px}
+.tcg-inspect-actions .tcg-inline-controls button{background:linear-gradient(120deg,#735e3a,#493d2e);border-color:#dbb97966;color:#f2ddae}
+.tcg-inspect-actions .tcg-inline-controls .tcg-action-field>span{font-size:12px}
+.tcg-dock .tcg-card-row>.tcg-card.tcg-drawn{z-index:200!important}
+.tcg-battle-log{max-width:850px;margin:auto;overflow-wrap:anywhere}
+.tcg-battle-log>.tcg-muted{font-size:11px;margin:0 0 18px}
+.tcg-log-turn{margin-bottom:20px}
+.tcg-log-turn h3{margin:0 0 8px;padding:0 0 7px;font:17px/1.35 Georgia,serif;color:#e3ca99;border-bottom:1px solid #c5aa702b}
+.tcg-battle-log .tcg-log{list-style:none;padding:0;margin:0}
+.tcg-log .tcg-log-entry{display:block;margin:3px 0;padding:0;color:#d0d5d8;font:13px/1.65 Arial,sans-serif}
+.tcg-log .tcg-log-entry[data-event-type=Victory]{color:#f0d49b}
+@media(max-width:550px){.tcg-log-turn h3{font-size:16px}.tcg-log .tcg-log-entry{font-size:12px}}
+@media(max-width:700px),(pointer:coarse){
+ .tcg-concealed-fan{height:43px}
+ .tcg-concealed-fan .tcg-card-back{width:25px;height:35px}
+ .tcg-table :is(.tcg-board-active,.tcg-board-opponent) .tcg-live-stats strong{font-size:14px}
+ .tcg-table .tcg-card>.tcg-live-stats{width:34px;min-width:34px;right:-21px}
+}
+@media(max-height:500px){
+ .tcg-opponent-hand{top:38px}
+ .tcg-concealed-fan{height:35px}
+ .tcg-concealed-fan .tcg-card-back{width:22px;height:31px}
+}
+
+/* Readable action prices, with no price text when an action has no mana cost. */
+.tcg-button-cost{white-space:nowrap;--tcg-rule-light:#f2a2d6;--tcg-rule-fire:#ff9a76;--tcg-rule-water:#92ceff;--tcg-rule-wind:#f5df93;--tcg-rule-earth:#b2dc9a;--tcg-rule-shadow:#d2b5ff}
+.tcg-button-cost :is(.tcg-number,.tcg-value){color:#fff1d5;font-weight:700}
+.tcg-inline-controls{margin:6px 0 0;gap:7px}
+.tcg-inspect-actions .tcg-detail-rules .additional:has(>.tcg-inline-controls){padding-bottom:24px!important}
+.tcg-inspect-controls .tcg-action-section{gap:7px}
+.tcg-inspect-controls .tcg-card-actions{gap:28px}
+/* One inexpensive opacity pulse; the card's position and artwork stay untouched. */
+.tcg-passive-flash{position:absolute;inset:1px;z-index:60;pointer-events:none;opacity:0;border:1px solid #fff0bb;border-radius:7px;background:linear-gradient(140deg,#f7d27624,transparent 45%,#f7d27612);box-shadow:0 0 13px 3px #e4c16a99,inset 0 0 12px #ffe6a84d}

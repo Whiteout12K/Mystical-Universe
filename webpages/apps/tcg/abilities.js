@@ -3,6 +3,7 @@ const labels={activated:'Activated Effect','on-summon':'On Summon','on-play':'On
 export const triggerLabel=value=>{const key=String(value||'activated').trim().toLowerCase().replace(/[\s_]+/g,'-');return labels[key]||key.split('-').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ');};
 export const cardAbilities=definition=>definition.abilities||[];
 export const attachmentAbility=ability=>(ability.effects||[]).some(effect=>effect.type==='attach');
+export const manaCostParts=cost=>Object.entries(cost||{}).filter(([,amount])=>amount>0).map(([color,amount])=>amount+' ['+color.charAt(0).toUpperCase()+color.slice(1)+']');
 const targetNames={self:'self',ally:'the chosen ally','self-and-ally':'self and one chosen ally','all-allies':'all allied characters',leader:'your leader'};
 export function abilityText(ability){
  if(ability.text)return ability.text;

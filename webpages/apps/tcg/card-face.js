@@ -1,12 +1,17 @@
 import {authoredCard,appendCardRules,appendIdentity} from './formatter.js';
+import {hydrateCardArt} from './card-art.js';
+import {cardIcon} from './card-icons.js';
 // Static printed card face; live game state is rendered separately by the table.
-document.addEventListener('error',event=>{const image=event.target;if(image instanceof HTMLImageElement&&image.dataset.cardFallback&&image.getAttribute('src')!==image.dataset.cardFallback)image.src=image.dataset.cardFallback;},true);
+const faces=new WeakMap();
+const palette={light:['#c3a84f','#3e3827'],shadow:['#8367a8','#2d213a'],water:['#4f95be','#1b3548'],fire:['#c57453','#452620'],earth:['#8c9a53','#303623'],wind:['#5aa99c','#1b3a37']};
 const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 export function cardFace(d){
+ if(faces.has(d)){const copy=faces.get(d).cloneNode(true);hydrateCardArt(copy);return copy;}
  const original=authoredCard(d),rarity=(d.rarity||original?.rarity||'C').toLowerCase(),shell=make('div','maker-shell rarity-'+rarity),card=make('div','maker-card card-'+rarity+' maker-type-'+d.type);
- const art=make('img','card-art');art.src=original?.art||d.image||'';art.alt=d.name;if(d.image)art.dataset.cardFallback=d.image;
- if(art.getAttribute('src')){art.style.objectPosition=original?.design?.art_position||'center';if(!original)art.style.objectFit='contain';card.append(art);}
- else card.append(make('div','maker-location-art',({district:'⌘',location:'◇',skill:'✧',equipment:'◈'})[d.type]));
+ const colors=palette[d.affinity]||['#b8a574','#3a3940'];shell.style.setProperty('--a',colors[0]);shell.style.setProperty('--b',colors[1]);
+ const art=make('img','card-art');art.dataset.artSource=original?.art||d.image||'';art.alt=d.name;if(d.image)art.dataset.cardFallback=d.image;
+ if(art.dataset.artSource){art.style.objectPosition=original?.design?.art_position||'center';if(!original)art.style.objectFit='contain';card.append(art);const icon=cardIcon(d);if(icon){const badge=make('span','maker-type-badge');badge.append(icon);card.append(badge);}}
+ else{const placeholder=make('div','maker-location-art'),icon=cardIcon(d);if(icon)placeholder.append(icon);else placeholder.textContent=({district:'⌘',location:'◇'})[d.type]||'';card.append(placeholder);}
  card.append(make('div','art-shade'),make('div','card-pattern'),make('div','inner-frame'),make('div','corner tl'),make('div','corner br'));
  if(original?.role){const role=make('img','card-role');role.src=original.role;role.alt='Role';card.append(role);}
  const stats=make('div','stats');
@@ -17,9 +22,10 @@ export function cardFace(d){
  for(const color of ['colorless','light','shadow','fire','water','wind','earth'])for(let i=0;i<(d.cost?.[color]||0);i++){const dot=make('span','maker-mana-dot mana-dot-'+color);dot.title=color+' mana';mana.append(dot);}card.append(mana);
  const subtype=make('div','card-subtype');appendIdentity(subtype,d);subtype.title=subtype.textContent;
  card.append(stats,info,make('div','bottom-panel name-'+rarity),make('div','card-category',d.type.toUpperCase()),make('div','card-name',d.name),subtype,make('div','card-id',original?.card_number||'PROTOTYPE'),make('div','card-rarity '+rarity,d.rarity||original?.rarity||'C'),make('div','card-legal','Mystical Legends © · All Rights Reserved'));
- shell.append(card);return shell;
+ shell.append(card);faces.set(d,shell.cloneNode(true));hydrateCardArt(shell);return shell;
 }
 const observer=new ResizeObserver(entries=>{for(const {target,contentRect}of entries)target.style.setProperty('--maker-scale',Math.max(.05,Math.min((contentRect.width-12)/430,(contentRect.height-12)/602)))});
 export function fitCard(card){observer.observe(card);}
+export function unfitCard(card){observer.unobserve(card);}
 export function releaseCardSizing(){observer.disconnect();}
 

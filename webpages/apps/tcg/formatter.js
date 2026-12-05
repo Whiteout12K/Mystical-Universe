@@ -5,18 +5,18 @@
  * Only explicitly authored trigger boxes are shown for archive text.
  * Change typography/colors once in formatter.css for every card surface.
  */
-import {triggerLabel} from './abilities.js';
-let archive=[];
-try{const response=await fetch('/webpages/apps/tcg/tcg-cards.json');if(response.ok)archive=Object.values((await response.json()).cards||{});}catch{/* Prototype art remains available if the archive cannot load. */}
+import {triggerLabel,cardAbilities} from './abilities.js';
 let roster={};
 try{const response=await fetch('/images/mlg-assets/data-character.json');if(response.ok)roster=await response.json();}catch{/* Authored card subtypes still render without the roster. */}
+const affinities=new Set(['colorless','light','shadow','fire','water','wind','earth']);
+const affinityClass=value=>affinities.has(value.toLowerCase())?'tcg-affinity-'+value.toLowerCase():value;
 const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-export const authoredCard=d=>archive.find(c=>c.name===d.name);
+export const authoredCard=d=>d.print||null;
 export function formatText(parent,text){
  parent.classList.add('tcg-formatted');
  if(/<\/?(?:b|strong|i|em|span|br)\b/i.test(String(text))){rich(parent,String(text));return;}
  const pattern=/(\[(?:colorless|light|shadow|fire|water|wind|earth)\]|[+-]?\d+(?:\s+(?:ATK|DEF|HP|INT|DP))?|\b(?:Skill|Artifact|Weapon|Leader|Rest|Resting)\b)/gi;let last=0;
- for(const m of String(text).matchAll(pattern)){parent.append(document.createTextNode(text.slice(last,m.index)));const term=m[0],affinity=term.match(/^\[(\w+)\]$/)?.[1],stat=term.match(/(ATK|DEF|HP|INT|DP)/i)?.[1]?.toLowerCase();parent.append(make('b',affinity?affinity.toLowerCase():stat?'card-'+stat:'tcg-value',term));last=m.index+term.length;}parent.append(document.createTextNode(text.slice(last)));markNumbers(parent);
+ for(const m of String(text).matchAll(pattern)){parent.append(document.createTextNode(text.slice(last,m.index)));const term=m[0],affinity=term.match(/^\[(\w+)\]$/)?.[1],stat=term.match(/(ATK|DEF|HP|INT|DP)/i)?.[1]?.toLowerCase();parent.append(make('b',affinity?'tcg-affinity-'+affinity.toLowerCase():stat?'card-'+stat:'tcg-value',term));last=m.index+term.length;}parent.append(document.createTextNode(text.slice(last)));markNumbers(parent);
 }
 
 // Render authored emphasis and species tags without accepting active HTML.
@@ -25,19 +25,24 @@ export function rich(parent,html,{numbers=true}={}){parent.classList.add('tcg-fo
   if(['SCRIPT','STYLE','IFRAME','OBJECT','IMG'].includes(element.tagName)){element.remove();continue;}
   if(!['B','STRONG','I','EM','SPAN','BR'].includes(element.tagName)){element.replaceWith(...element.childNodes);continue;}
   const classes=element.getAttribute('class')||'';for(const attr of [...element.attributes])element.removeAttribute(attr.name);
-  if(classes)element.className=classes.trim().split(/[;\s]+/).filter(Boolean).join(' ');
+  if(classes)element.className=classes.trim().split(/[;\s]+/).filter(Boolean).map(affinityClass).join(' ');
  }parent.append(template.content);if(numbers)markNumbers(parent);
 }
 export function appendCardRules(parent,d){
- parent.classList.add('tcg-formatted');
+ parent.classList.add('tcg-formatted');const slots=new Map();
  const authored=d.useAuthoredRules?authoredCard(d):null;
- if(authored?.additional){for(const row of authored.additional){const line=make('div','additional');rich(line,row.text||'');if(row.style?.paddingTop!==undefined)line.style.paddingTop=Math.max(0,Math.min(40,Number(row.style.paddingTop)||0))+'px';parent.append(line);}return;}
- for(const rule of d.rules||[{text:d.text}]){const line=make('div','additional');if(rule.tag&&rule.label!==false)line.append(make('b','box box1',triggerLabel(rule.tag)),document.createTextNode(' '));formatText(line,rule.text);parent.append(line);}
+ if(authored?.additional){for(const row of authored.additional){const line=make('div','additional');rich(line,row.text||'');if(row.style?.paddingTop!==undefined)line.style.paddingTop=Math.max(0,Math.min(40,Number(row.style.paddingTop)||0))+'px';parent.append(line);
+   for(const ability of cardAbilities(d)){const explicit=row.abilityId===ability.id||row.abilityIds?.includes(ability.id),trigger=[...line.querySelectorAll('.box1,.box2,.box3')].some(tag=>tag.textContent.trim().toLowerCase()===triggerLabel(ability.trigger).toLowerCase());
+    if(!slots.has(ability.id)&&(explicit||trigger||ability.exhaust&&/\brest\b/i.test(line.textContent)))slots.set(ability.id,line);
+   }
+  }return slots;}
+ for(const rule of d.rules||[{text:d.text}]){const line=make('div','additional');if(rule.tag&&rule.label!==false)line.append(make('b','box box1',triggerLabel(rule.tag)),document.createTextNode(' '));formatText(line,rule.text);parent.append(line);if(rule.abilityId)slots.set(rule.abilityId,line);if(rule.tag?.toLowerCase()==='attack')slots.set('@attack',line);}
  if(d.flavor)parent.append(make('div','additional flavor',d.flavor));
+ return slots;
 }
 export function appendIdentity(parent,d){
  parent.classList.add('tcg-formatted');
- const authored=archive.find(c=>c.name===d.name);
+ const authored=authoredCard(d);
  if(authored?.subtype){rich(parent,authored.subtype,{numbers:false});return;}
  if(d.type!=='character'){parent.textContent=d.subtype||({location:'Location',district:'District',skill:'Skill'})[d.type]||'';return;}
  const ids={avery:'c1',kaden:'c2',ted:'c3',river:'c5',kiara:'c10',pyrus:'c7',lucy:'c15',amos:'c16',atlas:'c6',charlotte:'c8'};
