@@ -1,8 +1,9 @@
 import {definition,abilityState} from './engine.js';
-import {cardAbilities} from './abilities.js';
-import {cardFace,fitCard} from './card-face.js';
-import {appendCardRules} from './formatter.js';
-import {cardIcon,cardIconKind} from './card-icons.js';
+import {cardAbilities} from '../shared/abilities.js';
+import {cardFace,fitCard} from '../shared/card-face.js';
+import {appendCardRules,formatText} from '../shared/formatter.js';
+import {modifierStats,statusLabels,shieldValue} from '../shared/modifiers.js';
+import {cardIcon,cardIconKind} from '../shared/card-icons.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 function mini(item){const face=el('span','tcg-mini-face');face.setAttribute('aria-hidden','true');face.append(cardFace(definition(item)));fitCard(face);return face;}
 export function attachmentDetails(character,{inspectItem,back}){
@@ -31,9 +32,11 @@ export function mountAttachments(card,character,{inspectItem,inspectCharacter}){
 }
 export function mountStatus(card,character,game,interactive){
  const status=el('span','tcg-field-status');
- if(character.rested)status.append(el('span','is-resting','Resting'));else if(character.attacked)status.append(el('span','is-used','Acted'));
- const buffs={ATK:character.tempAtk||0,...Object.fromEntries(Object.entries(character.tempStats||{}).map(([k,v])=>[k.toUpperCase(),v])),HP:character.tempHp||0};
- for(const [stat,value]of Object.entries(buffs))if(value)status.append(el('span','is-buffed','+'+value+' '+stat));
- if(interactive){const available=[character,...character.skills,...character.equipment].flatMap(source=>cardAbilities(definition(source)).filter(a=>abilityState(game,source,a).enabled));const attacks=!character.attacked&&(character.skills.length||(definition(character).attacks||[]).length);if(available.length||attacks){const ready=el('span','is-ready','◇ '+(available.length+(attacks?1:0)));ready.title=available.length+' available abilities'+(attacks?' · Attack available':'');ready.setAttribute('aria-label',ready.title);status.append(ready);}}
+ if(character.rested)status.append(el('span','is-resting','Resting'));else if(character.attacked&&!(character.statuses||[]).some(s=>s.id==='frozen'))status.append(el('span','is-used','Acted'));
+ const modifiers=modifierStats(character),buffs={ATK:(character.tempAtk||0)+(modifiers.atk||0),DEF:(character.tempStats?.def||0)+(modifiers.def||0),INT:(character.tempStats?.int||0)+(modifiers.int||0),HP:(character.tempHp||0)+(modifiers.hp||0)};
+ for(const [stat,value]of Object.entries(buffs))if(value){const item=el('span','is-buffed');formatText(item,'+'+value+' '+stat);status.append(item);}
+ const shield=shieldValue(character);if(shield){const item=el('span','tcg-shield-badge','+'+shield);item.setAttribute('aria-label',shield+' Shield');status.append(item);}
+ for(const label of statusLabels(character,{includeShield:false})){const item=el('span','is-effect');formatText(item,label);status.append(item);}
+ if(interactive){const available=[character,...(character.skills||[]),...(character.equipment||[])].flatMap(source=>cardAbilities(definition(source)).filter(a=>abilityState(game,source,a).enabled));const attacks=!character.attacked&&!(character.statuses||[]).some(s=>s.id==='frozen')&&((character.skills||[]).length||(definition(character).attacks||[]).length);if(available.length||attacks){const ready=el('span','is-ready','◇ '+(available.length+(attacks?1:0)));ready.title=available.length+' available abilities'+(attacks?' · Attack available':'');ready.setAttribute('aria-label',ready.title);status.append(ready);}}
  if(status.children.length)card.append(status);
 }

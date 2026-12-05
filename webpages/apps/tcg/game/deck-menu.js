@@ -1,4 +1,4 @@
-import {cards} from './cards.js';
+import {cards} from '../shared/cards.js';
 import {availableDecks,saveDeck,deleteDeck,deckAnalysis,matchingCards} from './deck-tools.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const button=(text,fn)=>{const n=el('button','',text);n.type='button';n.onclick=fn;return n;};

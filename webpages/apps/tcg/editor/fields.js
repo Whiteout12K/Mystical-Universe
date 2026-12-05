@@ -1,0 +1,120 @@
+import {triggerOptions,targetOptions,effectOptions,subjects} from '../shared/rules.js';
+import {effectTemplate} from './model.js';
+import {abilityText,attackText} from '../shared/abilities.js';
+import {formatText} from '../shared/formatter.js';
+export const el=(tag,cls='',text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const labels={id:'Internal ID',atk:'ATK',hp:'HP',def:'DEF',int:'INT',dp:'DP',attack:'ATK',defense:'DEF',intelligence:'INT',trigger:'When',target:'Affects',triggerScope:'Listen To',limit:'Use Limit',condition:'Requirements',targetFilter:'Only Affect',cost:'Mana Cost',amount:'Amount',amounts:'Mana Created',stats:'Stat Changes',of:'Based On',subject:'Check',stat:'Stat / Count',operator:'Comparison',duration:'Lasts Until',min:'Minimum',max:'Maximum',add:'Add',round:'Rounding',multiplier:'Multiply By',cardTypes:'Allowed Attachments',requiresInt:'Minimum INT',maxTargets:'Maximum Recipients',pierceInt:'INT to Ignore DEF',pierceDefense:'DEF Ignored',attackHeal:'HP Restored on Attack',bonus:'ATK Added to Attack',restBlock:'First Block Reduction',restDP:'DP While Resting',governingStats:'District Stat Bonuses',onHit:'After Dealing Damage',onEquipHeal:'HP Restored When Equipped',onEquipShield:'Shield When Equipped',minStats:'At Least',maxStats:'At Most',exhaust:'Uses This Character’s Action',production:'Mana Each Turn',destination:'Send To',owner:'Whose Hand',random:'Choose Randomly',present:'Must Have Status',rest:'Rest After Attacking'};
+export const title=s=>labels[s]||String(s).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const choiceNames={activated:'During Your Turn','on-summon':'When Summoned','on-play':'When Played','turn-start':'At Turn Start','turn-end':'At Turn End','on-attack':'When Attacking','after-attack':'After an Attack','on-block':'When Blocking','on-damage':'When Taking Damage','on-heal':'When HP Is Restored','on-rest':'When Resting','on-equip':'When Equipped','on-defeat':'When Defeated','on-card-play':'When a Card Is Played','on-draw':'When Cards Are Drawn',self:'Self / Equipped Character',ally:'One Other Ally','self-or-ally':'Any Allied Character','self-and-ally':'Self + One Other Ally','all-allies':'All Allied Characters',leader:'Your Leader',district:'Your District','enemy-character':'One Opposing Character',enemy:'One Opposing Card','all-enemies':'All Opposing Characters','all-locations':'All Your Locations','all-enemy-locations':'All Opposing Locations','all-field':'Every Card in Play','event-target':'The Triggering Card / Recipient',allies:'Your Characters',enemies:'Opposing Characters',locations:'Your Locations','enemy-locations':'Opposing Locations',hand:'Your Hand',deck:'Your Deck',discard:'Your Discard','enemy-hand':'Opponent’s Hand','enemy-deck':'Opponent’s Deck','enemy-discard':'Opponent’s Discard','opponent-leader':'Opposing Leader','opponent-district':'Opposing District',event:'Event Card',count:'Number of Cards',buff:'Change Stats',mana:'Create Mana',heal:'Restore HP',draw:'Draw Cards',shield:'Grant Shield','element-buff':'Element Damage Bonus',damage:'Deal Damage',cleanse:'Remove Statuses',status:'Apply a Status',search:'Search Deck',recover:'Recover from Discard',attach:'Attach a Card','leader-heal':'Heal Leader',gte:'≥ At Least',lte:'≤ At Most',gt:'> Greater Than',lt:'< Less Than',eq:'= Equal To',ne:'≠ Not Equal To'};
+const choiceLabel=value=>choiceNames[value]||title(value)||'Use Ability Target';
+export function button(text,fn,cls=''){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;}
+export function select(options,value,label,change){const n=el('select');n.setAttribute('aria-label',label);for(const option of options){const [key,name]=Array.isArray(option)?option:[option,choiceLabel(option)];const o=el('option','',name);o.value=key;n.append(o);}n.value=String(value??'');if(n.selectedIndex<0&&n.options.length)n.selectedIndex=0;n.onchange=()=>change(n.value);return n;}
+export function input(value,label,change,type='text'){const n=el('input');n.type=type;n.setAttribute('aria-label',label);if(type==='checkbox')n.checked=!!value;else n.value=value??'';if(type==='number')n.step='any';n.oninput=()=>change(type==='checkbox'?n.checked:type==='number'?Number(n.value):n.value);return n;}
+const colors=['colorless','light','shadow','fire','water','wind','earth'];
+const options={trigger:triggerOptions,triggerScope:['self','ally','opponent','any'],target:targetOptions,limit:['turn','summon','none'],affinity:colors,subtype:['weapon','artifact'],duration:['turn','next-turn','permanent','custom'],owner:['self','opponent'],destination:['hand','field'],operator:['gte','lte','eq','ne','gt','lt'],of:subjects,subject:subjects,stat:['atk','def','int','hp','shield','dp','count','mana:total',...colors.map(c=>'mana:'+c)],round:['floor','ceil','round','none'],status:['burn','frozen','marked']};
+const defaults={name:'',trigger:'activated',triggerScope:'self',target:'self',targetFilter:{type:'character'},condition:{all:[]},limit:'turn',cost:{colorless:1},exhaust:false,effects:[],amount:1,amounts:{colorless:1},stats:{atk:1},affinity:'light',duration:'turn',turns:2,filter:{type:'character'},destination:'hand',owner:'self',random:false,cardTypes:['skill','artifact'],id:'',bonus:0,maxTargets:1,rest:false,pierceInt:0,pierceDefense:0,attackHeal:0,attackMana:{light:1},onHit:[],requiresInt:0,text:'',production:{colorless:3},passive:'',summonDraw:0,onAttackHeal:0,guard:0,affinityAttack:0,restBlock:0,restDP:0,allyBlockDraw:false,turnMana:0,turnHeal:0,intAura:0,guardAura:0,matchAttack:0,governingStats:{int:1},onEquipHeal:0,onEquipShield:0,lowHpGuard:{hp:5,amount:1},summonRequirement:{filter:{type:'character',minStats:{atk:8}}},protections:[],atk:0,def:0,int:0,type:'character',affiliation:'',minStats:{atk:1},maxStats:{atk:10},species:'',rarity:'SSR',hp:1,add:0,multiplier:1,min:0,max:100,round:'floor',of:'self',stat:'atk',left:{of:'self',stat:'atk'},right:1,operator:'gte',subject:'self',status:'burn',present:true};
+const keysFor=(kind,obj)=>{
+ if(kind==='ability')return ['id','name','trigger','triggerScope','target','targetFilter','condition','limit','cost','exhaust','effects'];
+ if(kind==='attack')return ['id','name','affinity','bonus','maxTargets','rest','pierceInt','pierceDefense','attackHeal','attackMana','onHit','condition'];
+ if(kind==='card')return ['production','governingStats','bonus','maxTargets','pierceInt','pierceDefense','attackHeal','attackMana','onHit','atk','def','int','passive','summonDraw','onAttackHeal','guard','affinityAttack','restBlock','restDP','allyBlockDraw','turnMana','turnHeal','intAura','guardAura','matchAttack','onEquipHeal','onEquipShield','lowHpGuard','summonRequirement','protections'];
+ if(kind==='filter'||kind==='targetFilter'||kind==='target')return ['type','subtype','id','affinity','affiliation','species','rarity','minStats','maxStats'];
+ if(['stats','minStats','maxStats','governingStats'].includes(kind))return ['atk','def','int','hp'];
+ if(kind==='printedStats')return ['hp','attack','defense','intelligence','dp'];
+ if(['amounts','cost','production','attackMana'].includes(kind))return colors;
+ if(kind==='formula')return ['of','stat','filter','multiplier','add','round','min','max'];
+ if(kind==='protection')return ['target','amount'];
+ if(kind==='onHit')return ['id','amount','turns','requiresInt'];
+ if(kind==='effect')return ['target',...({mana:['amounts'],buff:['stats','duration'],heal:['amount'],draw:['amount'],shield:['amount','duration'],'element-buff':['amount','affinity','duration'],damage:['amount'],cleanse:[],status:['id','amount','turns'],search:['filter','destination'],recover:['filter','destination'],discard:['amount','owner','random'],attach:['cardTypes']})[obj.type]||[]];
+ return [...new Set([...Object.keys(obj),...Object.keys(defaults).filter(k=>k in obj)])];
+};
+// Keep visual preferences separate from the card data and preserve them on re-render.
+const disclosureState=new WeakMap();
+function disclosure(owner,key,label,open=false){const n=el('details','editor-disclosure');n.open=disclosureState.get(owner)?.[key]??open;n.append(el('summary','',label));n.ontoggle=()=>{const state=disclosureState.get(owner)||{};state[key]=n.open;disclosureState.set(owner,state);};return n;}
+function field(host,label,control){const row=el('label','editor-field');row.append(el('span','',label),control);host.append(row);return row;}
+const measureKinds=new Set(['stats','printedStats','minStats','maxStats','governingStats','amounts','cost','production','attackMana']);
+const formulaKinds=new Set(['stats','amounts','governingStats']);
+const advancedByKind={ability:['id','limit','triggerScope','text'],attack:['id','pierceInt','pierceDefense','attackMana','onHit','condition'],formula:['min','max','round','filter']};
+function advancedKey(kind,key,value){return (advancedByKind[kind]||[]).includes(key)||kind==='card'&&(value===0||value===false||value==='');}
+function requiredKeys(kind,obj){if(kind==='ability')return ['id','trigger','effects'];if(kind==='attack')return ['id','name'];if(kind==='effect'||kind==='onHit')return ['type',...Object.keys(effectTemplate(obj.type))];return [];}
+function settings(host,obj,changed,kind,exclude,render,advanced){
+ const available=keysFor(kind,obj).filter(k=>!Object.hasOwn(obj,k)&&!exclude.includes(k)),removable=Object.keys(obj).filter(k=>!exclude.includes(k)&&!requiredKeys(kind,obj).includes(k));
+ if(!advanced.length&&!available.length&&!removable.length)return;
+ const more=disclosure(obj,'settings',advanced.length?'Advanced · '+advanced.length:'More Options');more.classList.add('editor-settings');host.append(more);
+ if(advanced.length){const grid=el('div','editor-fields');more.append(grid);for(const key of advanced)render(grid,key,obj[key]);}
+ if(available.length){const add=el('div','editor-add-option'),chooser=select(available,available[0],'Add '+(kind||'Field')+' Setting',()=>{});add.append(chooser,button('Add Setting',()=>{const key=chooser.value;obj[key]=structuredClone(Object.hasOwn(defaults,key)?defaults[key]:['cost','production','amounts','attackMana'].includes(kind)?1:0);changed(true);}));more.append(add);}
+ if(removable.length){const remove=el('div','editor-add-option'),chooser=select(removable,removable[0],'Remove '+(kind||'Field')+' Setting',()=>{});remove.append(chooser,button('Remove Setting',()=>{delete obj[chooser.value];changed(true);}));more.append(remove);}
+}
+export function recordForm(host,obj,changed,{kind='',exclude=[]}={}){
+ if(measureKinds.has(kind)){measureForm(host,obj,changed,kind);return;}
+ const grid=el('div','editor-fields');grid.dataset.formKind=kind;host.append(grid);
+ const render=(parent,key,value)=>{
+  const label=key==='type'&&['effect','onHit'].includes(kind)?'Effect':title(key),row=el('div','editor-property');row.dataset.field=key;parent.append(row);
+  const set=v=>{if(key==='type'&&['effect','onHit'].includes(kind)){const preserved={...(obj.target?{target:obj.target}:{}),...(obj.requiresInt?{requiresInt:obj.requiresInt}:{})};for(const k of Object.keys(obj))delete obj[k];Object.assign(obj,v==='leader-heal'?{type:v,amount:1}:effectTemplate(v),preserved);changed(true);}else{obj[key]=v;changed(false);}};
+  if(key==='condition'){const group=el('fieldset','editor-condition');group.append(el('legend','',label));row.append(group);conditionForm(group,value,(v,structural=true)=>{obj[key]=v;changed(structural);});}
+  else if(key==='duration'){field(row,label,select([['turn','End of This Turn'],['next-turn','Start of Your Next Turn'],['permanent','Permanent'],['custom','A Number of Your Turns']],typeof value==='object'?'custom':value,label,v=>{obj[key]=v==='custom'?{turns:2}:v;changed(true);}));if(typeof value==='object')field(row,'Turns',input(value.turns,'Duration Turns',n=>{value.turns=Math.max(1,Math.floor(n));changed(false);},'number'));}
+  else if(key==='amount'&&(typeof value==='number'||value&&typeof value==='object'))amountField(row,label,value,set,()=>changed(true));
+  else if(Array.isArray(value))arrayForm(row,key,value,changed,{target:kind==='ability'?obj.target||'self':key==='onHit'?'enemy':'self',summarize:kind!=='ability'||value.length>1});
+  else if(value&&typeof value==='object'){const group=el('fieldset','editor-group');group.append(el('legend','',label));row.append(group);recordForm(group,value,changed,{kind:key});}
+  else{
+   let choices=options[key];if(key==='stat')choices=options.stat.map(stat=>[stat,stat.startsWith('mana:')?title(stat.slice(5))+' Mana':stat==='count'?'Card Count':stat==='shield'?'Shield':title(stat)]);if(key==='owner')choices=[['self','Your Hand'],['opponent','Opponent’s Hand']];if(key==='destination')choices=[['hand','Into Your Hand'],['field','Into Play (No Cast Cost)']];if(key==='id'&&obj.type==='status')choices=['burn','frozen','marked'];if(key==='type')choices=['filter','target','targetFilter'].includes(kind)?[['character','Character'],['district','District'],['location','Location'],['skill','Skill'],['equipment','Equipment']]:kind==='onHit'?['status','leader-heal']:effectOptions;if(key==='target'&&['effect','onHit'].includes(kind))choices=[['','Use Ability Target'],['self','Self / Equipped Character'],['leader','Your Leader']];if(key==='passive')choices=[['','No Automatic Healing'],['heal','Restore 1 HP Each Turn']];if(key==='limit')choices=[['turn','Once Per Turn'],['summon','Once Per Summon'],['none','No Use Limit']];if(key==='round')choices=[['floor','Round Down'],['ceil','Round Up'],['round','Nearest Whole Number'],['none','Keep Decimals']];if(key==='triggerScope')choices=[['self','This Card / Its Character'],['ally','Your Side'],['opponent','Opponent’s Side'],['any','Either Side']];
+   field(row,label,choices?select(choices,value,label,set):input(value,label,set,typeof value==='boolean'?'checkbox':typeof value==='number'?'number':'text'));
+  }
+ };
+ const keys=Object.keys(obj).filter(k=>!exclude.includes(k)),advanced=keys.filter(k=>advancedKey(kind,k,obj[k]));
+ const visible=keys.filter(k=>!advanced.includes(k));
+ if(kind==='ability'){
+  for(const key of ['name','trigger','target','cost','condition']){if(visible.includes(key))render(grid,key,obj[key]);else if(key==='target'&&!Object.hasOwn(obj,key))render(grid,key,'self');}
+  const tools=el('div','editor-common-tools');
+  if(!Object.hasOwn(obj,'cost'))tools.append(el('span','','No Mana Cost'),button('+ Cost',()=>{obj.cost={colorless:1};changed(true);}));
+  if(!obj.condition)tools.append(button('+ Requirement',()=>{obj.condition={all:[]};changed(true);}));
+  if(tools.childNodes.length)grid.append(tools);
+  for(const key of visible)if(!['name','trigger','target','cost','condition'].includes(key))render(grid,key,obj[key]);
+ }else for(const key of visible)render(grid,key,obj[key]);
+ settings(host,obj,changed,kind,exclude,render,advanced);
+}
+function measureForm(host,obj,changed,kind){
+ const strip=el('div','editor-measures');strip.dataset.measureKind=kind;host.append(strip);
+ for(const [key,value]of Object.entries(obj)){
+  const chip=el('div','editor-measure');strip.append(chip);if(formulaKinds.has(kind))amountField(chip,title(key),value,v=>{obj[key]=v;changed(false);},()=>changed(true));else field(chip,title(key),input(value,title(key)+' Value',n=>{obj[key]=n;changed(false);},'number'));
+ }
+ const available=keysFor(kind,obj).filter(k=>!Object.hasOwn(obj,k));
+ if(available.length){const more=disclosure(obj,'add-measure','+ '+(['cost','amounts','production','attackMana'].includes(kind)?'Mana':'Stat'));more.classList.add('editor-measure-menu');const chooser=select(available,available[0],'Add '+title(kind),()=>{});more.append(chooser,button('Add',()=>{obj[chooser.value]=0;changed(true);}));strip.append(more);}
+ if(Object.keys(obj).length){const more=disclosure(obj,'remove-measure','−');more.classList.add('editor-measure-menu');const chooser=select(Object.keys(obj),Object.keys(obj)[0],'Remove '+title(kind),()=>{});more.append(chooser,button('Remove',()=>{delete obj[chooser.value];changed(true);}));strip.append(more);}
+}
+function amountField(host,label,value,set,refresh){
+ const group=el('div','editor-amount');host.append(group);
+ if(typeof value==='number'){
+  field(group,label,input(value,label+' Value',set,'number'));const fx=button('fx',()=>{set({of:'self',stat:'atk',multiplier:1,add:0,min:0,round:'floor'});refresh();},'editor-formula-toggle');fx.setAttribute('aria-label','Use Formula for '+label);fx.title='Calculate this value from stats, mana or card counts';group.append(fx);
+ }else{
+  const heading=el('div','editor-formula-heading');heading.append(el('span','',label+' · Calculated Value'),button('Use Number',()=>{set(1);refresh();}));group.append(heading);const formula=el('div','editor-formula');group.append(formula);recordForm(formula,value,structural=>{set(value);if(structural)refresh();},{kind:'formula'});
+ }
+}
+function modernCondition(c){if(c.stat||c.minAllies){const list=[];if(c.stat)list.push({left:{of:'self',stat:c.stat},operator:'gte',right:c.gte});if(c.minAllies)list.push({left:{of:'allies',stat:'count'},operator:'gte',right:c.minAllies});const extra=Object.fromEntries(Object.entries(c).filter(([key])=>!['stat','gte','minAllies'].includes(key)));if(Object.keys(extra).length)list.push(extra);return list.length===1?list[0]:{all:list};}return c;}
+export function conditionForm(host,condition,changed){
+ const c=modernCondition(condition||{all:[]}),mode=c.all?'all':c.any?'any':c.not?'not':c.filter?'filter':c.status?'status':'compare';
+ host.append(select([['all','Meet ALL of These'],['any','Meet ANY of These'],['not','Must NOT Match'],['compare','Compare Stats / Values'],['filter','Match Card Properties'],['status','Check a Status']],mode,'Condition Type',v=>changed(v==='all'||v==='any'?{[v]:[]}:v==='not'?{not:{left:{of:'self',stat:'atk'},operator:'gte',right:1}}:v==='filter'?{subject:'self',filter:{type:'character'}}:v==='status'?{subject:'self',status:'burn',present:true}:{left:{of:'self',stat:'atk'},operator:'gte',right:1})));
+ if(mode==='all'||mode==='any'){
+  c[mode].forEach((child,i)=>{const group=el('div','editor-condition-child');host.append(group);conditionForm(group,child,(v,structural=true)=>{c[mode][i]=v;changed(c,structural);});group.append(button('Remove Condition',()=>{c[mode].splice(i,1);changed(c);}));});
+  host.append(button('+ Condition',()=>{c[mode].push({left:{of:'self',stat:'atk'},operator:'gte',right:1});changed(c);}));
+ }else if(mode==='not')conditionForm(host,c.not,(v,structural=true)=>{c.not=v;changed(c,structural);});
+ else if(mode==='compare'){
+  const line=el('div','editor-comparison');host.append(line);amountField(line,'Compare',c.left??0,v=>{c.left=v;changed(c,false);},()=>changed(c));line.append(select(['gte','lte','eq','ne','gt','lt'],c.operator||'gte','Comparison',v=>{c.operator=v;changed(c,false);}));amountField(line,'Against',c.right??0,v=>{c.right=v;changed(c,false);},()=>changed(c));
+ }else recordForm(host,c,structural=>changed(c,structural));
+}
+export function arrayForm(host,key,list,changed,{target='self',summarize=true}={}){
+ const group=el('fieldset','editor-array');group.append(el('legend','',title(key)));host.append(group);
+ if(key==='cardTypes'){const strip=el('div','editor-check-strip');group.append(strip);for(const type of ['skill','weapon','artifact'])field(strip,title(type),input(list.includes(type),title(type)+' Attachment',on=>{if(on&&!list.includes(type))list.push(type);else if(!on&&list.includes(type))list.splice(list.indexOf(type),1);changed(false);},'checkbox'));return;}
+ list.forEach((item,index)=>{
+  const name=choiceLabel(item.type||key),entry=disclosure(item,'effect',name+' '+(index+1),true);entry.classList.add('editor-array-entry');group.append(entry);
+  const tools=el('details','editor-action-menu');tools.append(el('summary','','⋯'));const actions=el('div');actions.append(button('Move Up',()=>{if(index){[list[index-1],list[index]]=[list[index],list[index-1]];changed(true);}}),button('Move Down',()=>{if(index<list.length-1){[list[index+1],list[index]]=[list[index],list[index+1]];changed(true);}}),button('Duplicate',()=>{const copy=structuredClone(item);if(copy.id&&copy.type!=='status')copy.id+='-copy-'+Date.now().toString(36);list.splice(index+1,0,copy);changed(true);}),button('Remove',()=>{list.splice(index,1);changed(true);}));tools.append(actions);entry.append(tools);
+  const summary=el('p','editor-effect-sentence tcg-inspect-actions'),paint=()=>{summary.replaceChildren();formatText(summary,key==='onHit'?attackText({bonus:0,onHit:[item]}).replace(/^Deal ATK \+ 0\. /,''):abilityText({target,effects:[item]}));};if(summarize&&['effects','onHit'].includes(key)){paint();entry.append(summary);}
+  const update=structural=>{if(!structural&&summarize&&['effects','onHit'].includes(key))paint();changed(structural);};
+  if(typeof item==='object')recordForm(entry,item,update,{kind:key==='effects'?'effect':key==='onHit'?'onHit':key==='attacks'?'attack':key==='protections'?'protection':'ability'});
+  else field(entry,'Value',input(item,'List Value',v=>{list[index]=v;changed(false);}));
+ });
+ const opts=key==='onHit'?['status','leader-heal']:key==='effects'?effectOptions:null;
+ if(opts){
+  const add=el('details','editor-effect-picker');add.append(el('summary','',key==='onHit'?'+ Add On-Hit Effect':'+ Add Effect'));const choices=el('div','editor-effect-choices');
+  for(const type of opts)choices.append(button(choiceLabel(type),()=>{list.push(type==='leader-heal'?{type,amount:1}:effectTemplate(type));changed(true);}));add.append(choices);group.append(add);
+ }else group.append(button('+ '+(key==='protections'?'Protection':'Item'),()=>{list.push(key==='protections'?{target:{type:'character',minStats:{atk:1}},amount:1}:effectTemplate('heal'));changed(true);}));
+}

@@ -1,4 +1,4 @@
-import {catalog,deckPresets} from './cards.js';
+import {catalog,deckPresets} from '../shared/cards.js';
 import {validateDeck} from './engine.js';
 const key='mystical-tcg-decks-v1';
 export function readDecks(storage){try{const data=JSON.parse(storage.getItem(key)||'[]');return Array.isArray(data)?data.filter(d=>typeof d.id==='string'&&typeof d.name==='string'&&catalog[d.district]?.type==='district'&&Array.isArray(d.deck)&&!validateDeck(d.deck,d.leader)):[];}catch{return [];}}

@@ -1,9 +1,18 @@
 /* Master text palette. Card art, printed stat columns, and live HUD are separate. */
-:root{
+:root,.maker-shell{
  --tcg-bold:#9b7426;--tcg-rule-light:#a83c78;--tcg-rule-fire:#b83f22;
  --tcg-rule-water:#246a9a;--tcg-rule-wind:#8d6c0b;--tcg-rule-earth:#49782b;
  --tcg-rule-shadow:#74419b;--tcg-rule-hp:#3b803d;--tcg-rule-atk:#a54546;
  --tcg-rule-def:#b76824;--tcg-rule-int:#287c9f;--tcg-rule-dp:#c5a04b;
+ --tcg-rule-burn:#d36b32;--tcg-rule-frozen:#5fafd3;--tcg-rule-marked:#af79c6;
+}
+/* The same hues need lighter shades on the game's dark text surfaces. */
+:is(.tcg-inspect-actions,.tcg-battle-log,.tcg-defense,.tcg-rules,.tcg-field-status,.tcg-current-effects,.tcg-button-cost){
+ --tcg-bold:#d7b770;--tcg-rule-light:#f18cbe;--tcg-rule-fire:#f3966f;
+ --tcg-rule-water:#7dc2ed;--tcg-rule-wind:#edcf72;--tcg-rule-earth:#a8d078;
+ --tcg-rule-shadow:#bd98ef;--tcg-rule-hp:#9fcf82;--tcg-rule-atk:#ee9b9b;
+ --tcg-rule-def:#eab174;--tcg-rule-int:#86c8e3;--tcg-rule-dp:#e2c377;
+ --tcg-rule-burn:#f2a375;--tcg-rule-frozen:#a0d7ed;--tcg-rule-marked:#cea4e9;
 }
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) :is(b,strong){color:var(--tcg-bold);font-weight:700;text-shadow:none}
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .tcg-affinity-light{color:var(--tcg-rule-light);font-weight:700}
@@ -45,7 +54,7 @@
 
 .maker-shell .stat.district-points{--stat-color:#e2c377}
 
-/* Numeric emphasis is shared by authored HTML and automatically formatted rules. */
+/* Unrelated numbers keep their paper/detail contrast; semantic values inherit below. */
 .maker-shell .card-info.tcg-formatted .tcg-number{color:#000;font-weight:700;text-shadow:none}
 .tcg-inspect-actions .tcg-detail-rules .tcg-number{color:#fff;font-weight:700;text-shadow:none}
 .tcg-inspect-actions .tcg-detail-rules{font-size:16px}
@@ -58,3 +67,10 @@
 /* Slightly lighter treatment of the paper overlay, retaining readable contrast. */
 .maker-shell .maker-type-character .card-info{background:linear-gradient(135deg,#faf1dfb8,#e9dfcda8)}
 .maker-shell .maker-card:not(.maker-type-character) .card-info{background:linear-gradient(135deg,#faf1dfd6,#e9dfcdc9)}
+.tcg-formatted .tcg-status-burn{color:var(--tcg-rule-burn);font-weight:700}
+.tcg-formatted .tcg-status-frozen{color:var(--tcg-rule-frozen);font-weight:700}
+.tcg-formatted .tcg-status-marked{color:var(--tcg-rule-marked);font-weight:700}
+.tcg-formatted :is(.tcg-term,.tcg-effect){font-weight:700}
+.tcg-formatted .tcg-effect{color:var(--tcg-bold)}
+/* Stat/affinity/effect quantities share their term's color, including authored HTML. */
+:is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) :is(.card-hp,.card-atk,.card-def,.card-int,.card-dp,.tcg-affinity-light,.tcg-affinity-shadow,.tcg-affinity-fire,.tcg-affinity-water,.tcg-affinity-wind,.tcg-affinity-earth,.tcg-affinity-colorless,.tcg-status-burn,.tcg-status-frozen,.tcg-status-marked,.tcg-effect) .tcg-number{color:inherit;text-shadow:inherit}

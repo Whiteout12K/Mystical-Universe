@@ -109,3 +109,25 @@
 .tcg-result-discards .tcg-discard-pile{display:grid;justify-items:center;gap:7px;width:90px;margin:0;padding:0;background:none;border:0;box-shadow:none}
 .tcg-result-discards .tcg-discard-slot{width:58px}
 .tcg-pile-owner{font:12px/1.4 Georgia,serif;color:#d9c193;overflow-wrap:anywhere}
+.tcg-table .tcg-mana{background:linear-gradient(#14202d55,#0c15213d);border-color:#d5bc8126;box-shadow:0 4px 14px #0003}
+.tcg-table .tcg-mana strong{font:700 21px/1.1 Georgia,serif;min-width:19px;color:#fff0cc}
+.tcg-table .tcg-mana .is-empty{opacity:.32}
+.tcg-table .tcg-mana .has-mana{opacity:1}
+.tcg-opponent-hand .tcg-opponent-mana{display:grid;place-items:center;pointer-events:auto;min-width:27px;min-height:27px;padding:4px;border:1px solid #dbc18935;border-radius:50%;background:#101b2666}
+.tcg-opponent-mana img{width:17px;height:17px;pointer-events:none}
+.tcg-mana-inspection{max-width:330px;margin:auto}
+.tcg-mana-inspection>div{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid #ffffff0b}
+.tcg-mana-inspection img{width:24px;height:27px}
+.tcg-mana-inspection strong{margin-left:auto;font:700 23px Georgia,serif;color:#f3dba7}
+.tcg-mana-inspection .is-empty{opacity:.4}
+.tcg-mana-inspection>p{font-size:11px;margin-top:18px}
+@media(max-width:700px){.tcg-table .tcg-mana strong{font-size:18px;min-width:16px}.tcg-opponent-hand{gap:6px}}
+.tcg-current-effects{font-size:12px;color:#dabf88;line-height:1.6}
+.tcg-summon-warning{font-size:12px;color:#e6ac91;margin:5px 0}
+.tcg-summon-warning:empty{display:none}
+.tcg-field-status .is-effect{color:#b9d6e3}
+.tcg-field-status .tcg-shield-badge{color:#a8e4ff;border-color:#91cfe85c;font:700 11px/1.15 Georgia,serif}
+.tcg-live-stats .tcg-health-shield{color:#a8e4ff!important;font-size:.8em;font-weight:700;font-style:normal}
+.tcg-card:not(.tcg-card-enlarged) .tcg-health-shield{display:none}
+.tcg-inspection-stats .live-hp{flex-wrap:nowrap}
+.tcg-inspection-stats .tcg-health-shield{font-size:14px;line-height:1.3}

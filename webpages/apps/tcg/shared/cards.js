@@ -1,5 +1,6 @@
-import database from './tcg-cards.json' with {type:'json'};
-import {abilityText,triggerLabel,manaCostParts} from './abilities.js';
+import database from '../tcg-cards.json' with {type:'json'};
+import {abilityText,triggerLabel,manaCostParts,attackText} from './abilities.js';
+import {valueText} from './rules.js';
 
 // One source for the card maker, printed faces, deck tools and engine.
 export const cardDatabase=database;
@@ -10,12 +11,16 @@ export function normalizeCard(entry){
  else if(['location','district'].includes(c.type))Object.assign(c,{hp:entry.stats.hp,def:entry.stats.defense||0,dp:entry.stats.dp||0});
  c.abilities??=[];c.rules=c.abilities.map(ability=>({tag:triggerLabel(ability.trigger),text:abilityText(ability),abilityId:ability.id}));
  const rule=(tag,text)=>c.rules.push({tag,text});
+ if(c.summonRequirement)rule('Summon Requirement','To play this card, discard one of your characters with '+Object.entries(c.summonRequirement.filter.minStats).map(([stat,value])=>value+' or more '+stat.toUpperCase()).join(' and ')+'.');
  if(c.type==='character'){
   if(c.restBlock)rule('While Resting','On its first block each opposing turn, reduce damage by '+c.restBlock+'. Gain +'+(c.restDP||0)+' DP.'+(c.allyBlockDraw?' When an ally blocks, you may spend 1 [Light] mana to draw a card.':''));
   if(c.summonDraw)rule('On Summon','Draw '+c.summonDraw+' card'+(c.summonDraw===1?'':'s')+'.');
+  if(c.attackMana||c.onHit?.length)rule('On Attack',attackText({...c,bonus:0}).replace(/^Deal ATK \+ 0\. /,''));
   if(c.onAttackHeal)rule('On Attack','Restore '+c.onAttackHeal+' HP to self after declaring an attack.');
   if(c.guard)rule('Guard','Take '+c.guard+' less damage while defending.');
   if(c.affinityAttack)rule('Territory','Gain +'+c.affinityAttack+' ATK while you control an active ['+c.affinity+'] location.');
+  for(const attack of c.attacks||[])c.rules.push({tag:'Attack',text:attackText(attack),abilityId:'@printed-'+attack.id});
+  for(const protection of c.protections||[])rule('Passive Effect','Your allied '+(Object.values(database.cards).find(entry=>entry.game?.id===protection.target.id)?.name||'character')+' with '+Object.entries(protection.target.minStats||{}).map(([stat,value])=>value+' or more '+stat.toUpperCase()).join(' and ')+' takes '+protection.amount+' less damage from all sources.');
   if(c.passive==='heal')rule('Turn Start','Restore 1 HP to self.');
  }else if(c.type==='location'){
   rule('Territory','While active, contributes '+c.dp+' DP and produces '+manaCostParts(c.production).join(' + ')+' mana per turn.');
@@ -27,16 +32,23 @@ export function normalizeCard(entry){
   if(c.turnMana)rule('Turn Start','While active, produce '+c.turnMana+' additional [Colorless] mana.');
   if(c.guardAura)rule('Aura','Your characters gain +'+c.guardAura+' DEF.');
  }else if(c.type==='skill'){
-  rule('Attach','Pay the printed cost to attach to one of your characters.');rule('Attack','Use the attached character’s attack for the turn. Deal ATK + '+c.bonus+' damage.');
+  rule('Attach','Pay the printed cost to attach to one of your characters.');rule('Attack','Use the attached character’s attack for the turn. '+attackText(c));
   if(c.pierceInt)rule('INT Check','With INT '+c.pierceInt+' or higher, ignore the recipient’s DEF.');if(c.attackHeal)rule('After Attack','Restore '+c.attackHeal+' HP to the attacking character.');
  }else if(c.type==='equipment'){
   rule('Armory','Play free. Pay the printed cost to equip. One weapon and one artifact per character.');rule('Equipped',Object.entries({ATK:c.atk,DEF:c.def,INT:c.int}).filter(([,v])=>v).map(([k,v])=>'+'+v+' '+k).join(', ')+'. Returns to the armory when its character is defeated.');
+  if(c.onEquipShield)rule('On Equip','Gain a '+c.onEquipShield+' damage Shield until the start of your next turn.');
+  if(c.attackMana||c.onHit?.length)rule('On Attack',attackText({...c,bonus:0}).replace(/^Deal ATK \+ 0\. /,''));
+  if(c.lowHpGuard)rule('Passive Effect','While the equipping character has '+c.lowHpGuard.hp+' HP or less, reduce all damage it takes by '+c.lowHpGuard.amount+'.');
   if(c.onEquipHeal)rule('On Equip','Restore '+c.onEquipHeal+' HP to the equipped character.');
  }else if(c.type==='district'){
   rule('Governing Effect','Produces '+manaCostParts(c.production).join(' + ')+' mana per turn. Your characters gain '+Object.entries(c.governingStats||{}).map(([stat,value])=>'+'+value+' '+stat.toUpperCase()).join(', ')+'.');rule('Victory','Contributes 0 DP. Your opponent wins immediately if this district or your leader is defeated, or if they reach 12 DP.');
  }
  c.text=c.rules.map(r=>r.tag+': '+r.text).join('\n');
- c.print={...entry,additional:entry.additional?.map(row=>({...row,text:row.text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>String(valueAt(c,path)??''))}))};
+ c.print={...entry,additional:entry.additional?.map(row=>{
+  let text=row.text||'';
+  if(row.generated){const ids=[row.abilityId,...(row.abilityIds||[])].filter(Boolean),rules=ids.length?ids.map(id=>c.rules.find(r=>r.abilityId===id)).filter(Boolean):c.rules.filter(r=>r.tag===row.ruleTag).slice(row.ruleIndex||0,(row.ruleIndex||0)+1);for(const rule of c.rules)if(row.ruleTags?.includes(rule.tag)&&!rules.includes(rule)&&!rule.abilityId)rules.push(rule);if(rules.length)text=rules.map(rule=>'<b class="box box1">'+triggerLabel(rule.tag)+'</b> '+rule.text).join('<br>');}
+  return {...row,text:text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=valueAt(c,path);return value&&typeof value==='object'&&('of' in value||'stat' in value)?valueText(value):String(value??'');})};
+ })};
  return c;
 }
 export const catalog=Object.fromEntries(Object.values(database.cards).filter(c=>c.game).map(entry=>{const c=normalizeCard(entry);return [c.id,c];}));

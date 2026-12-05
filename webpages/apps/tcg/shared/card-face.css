@@ -4,6 +4,13 @@
 
 
 /* Shared physical layout for the maker and every game surface. */
+.maker-shell .maker-type-character{--type-line:#e79398}
+.maker-shell .maker-type-district{--type-line:#e8c565}
+.maker-shell .maker-type-location{--type-line:#88c78a}
+.maker-shell .maker-type-skill{--type-line:#9dbbff}
+.maker-shell .maker-type-equipment{--type-line:#c49be8}
+.maker-shell .maker-card .inner-frame{opacity:.9;border-color:var(--type-line);box-shadow:inset 0 0 7px color-mix(in srgb,var(--type-line) 25%,transparent)}
+.maker-shell .maker-card .corner{border-color:var(--type-line)}
 .maker-shell .maker-card{background:radial-gradient(ellipse at 50% 30%,var(--a),transparent 80%),linear-gradient(135deg,var(--b),#100e12)}
 .maker-shell .maker-location-art{position:absolute;inset:0;display:grid;place-items:center;color:#eee1be;font:180px Georgia,serif;background:repeating-linear-gradient(45deg,transparent 0 50px,#ffffff09 51px,transparent 52px 100px);text-shadow:0 0 60px var(--a);z-index:-8}
 .tcg-type-icon{display:block;width:1em;height:1em;flex-shrink:0;fill:currentColor;pointer-events:none}

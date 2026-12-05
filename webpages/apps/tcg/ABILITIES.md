@@ -1,5 +1,13 @@
 # Card abilities
 
+Open `card_maker.html` to edit the shared card library visually. Its supporting code lives in `editor/`: `app.js` handles the document and preview, `fields.js` builds mechanic controls, `model.js` manages templates and compact serialization, and `storage.js` remembers the approved Mystical-Universe root folder. The root holds the two page entry points and the shared JSON. `game/` holds the duel engine, interface, animation and game styles. Rendering lives in `shared/card-face.js` and `shared/formatter.js`; conditions and formulas live in `shared/rules.js`.
+
+Click a paragraph directly on the card. Enter splits it into another paragraph, while Shift+Enter inserts a line break. Use the dropdown below the card to select a paragraph, then assign existing/new abilities, printed attacks or card-rule parameters. A paragraph can reference multiple mechanics. “Use Rules Text” synchronizes its wording with those mechanics; typing changes it to custom wording. Custom HTML is sanitized and automatically formatted. Mechanics are explicit data, never inferred from arbitrary prose.
+
+New Card offers Avery (`001`) as the character template and existing cards as templates for every other type. Templates are independent copies with new archive/game IDs. Save Changes opens a review; only Confirm Save writes the complete compact `tcg-cards.json` to `webpages/apps/tcg` inside the approved Mystical-Universe folder, checks for outside changes before writing, and only requests browser permission again if permission was revoked. Download/Import work as an alternative. Drafts overwrite one local-storage record; undo stores at most 50 in-memory revisions. Neither images nor match histories are cached by the editor.
+
+All cards retain the `001` structure: printed metadata, `additional` paragraphs and a `game` object. Custom paragraphs keep their text. Generated paragraphs store an empty `text`, `generated:true`, and references (`abilityId`, `abilityIds`, `ruleTag`, `ruleIndex`, or `ruleTags`) so generated descriptions are not duplicated in JSON. `cardFields` links passive controls to the paragraph. Rendering derives generated text from the same live mechanics used by the game. Keep IDs stable when editing the source directly.
+
 Edit the `game.abilities` array on a card in `tcg-cards.json`. The same data generates its rule text, trigger heading, target field, Activate button, and gameplay effect. Each ability gets its own section. No custom button name or character-specific menu code is needed.
 
 ```json
@@ -25,10 +33,11 @@ Edit the `game.abilities` array on a card in `tcg-cards.json`. The same data gen
 
 - `id`: unique within that card; keep it stable when changing values.
 - `trigger`: `activated`, `on-summon`, or `on-play`. Headings remain “Activated Effect”, “On Summon”, and “On Play”.
-- `target`: `self` (default), `ally`, `self-and-ally`, `all-allies`, or `leader`. Ally choices are generated automatically.
+- `target`: `self` (default), `ally`, `self-or-ally`, `self-and-ally`, `all-allies`, `leader`, `district`, `enemy-character`, or `enemy` (any opposing field card). Choices are generated automatically. An individual effect may override its target with `self` or `leader`.
 - `limit`: `turn` (default for activated abilities), `summon` (default for summon/play effects), or `none`. Summon/play effects expire when their entry turn ends.
 - `exhaust: true`: rests the character and consumes its action for the turn.
 - `cost`: optional mana amounts; omitted costs are free.
+- `condition`: optional `{"stat":"int","gte":8}` or `{"minAllies":3}`; character stat conditions use the equipped character's current stats.
 - `text`: optional custom description; omitted descriptions come from the effect values. Execution always uses `effects`.
 
 Supported effect objects:
@@ -36,10 +45,38 @@ Supported effect objects:
 | Type | Data | Behavior |
 | --- | --- | --- |
 | `mana` | `"amounts": {"light": 2}` | Adds mana to your pool. |
-| `buff` | `"stats": {"atk": 3, "def": 1, "int": 2, "hp": 4}` | Buffs chosen targets until the end of your turn. |
+| `buff` | `"stats": {"atk": 3, "def": 1, "int": 2, "hp": 4}` | Buffs chosen targets; HP changes current and maximum HP. |
 | `heal` | `"amount": 2` | Restores HP, capped at the target's current maximum. |
 | `draw` | `"amount": 1` | Draws from your deck. |
+| `shield` | `"amount": 4` | Absorbs damage after DEF and other reductions; defaults to expiration at your next turn start. |
+| `element-buff` | `"affinity": "light", "amount": 3` | Adds damage to attacks of this affinity, regardless of the attacker's affinity. |
+| `damage` | `"amount": 2` | Deals direct damage, ignoring DEF while respecting shields and protection. |
+| `cleanse` | No extra fields | Removes Burn, Frozen and Marked. |
+| `status` | `"id": "burn", "amount": 3, "turns": 2` | Applies or refreshes a status as described below. |
+| `search` | `"filter": {"type":"character","affiliation":"District 3"}, "destination":"field"` | Choose a matching card from your deck, move it, then shuffle. |
+| `recover` | `"filter": {"type":"skill"}, "destination":"hand"` | Choose a matching card from your discard. |
+| `discard` | `"owner":"self", "amount":1` | Choose one card from your hand to discard. Opponent discards require `"owner":"opponent", "random":true` and support multiple cards. |
 | `attach` | `"cardTypes": ["skill", "artifact"]` | Offers activation on the eligible hand card; attaches it to the granting character. |
+
+Timed buffs and element bonuses default to `"duration":"turn"` (expire at the end of the activating player's turn). Set `"duration":"next-turn"` to expire at that player's next turn start, including when the target belongs to another player. Shields default to `next-turn`. Current HP from a temporary HP buff is removed on expiration with a minimum of 1 HP.
+
+The editor also supports `"duration":"permanent"` or `"duration":{"turns":3}`. Custom durations count upcoming starts of the activating player's own turns. ATK, DEF and INT buffs may be negative and final stats stop at zero; temporary HP additions must be nonnegative.
+
+Conditions compose recursively: `{"all":[...]}`, `{"any":[...]}` and `{"not":...}`. Comparisons use `{"left":{"of":"self","stat":"atk"},"operator":"gte","right":8}` with `gte`, `lte`, `eq`, `ne`, `gt`, or `lt`. Either side may be a number or formula. Formula objects support `of`, `stat`, `filter`, `multiplier`, `add`, `round`, `min` and `max`. Subjects include self, chosen target, event card, both leaders/districts, allied/opposing characters and locations, and both players' hand/deck/discard. Array subjects support counts and summed stats. Mana uses `mana:light` or `mana:total`; card state includes HP, shield, rested, attacked, blocked and leader. Effects can use formulas for `amount`, individual stat changes and mana creation. Whole-number actions should use floor/ceil/round.
+
+Card conditions can use `{"subject":"self","filter":{"affinity":"light"}}` or `{"subject":"target","status":"burn","present":false}`. Filters support minimum/maximum stats, rarity, species and affiliations. `targetFilter` restricts an ability's eligible recipients, including group effects. Group targets additionally include all enemies, allied/opposing locations, and all field cards. `event-target` targets the attack recipient for after-attack reactions, or the event card for other automatic triggers.
+
+Automatic triggers are `turn-start`, `turn-end`, `on-attack`, `after-attack`, `on-block`, `on-damage`, `on-heal`, `on-rest`, `on-equip`, `on-defeat`, `on-card-play` and `on-draw`. `triggerScope` is `self` (default), `ally` (owner's side), `opponent`, or `any`. Turn-start/end scope refers to whose turn is starting/ending. Reactions use the same effect interpreter as activated abilities. If they require a chosen target/card, they prefer the event card when eligible, otherwise the first eligible card in field/deck/discard order. Interactive on-summon/on-play abilities still present choices to the player. An event queue prevents recursive calls and limits a chain to 128 events. Conditions, costs and use limits are checked before a reaction consumes resources.
+
+Search/recovery filters support `type`, `subtype`, `id`, `affinity`, `affiliation` and `minStats`. Affiliation matches a complete slash-separated affiliation in the printed subtype, ignoring case and HTML. Field destinations accept characters and locations; cards with a summon requirement must be played from hand so that requirement cannot be bypassed. Repeated choices reserve separate copies before committing. Each activation supports at most one hand removal (attachment or chosen own discard).
+
+Statuses live on their targets. Burn deals its amount at the start of each of the target controller's next `turns` turns, before production and draw. Pyrus's Burn deals **3 damage each turn for 2 turns**. Frozen prevents attacks and activated abilities through the end of the target's next turn. Marked adds its amount to incoming attack damage through the end of that next turn. Reapplying the same status refreshes to the larger damage amount and remaining duration rather than stacking duplicate statuses. Cleanse removes all three.
+
+Printed attacks use `game.attacks` with `id`, `name`, `affinity`, `bonus`, optional `maxTargets`, and optional `rest:true`. Attack damage uses current ATK plus `bonus` and matching element bonuses. A multi-target attack lets the attacker choose its recipient count, then the defender selects distinct recipients one at a time; victory stops resolution immediately. `pierceDefense` ignores a fixed amount of DEF. `onHit` supports status objects and `{"type":"leader-heal","amount":1}`, optionally conditioned on `requiresInt`. `attackMana` creates mana on attack. Character, skill and equipped-item attack triggers combine; attachments do not grant a default attack.
+
+`game.summonRequirement.filter` requires sacrificing an eligible allied character before a hand play. Requirements use current ATK, including buffs, locations and equipment. Sacrificed skills enter discard and equipment returns to the armory. Sacrificing your leader loses the match. `game.protections` contains `{"target":{"id":"avery","minStats":{"atk":10}},"amount":1}` objects and reduces all matching allied damage, including Burn. Equipment supports `onEquipShield` and `lowHpGuard:{"hp":5,"amount":1}` in addition to its stat bonuses.
+
+Mana belongs to each player separately. Ending a turn preserves unspent mana for reactions during the opponent's turn. At the start of the owner's next turn, their pool clears, start-expiring buffs expire, statuses resolve, production occurs, and then a card is drawn (except the first player's opening turn). Lethal damage ends the match before further production or drawing. Destroyed locations retain only their printed production, never active auras or extra turn-start effects.
 
 Attachments stay on the skill/equipment card's menu. Abilities on equipped items are shown in separate sections on the equipped character. Existing automatic passive/triggered effects remain automatic. Printed attacks remain in `attacks`, and attached attack skills still supply attacks; an activated effect does not grant a default attack.
 
@@ -50,7 +87,7 @@ Plain rule tags use the shared formatter, including future tags, without per-tag
 
 `tcg-cards.json` is the source for the game, library and card maker. Each entry keeps its stable archive ID (such as `001`) and a stable `game.id` (such as `avery`). Edit `name`, `rarity`, `art`, `role`, `subtype`, `stats` and `design.art_position` there. `game` holds costs, affinity, equipment bonuses, abilities and passive parameters. `cards.js` derives all normal rule text from those parameters; no duplicate rules array needs updating.
 
-Avery’s hand-formatted `additional` paragraphs retain the authored layout. Their `{{abilities.summon-effect.effects.0.stats.atk}}` style bindings read the same gameplay values. Array IDs and numeric indexes both work in bindings. Set `abilityId` or `abilityIds` on a paragraph to position its controls. Older Kiara/Pyrus illustrations used different, unimplemented mechanics; their original text and stats are preserved in `draft_additional` and `draft_stats`, while both active views use the current playable definitions.
+Avery, Kiara and Pyrus retain their authored `additional` paragraph layouts with working gameplay mechanics. `{{abilities.summon-effect.effects.0.stats.atk}}` style bindings read the same gameplay values. Array IDs and numeric indexes both work in bindings. Set `abilityId` or `abilityIds` on a paragraph to position its controls; printed attacks use `@printed-` followed by their attack ID. Kiara's requirements and Avery protection use current **Attack**, including buffs and equipment. Generated cards print their activation costs, conditions and once-per-turn limits from the same data that enforces them.
 
 `decks` holds the built-in 39-card lists, leader and district selections. Saved user decks use one small local-storage record per explicitly saved deck, with no history, images, account data or background caching. Overwriting updates that record. Names, leader, district and cards are preserved when duplicating or loading.
 

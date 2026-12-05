@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TCG formatting checks</title>
+<link rel="stylesheet" href="/assets/css/bootstrap-min.css">
+<link rel="stylesheet" href="/webpages/apps/tcg/shared/formatter.css">
+<style>body{padding:24px;background:#111820;color:#e8e2d5}#samples{display:grid;gap:12px}.maker-shell .card-info.tcg-formatted{position:static;background:#eee3ce;padding:12px;color:#222;max-height:none}.tcg-inspect-actions{padding:12px}#results{white-space:pre-wrap;color:inherit}</style>
+<h1>Shared TCG formatter</h1><pre id="results">Running…</pre><div id="samples"></div>
+<script type="module">
+import {formatText,formatTerms,markNumbers,rich,appendCardRules} from '/webpages/apps/tcg/shared/formatter.js';
+import {catalog} from '/webpages/apps/tcg/shared/cards.js';
+const results=[],samples=document.getElementById('samples');
+const check=(name,ok)=>results.push((ok?'PASS ':'FAIL ')+name);
+function sample(text,{html=false,paper=false}={}){
+ const outer=document.createElement('section'),host=document.createElement('div');outer.className=paper?'maker-shell':'tcg-inspect-actions';host.className=paper?'card-info':'tcg-detail-rules';outer.append(host);samples.append(outer);(html?rich:formatText)(host,text);return host;
+}
+const color=n=>getComputedStyle(n).color;
+const plain=sample('HP, ATK, DEF, INT, DP; +3 ATK, DEF +2, HP: 24, INT − 2, +1 DP, 8 or more Attack; Draw 2 cards.');
+check('all five standalone stat names have semantic colors',['hp','atk','def','int','dp'].every(stat=>plain.querySelector('.card-'+stat)));
+check('stat palette distinguishes all five stats',new Set(['hp','atk','def','int','dp'].map(stat=>color(plain.querySelector('.card-'+stat)))).size===5);
+check('values before and after stats inherit their stat color',[...plain.querySelectorAll('.tcg-term .tcg-number')].every(n=>color(n)===color(n.parentElement))&&plain.querySelectorAll('.tcg-term .tcg-number').length===6);
+check('unrelated detail numbers remain white',color([...plain.querySelectorAll('.tcg-number')].at(-1))==='rgb(255, 255, 255)');
+const compact=sample('+3ATK, DEF+2, HP24, INT−2, 5.5% ATK, ATK +2.5%.');
+check('compact values, decimals and percentages keep their stat colors',compact.querySelectorAll('.tcg-term .tcg-number').length===6&&[...compact.querySelectorAll('.tcg-number')].every(n=>color(n)===color(n.parentElement)));
+for(const paper of [true,false]){
+ const host=sample('<b>+3</b> ATK; <i>HP</i> <b>24</b>; <b>10 or more Attack</b>; <b class="card-def">+2 DEF</b>; <b>1</b> <b class="light">[Light]</b>; Draw 7 cards.',{html:true,paper});
+ check((paper?'printed':'detail')+' values keep stat/affinity colors across emphasis',[...host.querySelectorAll('.tcg-term .tcg-number')].every(n=>color(n)===color(n.parentElement))&&host.querySelectorAll('.tcg-term .tcg-number').length===5);
+ check((paper?'printed':'detail')+' inline bold and italic survive',!!host.querySelector('b .card-atk')&&!!host.querySelector('i .card-hp'));
+ check((paper?'printed':'detail')+' unrelated number contrast stays unchanged',color([...host.querySelectorAll('.tcg-number')].at(-1))===(paper?'rgb(0, 0, 0)':'rgb(255, 255, 255)'));
+}
+const effects=sample('1 [Light], 2 [sHaDoW], [Fire], [Water], [Wind], [Earth], [Colorless], [Burn] 3, [Frozen], [Marked] +1, [Soul Link], +3 Light Damage.');
+check('every affinity receives its namespaced class',['light','shadow','fire','water','wind','earth','colorless'].every(name=>effects.querySelector('.tcg-affinity-'+name)));
+check('known effects receive their effect colors',['burn','frozen','marked'].every(name=>effects.querySelector('.tcg-status-'+name)));
+check('future bracketed effects get a reusable style',!!effects.querySelector('.tcg-effect-soul-link'));
+check('affinity/effect quantities share their colors',[...effects.querySelectorAll('.tcg-number')].every(n=>color(n)===color(n.parentElement)));
+const authored=sample('<b class="box;box1">On Summon</b> <b class="shadow">[Shadow]</b> <b>+4</b> HP<br>ATK',{html:true});
+check('legacy shadow class cannot invoke Bootstrap shadow styling',!authored.querySelector('.shadow')&&!!authored.querySelector('.tcg-affinity-shadow'));
+check('trigger headings remain intact',authored.querySelector('.box1').textContent==='On Summon'&&!authored.querySelector('.box1 .tcg-term'));
+const before=authored.innerHTML;formatTerms(authored);markNumbers(authored);check('reformatting is idempotent',authored.innerHTML===before);
+const boundaries=sample('ATTACKER defaults intelligence2, DEFENSELESS stays intact. <b>+3</b><br>ATK',{html:true});
+check('partial words and separate lines do not link values',!boundaries.querySelector('.card-atk .tcg-number')&&boundaries.querySelectorAll('.tcg-term').length===1);
+const unsafe=sample('<img src="x" onerror="alert(1)"><b onclick="alert(1)">ATK 5</b><scr'+'ipt>alert(1)</scr'+'ipt>',{html:true});
+check('formatting preserves the HTML safety boundary',!unsafe.querySelector('img,script,[onclick],[onerror]')&&!!unsafe.querySelector('.card-atk'));
+for(const id of ['avery','kiara','pyrus']){
+ const host=sample('');const slots=appendCardRules(host,catalog[id]);check(id+' authored rules retain their action slots',catalog[id].abilities.filter(a=>!a.effects.some(e=>e.type==='attach')).every(a=>slots.has(a.id)));
+}
+document.getElementById('results').textContent=results.join('\n');
+</script></html>

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {defaultDeck,catalog,cards,deckPresets,cardDatabase,normalizeCard} from './cards.js';
+import {defaultDeck,catalog,cards,deckPresets,cardDatabase,normalizeCard} from '../shared/cards.js';
 import {readDecks,saveDeck,deleteDeck,deckAnalysis,matchingCards} from './deck-tools.js';
 import {logTurns} from './battle-log.js';
 import {createGame,validateDeck,pay,play,equip,attack,defend,legalTargets,endTurn,dp,stats,rest,summonBlessing,attachSummonGift,activateAbility,abilityState,attachmentChoices,resolveOpening} from './engine.js';
@@ -69,9 +69,9 @@ test('destroyed locations enter their owner’s discard in defeat order, retaini
 });
 test('12 active DP wins immediately',()=>{const g=duel(),p=g.players[0];p.mana.colorless=20;p.hand=Array(6).fill('site-earth');for(let i=0;i<6;i++)play(g,0);assert.equal(g.winner,0);assert.equal(dp(p),12);});
 test('INT threshold enables skill pierce, and attachment cannot bypass cost',()=>{const g=duel(),p=g.players[0];p.hand=['skill-frost'];assert.throws(()=>play(g,0,p.characters[0].uid),/mana/);assert.equal(p.hand.length,1);p.mana.water=1;play(g,0,p.characters[0].uid);attack(g,p.characters[0].uid,p.characters[0].skills[0].uid);assert.equal(g.pending.pierce,true);assert.equal(g.pending.power,7);});
-test('Avery uses archive stats, summon blessing, free attachment, and resting DP',()=>{const g=duel(),p=g.players[0],c=p.characters[0];assert.equal(c.hp,12);p.hand=['artifact-aegis'];summonBlessing(g,c.uid);attachSummonGift(g,c.uid,0);assert.equal(stats(p,c).atk,8);assert.equal(c.hp,16);assert.equal(c.equipment.length,1);assert.equal(p.mana.colorless,3);assert.throws(()=>summonBlessing(g,c.uid),/used/);rest(g,c.uid);assert.equal(p.mana.light,2);assert.equal(dp(p),1);assert.throws(()=>attack(g,c.uid),/again/);endTurn(g);assert.equal(c.tempAtk,0);assert.equal(c.hp,12);assert.equal(dp(p),1);});
+test('Avery uses archive stats, summon blessing, free attachment, and resting DP',()=>{const g=duel(),p=g.players[0],c=p.characters[0];assert.equal(c.hp,12);p.hand=['artifact-aegis'];summonBlessing(g,c.uid);attachSummonGift(g,c.uid,0);assert.equal(stats(p,c).atk,8);assert.equal(c.hp,16);assert.equal(c.equipment.length,1);assert.equal(p.mana.colorless,3);assert.throws(()=>summonBlessing(g,c.uid),/used/);rest(g,c.uid);assert.equal(p.mana.light,2);assert.equal(dp(p),1);assert.throws(()=>attack(g,c.uid),/again/);endTurn(g);assert.equal(c.tempAtk,0);assert.equal(c.hp,16);assert.equal(stats(p,c).atk,8);assert.equal(dp(p),1);endTurn(g);assert.equal(c.hp,12);assert.equal(stats(p,c).atk,5);});
 test('rested Avery only reduces the first block but can receive further attacks',()=>{const g=duel(),p=g.players[0],c=p.characters[0];rest(g,c.uid);endTurn(g);strike(g,g.players[1].characters[0].uid);defend(g,c.uid);assert.equal(c.hp,8);assert(legalTargets({...g,pending:{}}).includes(c));g.pending={power:7,pierce:false};defend(g,c.uid);assert.equal(c.hp,2);});
-test('locations grant only active auras and apply on-play draw',()=>{const g=duel(),p=g.players[0],c=p.characters[0];p.mana.colorless=20;p.hand=['site-shadow','site-earth','site-wind'];play(g,0);assert.equal(stats(p,c).int,10);play(g,0);assert.equal(stats(p,c).def,2);const deck=p.deck.length;play(g,0);assert.equal(p.deck.length,deck-1);p.ruins.push(p.locations.shift());assert.equal(stats(p,c).int,9);});
+test('locations grant only active auras and apply on-play draw',()=>{const g=duel(),p=g.players[0],c=p.characters[0];p.mana.colorless=20;p.hand=['site-shadow','site-earth','site-wind'];play(g,0);assert.equal(stats(p,c).int,catalog.avery.int+2);play(g,0);assert.equal(stats(p,c).def,2);const deck=p.deck.length;play(g,0);assert.equal(p.deck.length,deck-1);p.ruins.push(p.locations.shift());assert.equal(stats(p,c).int,catalog.avery.int+1);});
 test('all prototype cards have detailed structured rules with a matching summary',()=>{for(const d of Object.values(catalog)){assert(d.rules?.length>=2,d.id);assert.equal(d.text,d.rules.map(r=>r.tag+': '+r.text).join('\n'));}});
 
 test('battle log groups newest turns first and retains action order and the defender’s acting player',()=>{
@@ -92,7 +92,7 @@ test('played cards log their type, equipment subtype, mana cost and attachment t
 test('ability logs distinguish effects on the same card and include their actual targets and results',()=>{
  const g=duel(),p=g.players[0],leader=p.characters[0];p.mana={colorless:10,earth:1};p.hand=['ted','skill-frost'];play(g,0);const ally=p.characters[1];
  attachSummonGift(g,leader.uid,0);const attachment=g.log.at(-1);assert.equal(attachment.abilityId,'summon-attachment');assert.equal(attachment.cardId,'avery');assert.match(attachment.message,/One uses Avery Obtainia.*On Summon.*attaches Glacial Edge \(Skill\).*for no mana/);
- summonBlessing(g,leader.uid,ally.uid);const buff=g.log.at(-1);assert.equal(buff.abilityId,'summon-effect');assert.deepEqual(buff.targetUids,[leader.uid,ally.uid]);assert.match(buff.message,/Avery Obtainia.*Teddric Tech.*\+3 ATK, \+4 HP until turn end/);
+ summonBlessing(g,leader.uid,ally.uid);const buff=g.log.at(-1);assert.equal(buff.abilityId,'summon-effect');assert.deepEqual(buff.targetUids,[leader.uid,ally.uid]);assert.match(buff.message,/Avery Obtainia.*Teddric Tech.*\+3 ATK, \+4 HP until the start of your next turn/);
  const before=g.log.length;assert.throws(()=>summonBlessing(g,leader.uid),/used/);assert.equal(g.log.length,before);
 });
 test('automatic draws log counts without revealing private card identities',()=>{
@@ -123,10 +123,10 @@ test('new card data creates independent summon and activated effects without a c
  try{
   const g=duel(),p=g.players[0],ally=p.characters[0];p.hand=[id];play(g,0);const c=p.characters.at(-1);
   assert.throws(()=>activateAbility(g,c.uid,'gift'),/allied/);activateAbility(g,c.uid,'gift',{targetUid:ally.uid});
-  assert.equal(ally.hp,15);assert.equal(stats(p,ally).def,5);assert.equal(stats(p,ally).int,11);assert.throws(()=>activateAbility(g,c.uid,'gift',{targetUid:ally.uid}),/used/);
+  assert.equal(ally.hp,15);assert.equal(stats(p,ally).def,5);assert.equal(stats(p,ally).int,catalog.avery.int+3);assert.throws(()=>activateAbility(g,c.uid,'gift',{targetUid:ally.uid}),/used/);
   c.hp=4;const hand=p.hand.length;activateAbility(g,c.uid,'recovery');assert.equal(c.hp,7);assert.equal(p.hand.length,hand+2);assert.equal(p.mana.colorless,2);assert.throws(()=>activateAbility(g,c.uid,'recovery'),/used/);
   activateAbility(g,c.uid,'resource');assert.equal(p.mana.earth,3);assert.equal(c.rested,true);assert.throws(()=>activateAbility(g,c.uid,'resource'),/again/);
-  endTurn(g);assert.equal(ally.hp,12);assert.equal(stats(p,ally).def,1);assert.equal(stats(p,ally).int,9);endTurn(g);activateAbility(g,c.uid,'recovery');assert.equal(c.hp,9);
+  endTurn(g);assert.equal(ally.hp,12);assert.equal(stats(p,ally).def,1);assert.equal(stats(p,ally).int,catalog.avery.int+1);endTurn(g);activateAbility(g,c.uid,'recovery');assert.equal(c.hp,9);
  }finally{delete catalog[id];}
 });
 
@@ -144,7 +144,7 @@ test('equipped-item effects target their owner and keep their own activation lim
 });
 
 test('ability descriptions and trigger labels use values from data',async()=>{
- const {abilityText,triggerLabel}=await import('./abilities.js');assert.equal(triggerLabel('on_summon'),'On Summon');assert.equal(triggerLabel('on damage'),'On Damage');assert.equal(triggerLabel('guard'),'Passive Effect');
+ const {abilityText,triggerLabel}=await import('../shared/abilities.js');assert.equal(triggerLabel('on_summon'),'On Summon');assert.equal(triggerLabel('on damage'),'On Damage');assert.equal(triggerLabel('guard'),'Passive Effect');
  assert.match(abilityText({target:'ally',effects:[{type:'buff',stats:{atk:7,def:2}}]}),/chosen ally \+7 ATK and \+2 DEF/);
  assert.match(abilityText({exhaust:true,effects:[{type:'mana',amounts:{water:4}}]}),/Rest self.*4 \[Water\]/);
 });
@@ -177,7 +177,7 @@ test('draw cues follow their cards when earlier hand cards are played',()=>{
 });
 
 test('action cost labels omit zero prices and use bracketed affinity names',async()=>{
- const {manaCostParts}=await import('./abilities.js');assert.deepEqual(manaCostParts(),[]);assert.deepEqual(manaCostParts({light:0,colorless:0}),[]);assert.deepEqual(manaCostParts({colorless:2,light:1}),['2 [Colorless]','1 [Light]']);
+ const {manaCostParts}=await import('../shared/abilities.js');assert.deepEqual(manaCostParts(),[]);assert.deepEqual(manaCostParts({light:0,colorless:0}),[]);assert.deepEqual(manaCostParts({colorless:2,light:1}),['2 [Colorless]','1 [Light]']);
 });
 
 test('a resting Avery triggers his own cue when an ally block pays for a draw',()=>{
@@ -188,16 +188,17 @@ test('a resting Avery triggers his own cue when an ally block pays for a draw',(
 
 test('unpaid or declined ally-block draws do not cue Avery as having triggered',()=>{
  for(const paidChoice of [false,true]){
-  const g=duel(),p=g.players[0],avery=p.characters[0];p.mana={colorless:30,water:1};p.hand=['kaden'];play(g,0);const ally=p.characters[1];rest(g,avery.uid);endTurn(g);if(!paidChoice)p.mana.light=1;
+  const g=duel(),p=g.players[0],avery=p.characters[0];p.mana={colorless:30,water:1};p.hand=['kaden'];play(g,0);const ally=p.characters[1];rest(g,avery.uid);endTurn(g);p.mana.light=paidChoice?0:1;
   strike(g,g.players[1].characters[0].uid);const serial=g.triggerSerial,hand=p.hand.length;defend(g,ally.uid,{drawOnBlock:paidChoice});
   assert.equal(p.hand.length,hand);assert(!g.triggerEvents.some(event=>event.sequence>serial&&event.sourceUid===avery.uid&&event.trigger==='on-ally-block'));
  }
 });
 
 test('a conditional passive cues its character when another card enables it, not on stat reads',()=>{
- const g=createGame([{name:'One',leader:'pyrus',district:'regnum'},{name:'Two',leader:'kaden',district:'agency'}],()=>.4),p=g.players[0],c=p.characters[0];p.mana.colorless=20;p.hand=['site-fire','site-fire'];let serial=g.triggerSerial;play(g,0);
- assert(g.triggerEvents.some(event=>event.sequence>serial&&event.sourceUid===c.uid&&event.trigger==='passive-effect'));assert.equal(stats(p,c).atk,8);
- serial=g.triggerSerial;for(let i=0;i<10;i++)stats(p,c);assert.equal(g.triggerSerial,serial);play(g,0);assert.equal(stats(p,c).atk,9);assert(!g.triggerEvents.some(event=>event.sequence>serial&&event.sourceUid===c.uid));
+ const previous=catalog.pyrus.affinityAttack;catalog.pyrus.affinityAttack=2;try{const g=createGame([{name:'One',leader:'pyrus',district:'regnum'},{name:'Two',leader:'kaden',district:'agency'}],()=>.4),p=g.players[0],c=p.characters[0];p.mana.colorless=20;p.hand=['site-fire','site-fire'];let serial=g.triggerSerial;play(g,0);
+ assert(g.triggerEvents.some(event=>event.sequence>serial&&event.sourceUid===c.uid&&event.trigger==='passive-effect'));assert.equal(stats(p,c).atk,catalog.pyrus.atk+3);
+ serial=g.triggerSerial;for(let i=0;i<10;i++)stats(p,c);assert.equal(g.triggerSerial,serial);play(g,0);assert.equal(stats(p,c).atk,catalog.pyrus.atk+4);assert(!g.triggerEvents.some(event=>event.sequence>serial&&event.sourceUid===c.uid));
+ }finally{catalog.pyrus.affinityAttack=previous;}
 });
 
 test('equipment healing cues the equipped character while retaining the item as source',()=>{
