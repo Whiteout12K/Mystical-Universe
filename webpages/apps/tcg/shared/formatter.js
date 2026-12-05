@@ -9,7 +9,7 @@ import {triggerLabel,cardAbilities} from './abilities.js';
 let roster={};
 try{const response=await fetch('/images/mlg-assets/data-character.json');if(response.ok)roster=await response.json();}catch{/* Authored card subtypes still render without the roster. */}
 const affinities=new Set(['colorless','light','shadow','fire','water','wind','earth']);
-const statusNames=new Set(['burn','frozen','marked']);
+const statusNames=new Set(['burn','frozen','marked','charged','electrocute']);
 const affinityClass=value=>affinities.has(value.toLowerCase())?'tcg-affinity-'+value.toLowerCase():statusNames.has(value.toLowerCase())?'tcg-status-'+value.toLowerCase():value;
 const statClasses={hp:'hp',health:'hp',atk:'atk',attack:'atk',def:'def',defense:'def',int:'int',intelligence:'int',dp:'dp','district points':'dp'};
 const number='(?:[+−±-]\\s*)?\\d+(?:\\.\\d+)?%?';
@@ -80,6 +80,8 @@ export function appendCardRules(parent,d){
    for(const ability of cardAbilities(d)){const explicit=row.abilityId===ability.id||row.abilityIds?.includes(ability.id),trigger=[...line.querySelectorAll('.box1,.box2,.box3')].some(tag=>tag.textContent.trim().toLowerCase()===triggerLabel(ability.trigger).toLowerCase());
     if(!slots.has(ability.id)&&(explicit||trigger||ability.exhaust&&/\brest\b/i.test(line.textContent)))slots.set(ability.id,line);
    }
+   const attackTag=[...line.querySelectorAll('.box1,.box2,.box3')].some(tag=>tag.textContent.trim().toLowerCase()==='attack');
+   if(attackTag){if(!slots.has('@attack'))slots.set('@attack',line);for(const attack of d.attacks||[])if(!slots.has('@printed-'+attack.id)&&((d.attacks||[]).length===1||line.textContent.toLowerCase().includes(attack.name.toLowerCase())))slots.set('@printed-'+attack.id,line);}
   }return slots;}
  for(const rule of d.rules||[{text:d.text}]){const line=make('div','additional');if(rule.tag&&rule.label!==false)line.append(make('b','box box1',triggerLabel(rule.tag)),document.createTextNode(' '));formatText(line,rule.text);parent.append(line);if(rule.abilityId)slots.set(rule.abilityId,line);if(rule.tag?.toLowerCase()==='attack')slots.set('@attack',line);}
  if(d.flavor)parent.append(make('div','additional flavor',d.flavor));

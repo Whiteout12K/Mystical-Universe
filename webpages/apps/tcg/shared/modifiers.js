@@ -17,11 +17,11 @@ export function expireModifiers(players,owner,phase){
 export function absorbShield(card,damage){for(const m of card.modifiers||[]){if(m.kind!=='shield')continue;const used=Math.min(damage,m.amount);damage-=used;m.amount-=used;if(!damage)break;}card.modifiers=(card.modifiers||[]).filter(m=>m.kind!=='shield'||m.amount>0);return damage;}
 export function addStatus(card,effect,source){
  card.statuses||=[];const old=card.statuses.find(s=>s.id===effect.id),status={id:effect.id,amount:effect.amount||0,turns:effect.turns||1,sourceId:source.id,sourceUid:source.uid};
- if(old){old.amount=Math.max(old.amount,status.amount);old.turns=Math.max(old.turns,status.turns);old.sourceId=source.id;old.sourceUid=source.uid;delete old.endsThisTurn;}
- else card.statuses.push(status);
+ if(old){old.amount=effect.id==='charged'?Math.min(5,old.amount+status.amount):Math.max(old.amount,status.amount);old.turns=Math.max(old.turns,status.turns);old.sourceId=source.id;old.sourceUid=source.uid;delete old.endsThisTurn;}
+ else{if(effect.id==='charged')status.amount=Math.min(5,status.amount);card.statuses.push(status);}
 }
 export function statusLabels(card,{includeShield=true}={}){
- const labels=(card.statuses||[]).map(s=>s.id==='burn'?'Burn '+s.amount+' · '+s.turns+' Turn'+(s.turns===1?'':'s'):s.id==='frozen'?'Frozen':s.id==='marked'?'Marked +'+s.amount:s.id);
+ const labels=(card.statuses||[]).map(s=>s.id==='burn'?'Burn '+s.amount+' · '+s.turns+' Turn'+(s.turns===1?'':'s'):s.id==='frozen'?'Frozen':s.id==='marked'?'Marked +'+s.amount:s.id==='charged'?'Charged '+s.amount+'/5':s.id==='electrocute'?'Electrocute '+s.amount+' · '+s.turns+' Turns':s.id);
  const shield=shieldValue(card);if(includeShield&&shield)labels.push('Shield '+shield);
  for(const m of card.modifiers||[])if(m.kind==='element')labels.push(m.affinity[0].toUpperCase()+m.affinity.slice(1)+' Damage +'+m.amount);
  return labels;

@@ -9,8 +9,8 @@ export function showPassiveTriggers(game,root){
  for(const event of game.triggerEvents){if(seen.has(event.sequence))continue;const card=cards.get(event.visualUid);if(!card||!card.getClientRects().length)continue;seen.add(event.sequence);sources.add(card);}
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  for(const card of sources){
-  const overlay=document.createElement('span');overlay.className='tcg-passive-flash';overlay.setAttribute('aria-hidden','true');card.append(overlay);card.classList.add('tcg-passive-triggered');
-  const animation=overlay.animate(reduced?[{opacity:.65},{opacity:0}]:[{opacity:0},{opacity:1,offset:.2},{opacity:.65,offset:.5},{opacity:0}],{duration:reduced?180:780,easing:'ease-out'}),cue={card,overlay,animation};active.add(cue);
+  const overlay=document.createElement('span');overlay.className='tcg-passive-flash';overlay.setAttribute('role','status');const label=document.createElement('span');label.className='tcg-passive-label';label.textContent='Effect activated';overlay.append(label);card.append(overlay);card.classList.add('tcg-passive-triggered');
+  const animation=overlay.animate(reduced?[{opacity:1},{opacity:1,offset:.95},{opacity:0}]:[{opacity:0},{opacity:1,offset:.05},{opacity:1,offset:.9},{opacity:0}],{duration:2000,easing:'ease-out'}),cue={card,overlay,animation};active.add(cue);
   animation.finished.catch(()=>{}).finally(()=>{overlay.remove();card.classList.remove('tcg-passive-triggered');active.delete(cue);});
  }
 }

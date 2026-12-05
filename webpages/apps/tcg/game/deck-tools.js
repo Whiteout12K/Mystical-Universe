@@ -1,3 +1,4 @@
+import {manaIdentity,skillIdentity} from '../shared/mana-identity.js';
 import {catalog,deckPresets} from '../shared/cards.js';
 import {validateDeck} from './engine.js';
 const key='mystical-tcg-decks-v1';
@@ -21,5 +22,5 @@ export function deckAnalysis(deck,leader,district){
 }
 export function matchingCards(cards,{query='',type='',affinity='',cost=''}={}){
  const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
- return cards.filter(c=>(!type||c.type===type)&&(!affinity||c.affinity===affinity)&&(!cost||Math.min(7,Object.values(c.cost||{}).reduce((n,v)=>n+v,0))===Number(cost))&&words.every(word=>[c.name,c.type,c.subtype,c.text,c.print?.subtype].filter(Boolean).join(' ').toLowerCase().includes(word)));
+ return cards.filter(c=>(!type||c.type===type)&&(!affinity||(c.type==='character'?manaIdentity(c):c.type==='skill'?skillIdentity(c):[c.affinity]).includes(affinity))&&(!cost||Math.min(7,Object.values(c.cost||{}).reduce((n,v)=>n+v,0))===Number(cost))&&words.every(word=>[c.name,c.type,c.subtype,c.text,c.print?.subtype].filter(Boolean).join(' ').toLowerCase().includes(word)));
 }

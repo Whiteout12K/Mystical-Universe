@@ -57,8 +57,8 @@ test('defender freely chooses every surviving character, location and district, 
  endTurn(g);assert.equal(enemy.mana.water,2);assert.equal(enemy.mana.colorless,3);endTurn(g);strike(g,p.characters[0].uid);assert(!legalTargets(g).includes(location));assert(legalTargets(g).includes(resting));
 });
 test('defeated characters discard their skills once and return equipment without duplicate attachments',()=>{
- const g=duel(),p=g.players[0];p.mana={colorless:30,earth:1,water:2};p.hand=['ted','skill-frost','skill-frost','weapon-sword','artifact-mind'];play(g,0);const c=p.characters[1];play(g,0,c.uid);play(g,0,c.uid);play(g,0);play(g,0);for(const item of [...p.armory])equip(g,item.uid,c.uid);const items=[...c.equipment];
- endTurn(g);c.hp=1;strike(g,g.players[1].characters[0].uid);defend(g,c.uid);assert.equal(g.winner,null);assert(!p.characters.includes(c));assert.deepEqual(p.discard,['skill-frost','skill-frost','ted']);assert.deepEqual(p.armory,items);assert.deepEqual(c.skills,[]);assert.deepEqual(c.equipment,[]);
+ const g=duel(),p=g.players[0];p.mana={colorless:30,earth:3,water:2};p.hand=['ted','skill-stone','skill-stone','weapon-sword','artifact-mind'];play(g,0);const c=p.characters[1];play(g,0,c.uid);play(g,0,c.uid);play(g,0);play(g,0);for(const item of [...p.armory])equip(g,item.uid,c.uid);const items=[...c.equipment];
+ endTurn(g);c.hp=1;strike(g,g.players[1].characters[0].uid);defend(g,c.uid);assert.equal(g.winner,null);assert(!p.characters.includes(c));assert.deepEqual(p.discard,['skill-stone','skill-stone','ted']);assert.deepEqual(p.armory,items);assert.deepEqual(c.skills,[]);assert.deepEqual(c.equipment,[]);
  assert.throws(()=>defend(g,c.uid),/No attack/);assert.equal(p.discard.length,3);assert.equal(p.armory.length,2);endTurn(g);p.mana.colorless=10;for(const item of [...p.armory])equip(g,item.uid,p.characters[0].uid);assert.equal(p.armory.length,0);assert.deepEqual(p.characters[0].equipment,items);
 });
 test('destroyed locations enter their owner’s discard in defeat order, retaining mana without duplicating cards',()=>{

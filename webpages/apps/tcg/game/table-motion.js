@@ -1,10 +1,12 @@
+import {fieldY} from './card-layout.js';
+import {scheduleStatusHUD} from './status-hud.js';
 // Cosmetic positions are normalized to the field and survive resize/re-render.
 const positions=new Map(),mounted=new Map(),dirty=new Set();
 const bound=n=>Math.max(0,Math.min(1,n));let frame=0;
 function paint(card){const config=mounted.get(card),p=config&&positions.get(config.key);if(!config||!p)return;
- config.x=config.minX+(config.maxX-config.minX)*p.x;config.y=config.minY+(config.maxY-config.minY)*p.y;
+ config.x=config.minX+(config.maxX-config.minX)*p.x;config.y=config.minY+(config.maxY-config.minY)*fieldY(p.y,config.invertY);
  if(config.paintX===config.x&&config.paintY===config.y)return;
- card.style.transform='translate3d('+config.x+'px,'+config.y+'px,0)';config.paintX=config.x;config.paintY=config.y;
+ card.style.transform='translate3d('+config.x+'px,'+config.y+'px,0)';config.paintX=config.x;config.paintY=config.y;scheduleStatusHUD();
 }
 function schedule(card){dirty.add(card);if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const item of dirty)paint(item);dirty.clear();});}
 function measure(){
@@ -23,13 +25,13 @@ function measure(){
 const resize=new ResizeObserver(measure);
 export function releasePlacements(){resize.disconnect();cancelAnimationFrame(frame);frame=0;dirty.clear();mounted.clear();}
 export function clearPlacements(){releasePlacements();positions.clear();}
-export function movable(card,key,{index=0,total=1,enabled=true}={}){
+export function movable(card,key,{index=0,total=1,enabled=true,invertY=false}={}){
  if(!positions.has(key))positions.set(key,{x:total===1?.5:(index+.5)/total,y:.5});
- const config={key,minX:0,minY:0,maxX:0,maxY:0,x:0,y:0};mounted.set(card,config);card.classList.add('tcg-field-card');
+ const config={key,invertY,minX:0,minY:0,maxX:0,maxY:0,x:0,y:0};mounted.set(card,config);card.classList.add('tcg-field-card');
  resize.observe(card);resize.observe(card.parentElement);
  if(!enabled)return;
  let moved=false,start=null;card.classList.add('tcg-movable');card.setAttribute('aria-description','Drag anywhere in your battlefield, or use Alt and arrow keys. Click to inspect.');
- function place(x,y){const p={x:bound((x-config.minX)/Math.max(1,config.maxX-config.minX)),y:bound((y-config.minY)/Math.max(1,config.maxY-config.minY))};positions.set(key,p);config.x=config.minX+p.x*(config.maxX-config.minX);config.y=config.minY+p.y*(config.maxY-config.minY);schedule(card);}
+ function place(x,y){const p={x:bound((x-config.minX)/Math.max(1,config.maxX-config.minX)),y:fieldY(bound((y-config.minY)/Math.max(1,config.maxY-config.minY)),config.invertY)};positions.set(key,p);config.x=config.minX+p.x*(config.maxX-config.minX);config.y=config.minY+fieldY(p.y,config.invertY)*(config.maxY-config.minY);schedule(card);}
  card.addEventListener('pointerdown',e=>{if(e.button!==0||e.isPrimary===false||start)return;start={id:e.pointerId,x:e.clientX,y:e.clientY,left:config.x,top:config.y};moved=false;card.setPointerCapture(e.pointerId);});
  card.addEventListener('pointermove',e=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;card.classList.add('tcg-dragging');place(start.left+dx,start.top+dy);});
  const finish=e=>{if(!start||e.pointerId!==start.id)return;paint(card);dirty.delete(card);start=null;card.classList.remove('tcg-dragging');if(card.hasPointerCapture(e.pointerId))card.releasePointerCapture(e.pointerId);};
@@ -38,4 +40,4 @@ export function movable(card,key,{index=0,total=1,enabled=true}={}){
  card.addEventListener('keydown',e=>{if(!e.altKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();place(config.x+(e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0),config.y+(e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0));});
 }
 let noticeTimer=0;
-export function announce(text){if(!text)return;clearTimeout(noticeTimer);document.querySelector('.tcg-action-toast')?.remove();const toast=document.createElement('div');toast.className='tcg-action-toast';toast.setAttribute('role','status');toast.textContent=text;document.body.append(toast);noticeTimer=setTimeout(()=>toast.remove(),2800);}
+export function announce(text){if(!text)return;clearTimeout(noticeTimer);document.querySelector('.tcg-action-toast')?.remove();const toast=document.createElement('div');toast.className='tcg-action-toast';toast.setAttribute('role','status');toast.textContent=text;document.body.append(toast);noticeTimer=setTimeout(()=>toast.remove(),2000);}

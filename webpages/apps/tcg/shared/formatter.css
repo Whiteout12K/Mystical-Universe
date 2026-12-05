@@ -3,15 +3,15 @@
  --tcg-bold:#9b7426;--tcg-rule-light:#a83c78;--tcg-rule-fire:#b83f22;
  --tcg-rule-water:#246a9a;--tcg-rule-wind:#8d6c0b;--tcg-rule-earth:#49782b;
  --tcg-rule-shadow:#74419b;--tcg-rule-hp:#3b803d;--tcg-rule-atk:#a54546;
- --tcg-rule-def:#b76824;--tcg-rule-int:#287c9f;--tcg-rule-dp:#c5a04b;
+ --tcg-rule-def:#b76824;--tcg-rule-int:#287c9f;--tcg-rule-dp:#ffe600;
  --tcg-rule-burn:#d36b32;--tcg-rule-frozen:#5fafd3;--tcg-rule-marked:#af79c6;
 }
 /* The same hues need lighter shades on the game's dark text surfaces. */
-:is(.tcg-inspect-actions,.tcg-battle-log,.tcg-defense,.tcg-rules,.tcg-field-status,.tcg-current-effects,.tcg-button-cost){
+:is(.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions,.tcg-battle-log,.tcg-defense,.tcg-rules,.tcg-field-status,.tcg-current-effects,.tcg-button-cost){
  --tcg-bold:#d7b770;--tcg-rule-light:#f18cbe;--tcg-rule-fire:#f3966f;
  --tcg-rule-water:#7dc2ed;--tcg-rule-wind:#edcf72;--tcg-rule-earth:#a8d078;
  --tcg-rule-shadow:#bd98ef;--tcg-rule-hp:#9fcf82;--tcg-rule-atk:#ee9b9b;
- --tcg-rule-def:#eab174;--tcg-rule-int:#86c8e3;--tcg-rule-dp:#e2c377;
+ --tcg-rule-def:#eab174;--tcg-rule-int:#86c8e3;--tcg-rule-dp:#ffe600;
  --tcg-rule-burn:#f2a375;--tcg-rule-frozen:#a0d7ed;--tcg-rule-marked:#cea4e9;
 }
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) :is(b,strong){color:var(--tcg-bold);font-weight:700;text-shadow:none}
@@ -74,3 +74,25 @@
 .tcg-formatted .tcg-effect{color:var(--tcg-bold)}
 /* Stat/affinity/effect quantities share their term's color, including authored HTML. */
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) :is(.card-hp,.card-atk,.card-def,.card-int,.card-dp,.tcg-affinity-light,.tcg-affinity-shadow,.tcg-affinity-fire,.tcg-affinity-water,.tcg-affinity-wind,.tcg-affinity-earth,.tcg-affinity-colorless,.tcg-status-burn,.tcg-status-frozen,.tcg-status-marked,.tcg-effect) .tcg-number{color:inherit;text-shadow:inherit}
+
+/* One palette for full-art rules, the wording editor and expanded card details. */
+:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules){color:#fff8ed}
+:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .additional{color:#fff8ed}
+:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-value{color:#f3d090}
+:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .flavor{color:#fff1d8;opacity:1}
+:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-number{color:inherit}
+
+/* Increase color saturation by 20% at the original lightness. */
+:is(.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions){
+ --tcg-bold:#e1bb66;--tcg-rule-light:#fb82be;--tcg-rule-fire:#ff9163;
+ --tcg-rule-water:#72c5f8;--tcg-rule-wind:#f9d566;--tcg-rule-earth:#a9d96f;
+ --tcg-rule-shadow:#bc8ff8;--tcg-rule-hp:#9dd77a;--tcg-rule-atk:#f69393;
+ --tcg-rule-def:#f6b168;--tcg-rule-int:#7dccec;--tcg-rule-dp:#ffe600;
+ --tcg-rule-burn:#fea068;--tcg-rule-frozen:#98daf5;--tcg-rule-marked:#d09df0;
+}
+:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-value{color:#fdd386}
+
+.tcg-formatted :is(.tcg-status-charged,.tcg-status-electrocute){color:#ffe600;font-weight:700}
+
+/* Standalone and nested quantities retain the transparent rules text aura. */
+.maker-shell .maker-card.maker-full-art-rules .card-info.tcg-formatted .tcg-number{color:inherit;text-shadow:inherit}

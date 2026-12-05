@@ -1,4 +1,5 @@
-import database from '../tcg-cards.json' with {type:'json'};
+import {skillIdentityText} from './mana-identity.js';
+import database from '../tcg-cards.json?v=kiara-lightning-3' with {type:'json'};
 import {abilityText,triggerLabel,manaCostParts,attackText} from './abilities.js';
 import {valueText} from './rules.js';
 
@@ -32,7 +33,7 @@ export function normalizeCard(entry){
   if(c.turnMana)rule('Turn Start','While active, produce '+c.turnMana+' additional [Colorless] mana.');
   if(c.guardAura)rule('Aura','Your characters gain +'+c.guardAura+' DEF.');
  }else if(c.type==='skill'){
-  rule('Attach','Pay the printed cost to attach to one of your characters.');rule('Attack','Use the attached character’s attack for the turn. '+attackText(c));
+  rule('Attach','Pay the printed cost to attach to one of your characters. '+skillIdentityText(c));rule('Attack','Use the attached character’s attack for the turn. '+attackText(c));
   if(c.pierceInt)rule('INT Check','With INT '+c.pierceInt+' or higher, ignore the recipient’s DEF.');if(c.attackHeal)rule('After Attack','Restore '+c.attackHeal+' HP to the attacking character.');
  }else if(c.type==='equipment'){
   rule('Armory','Play free. Pay the printed cost to equip. One weapon and one artifact per character.');rule('Equipped',Object.entries({ATK:c.atk,DEF:c.def,INT:c.int}).filter(([,v])=>v).map(([k,v])=>'+'+v+' '+k).join(', ')+'. Returns to the armory when its character is defeated.');
@@ -56,3 +57,5 @@ export const cards=Object.values(catalog).filter(c=>c.type!=='district');
 export const districts=Object.values(catalog).filter(c=>c.type==='district');
 export const deckPresets=database.decks;
 export const defaultDeck=()=>[...deckPresets[0].deck];
+
+export const minionDefinition={id:'body-minion',name:'Facedown Minion',type:'character',affinity:'shadow',hp:3,atk:0,def:1,int:0,rarity:'C',cost:{},minion:true,abilities:[],rules:[{tag:'Minion',text:'A facedown body. Its original card has no active abilities. When defeated, reveal and discard that card.'}],attacks:[{id:'minion-strike',name:'Minion Strike',bonus:0}]};

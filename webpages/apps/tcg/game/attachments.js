@@ -1,6 +1,6 @@
 import {definition,abilityState} from './engine.js';
 import {cardAbilities} from '../shared/abilities.js';
-import {cardFace,fitCard} from '../shared/card-face.js';
+import {cardFace,fitCard} from '../shared/card-face.js?v=full-art-rules-1';
 import {appendCardRules,formatText} from '../shared/formatter.js';
 import {modifierStats,statusLabels,shieldValue} from '../shared/modifiers.js';
 import {cardIcon,cardIconKind} from '../shared/card-icons.js';
@@ -33,8 +33,8 @@ export function mountAttachments(card,character,{inspectItem,inspectCharacter}){
 export function mountStatus(card,character,game,interactive){
  const status=el('span','tcg-field-status');
  if(character.rested)status.append(el('span','is-resting','Resting'));else if(character.attacked&&!(character.statuses||[]).some(s=>s.id==='frozen'))status.append(el('span','is-used','Acted'));
- const modifiers=modifierStats(character),buffs={ATK:(character.tempAtk||0)+(modifiers.atk||0),DEF:(character.tempStats?.def||0)+(modifiers.def||0),INT:(character.tempStats?.int||0)+(modifiers.int||0),HP:(character.tempHp||0)+(modifiers.hp||0)};
- for(const [stat,value]of Object.entries(buffs))if(value){const item=el('span','is-buffed');formatText(item,'+'+value+' '+stat);status.append(item);}
+ const modifiers=modifierStats(character),buffs={ATK:(character.tempAtk||0)+(character.tempStats?.atk||0)+(modifiers.atk||0),DEF:(character.tempStats?.def||0)+(modifiers.def||0),INT:(character.tempStats?.int||0)+(modifiers.int||0),HP:(character.tempHp||0)+(modifiers.hp||0)};
+ for(const [stat,value]of Object.entries(buffs))if(value){const item=el('span','is-buffed');formatText(item,(value>0?'+':'')+value+' '+stat);status.append(item);}
  const shield=shieldValue(character);if(shield){const item=el('span','tcg-shield-badge','+'+shield);item.setAttribute('aria-label',shield+' Shield');status.append(item);}
  for(const label of statusLabels(character,{includeShield:false})){const item=el('span','is-effect');formatText(item,label);status.append(item);}
  if(interactive){const available=[character,...(character.skills||[]),...(character.equipment||[])].flatMap(source=>cardAbilities(definition(source)).filter(a=>abilityState(game,source,a).enabled));const attacks=!character.attacked&&!(character.statuses||[]).some(s=>s.id==='frozen')&&((character.skills||[]).length||(definition(character).attacks||[]).length);if(available.length||attacks){const ready=el('span','is-ready','◇ '+(available.length+(attacks?1:0)));ready.title=available.length+' available abilities'+(attacks?' · Attack available':'');ready.setAttribute('aria-label',ready.title);status.append(ready);}}

@@ -100,7 +100,7 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 .tcg-action-toast{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:2147483000;pointer-events:none;padding:13px 24px;max-width:85vw;border:1px solid #d7ba7c88;border-radius:8px;background:#151d29f5;color:#f1dbb1;box-shadow:0 12px 45px #0008;font:13px/1.5 Arial,sans-serif}
 @media(prefers-reduced-motion:no-preference){
  .tcg-action-toast{animation:duel-notice 2.8s both}.tcg-table .tcg-board-active{animation:duel-field .45s ease-out}.tcg-table .tcg-card{animation:duel-deal .3s ease-out both}.tcg-handoff{animation:duel-field .35s ease-out}.tcg-zoom[open]{animation:duel-inspect .2s ease-out}.tcg-table .tcg-mana img{transition:filter .2s,scale .2s}.tcg-table .tcg-mana span:hover img{scale:1.15}
- @keyframes duel-notice{0%{opacity:0;translate:0 -12px}12%,80%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
+ @keyframes duel-notice{0%{opacity:0;translate:0 -12px}5%,90%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
  @keyframes duel-field{from{opacity:.4}to{opacity:1}}
  @keyframes duel-deal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
  @keyframes duel-inspect{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
@@ -454,3 +454,54 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 .tcg-inspect-controls .tcg-card-actions{gap:28px}
 /* One inexpensive opacity pulse; the card's position and artwork stay untouched. */
 .tcg-passive-flash{position:absolute;inset:1px;z-index:60;pointer-events:none;opacity:0;border:1px solid #fff0bb;border-radius:7px;background:linear-gradient(140deg,#f7d27624,transparent 45%,#f7d27612);box-shadow:0 0 13px 3px #e4c16a99,inset 0 0 12px #ffe6a84d}
+
+/* Battle interaction polish: readable actions, eager text, inexpensive table art. */
+.tcg-attack-button{color:var(--tcg-rule-atk,#f18d8d)!important;font-weight:750!important;min-height:46px;font-size:16px!important}
+.tcg-incoming-attack{font:700 clamp(20px,4vw,30px)/1.4 Arial,sans-serif!important;color:#ff9b9f!important;padding:18px 20px;background:#392027;border:2px solid #dd7b83;border-radius:12px;margin:10px 0}
+.tcg-defense{overflow:auto;overscroll-behavior:contain}.tcg-defense>.tcg-area{flex:none}.tcg-defense .tcg-card-row{padding:16px 10px 75px;min-height:310px}.tcg-defense .tcg-card>button{min-height:44px;font-size:15px;background:#3b2730;color:#ffb0b5}
+.tcg-action-toast{top:max(14px,env(safe-area-inset-top));width:min(640px,92vw);max-width:92vw;padding:22px 26px;font:700 clamp(18px,3vw,25px)/1.45 Arial,sans-serif;border-width:2px;animation-duration:2s}
+.tcg-status-layer{position:fixed;inset:0;z-index:55;pointer-events:none}
+.tcg-pinned-status{position:fixed!important;right:auto!important;bottom:auto!important;translate:none!important;transform:none!important;display:flex;flex-wrap:wrap;gap:3px;pointer-events:none;max-height:40dvh;overflow:auto}
+.tcg-pinned-status[hidden]{display:none!important}
+body:has(dialog[open])>.tcg-status-layer{visibility:hidden}
+.tcg-field-status.tcg-expanded-effects{position:static;inset:auto;display:flex;flex-wrap:wrap;max-width:100%;gap:7px;margin:-8px 0 20px;pointer-events:auto}
+.tcg-expanded-effects>span{font-size:13px!important;padding:6px 9px!important}
+.tcg-log .tcg-log-entry{margin-left:calc(var(--log-depth,0)*20px);padding:5px 0}
+.tcg-log .tcg-log-entry.is-reaction{border-left:2px solid #bfa16b44;padding-left:12px;color:#b7c3ce}
+.tcg-log-entry.is-reaction::before{content:'↳ ';color:#bfa16b}
+.tcg-table .tcg-board-opponent{overflow:visible}
+.tcg-table .tcg-opponent-hand{top:5px;display:flex;flex-direction:column;gap:3px;max-width:45%;z-index:6}
+.tcg-opponent-hand .tcg-opponent-mana{position:static;min-width:34px;min-height:34px;padding:5px;pointer-events:auto}
+.tcg-opponent-hand .tcg-hand-count{font-size:9px}
+.tcg-opponent-hand .tcg-concealed-fan .tcg-card-back{transform-origin:50% 85%}
+.tcg-dock .tcg-card-row{touch-action:none}
+.tcg-table .tcg-dock .tcg-card-row>.tcg-card.tcg-hand-raised{transform:translateX(-50%) translateY(-48px) rotate(0deg);z-index:220;filter:none;outline:2px solid #eacb88;border-radius:8px}
+.tcg-zoom,.tcg-detail-rules,.tcg-log-entry{content-visibility:visible;overflow-anchor:none}
+.tcg-zoom{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:auto;background:#111820}
+.tcg-card:not(.tcg-card-enlarged) .card-info{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.tcg-table .tcg-card,.tcg-table .tcg-board-active{animation:none}
+@media(pointer:coarse),(max-width:700px){
+ .tcg-card:not(.tcg-card-enlarged) .maker-shell :is(.card-pattern,.corner){display:none}
+ .tcg-table .tcg-dock .tcg-card-row>.tcg-card{filter:none;transition:transform .12s ease-out}
+ .tcg-live-stats.tcg-inspection-stats,.tcg-side-controls,.tcg-table .tcg-toolbar{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .tcg-inspect-actions{contain:layout style}.tcg-zoom{padding:14px;max-height:96dvh}
+ .tcg-table .tcg-opponent-hand{top:3px;gap:1px}.tcg-opponent-hand .tcg-concealed-fan{height:33px}.tcg-opponent-hand .tcg-hand-count{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.tcg-table .tcg-dock .tcg-card-row>.tcg-card{transition:none}}
+.tcg-defense .tcg-card>button{display:block;position:absolute;top:calc(100% + 8px);left:0;width:100%;margin:0}
+.tcg-defense .tcg-card>button+button{top:calc(100% + 58px)}
+.tcg-passive-flash{display:grid;place-items:center;padding:12px;text-align:center}
+.tcg-passive-label{padding:12px 16px;border:2px solid #ffe3a1;border-radius:10px;background:#202532f5;color:#ffe6ad;font:700 clamp(14px,2vw,20px)/1.4 Arial,sans-serif;box-shadow:0 6px 22px #0009}
+@media(max-width:700px){.tcg-defense>h2{padding-right:55px;line-height:1.35}.tcg-defense .tcg-card{height:min(39dvh,360px)}.tcg-defense .tcg-card-row{min-height:260px}}
+
+/* The facedown hand has the same upright fan as the local hand, in its own
+   top rail. Reserve this space so no battlefield position can cover it. */
+.tcg-table .tcg-board-opponent{--opponent-hand-space:calc(110px + env(safe-area-inset-top,0px))}
+.tcg-table .tcg-board-opponent>.tcg-free-field{top:var(--opponent-hand-space);height:calc(100% - var(--opponent-hand-space));bottom:0}
+.tcg-table .tcg-board-opponent>.tcg-opponent-hand{top:max(4px,env(safe-area-inset-top));left:50%;translate:-50% 0;z-index:70;display:grid;justify-items:center;gap:3px;max-width:45%;isolation:isolate}
+.tcg-opponent-hand .tcg-concealed-fan{height:48px}
+.tcg-opponent-hand .tcg-concealed-fan .tcg-card-back{transform-origin:50% 85%;transform:translateX(-50%) translateY(var(--back-y,0px)) rotate(var(--back-angle,0deg))}
+.tcg-opponent-hand .tcg-hand-count{line-height:1.2;white-space:nowrap}
+@media(max-width:700px),(pointer:coarse){.tcg-table .tcg-board-opponent{--opponent-hand-space:calc(94px + env(safe-area-inset-top,0px))}.tcg-opponent-hand .tcg-concealed-fan{height:39px}}
+@media(max-height:500px){.tcg-table .tcg-board-opponent{--opponent-hand-space:calc(78px + env(safe-area-inset-top,0px))}.tcg-opponent-hand .tcg-opponent-mana{min-height:26px;min-width:26px;padding:2px}.tcg-opponent-hand .tcg-concealed-fan{height:33px}}
+.tcg-identity-note{font:12px/1.6 Arial,sans-serif;color:#b5cfc8;margin:8px 0 12px}

@@ -1,14 +1,14 @@
 {
   "default_card":"001",
   "cards":{
-    "001":{"id":"001","card_number":"001 S1","sample":false,"name":"Avery Obtainia","rarity":"LR","art":"/images/character_art/Pixel_Splashes/pixel_avery.jpeg","role":"/images/mlg-assets/Characters/c-roles/c1_role.svg","category":"Character","stats":{"hp":12,"attack":3,"defense":2,"intelligence":4},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-angelor\">Angelor</span> / <span class=\"box;species-waterspirit\">Water Spirit</span> / Mystical Legends / Tempest Aquia","design":{"art_position":"center 50%"},"flavor":"“The heaven’s will, made mine.”",
+    "001":{"id":"001","card_number":"001 S1","sample":false,"name":"Avery Obtainia","rarity":"LR","art":"/images/ai_ML/avery_cultivator_action.jpeg","role":"/images/mlg-assets/Characters/c-roles/c1_role.svg","category":"Character","stats":{"hp":12,"attack":3,"defense":2,"intelligence":4},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-angelor\">Angelor</span> / <span class=\"box;species-waterspirit\">Water Spirit</span> / Mystical Legends / Tempest Aquia","design":{"art_position":"center 50%","full_art_rules":true},"flavor":"“The heaven’s will, made mine.”",
       "additional":[
         {"text":"<b class=\"box;box1\">On Summon</b> Attach one <b>Skill</b> or <b>Artifact</b> from hand to self. Self and chosen ally gain <b class=\"card-atk\">+{{abilities.summon-effect.effects.0.stats.atk}} ATK</b> and <b class=\"card-hp\">+{{abilities.summon-effect.effects.0.stats.hp}} HP</b> until the beginning of your next turn.","style":{"paddingTop":5},"abilityIds":["summon-effect","summon-attachment"]},
         {"text":"Rest self to create <b>{{abilities.channel.effects.0.amounts.light}}</b> <b class=\"light\">[Light]</b> mana.","style":{"paddingTop":5},"abilityId":"channel"},
         {"text":"When self is resting, can still block 1 incoming attack, reducing it by <b>-{{restBlock}}</b> ATK. Have <b class=\"card-dp\">+{{restDP}} DP</b> while resting. For each ally that blocks an attack while self is resting, spend <b>1</b> <b class=\"light\">[Light]</b> mana to draw a card.","style":{"paddingTop":5},"cardFields":["restBlock","restDP","allyBlockDraw"]},
         {"text":"<span class=\"flavor\">“The heaven's will, made mine.”</span>","style":{"paddingTop":5}}
       ],
-      "game":{"id":"avery","type":"character","affinity":"light","cost":{"colorless":3,"light":1},"passive":"","useAuthoredRules":true,"restBlock":2,"restDP":1,"allyBlockDraw":true,"artFallback":"/images/character_art/avery_obtainia_winged.png",
+      "game":{"id":"avery","type":"character","affinity":"light","cost":{"colorless":2,"water":1,"light":1},"passive":"","useAuthoredRules":true,"restBlock":2,"restDP":1,"allyBlockDraw":true,"artFallback":"/images/character_art/avery_obtainia_winged.png",
         "abilities":[
           {"id":"summon-effect","trigger":"on-summon","limit":"summon","target":"self-and-ally","effects":[{"type":"buff","stats":{"atk":3,"hp":4},"duration":"next-turn"}]},
           {"id":"summon-attachment","trigger":"on-summon","limit":"summon","effects":[{"type":"attach","cardTypes":["skill","artifact"]}]},
@@ -16,23 +16,16 @@
         ]
       }
     },
-    "002":{"id":"002","card_number":"002 S1","sample":false,"name":"Kiara Katzol","rarity":"UR","art":"/images/character_art/kiara_god_of_death.png","role":"/images/mlg-assets/Characters/c-roles/c10_role.svg","category":"Character","stats":{"hp":8,"attack":7,"intelligence":6,"defense":1},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-felior\">Felior</span> / Mystical Legends / District 10 / Deity Contract","design":{"art_position":"center 30%"},
+    "002":{"id":"002","card_number":"002 S1","sample":false,"name":"Kiara Katzol","rarity":"UR","art":"/images/character_art/kiara_god_of_death.png","role":"/images/mlg-assets/Characters/c-roles/c10_role.svg","category":"Character","stats":{"hp":8,"attack":7,"intelligence":6,"defense":1},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-felior\">Felior</span> / Mystical Legends / District 10 / Deity Contract","design":{"art_position":"center 30%","full_art_rules":true},
       "additional":[
-        {"text":"<b class=\"box;box1\">Summon Requirement</b> Place 1 of your <b>Characters</b> with <b>8 or more Attack</b> in your discard pile.","style":{"paddingTop":5},"cardFields":["summonRequirement"]},
-        {"text":"<b class=\"box;box2\">On Summon</b> Restore <b>2 HP</b>. Then choose 1 allied Character. It gains <b class=\"light\">+3 Light Damage</b> until the end of the turn.","style":{"paddingTop":5},"abilityId":"summon-blessing"},
-        {"text":"If allied <b>Avery Obtainia</b> has <b>10 or more Attack</b>, reduce all damage dealt to him by <b>1</b>.","style":{"paddingTop":5},"cardFields":["protections"]},
-        {"text":"<span class=\"flavor\">“Even the smallest light can become a beacon of hope.”</span>","style":{"paddingTop":5}}
+        {"text":"<b class=\"box box1\">Summon</b> Discard an ally with <b>8+ ATK</b>.","style":{"paddingTop":5},"cardFields":["summonRequirement"]},
+        {"text":"Pay 2 [Wind] and rest Kiara to deal <b>2 damage</b> to all enemy Characters and give them <b>2 [Charged]</b> stacks (max 5). At 5 stacks, the next [Water] attack deals <b>5 extra damage</b>, then clears the stacks. Once per turn.","abilityId":"electrostasis-pulse","generated":false},
+        {"text":"Once per turn, pay 2 [Shadow] to return a Character from your discard pile to your hand and restore <b>2 HP</b> to Kiara.","abilityId":"soul-corridor","generated":false},
+        {"text":"<span class=\"flavor\">\u201cDevouring claw!\u201d</span>","generated":false}
       ],
-      "game":{"id":"kiara","type":"character","affinity":"fire","cost":{"colorless":3,"fire":1},"artFallback":"/images/character_art/kiara_katzol_cultivator.png","useAuthoredRules":true,"summonRequirement":{"filter":{"type":"character","minStats":{"atk":8}}},
-        "abilities":[
-          {"id":"summon-blessing","trigger":"on-summon","target":"self-or-ally","effects":[{"type":"heal","amount":2,"target":"self"},{"type":"element-buff","affinity":"light","amount":3}]}
-        ],
-        "protections":[
-          {"target":{"id":"avery","minStats":{"atk":10}},"amount":1}
-        ]
-      }
+      "game":{"id":"kiara","type":"character","affinity":"wind","cost":{"colorless":1,"wind":2,"shadow":1},"artFallback":"/images/character_art/kiara_katzol_cultivator.png","useAuthoredRules":true,"summonRequirement":{"filter":{"type":"character","minStats":{"atk":8}}},"abilities":[{"id":"electrostasis-pulse","trigger":"activated","target":"all-enemies","limit":"turn","cost":{"wind":2},"exhaust":true,"effects":[{"type":"damage","amount":2},{"type":"status","id":"charged","amount":2,"turns":1}]},{"id":"soul-corridor","name":"Soul Corridor","trigger":"activated","target":"self","limit":"turn","cost":{"shadow":2},"effects":[{"type":"recover","filter":{"type":"character"},"destination":"hand"},{"type":"heal","amount":2}]}]}
     },
-    "003":{"id":"003","card_number":"003 S1","sample":false,"name":"Pyrus Bourn","rarity":"SSR","art":"/images/character_art/Sketches/pyrus.png","role":"/images/mlg-assets/Characters/c-roles/c7_role.svg","category":"Character","stats":{"hp":10,"attack":5,"intelligence":6,"defense":0},"labels":{"hp":"HP","attack":"ATK","intelligence":"INT"},"subtype":"<span class=\"box;species-larvan\">Larvan</span> / <span class=\"box;species-none\">Non-Mystical</span> / Villain / District 3","design":{"art_position":"center 30%"},
+    "003":{"id":"003","card_number":"003 S1","sample":false,"name":"Pyrus Bourn","rarity":"SSR","art":"/images/character_art/Sketches/pyrus.png","role":"/images/mlg-assets/Characters/c-roles/c7_role.svg","category":"Character","stats":{"hp":10,"attack":5,"intelligence":6,"defense":0},"labels":{"hp":"HP","attack":"ATK","intelligence":"INT"},"subtype":"<span class=\"box;species-larvan\">Larvan</span> / <span class=\"box;species-none\">Non-Mystical</span> / Villain / District 3","design":{"art_position":"center 30%","full_art_rules":true},
       "additional":[
         {"text":"<b class=\"box;box1\">On Summon</b> Search deck for any <b>District 3</b> ally and place on field, then shuffle deck.","style":{"paddingTop":5},"abilityId":"district-recruit"},
         {"text":"<b class=\"box box2\">Attack</b> <b>Inferno Raine</b>: Deal self’s total <b class=\"card-atk\">ATK − 2</b> to up to <b>2</b> distinct targets, then rest self. After dealing damage, apply <b class=\"tcg-status-burn\">[Burn]</b>: deal <b class=\"card-hp\">3 HP</b> damage to each target at the start of the next <b>2</b> turns.","style":{"paddingTop":5},"generated":false,"abilityId":"@printed-inferno-raine"},
@@ -357,7 +350,507 @@
           {"id":"summon-attachment","trigger":"on-summon","effects":[{"type":"attach","cardTypes":["skill"]}]}
         ]
       }
+    },
+    "carla":{"id":"carla","card_number":"F001 S2","name":"Carla Storm","rarity":"SR","art":"/images/character_art/carla_storm_full.png","category":"Character","subtype":"Elf","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"attack":3,"defense":1,"intelligence":6},"storySource":"images/mlg-assets/data-character.json#c9",
+      "additional":[
+        {"text":"","abilityId":"gale-scouts","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"carla","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"gale-scouts","name":"Gale Scouts","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"summon-minions","amount":2,"hp":2,"atk":0,"def":1}],"cost":{"wind":1}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"wind"}
+        ]
+      }
+    },
+    "jane":{"id":"jane","card_number":"F002 S2","name":"Jane Tee","rarity":"SR","art":"/images/character_art/jane_tee_academy.png","category":"Character","subtype":"Herbovir","sample":true,"collection":"Fieldcraft","stats":{"hp":9,"attack":2,"defense":2,"intelligence":5},"storySource":"images/mlg-assets/data-character.json#c12",
+      "additional":[
+        {"text":"","abilityId":"cultivate","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"jane","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"cultivate","name":"Cultivate","trigger":"activated","target":"self-or-ally","limit":"turn","effects":[{"type":"heal","amount":2},{"type":"buff","stats":{"def":1},"duration":"next-turn"}],"cost":{"earth":1}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"earth"}
+        ]
+      }
+    },
+    "cedric":{"id":"cedric","card_number":"F003 S2","name":"Cedric Paine","rarity":"SR","art":"/images/character_art/cedric_paine_full.png","category":"Character","subtype":"Herbovir","sample":true,"collection":"Fieldcraft","stats":{"hp":11,"attack":4,"defense":2,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c14",
+      "additional":[
+        {"text":"","abilityId":"rally","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"cedric","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"rally","name":"Rally","trigger":"activated","target":"all-allies","limit":"turn","effects":[{"type":"buff","stats":{"def":1},"duration":"turn"}],"cost":{"colorless":2}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"earth"}
+        ]
+      }
+    },
+    "raymond":{"id":"raymond","card_number":"F004 S2","name":"Raymond Valoris","rarity":"SR","art":"/images/character_art/raymond_valoris_winters_dance.png","category":"Character","subtype":"Elf","sample":true,"collection":"Fieldcraft","stats":{"hp":9,"attack":4,"defense":1,"intelligence":5},"storySource":"images/mlg-assets/data-character.json#c17",
+      "additional":[
+        {"text":"","abilityId":"rescue","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"raymond","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"rescue","name":"Rescue","trigger":"activated","target":"ally","limit":"turn","effects":[{"type":"shield","amount":2,"duration":"next-turn"},{"type":"heal","amount":1}],"cost":{"light":1}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"light"}
+        ]
+      }
+    },
+    "alteria":{"id":"alteria","card_number":"F005 S2","name":"Alteria Aquia","rarity":"SR","art":"/images/character_art/alteria_aquia_full.png","category":"Character","subtype":"Water Spirit","sample":true,"collection":"Fieldcraft","stats":{"hp":10,"attack":3,"defense":2,"intelligence":6},"storySource":"images/mlg-assets/data-character.json#c18",
+      "additional":[
+        {"text":"","abilityId":"tidal-recall","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"alteria","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"tidal-recall","name":"Tidal Recall","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"return-hand"}],"cost":{"water":2}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"water"}
+        ]
+      }
+    },
+    "lux":{"id":"lux","card_number":"F006 S2","name":"Lux Luces","rarity":"SR","art":"/images/character_art/lux_luces_formal.png","category":"Character","subtype":"Angelor","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"attack":3,"defense":1,"intelligence":7},"storySource":"images/mlg-assets/data-character.json#c20",
+      "additional":[
+        {"text":"","abilityId":"afterimage","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"lux","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"afterimage","name":"Afterimage","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"summon-minions","amount":2,"hp":3,"atk":0,"def":1}],"cost":{"colorless":2}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"light"}
+        ]
+      }
+    },
+    "josh":{"id":"josh","card_number":"F007 S2","name":"Josh Picard","rarity":"SR","art":"/images/character_art/josh_picard_full.png","category":"Character","subtype":"Non-Mystical","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":3,"defense":3,"intelligence":2},"storySource":"images/mlg-assets/data-character.json#c21",
+      "additional":[
+        {"text":"","abilityId":"hold-line","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"josh","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"hold-line","name":"Hold the Line","trigger":"activated","target":"self-or-ally","limit":"turn","effects":[{"type":"shield","amount":3,"duration":"next-turn"}],"cost":{"earth":1}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"earth"}
+        ]
+      }
+    },
+    "marin":{"id":"marin","card_number":"F008 S2","name":"Marin Kne","rarity":"SR","art":"/images/character_art/marin_kne_hunter.png","category":"Character","subtype":"Elementor","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"attack":5,"defense":0,"intelligence":4},"storySource":"images/mlg-assets/data-character.json#c22",
+      "additional":[
+        {"text":"","abilityId":"armor-piercer","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"marin","type":"character","affinity":"fire","cost":{"colorless":2,"fire":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"armor-piercer","name":"Armor Piercer","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"shield-break"},{"type":"damage","amount":1}],"cost":{"fire":1}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"fire"}
+        ]
+      }
+    },
+    "caela":{"id":"caela","card_number":"F009 S2","name":"Caela Obtainia (Alter)","rarity":"SR","art":"/images/character_art/lux_luces_formal.png","category":"Character","subtype":"Angelor","sample":true,"collection":"Fieldcraft","stats":{"hp":9,"attack":2,"defense":1,"intelligence":7},"storySource":"images/mlg-assets/data-character.json#c1b",
+      "additional":[
+        {"text":"","abilityId":"lost-memories","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"caela","type":"character","affinity":"shadow","cost":{"colorless":2,"shadow":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"lost-memories","name":"Lost Memories","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"mill","amount":2,"owner":"opponent"},{"type":"draw","amount":1}],"cost":{"shadow":1}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"shadow"}
+        ]
+      }
+    },
+    "ceresara":{"id":"ceresara","card_number":"F010 S2","name":"Ceresara (Alter)","rarity":"SR","art":"/images/character_art/ceresara_empowered.png","category":"Character","subtype":"Nymph","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"attack":2,"defense":1,"intelligence":7},"storySource":"images/mlg-assets/data-character.json#c20b",
+      "additional":[
+        {"text":"","abilityId":"living-reflections","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"ceresara","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"living-reflections","name":"Living Reflections","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"summon-minions","amount":2,"hp":4,"atk":0,"def":0}],"cost":{"water":1,"colorless":1}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"water"}
+        ]
+      }
+    },
+    "avery-regnum":{"id":"avery-regnum","card_number":"F011 S2","name":"Avery Obtainia · Academy","rarity":"SR","art":"/images/character_art/avery_obtainia_regnum_outfit.png","category":"Character","subtype":"Angelor / Water Spirit","sample":true,"collection":"Fieldcraft","stats":{"hp":9,"attack":2,"defense":2,"intelligence":4},
+      "additional":[
+        {"text":"","abilityId":"study","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"avery-regnum","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"study","name":"Study","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"draw","amount":2}],"cost":{"colorless":2}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"light"}
+        ]
+      }
+    },
+    "avery-winged":{"id":"avery-winged","card_number":"F012 S2","name":"Avery Obtainia · Winged","rarity":"SR","art":"/images/character_art/avery_obtainia_cultivator_winged.png","category":"Character","subtype":"Angelor / Water Spirit","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":5,"defense":2,"intelligence":5},
+      "additional":[
+        {"text":"","abilityId":"escort","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"avery-winged","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"escort","name":"Luminous Escort","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"summon-minions","amount":2,"hp":2,"atk":0,"def":2}],"cost":{"light":2}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"light"}
+        ]
+      }
+    },
+    "kaden-vanguard":{"id":"kaden-vanguard","card_number":"F013 S2","name":"Kaden Icelander · Vanguard","rarity":"SR","art":"/images/character_art/kaden_icelander_main.png","category":"Character","subtype":"Icelorian","sample":true,"collection":"Fieldcraft","stats":{"hp":11,"attack":4,"defense":3,"intelligence":5},
+      "additional":[
+        {"text":"","abilityId":"cold-front","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"kaden-vanguard","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"cold-front","name":"Cold Front","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"status","id":"frozen","amount":0,"turns":1}],"cost":{"water":2}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"water"}
+        ]
+      }
+    },
+    "ted-magnet":{"id":"ted-magnet","card_number":"F014 S2","name":"Teddric Tech · Magnet","rarity":"SR","art":"/images/character_art/teddric_tech_magnet.png","category":"Character","subtype":"Metalor","sample":true,"collection":"Fieldcraft","stats":{"hp":9,"attack":3,"defense":2,"intelligence":6},
+      "additional":[
+        {"text":"","abilityId":"salvage","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"ted-magnet","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"salvage","name":"Salvage","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"recover","filter":{"type":"equipment"},"destination":"hand"}],"cost":{"earth":1}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"earth"}
+        ]
+      }
+    },
+    "amos-envoy":{"id":"amos-envoy","card_number":"F015 S2","name":"Amos Black · Envoy","rarity":"SR","art":"/images/character_art/amos_black_suited.png","category":"Character","subtype":"Magnivirigentis","sample":true,"collection":"Fieldcraft","stats":{"hp":9,"attack":3,"defense":1,"intelligence":6},
+      "additional":[
+        {"text":"","abilityId":"deny","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"amos-envoy","type":"character","affinity":"shadow","cost":{"colorless":2,"shadow":1},"useAuthoredRules":true,
+        "abilities":[
+          {"id":"deny","name":"Deny Resources","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"mana-drain","amounts":{"colorless":2}}],"cost":{"shadow":1}}
+        ],
+        "attacks":[
+          {"id":"strike","name":"Strike","bonus":0,"affinity":"shadow"}
+        ]
+      }
+    },
+    "kiara-interlude":{"id":"kiara-interlude","card_number":"F016 S2","name":"Kiara Katzol \u00b7 Interlude","rarity":"SR","art":"/images/character_art/kiara_katzol_interlude.png","category":"Character","subtype":"Felior","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"attack":4,"defense":1,"intelligence":5},
+      "additional":[
+        {"text":"","abilityId":"lightning-god-mode","generated":true},
+        {"text":"","abilityId":"@printed-strike","generated":true}
+      ],
+      "game":{"id":"kiara-interlude","type":"character","affinity":"wind","cost":{"colorless":1,"wind":1,"shadow":1},"useAuthoredRules":true,"abilities":[{"id":"lightning-god-mode","name":"Lightning God Mode \u00b7 Lynx Prowl","trigger":"activated","target":"self","limit":"turn","cost":{"wind":1},"effects":[{"type":"damage","amount":1},{"type":"buff","stats":{"atk":2},"duration":"turn"}]}],"attacks":[{"id":"strike","name":"Feline Fury","bonus":0,"affinity":"wind","pierceDefense":1,"onHit":[{"type":"status","id":"charged","amount":1,"turns":1}]}]}
+    },
+    "skill-echo":{"id":"skill-echo","card_number":"F017 S2","name":"Echo Formation","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"echo-bodies","generated":true},
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-echo","type":"skill","affinity":"shadow","cost":{"colorless":1,"shadow":1},"useAuthoredRules":true,"bonus":2,
+        "abilities":[
+          {"id":"echo-bodies","name":"Echo Bodies","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"summon-minions","amount":2,"hp":3,"atk":0,"def":1}],"cost":{"colorless":2}}
+        ]
+      }
+    },
+    "skill-second-wind":{"id":"skill-second-wind","card_number":"F018 S2","name":"Second Wind","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"revive-momentum","generated":true},
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-second-wind","type":"skill","affinity":"wind","cost":{"colorless":1,"wind":1},"useAuthoredRules":true,"bonus":1,
+        "abilities":[
+          {"id":"revive-momentum","name":"Second Wind","trigger":"activated","target":"ally","limit":"turn","effects":[{"type":"ready"}],"cost":{"wind":2}}
+        ]
+      }
+    },
+    "skill-shatter":{"id":"skill-shatter","card_number":"F019 S2","name":"Shatter Guard","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"break","generated":true},
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-shatter","type":"skill","affinity":"fire","cost":{"colorless":1,"fire":1},"useAuthoredRules":true,"bonus":3,
+        "abilities":[
+          {"id":"break","name":"Shatter","trigger":"activated","target":"enemy","limit":"turn","effects":[{"type":"shield-break"}],"cost":{"fire":1}}
+        ]
+      }
+    },
+    "skill-fading-tide":{"id":"skill-fading-tide","card_number":"F020 S2","name":"Fading Tide","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"recede","generated":true},
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-fading-tide","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"bonus":2,
+        "abilities":[
+          {"id":"recede","name":"Recede","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"return-hand"}],"cost":{"water":2}}
+        ]
+      }
+    },
+    "skill-lost-pages":{"id":"skill-lost-pages","card_number":"F021 S2","name":"Lost Pages","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"forget","generated":true},
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-lost-pages","type":"skill","affinity":"shadow","cost":{"colorless":1,"shadow":1},"useAuthoredRules":true,"bonus":1,
+        "abilities":[
+          {"id":"forget","name":"Forget","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"mill","amount":3,"owner":"opponent"}],"cost":{"shadow":1}}
+        ]
+      }
+    },
+    "skill-wellspring":{"id":"skill-wellspring","card_number":"F022 S2","name":"Wellspring","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"refresh","generated":true},
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-wellspring","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"bonus":1,
+        "abilities":[
+          {"id":"refresh","name":"Refresh","trigger":"activated","target":"self-or-ally","limit":"turn","effects":[{"type":"heal","amount":2},{"type":"draw","amount":1}],"cost":{"water":1}}
+        ]
+      }
+    },
+    "skill-ember-mark":{"id":"skill-ember-mark","card_number":"F023 S2","name":"Ember Mark","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]}
+      ],
+      "game":{"id":"skill-ember-mark","type":"skill","affinity":"fire","cost":{"colorless":1,"fire":1},"abilities":[],"useAuthoredRules":true,"bonus":2,"onHit":[{"type":"status","id":"burn","amount":2,"turns":2}]}
+    },
+    "skill-rally":{"id":"skill-rally","card_number":"F024 S2","name":"Rallying Light","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"rally","generated":true},
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-rally","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"bonus":1,
+        "abilities":[
+          {"id":"rally","name":"Rally","trigger":"activated","target":"all-allies","limit":"turn","effects":[{"type":"buff","stats":{"atk":1,"def":1},"duration":"turn"}],"cost":{"light":1,"colorless":1}}
+        ]
+      }
+    },
+    "skill-rootward":{"id":"skill-rootward","card_number":"F025 S2","name":"Rootward","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"rootwall","generated":true},
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-rootward","type":"skill","affinity":"earth","cost":{"colorless":1,"earth":1},"useAuthoredRules":true,"bonus":1,
+        "abilities":[
+          {"id":"rootwall","name":"Rootwall","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"summon-minions","amount":1,"hp":5,"atk":0,"def":2}],"cost":{"earth":1}}
+        ]
+      }
+    },
+    "skill-mana-shear":{"id":"skill-mana-shear","card_number":"F026 S2","name":"Mana Shear","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"cut-supply","generated":true},
+        {"text":"","generated":true,"ruleTag":"Attach"},
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-mana-shear","type":"skill","affinity":"wind","cost":{"colorless":1,"wind":1},"useAuthoredRules":true,"bonus":2,
+        "abilities":[
+          {"id":"cut-supply","name":"Cut Supply","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"mana-drain","amounts":{"colorless":2,"water":1}}],"cost":{"wind":1}}
+        ]
+      }
+    },
+    "artifact-echo":{"id":"artifact-echo","card_number":"F027 S2","name":"Echo Prism","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"mirror-bodies","generated":true},
+        {"text":"","generated":true,"ruleTag":"Armory"},
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
+      ],
+      "game":{"id":"artifact-echo","type":"equipment","affinity":"shadow","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","int":1,
+        "abilities":[
+          {"id":"mirror-bodies","name":"Mirror Bodies","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"summon-minions","amount":2,"hp":2,"atk":0,"def":1}],"cost":{"shadow":1,"colorless":1}}
+        ]
+      }
+    },
+    "artifact-scroll":{"id":"artifact-scroll","card_number":"F028 S2","name":"Field Journal","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"field-notes","generated":true},
+        {"text":"","generated":true,"ruleTag":"Armory"},
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
+      ],
+      "game":{"id":"artifact-scroll","type":"equipment","affinity":"wind","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","int":2,
+        "abilities":[
+          {"id":"field-notes","name":"Field Notes","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"draw","amount":1}],"cost":{"colorless":1}}
+        ]
+      }
+    },
+    "artifact-root":{"id":"artifact-root","card_number":"F029 S2","name":"Rootheart Seal","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"regrow","generated":true},
+        {"text":"","generated":true,"ruleTag":"Armory"},
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"]}
+      ],
+      "game":{"id":"artifact-root","type":"equipment","affinity":"earth","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","def":2,
+        "abilities":[
+          {"id":"regrow","name":"Regrow","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"heal","amount":2}],"cost":{"earth":1}}
+        ]
+      }
+    },
+    "artifact-purge":{"id":"artifact-purge","card_number":"F030 S2","name":"Purifying Charm","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"purify","generated":true},
+        {"text":"","generated":true,"ruleTag":"Armory"},
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"]}
+      ],
+      "game":{"id":"artifact-purge","type":"equipment","affinity":"light","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","def":1,
+        "abilities":[
+          {"id":"purify","name":"Purify","trigger":"activated","target":"self-or-ally","limit":"turn","effects":[{"type":"cleanse"}],"cost":{"light":1}}
+        ]
+      }
+    },
+    "weapon-lucis":{"id":"weapon-lucis","card_number":"F031 S2","name":"Gladius Lucis","rarity":"R","art":"/images/character_art/Equipment/avery_obtainia_gladius_lucis.png","category":"Equipment","subtype":"Weapon","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"lucis-shield","generated":true},
+        {"text":"","generated":true,"ruleTag":"Armory"},
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk"]}
+      ],
+      "game":{"id":"weapon-lucis","type":"equipment","affinity":"light","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"weapon","atk":2,
+        "abilities":[
+          {"id":"lucis-shield","name":"Lucis Shield","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"shield","amount":2,"duration":"next-turn"}],"cost":{"light":1}}
+        ]
+      }
+    },
+    "artifact-seal-ring":{"id":"artifact-seal-ring","card_number":"F032 S2","name":"Icelander Seal Ring","rarity":"R","art":"/images/character_art/Equipment/kaden_icelander_seal_ring.png","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"iced-over","generated":true},
+        {"text":"","generated":true,"ruleTag":"Armory"},
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
+      ],
+      "game":{"id":"artifact-seal-ring","type":"equipment","affinity":"water","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","int":2,
+        "abilities":[
+          {"id":"iced-over","name":"Iced Over","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"shield","amount":2,"duration":"next-turn"}],"cost":{"water":1}}
+        ]
+      }
+    },
+    "weapon-breaker":{"id":"weapon-breaker","card_number":"F033 S2","name":"Ward Breaker","rarity":"R","art":"","category":"Equipment","subtype":"Weapon","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"unseal","generated":true},
+        {"text":"","generated":true,"ruleTag":"Armory"},
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk"]}
+      ],
+      "game":{"id":"weapon-breaker","type":"equipment","affinity":"fire","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"weapon","atk":2,
+        "abilities":[
+          {"id":"unseal","name":"Unseal","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"shield-break"}],"cost":{"fire":1}}
+        ]
+      }
+    },
+    "artifact-memory":{"id":"artifact-memory","card_number":"F034 S2","name":"Memory Vessel","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},
+      "additional":[
+        {"text":"","abilityId":"recover","generated":true},
+        {"text":"","generated":true,"ruleTag":"Armory"},
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
+      ],
+      "game":{"id":"artifact-memory","type":"equipment","affinity":"shadow","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","int":1,
+        "abilities":[
+          {"id":"recover","name":"Recover","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"recover","filter":{"type":"skill"},"destination":"hand"}],"cost":{"shadow":1}}
+        ]
+      }
+    },
+    "site-training":{"id":"site-training","card_number":"F035 S2","name":"Academy Training Ground","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},
+      "additional":[
+        {"text":"","abilityId":"drills","generated":true},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
+        {"text":"","generated":true,"ruleTag":"Retained Source"}
+      ],
+      "game":{"id":"site-training","type":"location","affinity":"light","cost":{"colorless":2},"useAuthoredRules":true,"dp":2,"production":{"light":1},
+        "abilities":[
+          {"id":"drills","name":"Drills","trigger":"activated","target":"ally","limit":"turn","effects":[{"type":"buff","stats":{"atk":1},"duration":"turn"}],"cost":{"light":1}}
+        ]
+      }
+    },
+    "site-mirror":{"id":"site-mirror","card_number":"F036 S2","name":"Mirrorwater Refuge","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},
+      "additional":[
+        {"text":"","abilityId":"reflections","generated":true},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
+        {"text":"","generated":true,"ruleTag":"Retained Source"}
+      ],
+      "game":{"id":"site-mirror","type":"location","affinity":"water","cost":{"colorless":2},"useAuthoredRules":true,"dp":2,"production":{"water":1},
+        "abilities":[
+          {"id":"reflections","name":"Reflections","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"summon-minions","amount":1,"hp":3,"atk":0,"def":1}],"cost":{"water":1}}
+        ]
+      }
+    },
+    "site-canopy":{"id":"site-canopy","card_number":"F037 S2","name":"Canopy Lookout","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},
+      "additional":[
+        {"text":"","abilityId":"scout","generated":true},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
+        {"text":"","generated":true,"ruleTag":"Retained Source"}
+      ],
+      "game":{"id":"site-canopy","type":"location","affinity":"wind","cost":{"colorless":2},"useAuthoredRules":true,"dp":2,"production":{"wind":1},
+        "abilities":[
+          {"id":"scout","name":"Scout","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"draw","amount":1}],"cost":{"wind":1}}
+        ]
+      }
+    },
+    "site-root":{"id":"site-root","card_number":"F038 S2","name":"Rootbound Shelter","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},
+      "additional":[
+        {"text":"","abilityId":"shelter","generated":true},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
+        {"text":"","generated":true,"ruleTag":"Retained Source"}
+      ],
+      "game":{"id":"site-root","type":"location","affinity":"earth","cost":{"colorless":2},"useAuthoredRules":true,"dp":2,"production":{"earth":1},
+        "abilities":[
+          {"id":"shelter","name":"Shelter","trigger":"activated","target":"ally","limit":"turn","effects":[{"type":"shield","amount":2,"duration":"next-turn"}],"cost":{"earth":1}}
+        ]
+      }
+    },
+    "site-archive":{"id":"site-archive","card_number":"F039 S2","name":"Forgotten Archive","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},
+      "additional":[
+        {"text":"","abilityId":"archive","generated":true},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
+        {"text":"","generated":true,"ruleTag":"Retained Source"}
+      ],
+      "game":{"id":"site-archive","type":"location","affinity":"shadow","cost":{"colorless":2},"useAuthoredRules":true,"dp":2,"production":{"shadow":1},
+        "abilities":[
+          {"id":"archive","name":"Archive","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"mill","amount":2,"owner":"self"},{"type":"draw","amount":1}],"cost":{"shadow":1}}
+        ]
+      }
+    },
+    "site-forge":{"id":"site-forge","card_number":"F040 S2","name":"Cinder Forge","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},
+      "additional":[
+        {"text":"","abilityId":"forge","generated":true},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
+        {"text":"","generated":true,"ruleTag":"Retained Source"}
+      ],
+      "game":{"id":"site-forge","type":"location","affinity":"fire","cost":{"colorless":2},"useAuthoredRules":true,"dp":2,"production":{"fire":1},
+        "abilities":[
+          {"id":"forge","name":"Forge","trigger":"activated","target":"enemy","limit":"turn","effects":[{"type":"damage","amount":1}],"cost":{"fire":1}}
+        ]
+      }
     }
   },
-  "decks":[{"id":"starter","name":"Starter Deck","leader":"avery","district":"regnum","deck":["avery","avery","kaden","kaden","ted","ted","river","river","kiara","kiara","pyrus","pyrus","site-light","site-light","site-shadow","site-shadow","site-fire","site-fire","site-water","site-water","site-wind","site-wind","site-earth","site-earth","skill-radiance","skill-radiance","skill-frost","skill-frost","skill-inferno","skill-inferno","skill-shadow","skill-shadow","weapon-sword","weapon-sword","weapon-staff","weapon-staff","artifact-aegis","artifact-aegis","artifact-mind"]},{"id":"frozen-watch","name":"Frozen Watch","leader":"kaden","district":"agency","deck":["kaden","kaden","site-light","site-light","site-shadow","site-shadow","site-fire","site-fire","site-water","site-water","site-wind","site-wind","site-earth","site-earth","river","river","skill-frost","skill-frost","atlas","atlas","artifact-ward","artifact-ward","avery","avery","ted","ted","kiara","kiara","pyrus","pyrus","skill-radiance","skill-radiance","skill-inferno","skill-inferno","skill-shadow","skill-shadow","weapon-sword","weapon-sword","weapon-staff"]},{"id":"ember-engine","name":"Ember Engine","leader":"pyrus","district":"agency","deck":["pyrus","pyrus","site-light","site-light","site-shadow","site-shadow","site-fire","site-fire","site-water","site-water","site-wind","site-wind","site-earth","site-earth","kiara","kiara","skill-inferno","skill-inferno","weapon-axe","weapon-axe","avery","avery","kaden","kaden","ted","ted","river","river","skill-radiance","skill-radiance","skill-frost","skill-frost","skill-shadow","skill-shadow","weapon-sword","weapon-sword","weapon-staff","ellie","ellie"]}]
+  "decks":[{"id":"starter","name":"Starter Deck","leader":"avery","district":"regnum","deck":["avery","avery","kaden","kaden","ted","ted","river","river","kiara","kiara","pyrus","pyrus","site-light","site-light","site-shadow","site-shadow","site-fire","site-fire","site-water","site-water","site-wind","site-wind","site-earth","site-earth","skill-radiance","skill-radiance","skill-frost","skill-frost","skill-inferno","skill-inferno","skill-shadow","skill-shadow","weapon-sword","weapon-sword","weapon-staff","weapon-staff","artifact-aegis","artifact-aegis","artifact-mind"]},{"id":"frozen-watch","name":"Frozen Watch","leader":"kaden","district":"agency","deck":["kaden","kaden","site-light","site-light","site-shadow","site-shadow","site-fire","site-fire","site-water","site-water","site-wind","site-wind","site-earth","site-earth","river","river","skill-frost","skill-frost","atlas","atlas","artifact-ward","artifact-ward","avery","avery","ted","ted","kiara","kiara","pyrus","pyrus","skill-radiance","skill-radiance","skill-inferno","skill-inferno","skill-shadow","skill-shadow","weapon-sword","weapon-sword","weapon-staff"]},{"id":"ember-engine","name":"Ember Engine","leader":"pyrus","district":"agency","deck":["pyrus","pyrus","site-light","site-light","site-shadow","site-shadow","site-fire","site-fire","site-water","site-water","site-wind","site-wind","site-earth","site-earth","kiara","kiara","skill-inferno","skill-inferno","weapon-axe","weapon-axe","avery","avery","kaden","kaden","ted","ted","river","river","skill-radiance","skill-radiance","skill-frost","skill-frost","skill-shadow","skill-shadow","weapon-sword","weapon-sword","weapon-staff","ellie","ellie"]},{"id":"mirror-reinforcements","name":"Mirror Reinforcements","leader":"lux","district":"regnum","deck":["lux","carla","carla","ceresara","ceresara","raymond","raymond","alteria","alteria","jane","jane","site-light","site-light","site-water","site-water","site-wind","site-wind","site-mirror","site-mirror","site-root","site-root","skill-echo","skill-echo","skill-rootward","skill-rootward","skill-rally","skill-rally","artifact-echo","artifact-echo","artifact-scroll","artifact-scroll","artifact-ward","artifact-ward","weapon-lucis","weapon-lucis","skill-radiance","skill-radiance","skill-frost","skill-frost"]}]
 }

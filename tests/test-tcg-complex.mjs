@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog,defaultDeck} from '../webpages/apps/tcg/shared/cards.js';
-import {createGame,play,equip,attack,defend,endTurn,stats,rest,summonBlessing,activateAbility,abilityState,abilityTargets,abilityChoices,summonCandidates,damagePreview,legalTargets} from '../webpages/apps/tcg/game/engine.js';
+import {createGame,play,pay,equip,attack,defend,endTurn,stats,rest,summonBlessing,activateAbility,abilityState,abilityTargets,abilityChoices,summonCandidates,damagePreview,legalTargets} from '../webpages/apps/tcg/game/engine.js';
 import {addStatus,shieldValue} from '../webpages/apps/tcg/shared/modifiers.js';
 
 const mana=()=>Object.fromEntries(['colorless','light','shadow','fire','water','wind','earth'].map(k=>[k,100]));
@@ -14,7 +14,8 @@ function cast(g,id,options={}){
  return [...p.characters,...p.locations,...p.armory,...p.characters.flatMap(c=>c.skills)].findLast(c=>c.id===id);
 }
 function gear(g,id,host){const item=cast(g,id);equip(g,item.uid,host.uid);return item;}
-function strike(g,host,id='skill-gale',options){const skill=cast(g,id,{targetUid:host.uid});attack(g,host.uid,skill.uid,options);return skill;}
+// Combat-only fixtures seed attachments; attachment legality has its own matrix tests.
+function strike(g,host,id='skill-gale',options){const p=g.players[g.active];p.mana=mana();assert(pay(p.mana,catalog[id].cost));const skill={id,uid:'combat-fixture-'+host.uid+'-'+host.skills.length,abilityUses:{},summonWindow:true};host.skills.push(skill);attack(g,host.uid,skill.uid,options);return skill;}
 
 test('mana survives the opposing turn for Avery’s reaction and resets before its owner draws',()=>{
  const g=duel(),p=g.players[0],avery=p.characters[0],ally=cast(g,'ted');rest(g,avery.uid);const retained={...p.mana};endTurn(g);

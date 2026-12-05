@@ -4,7 +4,7 @@ import {fieldCards,matchesCard,shieldValue} from './modifiers.js';
 export const automaticTriggers=['turn-start','turn-end','on-attack','after-attack','on-block','on-damage','on-heal','on-rest','on-equip','on-defeat','on-card-play','on-draw'];
 export const triggerOptions=['activated','on-summon','on-play',...automaticTriggers];
 export const targetOptions=['self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'];
-export const effectOptions=['mana','buff','heal','draw','shield','element-buff','damage','cleanse','status','search','recover','discard','attach'];
+export const effectOptions=['mana','buff','heal','draw','shield','element-buff','damage','cleanse','status','search','recover','discard','attach','summon-minions','ready','mill','mana-drain','return-hand','shield-break'];
 export const subjects=['self','target','event','leader','district','opponent-leader','opponent-district','allies','enemies','locations','enemy-locations','hand','deck','discard','enemy-hand','enemy-deck','enemy-discard'];
 export const comparisons={gte:(a,b)=>a>=b,lte:(a,b)=>a<=b,eq:(a,b)=>a===b,ne:(a,b)=>a!==b,gt:(a,b)=>a>b,lt:(a,b)=>a<b};
 export function subjectValue(subject,context){

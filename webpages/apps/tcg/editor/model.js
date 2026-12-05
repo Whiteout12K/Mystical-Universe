@@ -1,3 +1,4 @@
+import {manaElements} from '../shared/mana-identity.js';
 import {normalizeCard} from '../shared/cards.js';
 import {effectOptions,triggerOptions} from '../shared/rules.js';
 export const types=['character','district','location','skill','equipment'];
@@ -33,7 +34,7 @@ export function validateDatabase(db){
   if(gameIds.has(c.game.id))throw Error('Duplicate game ID: '+c.game.id);gameIds.add(c.game.id);
   if(!c.stats||!Array.isArray(c.additional))throw Error(c.name+': stats and paragraphs are required.');
   const finite=(obj)=>{for(const value of Object.values(obj||{})){if(typeof value==='number'&&!Number.isFinite(value))throw Error(c.name+': values must be finite.');if(value&&typeof value==='object')finite(value);}};finite(c);
-  for(const value of Object.values(c.game.cost||{}))if(!Number.isInteger(value)||value<0)throw Error(c.name+': mana costs must be nonnegative whole numbers.');
+  for(const [element,value] of Object.entries(c.game.cost||{}))if(!manaElements.includes(element)||!Number.isInteger(value)||value<0)throw Error(c.name+': mana costs must be nonnegative whole numbers.');
   for(const value of Object.values(c.stats))if(!Number.isInteger(value)||value<0)throw Error(c.name+': printed stats must be nonnegative whole numbers.');
   const ids=new Set();for(const a of c.game.abilities||[]){if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');for(const e of a.effects)validateEffect(e,c.name);}
   for(const a of c.game.attacks||[]){if(!a.id||ids.has('@printed-'+a.id))throw Error(c.name+': attack IDs must be unique.');ids.add('@printed-'+a.id);}
@@ -46,15 +47,17 @@ export function validateDatabase(db){
 function validateEffect(e,name){
  const invalid=message=>{throw Error(name+': '+message);},amount=e.amount;
  if(e.target&&!['self','leader'].includes(e.target))invalid('individual effects can override their target with self or leader.');
- if(['heal','draw','shield','element-buff','damage','discard'].includes(e.type)&&!(typeof amount==='object'&&amount||Number.isInteger(amount)&&amount>=0))invalid('choose a nonnegative whole amount or formula.');
+ if(['heal','draw','shield','element-buff','damage','discard','mill','summon-minions'].includes(e.type)&&!(typeof amount==='object'&&amount||Number.isInteger(amount)&&amount>=0))invalid('choose a nonnegative whole amount or formula.');
  if(e.type==='buff'&&(!e.stats||!Object.keys(e.stats).length))invalid('a stat buff needs at least one stat.');
  if(e.type==='buff'&&typeof e.stats.hp==='number'&&e.stats.hp<0)invalid('temporary HP additions cannot be negative.');
  if(e.type==='mana'&&(!e.amounts||!Object.keys(e.amounts).length))invalid('choose at least one mana amount.');
- if(e.type==='status'&&(!['burn','frozen','marked'].includes(e.id)||!Number.isInteger(e.turns)||e.turns<1))invalid('choose a supported status and a positive turn duration.');
+ if(e.type==='status'&&(!['burn','frozen','marked','charged','electrocute'].includes(e.id)||!Number.isInteger(e.turns)||e.turns<1))invalid('choose a supported status and a positive turn duration.');
  if(e.type==='element-buff'&&!['light','shadow','fire','water','wind','earth','colorless'].includes(e.affinity))invalid('choose an element for the damage bonus.');
  if(e.type==='attach'&&(!e.cardTypes?.length||e.cardTypes.some(type=>!['skill','weapon','artifact'].includes(type))))invalid('choose eligible attachment types.');
  if(e.type==='discard'&&e.owner!=='opponent'&&(e.amount!==1||e.random))invalid('your chosen discard must be one card.');
  if(e.type==='discard'&&e.owner==='opponent'&&!e.random)invalid('opponent discards must be random.');
+ if(e.type==='summon-minions'&&(!Number.isInteger(e.hp)||e.hp<1||e.hp>99||!Number.isInteger(e.def)||e.def<0||e.def>99||!Number.isInteger(e.atk)||e.atk<0||e.atk>99))invalid('minions need 1–99 HP and 0–99 ATK / DEF.');
+ if(e.type==='mana-drain'&&(!e.amounts||!Object.entries(e.amounts).length||Object.entries(e.amounts).some(([color,n])=>!['colorless','light','shadow','fire','water','wind','earth'].includes(color)||!Number.isFinite(n)||n<0)))invalid('choose nonnegative mana amounts.');
  if(e.duration&&!['turn','next-turn','permanent'].includes(e.duration)&&!(typeof e.duration==='object'&&Number.isInteger(e.duration.turns)&&e.duration.turns>0))invalid('choose a valid effect duration.');
 }
 // One paragraph / ability / attack per line; scalar maps stay inline.
@@ -72,5 +75,5 @@ export function compactDatabase(db){
  });
  const other=Object.entries(db).filter(([key])=>!['cards','default_card'].includes(key));lines.push('  }'+(other.length?',':''));other.forEach(([key,value],i)=>lines.push('  '+JSON.stringify(key)+':'+JSON.stringify(value)+(i<other.length-1?',':'')));lines.push('}');return lines.join('\n')+'\n';
 }
-const effectDefaults={mana:{amounts:{colorless:1}},buff:{stats:{atk:1},duration:'turn'},heal:{amount:2},draw:{amount:1},shield:{amount:2,duration:'next-turn'},'element-buff':{affinity:'light',amount:3,duration:'turn'},damage:{amount:2},cleanse:{},status:{id:'burn',amount:3,turns:2},search:{filter:{type:'character'},destination:'hand'},recover:{filter:{type:'skill'},destination:'hand'},discard:{owner:'self',amount:1},attach:{cardTypes:['skill','artifact']}};
+const effectDefaults={'summon-minions':{amount:2,hp:3,def:1,atk:0},ready:{},mill:{amount:2,owner:'opponent'},'mana-drain':{amounts:{colorless:2}},'return-hand':{},'shield-break':{},mana:{amounts:{colorless:1}},buff:{stats:{atk:1},duration:'turn'},heal:{amount:2},draw:{amount:1},shield:{amount:2,duration:'next-turn'},'element-buff':{affinity:'light',amount:3,duration:'turn'},damage:{amount:2},cleanse:{},status:{id:'burn',amount:3,turns:2},search:{filter:{type:'character'},destination:'hand'},recover:{filter:{type:'skill'},destination:'hand'},discard:{owner:'self',amount:1},attach:{cardTypes:['skill','artifact']}};
 export function effectTemplate(type){return {type,...structuredClone(effectDefaults[type]||{})};}

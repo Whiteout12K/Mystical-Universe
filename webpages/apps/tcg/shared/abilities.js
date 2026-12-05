@@ -18,6 +18,12 @@ export function abilityText(ability){
   if(effect.type==='mana')lines.push('Create '+Object.entries(effect.amounts||{}).map(([color,value])=>valueText(value)+' ['+color.charAt(0).toUpperCase()+color.slice(1)+']').join(' + ')+' mana.');
   if(effect.type==='buff')lines.push('Give '+target+' '+Object.entries(effect.stats||{}).map(([stat,value])=>typeof value==='object'?'an increase to '+stat.toUpperCase()+' equal to '+valueText(value):(value<0?'−'+Math.abs(value):'+'+value)+' '+stat.toUpperCase()).join(' and ')+' '+durationText(effect.duration)+'.');
   if(effect.type==='heal')lines.push('Restore '+valueText(effect.amount)+' HP to '+target+'.');
+  if(effect.type==='summon-minions')lines.push('Place the top '+valueText(effect.amount)+' cards of your deck facedown as Minions with '+effect.hp+' HP, '+effect.def+' DEF and '+effect.atk+' ATK. Their original effects are inactive. Reveal and discard the underlying card when defeated.');
+  if(effect.type==='ready')lines.push('Ready '+target+' to act again. This does not reset ability use limits or remove Frozen.');
+  if(effect.type==='mill')lines.push('Put the top '+valueText(effect.amount)+' cards of '+(effect.owner==='self'?'your':'the opponent’s')+' deck into its discard pile.');
+  if(effect.type==='mana-drain')lines.push('Remove up to '+manaCostParts(effect.amounts).join(' + ')+' mana from the opponent.');
+  if(effect.type==='return-hand')lines.push('Return '+target+' to its owner’s hand. Leaders and districts cannot be returned. Attached skills are discarded and equipment returns to its owner’s armory.');
+  if(effect.type==='shield-break')lines.push('Remove all Shield from '+target+'.');
   if(effect.type==='draw')lines.push('Draw '+valueText(effect.amount)+' card'+(effect.amount===1?'':'s')+'.');
   if(effect.type==='shield')lines.push('Give '+target+' a '+valueText(effect.amount)+' damage Shield '+durationText(effect.duration||'next-turn')+'.');
   if(effect.type==='element-buff')lines.push('Give '+target+' +'+valueText(effect.amount)+' ['+effect.affinity+'] damage '+durationText(effect.duration)+'.');
@@ -34,6 +40,8 @@ export function abilityText(ability){
 }
 
 export function statusText(effect){
+ if(effect.id==='charged')return '[Charged]: add '+valueText(effect.amount)+' stacks (max 5); stacks persist. At 5 stacks, the next [Water] attack deals +5 damage and clears them.';
+ if(effect.id==='electrocute')return '[Electrocute]: deal '+valueText(effect.amount)+' damage at the start of each of the target’s next '+effect.turns+' turns. A [Water] hit converts it to [Frozen] for 1 turn.';
  if(effect.id==='burn')return '[Burn]: deal '+valueText(effect.amount)+' damage at the start of '+(effect.turns===1?'the target’s next turn':'each of the target’s next '+effect.turns+' turns')+'.';
  if(effect.id==='frozen')return '[Frozen]: the target cannot attack or activate abilities during its next turn.';
  if(effect.id==='marked')return '[Marked]: the target takes +'+valueText(effect.amount)+' attack damage until the end of its next turn.';
