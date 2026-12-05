@@ -118,3 +118,11 @@ test('local backup checker accepts same-username exports and rejects invalid dat
     assert.throws(() => checkPlayerBackup('["local"]', 'local'), /valid JScratch player backup/);
     assert.deepEqual(checkPlayerBackup(makePlayerBackup('local', {coins: 5}, true), 'local').data, {coins: 5});
 });
+
+test('D1 profile uploads enforce ten card-game decks without replacing the previous save',async t=>{
+ const {deckPresets}=await import('../webpages/apps/tcg/shared/cards.js');const f=fixture(t),cookie=await f.session(),state=await(await load(f.context('save',undefined,cookie))).json();
+ const decks=Array.from({length:11},(_,i)=>({...deckPresets[0],id:'deck-'+i}));
+ const bad=await save(f.context('save',{userId:state.userId,revision:state.revision,data:{coins:10,tcg_decks:decks}},cookie));assert.equal(bad.status,400);assert.match((await bad.json()).error,/10 decks/);
+ const untouched=await(await load(f.context('save',undefined,cookie))).json();assert.deepEqual(untouched.data,{coins:10});
+ const good=await save(f.context('save',{userId:state.userId,revision:state.revision,data:{coins:10,tcg_decks:decks.slice(0,10)}},cookie));assert.equal(good.status,200);
+});

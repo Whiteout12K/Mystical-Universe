@@ -32,14 +32,14 @@
 :is(.maker-shell .card-info.tcg-formatted,.tcg-inspect-actions .tcg-formatted,.tcg-formatted) .additional+.additional{margin-top:5px}
 .tcg-inspect-actions .tcg-formatted .additional{line-height:1.65}
 /* Readable printed typography at the native 430 × 602 card size. */
-:root{--tcg-card-body-size:15.3px;--tcg-card-paragraph-gap:7px}
-.maker-shell .card-info.tcg-formatted{font:400 var(--tcg-card-body-size)/1.18 Arial,sans-serif;padding:10px 11px;max-height:350px;bottom:86px;overflow:visible}
+:root{--tcg-card-body-size:16.83px;--tcg-card-paragraph-gap:7px}
+.maker-shell .card-info.tcg-formatted{font:400 var(--tcg-card-body-size)/1.18 Arial,sans-serif;padding:7px 7.7px;max-height:350px;bottom:86px;overflow:visible}
 .maker-shell .card-info.tcg-formatted .additional{font-size:inherit;line-height:inherit;margin:0;padding-top:0!important}
 .maker-shell .card-info.tcg-formatted .additional+.additional{margin-top:var(--tcg-card-paragraph-gap)}
-.maker-shell .card-info.tcg-formatted .flavor{font-size:13.5px;line-height:1.18}
-.maker-shell .card-info.tcg-formatted :is(.box1,.box2,.box3){font-size:11.7px;padding:2px 5px;line-height:1.15}
+.maker-shell .card-info.tcg-formatted .flavor{font-size:14.85px;line-height:1.18}
+.maker-shell .card-info.tcg-formatted :is(.box1,.box2,.box3){font-size:12.87px;padding:2px 5px;line-height:1.15}
 .maker-shell .card-name{font-size:27px;bottom:38px;line-height:1.05;max-width:76%}
-.maker-shell .card-subtype{font-size:11px;line-height:1.18;bottom:10px;max-width:75%;max-height:26px;white-space:normal;overflow:hidden}
+.maker-shell .card-subtype{font-size:11px;line-height:1.18;bottom:14px;max-width:75%;max-height:26px;white-space:normal;overflow:hidden}
 .maker-shell .card-subtype .box{font-size:9px;padding:1px 3px}
 .maker-shell .card-category{font-size:13px;bottom:67px}
 .maker-shell .card-rarity{font-size:13px;bottom:37px}
@@ -50,7 +50,6 @@
 .maker-shell .stat .stat-value{font-size:29px}
 .maker-shell .card-legal{font-size:6px}
 .tcg-inspect-actions .tcg-detail-rules .additional{margin:0;padding-top:0!important;line-height:1.5}
-.tcg-inspect-actions .tcg-detail-rules .additional+.additional{margin-top:6px}
 
 .maker-shell .stat.district-points{--stat-color:#e2c377}
 
@@ -59,14 +58,9 @@
 .tcg-inspect-actions .tcg-detail-rules .tcg-number{color:#fff;font-weight:700;text-shadow:none}
 .tcg-inspect-actions .tcg-detail-rules{font-size:16px}
 .tcg-inspect-actions .tcg-detail-rules .flavor{font-size:14px;line-height:1.5}
-.tcg-inspect-actions .tcg-detail-rules .additional{line-height:1.5}
 .tcg-inspect-actions .tcg-detail-rules .additional+.additional{margin-top:12px}
 /* Keep the nameplate clean and identity text close to its title. */
 .maker-shell .bottom-panel::after{display:none}
-.maker-shell .card-subtype{bottom:14px}
-/* Slightly lighter treatment of the paper overlay, retaining readable contrast. */
-.maker-shell .maker-type-character .card-info{background:linear-gradient(135deg,#faf1dfb8,#e9dfcda8)}
-.maker-shell .maker-card:not(.maker-type-character) .card-info{background:linear-gradient(135deg,#faf1dfd6,#e9dfcdc9)}
 .tcg-formatted .tcg-status-burn{color:var(--tcg-rule-burn);font-weight:700}
 .tcg-formatted .tcg-status-frozen{color:var(--tcg-rule-frozen);font-weight:700}
 .tcg-formatted .tcg-status-marked{color:var(--tcg-rule-marked);font-weight:700}
@@ -78,7 +72,7 @@
 /* One palette for full-art rules, the wording editor and expanded card details. */
 :is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules){color:#fff8ed}
 :is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .additional{color:#fff8ed}
-:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-value{color:#f3d090}
+:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-value{color:#fdd386}
 :is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .flavor{color:#fff1d8;opacity:1}
 :is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-number{color:inherit}
 
@@ -90,7 +84,6 @@
  --tcg-rule-def:#f6b168;--tcg-rule-int:#7dccec;--tcg-rule-dp:#ffe600;
  --tcg-rule-burn:#fea068;--tcg-rule-frozen:#98daf5;--tcg-rule-marked:#d09df0;
 }
-:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-value{color:#fdd386}
 
 .tcg-formatted :is(.tcg-status-charged,.tcg-status-electrocute){color:#ffe600;font-weight:700}
 

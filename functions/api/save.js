@@ -1,3 +1,4 @@
+import {tcgDecksError} from '../../data/tcg-decks.mjs';
 import {currentPlayerUser, digest, playerResponse, sameOrigin} from "../_player-session.js";
 
 import {maxSaveBytes, maxBackupBytes} from "../../JScratch/js/player-save-format.mjs";
@@ -44,6 +45,7 @@ export async function onRequestPost({request, env}) {
         return playerResponse({success: false, error: "The signed-in website account has changed."}, 403);
     }
 
+    const deckError=tcgDecksError(upload.data.tcg_decks);if(deckError)return playerResponse({success:false,error:deckError},400);
     const data = JSON.stringify(upload.data);
     if (new TextEncoder().encode(data).length > maxSaveBytes) {
         return playerResponse({success: false, error: "Save data exceeds 1 MB."}, 413);

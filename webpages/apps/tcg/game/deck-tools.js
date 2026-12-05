@@ -1,3 +1,4 @@
+import {maxTCGDecks,tcgDecksError} from '../../../../data/tcg-decks.mjs';
 import {manaIdentity,skillIdentity} from '../shared/mana-identity.js';
 import {catalog,deckPresets} from '../shared/cards.js';
 import {validateDeck} from './engine.js';
@@ -6,8 +7,8 @@ export function readDecks(storage){try{const data=JSON.parse(storage.getItem(key
 export function saveDeck(storage,deck,{id='',name='My Deck'}={}){
  const error=validateDeck(deck.deck,deck.leader);if(error)throw Error(error);if(catalog[deck.district]?.type!=='district')throw Error('Choose a district.');
  const records=readDecks(storage),saved={id:id||'saved-'+crypto.randomUUID(),name:name.trim().slice(0,60)||'My Deck',leader:deck.leader,district:deck.district,deck:[...deck.deck]};
- const index=records.findIndex(d=>d.id===saved.id);if(index<0)records.push(saved);else records[index]=saved;
- storage.setItem(key,JSON.stringify(records));return saved;
+ const index=records.findIndex(d=>d.id===saved.id);if(index<0){if(records.length>=maxTCGDecks)throw Error('A profile can save up to 10 decks. Edit or delete an existing deck first.');records.push(saved);}else records[index]=saved;
+ const invalid=tcgDecksError(records);if(invalid)throw Error(invalid);storage.setItem(key,JSON.stringify(records));return saved;
 }
 export function deleteDeck(storage,id){storage.setItem(key,JSON.stringify(readDecks(storage).filter(d=>d.id!==id)));}
 export const availableDecks=storage=>[...deckPresets.map(d=>({...d,preset:true})),...readDecks(storage)];

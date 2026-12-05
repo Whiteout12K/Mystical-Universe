@@ -99,3 +99,10 @@
 .editor-inspector .editor-field:has(>input[type=checkbox]){flex-direction:row;align-items:center;gap:10px;min-height:30px}.editor-inspector .editor-field>input[type=checkbox]{width:18px;height:18px;min-width:18px;min-height:18px;padding:0;accent-color:#a9cfba}
 .editor-mana-cost-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.editor-mana-cost-grid .editor-measure{min-width:0}.editor-mana-cost-grid .editor-field{max-width:none}.editor-mana-cost-grid .editor-field input{width:100%}.editor-identity-summary{margin:0 0 12px;font-size:12px;color:#a9c9c0;line-height:1.6}
 @media(max-width:600px){.editor-mana-cost-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Stable library scrolling and clearer keyboard navigation. */
+.editor-sidebar #card-list{scrollbar-gutter:stable;overscroll-behavior:contain}
+.editor-library-card:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #e1bb66;outline-offset:3px}
+.editor-library-card[aria-current=true]{box-shadow:inset 3px 0 #d5b87b}
+.editor-inspector{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.editor-app *, .editor-modal{scroll-behavior:auto;transition:none;animation:none}}

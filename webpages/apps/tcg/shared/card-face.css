@@ -4,11 +4,11 @@
 
 
 /* Shared physical layout for the maker and every game surface. */
-.maker-shell .maker-type-character{--type-line:#e79398}
-.maker-shell .maker-type-district{--type-line:#e8c565}
-.maker-shell .maker-type-location{--type-line:#88c78a}
-.maker-shell .maker-type-skill{--type-line:#9dbbff}
-.maker-shell .maker-type-equipment{--type-line:#c49be8}
+:is(.maker-shell.maker-type-character,.maker-shell .maker-type-character){--type-line:#e79398}
+:is(.maker-shell.maker-type-district,.maker-shell .maker-type-district){--type-line:#e8c565}
+:is(.maker-shell.maker-type-location,.maker-shell .maker-type-location){--type-line:#88c78a}
+:is(.maker-shell.maker-type-skill,.maker-shell .maker-type-skill){--type-line:#9dbbff}
+:is(.maker-shell.maker-type-equipment,.maker-shell .maker-type-equipment){--type-line:#c49be8}
 .maker-shell .maker-card .inner-frame{opacity:.9;border-color:var(--type-line);box-shadow:inset 0 0 7px color-mix(in srgb,var(--type-line) 25%,transparent)}
 .maker-shell .maker-card .corner{border-color:var(--type-line)}
 .maker-shell .maker-card{background:radial-gradient(ellipse at 50% 30%,var(--a),transparent 80%),linear-gradient(135deg,var(--b),#100e12)}
@@ -56,10 +56,28 @@
 .maker-shell .maker-minion-seal{position:absolute;left:50%;top:35%;translate:-50% -50%;width:140px;height:140px;object-fit:contain;opacity:.85}
 
 /* Transparent full-art rules retain the master formatter's badges and colors. */
-.maker-shell .maker-card.maker-full-art-rules .card-info{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 12px;color:#fff8ed;font-weight:600}
+.maker-shell .maker-card.maker-full-art-rules .card-info{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:5.6px 8.4px;color:#fff8ed;font-weight:600}
 .maker-shell .maker-card.maker-full-art-rules .card-info,
 .maker-shell .maker-card.maker-full-art-rules .card-info *{-webkit-text-fill-color:currentColor;-webkit-text-stroke:0;paint-order:stroke fill;text-shadow:0 0 1px #10131bff,0 0 3px #10131be0,0 1px 2px #10131bbf}
 .maker-shell .maker-card.maker-full-art-rules .card-info .tcg-number{color:inherit}
 .maker-shell .maker-card.maker-full-art-rules .card-info .flavor{opacity:1;font-weight:500;text-shadow:0 0 1px #10131bff,0 0 3px #10131bd0,0 1px 2px #10131ba0}
 
 .maker-shell .maker-card.maker-full-art-rules .card-info .additional{color:#fff8ed}
+
+/* Session-rendered card faces include text auras at every viewport size. */
+.maker-shell.maker-image::before,.maker-shell.maker-image::after{display:none}
+.maker-shell.maker-image .tcg-card-bitmap{position:absolute;left:-8px;top:-8px;width:446px;height:618px;max-width:none;border:0;border-radius:0;object-fit:contain}
+.maker-shell.maker-image.is-printing{background:linear-gradient(145deg,#272735,#11151e);border:1px solid #b6a47566;border-radius:21px}
+
+/* The shared face owns its rules layout, including offscreen image rendering. */
+.maker-shell .card-info{position:absolute;left:17px;right:17px;z-index:10;border-radius:3px}
+/* Translucent type accents sit inside the independent rarity frame. */
+.maker-shell .maker-card::before{content:"";position:absolute;inset:0;z-index:-5;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--type-line) 44%,transparent),transparent 7%,transparent 94%,color-mix(in srgb,var(--type-line) 24%,transparent)),linear-gradient(0deg,color-mix(in srgb,var(--type-line) 24%,transparent),transparent 18%),radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--type-line) 25%,transparent),transparent 42%)}
+.maker-shell .maker-card .inner-frame{box-shadow:inset 0 0 12px color-mix(in srgb,var(--type-line) 20%,transparent),0 0 4px color-mix(in srgb,var(--type-line) 16%,transparent)}
+.maker-shell .maker-card .card-category{background:color-mix(in srgb,var(--type-line) 55%,#11151da6);border-top:1px solid color-mix(in srgb,var(--type-line) 65%,transparent);text-shadow:0 1px 2px #080c15}
+.maker-shell .maker-card .maker-type-badge{padding:4px;border:1px solid color-mix(in srgb,var(--type-line) 48%,transparent);border-radius:9px;background:color-mix(in srgb,var(--type-line) 22%,#101722a6);font-size:36px}
+.maker-shell .maker-card .maker-type-badge .tcg-type-icon{color:var(--type-line)}
+.maker-shell .maker-card:not(.maker-full-art-rules) .card-info{background:linear-gradient(135deg,color-mix(in srgb,var(--type-line) 18%,#faf1dfd6),color-mix(in srgb,var(--type-line) 12%,#e9dfcdc9));border-left-color:color-mix(in srgb,var(--type-line) 85%,transparent)}
+
+/* Sparse type-colored veins cross the rarity frame without replacing it. */
+.maker-shell .card-type-streaks{position:absolute;inset:-8px;z-index:30;pointer-events:none;padding:7px;border-radius:28px;background:linear-gradient(132deg,transparent 0 15%,color-mix(in srgb,var(--type-line) 75%,white) 16%,color-mix(in srgb,var(--type-line) 85%,transparent) 17%,transparent 18% 48%,color-mix(in srgb,var(--type-line) 75%,transparent) 49%,var(--type-line) 50%,transparent 51% 80%,color-mix(in srgb,var(--type-line) 85%,transparent) 81%,transparent 83%),linear-gradient(35deg,transparent 40%,color-mix(in srgb,var(--type-line) 65%,transparent) 42%,transparent 44%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}

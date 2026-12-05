@@ -1,11 +1,12 @@
+import {cardImage} from '../shared/card-image.js?v=type-streaks-1';
 import {definition,abilityState} from './engine.js';
 import {cardAbilities} from '../shared/abilities.js';
-import {cardFace,fitCard} from '../shared/card-face.js?v=full-art-rules-1';
+import {fitCard} from '../shared/card-face.js?v=type-streaks-1';
 import {appendCardRules,formatText} from '../shared/formatter.js';
 import {modifierStats,statusLabels,shieldValue} from '../shared/modifiers.js';
 import {cardIcon,cardIconKind} from '../shared/card-icons.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-function mini(item){const face=el('span','tcg-mini-face');face.setAttribute('aria-hidden','true');face.append(cardFace(definition(item)));fitCard(face);return face;}
+function mini(item){const face=el('span','tcg-mini-face');face.setAttribute('aria-hidden','true');face.append(cardImage(definition(item)));fitCard(face);return face;}
 export function attachmentDetails(character,{inspectItem,back}){
  const section=el('section','tcg-attachment-details'),slots=new Map();
  for(const [label,items]of [['Skills',character.skills],['Equipment',character.equipment]]){
@@ -21,7 +22,7 @@ export function attachmentDetails(character,{inspectItem,back}){
 export function mountAttachments(card,character,{inspectItem,inspectCharacter}){
  for(const [index,item]of character.equipment.entries()){
   const d=definition(item),layer=el('span','tcg-equipment-underlay tcg-mini-face'),tab=el('span','tcg-equipment-tab');layer.style.setProperty('--equipment-offset',(index+1)*14+'px');layer.style.zIndex=String(-1-index);layer.dataset.equipmentUid=item.uid;tab.tabIndex=0;tab.setAttribute('role','button');tab.setAttribute('aria-label','View attached '+d.name);tab.title=d.name+' · '+d.subtype;
-  layer.append(cardFace(d),tab);fitCard(layer);tab.addEventListener('pointerdown',e=>e.stopPropagation());tab.addEventListener('click',e=>{e.stopPropagation();inspectItem(item,inspectCharacter);});tab.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();inspectItem(item,inspectCharacter);}});card.append(layer);
+  layer.append(cardImage(d),tab);fitCard(layer);tab.addEventListener('pointerdown',e=>e.stopPropagation());tab.addEventListener('click',e=>{e.stopPropagation();inspectItem(item,inspectCharacter);});tab.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();inspectItem(item,inspectCharacter);}});card.append(layer);
  }
  card.dataset.stackPeek=String(character.equipment.length*14);
  if(character.skills.length||character.equipment.length){

@@ -1,8 +1,9 @@
+import {libraryIndex} from './library.js';
 import {manaIdentity,skillIdentity,skillIdentityText} from '../shared/mana-identity.js';
 import {recipes,addRecipe} from './effect-library.js';
 import {hydrateCardArt} from '../shared/card-art.js';
 import {cardDatabase,normalizeCard} from '../shared/cards.js';
-import {cardFace} from '../shared/card-face.js?v=full-art-rules-1';
+import {cardFace} from '../shared/card-face.js?v=type-streaks-1';
 import {rich,formatText} from '../shared/formatter.js';
 import {abilityText,attackText,triggerLabel} from '../shared/abilities.js';
 import {prepareDatabase,compactDatabase,validateDatabase,newCard,links,setLinks,synchronize,types,effectTemplate,cardRuleTags,ruleTagFor} from './model.js';
@@ -10,11 +11,20 @@ import {CardStorage,download,CARD_FILE_PATH} from './storage.js';
 import {el,button,select,input,recordForm,title} from './fields.js';
 const $=id=>document.getElementById(id),storage=new CardStorage(),DRAFT='mystical-tcg-card-draft';
 let db=prepareDatabase(cardDatabase),disk=structuredClone(cardDatabase),baseline=compactDatabase(db),active=db.cards[new URLSearchParams(location.search).get('id')]?new URLSearchParams(location.search).get('id'):db.default_card,paragraph=0,revisions=[JSON.stringify(db)],position=0,lastEdit=0,saving=false,saveTimer=null,previewTimer=null,editing=null,saveReview=null;
-const card=()=>db.cards[active],row=()=>card().additional[paragraph],dirty=()=>compactDatabase(db)!==baseline;
+const card=()=>db.cards[active],row=()=>card().additional[paragraph];
+let checkedRevision=null,checkedBaseline=null,hasChanges=false;
+function dirty(){
+ const revision=revisions[position];
+ if(revision!==checkedRevision||baseline!==checkedBaseline){
+  hasChanges=compactDatabase(db)!==baseline;checkedRevision=revision;checkedBaseline=baseline;
+ }
+ return hasChanges;
+}
 function status(text,error=false){$('status').textContent=text;$('status').classList.toggle('is-error',error);}
-function controls(){$('save').disabled=saving||!dirty();$('save').textContent=saving?'Saving…':'Save Changes';$('save-state').textContent=dirty()?'Unsaved':'Saved';$('undo').disabled=position===0;$('redo').disabled=position===revisions.length-1;}
+function controls(){const changed=dirty();$('save').disabled=saving||!changed;$('save').textContent=saving?'Saving…':'Save Changes';$('save-state').textContent=changed?'Unsaved':'Saved';$('undo').disabled=position===0;$('redo').disabled=position===revisions.length-1;}
 function draft(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{if(dirty())localStorage.setItem(DRAFT,JSON.stringify({base:JSON.stringify(disk),data:db,active}));else localStorage.removeItem(DRAFT);}catch{status('Browser draft storage is unavailable. Save or download your changes.');}},400);}
 function commit(structural=false,{typing=false}={}){
+ searchIndex=null;
  synchronize(card());renderManaSummary();const snapshot=JSON.stringify(db),now=Date.now();
  if(snapshot!==revisions[position]){if(typing&&now-lastEdit<700&&position>0&&position===revisions.length-1)revisions[position]=snapshot;else{revisions=revisions.slice(0,position+1);revisions.push(snapshot);if(revisions.length>50)revisions.shift();position=revisions.length-1;}lastEdit=typing?now:0;}
  controls();draft();clearTimeout(previewTimer);if(!editing)previewTimer=setTimeout(renderPreview,100);if(structural){renderParagraphTools();renderInspector();renderLibrary();}
@@ -35,7 +45,27 @@ function bindEditable(element,index){
 }
 new ResizeObserver(([entry])=>{$('card-preview').style.setProperty('--editor-scale',Math.min(1,(entry.contentRect.width-24)/430,(entry.contentRect.height-24)/602));}).observe($('card-preview'));
 function renderPreview(){if(editing)return;synchronize(card());const face=cardFace(normalizeCard(card()));$('card-preview').replaceChildren(face);hydrateCardArt(face,{quality:'full'});face.querySelectorAll('.card-info>.additional').forEach(bindEditable);}
-function renderLibrary(){const search=$('search').value.toLowerCase(),type=$('type-filter').value,list=$('card-list');list.replaceChildren();let count=0;for(const kind of types){const matches=Object.entries(db.cards).filter(([id,c])=>c.game.type===kind&&(!type||kind===type)&&[id,c.name,c.category,c.subtype,c.game.affinity,manaIdentity(c).join(' '),c.collection,...(c.game.abilities||[]).map(abilityText)].join(' ').toLowerCase().includes(search));if(!matches.length)continue;list.append(el('h2','editor-library-group',title(kind)+' · '+matches.length));for(const [id,c]of matches){count++;const b=button('',()=>chooseCard(id),'editor-library-card'),name=el('span','',c.name);name.append(el('small','',((c.game.type==='character'?manaIdentity(c):c.game.type==='skill'?skillIdentity(c):[c.game.affinity]).join(' + ')||'colorless')+' · '+(c.collection||id)));b.setAttribute('aria-current',String(id===active));const thumb=c.art||c.game.artFallback;if(thumb){const image=el('img','editor-library-thumb');image.src=thumb;image.alt='';image.loading='lazy';image.decoding='async';b.append(image);}b.append(name,el('em','',c.rarity));list.append(b);}}$('search').placeholder='Search '+Object.keys(db.cards).length+' cards or effects…';if(!count)list.append(el('p','editor-note','No cards match. Try a name, affinity or effect.'));}
+let searchIndex=null;
+function renderLibrary(){
+ const search=$('search').value.trim().toLowerCase(),type=$('type-filter').value,list=$('card-list'),scroll=list.scrollTop;
+ searchIndex??=libraryIndex(db.cards);const fragment=document.createDocumentFragment();let count=0;
+ for(const kind of types){
+  if(type&&kind!==type)continue;
+  const matches=searchIndex.filter(entry=>entry.card.game.type===kind&&entry.search.includes(search));
+  if(!matches.length)continue;
+  fragment.append(el('h2','editor-library-group',title(kind)+' · '+matches.length));
+  for(const {id,card:c,subtitle}of matches){
+   count++;const b=button('',()=>chooseCard(id),'editor-library-card'),name=el('span','',c.name);
+   name.append(el('small','',subtitle));b.setAttribute('aria-current',String(id===active));
+   const thumb=c.art||c.game.artFallback;
+   if(thumb){const image=el('img','editor-library-thumb');image.loading='lazy';image.decoding='async';image.width=30;image.height=42;image.src=thumb;image.alt='';b.append(image);}
+   b.append(name,el('em','',c.rarity));fragment.append(b);
+  }
+ }
+ if(!count)fragment.append(el('p','editor-note','No cards match. Try a name, affinity or effect.'));
+ list.replaceChildren(fragment);list.scrollTop=scroll;
+ $('search').placeholder='Search '+searchIndex.length+' cards or effects…';
+}
 
 function chooseCard(id){flushEditing();active=id;paragraph=0;$('library-panel').classList.remove('is-open');const url=new URL(location.href);url.searchParams.set('id',id);window.history.replaceState(null,'',url);renderAll();}
 function renderParagraphTools(){const c=card(),host=$('paragraph-tools');host.replaceChildren();const rendered=normalizeCard(c).print.additional,opts=c.additional.map((p,i)=>[String(i),(i+1)+'. '+(strip(rendered[i]?.text||p.text).slice(0,75)||'Empty Paragraph')]);const outline=el('div','editor-paragraph-outline');outline.setAttribute('aria-label','Card sections');c.additional.forEach((p,i)=>{const b=button('',()=>{flushEditing();paragraph=i;renderPreview();renderParagraphTools();renderParagraphInspector();},'editor-section-tab');b.setAttribute('aria-pressed',String(i===paragraph));b.append(el('span','',String(i+1).padStart(2,'0')),el('strong','',strip(rendered[i]?.text||p.text).slice(0,48)||'New section'),el('small','',links(p).length+(p.cardFields?.length||0)+' rules'));outline.append(b);});host.append(outline);host.append(select(opts,String(paragraph),'Selected Paragraph',value=>{flushEditing();paragraph=Number(value);renderPreview();renderParagraphInspector();}));const tools=el('div','editor-row-actions');tools.append(button('+ Paragraph',()=>{flushEditing();c.additional.push({text:'',style:{paddingTop:5}});paragraph=c.additional.length-1;commit(true);renderPreview();}),button('↑',()=>moveParagraph(-1)),button('↓',()=>moveParagraph(1)),button('Duplicate',()=>{flushEditing();c.additional.splice(paragraph+1,0,structuredClone(row()));paragraph++;commit(true);renderPreview();}),button('Remove',()=>{flushEditing();c.additional.splice(paragraph,1);if(!c.additional.length)c.additional.push({text:'',style:{paddingTop:5}});paragraph=Math.min(paragraph,c.additional.length-1);commit(true);renderPreview();}));host.append(tools);}
@@ -72,7 +102,7 @@ function renderParagraphInspector(){const host=$('paragraph-editor'),c=card(),p=
  const unlinked=[...c.game.abilities.map(a=>[a.id,a.name||triggerLabel(a.trigger)+' · '+a.effects.map(e=>title(e.type)).join(' + ')]),...(c.game.attacks||[]).map(a=>['@printed-'+a.id,a.name])].filter(([id])=>!c.additional.some(p=>links(p).includes(id)));
  if(unlinked.length){const orphan=el('details','editor-properties');orphan.append(el('summary','','Unlinked Mechanics · '+unlinked.length));for(const [id,name]of unlinked)orphan.append(button('Link '+name,()=>{setLinks(p,[...links(p),id]);commit(true);}),button('Delete '+name,()=>{if(id.startsWith('@printed-'))c.game.attacks=c.game.attacks.filter(a=>'@printed-'+a.id!==id);else c.game.abilities=c.game.abilities.filter(a=>a.id!==id);commit(true);}));host.append(orphan);}
 }
-function renderAll(){renderLibrary();renderPreview();renderParagraphTools();renderInspector();controls();document.title=card().name+' · Card Editor';}
+function renderAll(){searchIndex=null;renderLibrary();renderPreview();renderParagraphTools();renderInspector();controls();document.title=card().name+' · Card Editor';}
 function newCardDialog(){flushEditing();const dialog=el('dialog','editor-modal');dialog.append(el('h2','','New Card'));const type=select(types,'character','New Card Type',()=>updateTemplates()),template=select([],null,'Card Template',()=>{});labeled(dialog,'Card Type',type);labeled(dialog,'Template',template);function updateTemplates(){template.replaceChildren();for(const [id,c]of Object.entries(db.cards))if(c.game.type===type.value){const o=el('option','',id+' · '+c.name);o.value=id;template.append(o);}}updateTemplates();const actions=el('div','editor-row-actions');actions.append(button('Create Card',()=>{active=newCard(db,type.value,template.value);paragraph=0;commit(true);renderAll();dialog.close();}),button('Cancel',()=>dialog.close()));dialog.append(actions);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();}
 function reviewSave(){
  flushEditing();if(saving)return;if(saveReview){saveReview.querySelector('#cancel-save')?.focus();return;}if(!dirty()){status('There are no changes to save.');return;}
@@ -111,6 +141,6 @@ for(const [id,command]of [['bold','bold'],['italic','italic'],['clear-format','r
 addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey;if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();reviewSave();}else if(!saveReview&&mod&&(e.key.toLowerCase()==='z'||e.key.toLowerCase()==='y')){e.preventDefault();undo(e.shiftKey||e.key.toLowerCase()==='y'?1:-1);}});
 addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue='';}});
 addEventListener('storage',e=>{if(e.key===DRAFT&&e.newValue)status('Another editor tab updated the local draft. Save or download this tab before switching tabs.');});
-await storage.restore();if(storage.directory)status('Mystical-Universe folder remembered. Files change only when you confirm a save.');
+storage.restore().then(()=>{if(storage.directory&&!dirty()&&!$('status').textContent)status('Mystical-Universe folder remembered. Files change only when you confirm a save.');});
 try{const draft=JSON.parse(localStorage.getItem(DRAFT));if(draft?.data){$('restore-draft').hidden=false;$('restore-draft').onclick=()=>{db=prepareDatabase(draft.data);active=db.cards[draft.active]?draft.active:db.default_card;paragraph=0;revisions=[JSON.stringify(db)];position=0;renderAll();status('Restored your local draft.');};status('A local draft is available under File → Restore Local Draft.');}}catch{}
 renderAll();

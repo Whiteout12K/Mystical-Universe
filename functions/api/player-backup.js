@@ -1,3 +1,4 @@
+import {tcgDecksError} from '../../data/tcg-decks.mjs';
 import {checkPlayerBackup, makePlayerBackup, maxBackupBytes} from "../../JScratch/js/player-save-format.mjs";
 import {currentPlayerUser, digest, playerResponse, sameOrigin} from "../_player-session.js";
 import {readSaveText, replacePlayerSave} from "../_player-save.js";
@@ -58,6 +59,7 @@ export async function onRequestPost({request, env}) {
     if (request.headers.get("If-Match") !== `"${revision}"`) {
         return fail("Your D1 save changed. Check the backup again before restoring.", 409);
     }
+    const deckError=tcgDecksError(backup.data.tcg_decks);if(deckError)return fail(deckError,400);
     const data = JSON.stringify(backup.data);
     if (data !== user.save_data && !await replacePlayerSave(env, user, data)) {
         return fail("Your D1 save changed. Check the backup again before restoring.", 409);

@@ -1,3 +1,4 @@
+import {tcgDecksError} from '../../data/tcg-decks.mjs';
 import {currentPlayerUser,digest,playerResponse,deletePlayerSession} from '../_player-session.js';
 import {readSaveText,replacePlayerSave} from '../_player-save.js';
 import {localOwner} from '../../data/profile-presets.mjs';
@@ -27,6 +28,7 @@ export async function onRequestPost({request,env}){
  if(!env.DB)return fail('The local account database is unavailable.',503);
  const user=await currentPlayerUser(request,env);if(!user||!localOwner(user.username,hostname)||body.username!==user.username)return fail('Sign in to the matching local Avery or Admin database account first.',401);
  if(!body.data||typeof body.data!=='object'||Array.isArray(body.data)||typeof body.revision!=='string')return fail('Invalid profile data.',400);
+ const deckError=tcgDecksError(body.data.tcg_decks);if(deckError)return fail(deckError,400);
  const text=JSON.stringify(body.data);if(new TextEncoder().encode(text).length>1024*1024)return fail('Profile data exceeds 1 MB.',413);
  if(body.revision!==await digest(user.save_data))return fail('The local database changed. Reload Account and try again.',409);
  if(text!==user.save_data&&!await replacePlayerSave(env,user,text))return fail('The local database changed. Reload Account and try again.',409);

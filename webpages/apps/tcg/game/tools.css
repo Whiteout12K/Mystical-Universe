@@ -131,3 +131,31 @@
 .tcg-card:not(.tcg-card-enlarged) .tcg-health-shield{display:none}
 .tcg-inspection-stats .live-hp{flex-wrap:nowrap}
 .tcg-inspection-stats .tcg-health-shield{font-size:14px;line-height:1.3}
+
+/* Gallery thumbnails fill their slots without one ResizeObserver per card. */
+.tcg-library-grid>.tcg-card>.maker-image{inset:0;width:100%;height:100%;transform:none;filter:none}
+.tcg-library-grid>.tcg-card>.maker-image .tcg-card-bitmap{inset:0;width:100%;height:100%;max-width:100%}
+/* The saved-deck builder uses the gallery's lightweight image cards. */
+.tcg-deck-view-card,.tcg-deck-choice{min-width:0;position:relative}
+.tcg-library-grid :is(.tcg-deck-view-card,.tcg-deck-choice)>.tcg-card{width:100%;height:auto;aspect-ratio:446/618;min-width:0}
+.tcg-library-grid :is(.tcg-deck-view-card,.tcg-deck-choice)>.tcg-card>.maker-image{inset:0;width:100%;height:100%;transform:none;filter:none}
+.tcg-library-grid :is(.tcg-deck-view-card,.tcg-deck-choice) .tcg-card-bitmap{inset:0;width:100%;height:100%;max-width:100%}
+.tcg-deck-copy-count{position:absolute;right:5px;bottom:5px;padding:3px 7px;border-radius:5px;background:#101722e8;color:#ffe6a6;font-weight:700;pointer-events:none}
+.tcg-saved-fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:18px}.tcg-saved-fields label{display:grid;gap:6px;color:#a8b4bf;font:12px Arial,sans-serif}
+.tcg-saved-fields :is(input,select){width:100%;min-width:0;padding:10px;background:#17212c;border:1px solid #c4a66d40;border-radius:6px;color:#eee1c4}
+.tcg-deck-editor-tabs{display:flex;gap:7px}.tcg-deck-editor-tabs button{padding:9px 16px;border:1px solid #c4a66d30;border-radius:6px;background:#15202b;color:#9baaba}.tcg-deck-editor-tabs button[aria-pressed=true]{background:#c4a66d20;border-color:#c4a66d80;color:#ffe4ae}
+.tcg-deck-counter{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;padding:4px;background:#0c141e;border-radius:7px;color:#eee1c4}
+.tcg-deck-counter button{width:36px;min-height:36px;padding:0;border:1px solid #c4a66d30;border-radius:5px;background:#1b2936;color:#fff1ce;font-size:20px}.tcg-deck-counter button:disabled{opacity:.3}
+.tcg-deck-editor-footer{position:sticky;bottom:-24px;z-index:10;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0;background:#11171ff5;border-top:1px solid #c4a66d35}
+.tcg-deck-editor-status{flex:1;min-width:150px;margin:0;color:#b9d49f;font:12px/1.5 Arial,sans-serif}.tcg-deck-editor-status.is-invalid{color:#e6bc91}
+.tcg-deck-editor-footer button{padding:10px 16px;border:1px solid #c4a66d55;border-radius:6px;background:#293545;color:#ffe6b1;font-weight:700}.tcg-deck-editor-footer button:disabled{opacity:.35}
+@media(max-width:600px){.tcg-saved-fields{grid-template-columns:1fr 1fr;gap:10px}.tcg-saved-fields label:first-child{grid-column:1/-1}.tcg-deck-counter button{min-height:40px}.tcg-deck-editor-footer{bottom:-15px}}
+.tcg-deck-name-field{grid-template-columns:minmax(0,1fr)}
+.tcg-deck-roles{grid-template-columns:repeat(2,minmax(0,1fr));max-width:350px;margin:16px 0 24px;gap:14px}
+.tcg-deck-role-label{display:block;margin-bottom:7px;color:#efd49c;font:700 12px Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tcg-deck-roles .tcg-deck-view-card>button{width:100%;min-height:150px;border:1px dashed #d4b47c66;border-radius:10px;background:#192330;color:#ebd8af;font-weight:700}
+.tcg-deck-role-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.tcg-deck-role-actions button{padding:11px 16px;border:1px solid #d7b77770;border-radius:7px;background:#3b3326;color:#ffe8b8;font-weight:700}
+.tcg-deck-role-actions button:disabled{opacity:.6}
+.tcg-deck-district-hint{margin:8px 0;color:#b6c5d3;font:11px/1.5 Arial,sans-serif;text-align:center}
+.tcg-deck-draw-title{margin:12px 0;font:600 17px Georgia,serif;color:#d9c79f}

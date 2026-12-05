@@ -505,3 +505,8 @@ body:has(dialog[open])>.tcg-status-layer{visibility:hidden}
 @media(max-width:700px),(pointer:coarse){.tcg-table .tcg-board-opponent{--opponent-hand-space:calc(94px + env(safe-area-inset-top,0px))}.tcg-opponent-hand .tcg-concealed-fan{height:39px}}
 @media(max-height:500px){.tcg-table .tcg-board-opponent{--opponent-hand-space:calc(78px + env(safe-area-inset-top,0px))}.tcg-opponent-hand .tcg-opponent-mana{min-height:26px;min-width:26px;padding:2px}.tcg-opponent-hand .tcg-concealed-fan{height:33px}}
 .tcg-identity-note{font:12px/1.6 Arial,sans-serif;color:#b5cfc8;margin:8px 0 12px}
+
+/* Effect cues float over the artwork without a panel or border. */
+.tcg-passive-flash{border:0;background:none;box-shadow:none;border-radius:0;padding:8px}
+.tcg-passive-label{padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff0bc;font:800 clamp(16px,2vw,23px)/1.15 Arial,sans-serif;letter-spacing:.03em;text-shadow:0 0 2px #13141cff,0 0 7px #13141cf0,0 2px 12px #000b}
+.tcg-game-menu .tcg-turn-armed{border-color:#efc574;color:#ffe5a7;background:#4a3925}

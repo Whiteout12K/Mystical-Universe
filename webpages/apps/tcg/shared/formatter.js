@@ -6,8 +6,7 @@
  * Change typography/colors once in formatter.css for every card surface.
  */
 import {triggerLabel,cardAbilities} from './abilities.js';
-let roster={};
-try{const response=await fetch('/images/mlg-assets/data-character.json');if(response.ok)roster=await response.json();}catch{/* Authored card subtypes still render without the roster. */}
+import {cardIdentities} from './card-identities.js';
 const affinities=new Set(['colorless','light','shadow','fire','water','wind','earth']);
 const statusNames=new Set(['burn','frozen','marked','charged','electrocute']);
 const affinityClass=value=>affinities.has(value.toLowerCase())?'tcg-affinity-'+value.toLowerCase():statusNames.has(value.toLowerCase())?'tcg-status-'+value.toLowerCase():value;
@@ -25,10 +24,11 @@ const valueSuffix=new RegExp('[ \\t]*(?::|=|of)?[ \\t]*'+number+'$','i');
 const terms=new RegExp('(?<![\\w.])'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?'+prefixUnit+'|'+suffixUnit+'[ \\t]*(?::|=|of)?[ \\t]*'+number+'|'+stat+'[ \\t]+(?::|=|of)?[ \\t]*'+number+'|'+unit+'|\\b(?:Skill|Artifact|Weapon|Leader|Rest|Resting)\\b','gi');
 const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 export const authoredCard=d=>d.print||null;
+export const titleCaseBrackets=text=>String(text).replace(/\[([^\[\]\r\n]+)\]/g,(_,value)=>'['+value.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(_,prefix,letter)=>prefix+letter.toUpperCase())+']');
 export function formatText(parent,text){
  parent.classList.add('tcg-formatted');
  if(/<\/?(?:b|strong|i|em|span|br)\b/i.test(String(text))){rich(parent,String(text));return;}
- parent.append(document.createTextNode(String(text)));formatTerms(parent);markNumbers(parent);
+ parent.append(document.createTextNode(titleCaseBrackets(text)));formatTerms(parent);markNumbers(parent);
 }
 
 // Match across inline emphasis too: <b>+3</b> ATK and HP <i>24</i> share colors.
@@ -71,7 +71,7 @@ export function rich(parent,html,{numbers=true,terms=numbers}={}){parent.classLi
   if(!['B','STRONG','I','EM','SPAN','BR'].includes(element.tagName)){element.replaceWith(...element.childNodes);continue;}
   const classes=element.getAttribute('class')||'';for(const attr of [...element.attributes])element.removeAttribute(attr.name);
   if(classes)element.className=classes.trim().split(/[;\s]+/).filter(Boolean).map(affinityClass).join(' ');
- }parent.append(template.content);if(terms)formatTerms(parent);if(numbers)markNumbers(parent);
+ }const walker=document.createTreeWalker(template.content,NodeFilter.SHOW_TEXT);while(walker.nextNode())walker.currentNode.textContent=titleCaseBrackets(walker.currentNode.textContent);parent.append(template.content);if(terms)formatTerms(parent);if(numbers)markNumbers(parent);
 }
 export function appendCardRules(parent,d){
  parent.classList.add('tcg-formatted');const slots=new Map();
@@ -92,8 +92,7 @@ export function appendIdentity(parent,d){
  const authored=authoredCard(d);
  if(authored?.subtype){rich(parent,authored.subtype,{numbers:false});return;}
  if(d.type!=='character'){parent.textContent=d.subtype||({location:'Location',district:'District',skill:'Skill'})[d.type]||'';return;}
- const ids={avery:'c1',kaden:'c2',ted:'c3',river:'c5',kiara:'c10',pyrus:'c7',lucy:'c15',amos:'c16',atlas:'c6',charlotte:'c8'};
- const person=roster[ids[d.id]]||Object.values(roster).find(c=>c.name===d.name||c.nickname===d.name.split(' ')[0])||{};
+ const person=cardIdentities[d.name]||cardIdentities[d.id==='river'?'River Grant':'']||{};
  const species=Array.isArray(person.species)?person.species:[],affiliations=Array.isArray(person.affiliation)?person.affiliation:[];
  for(const [index,name]of [...species,...affiliations].entries()){if(index)parent.append(document.createTextNode(' / '));if(index<species.length)parent.append(make('span','box species-'+name.toLowerCase().replace(/[^a-z0-9]+/g,''),name));else parent.append(document.createTextNode(name));}
 }

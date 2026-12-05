@@ -2,7 +2,7 @@ import {fieldY} from './card-layout.js';
 import {scheduleStatusHUD} from './status-hud.js';
 // Cosmetic positions are normalized to the field and survive resize/re-render.
 const positions=new Map(),mounted=new Map(),dirty=new Set();
-const bound=n=>Math.max(0,Math.min(1,n));let frame=0;
+const bound=n=>Math.max(0,Math.min(1,n));let frame=0,measureFrame=0;
 function paint(card){const config=mounted.get(card),p=config&&positions.get(config.key);if(!config||!p)return;
  config.x=config.minX+(config.maxX-config.minX)*p.x;config.y=config.minY+(config.maxY-config.minY)*fieldY(p.y,config.invertY);
  if(config.paintX===config.x&&config.paintY===config.y)return;
@@ -22,8 +22,8 @@ function measure(){
  }
  for(const card of mounted.keys())paint(card);
 }
-const resize=new ResizeObserver(measure);
-export function releasePlacements(){resize.disconnect();cancelAnimationFrame(frame);frame=0;dirty.clear();mounted.clear();}
+const resize=new ResizeObserver(()=>{if(!measureFrame)measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure();});});
+export function releasePlacements(){resize.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);frame=measureFrame=0;dirty.clear();mounted.clear();}
 export function clearPlacements(){releasePlacements();positions.clear();}
 export function movable(card,key,{index=0,total=1,enabled=true,invertY=false}={}){
  if(!positions.has(key))positions.set(key,{x:total===1?.5:(index+.5)/total,y:.5});
