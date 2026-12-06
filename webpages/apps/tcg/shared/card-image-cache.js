@@ -1,7 +1,7 @@
 // Share rendered faces, prioritize opened cards, and skip abandoned work.
 export class CardImageCache{
- constructor(render,{limit=24,revoke=url=>URL.revokeObjectURL(url)}={}){
-  this.render=render;this.limit=limit;this.revoke=revoke;this.entries=new Map();this.jobs=[];this.running=false;
+ constructor(render,{limit=24,timeout=12000,revoke=url=>URL.revokeObjectURL(url)}={}){
+  this.render=render;this.timeout=timeout;this.limit=limit;this.revoke=revoke;this.entries=new Map();this.jobs=[];this.running=false;
  }
  dispose(value){if(value.evicted&&!value.images.size&&value.url?.startsWith('blob:')){this.revoke(value.url);value.url='';}}
  peek(key){return this.entries.get(key);}
@@ -11,7 +11,11 @@ export class CardImageCache{
   try{while(this.jobs.length){
    const job=this.jobs.shift();job.value.job=null;
    if(!job.value.images.size){job.reject(Error('Card render no longer needed.'));continue;}
-   try{job.resolve(await this.render(job.key));}catch(error){job.reject(error);}
+   const controller=new AbortController();let timer,expired=false;
+   const rendering=Promise.resolve().then(()=>this.render(job.key,{signal:controller.signal}));
+   const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;controller.abort();reject(Error('Card render timed out.'));},this.timeout);});
+   rendering.then(url=>{if(expired&&url?.startsWith('blob:'))this.revoke(url);}).catch(()=>{});
+   try{job.resolve(await Promise.race([rendering,deadline]));}catch(error){job.reject(error);}finally{clearTimeout(timer);}
   }}finally{this.running=false;}
  }
  get(key,image,{priority=false}={}){

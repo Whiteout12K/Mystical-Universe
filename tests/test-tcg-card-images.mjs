@@ -29,3 +29,12 @@ test('opened cards jump ahead of queued gallery thumbnails',async()=>{
  const first=cache.get('thumbnail-a',{}),second=cache.get('thumbnail-b',{}),opened=cache.get('expanded',{}, {priority:true});
  await Promise.all([first.promise,second.promise,opened.promise]);assert.deepEqual(printed,['expanded','thumbnail-a','thumbnail-b']);
 });
+
+test('a stalled render times out and cannot block the following card',async()=>{
+ let stalledSignal;const cache=new CardImageCache((key,{signal})=>{if(key==='stalled'){stalledSignal=signal;return new Promise(()=>{});}return Promise.resolve('blob:ready');},{timeout:15});
+ const stuck=cache.get('stalled',{}),next=cache.get('next',{});await assert.rejects(stuck.promise,/timed out/);assert.equal(stalledSignal.aborted,true);assert.equal(await next.promise,'blob:ready');
+});
+test('a late bitmap from a timed-out job is released rather than leaked',async()=>{
+ let finish;const revoked=[],cache=new CardImageCache(()=>new Promise(resolve=>finish=resolve),{timeout:10,revoke:url=>revoked.push(url)}),entry=cache.get('late',{});
+ await assert.rejects(entry.promise,/timed out/);finish('blob:late');await new Promise(resolve=>setTimeout(resolve,0));assert.deepEqual(revoked,['blob:late']);
+});

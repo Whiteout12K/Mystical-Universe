@@ -6,7 +6,7 @@ export function hydrateCardArt(root,{quality='preview'}={}){
   const src=img.dataset.artSource,fallback=img.dataset.cardFallback||'',key=src+'|'+fallback;
   img.decoding='async';img.fetchPriority=quality==='full'?'high':'auto';
   if(requests.get(img)===key)continue;requests.set(img,key);
-  img.onerror=()=>{img.onerror=null;if(fallback&&fallback!==src&&requests.get(img)===key)img.src=fallback;};
+  img.onerror=()=>{if(fallback&&fallback!==src&&requests.get(img)===key){img.onerror=()=>{img.style.opacity='0';};img.src=fallback;}else{img.onerror=null;img.style.opacity='0';}};
   img.src=src;
  }
 }
