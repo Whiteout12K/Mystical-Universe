@@ -125,7 +125,7 @@ Every source card has `character_tags`, such as `["C1"]` or `["C2","C6"]`. These
 
 ## Website rendering and lobby
 
-All extracted card images use `shared/card-theme.js`: the same ordered, versioned CSS bundle is fetched once per page and shared by the image printer. Do not snapshot host-page styles; profile pages and marketing pages can have different CSS. Full-quality and table-quality images share this template and differ only in resolution.
+Cards render directly from the shared cached HTML face and original artwork URLs. Rules, stats, frames, and formatting appear immediately without a screenshot or PNG generation step. Visible table/gallery artwork is downsampled to 216 pixels wide in memory, using a bounded shared preview cache; expanded cards load the original image directly. Preview failures fall back to normal original-image loading. Browsers without image-bitmap support use normal images. No generated image files are required, and setup never waits for an image-render queue.
 
 The introduction page embeds the lobby in `[data-tcg-play]`; Play links target `#play`. `play.html` is the dedicated duel tab and redirects direct visits to the integrated lobby. `game/navigation.js` notifies the corresponding launcher on menu return and closes the duel tab, with a same-origin lobby fallback when a browser cannot close it.
 

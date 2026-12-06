@@ -64,10 +64,6 @@
 
 .maker-shell .maker-card.maker-full-art-rules .card-info .additional{color:#fff8ed}
 
-/* Session-rendered card faces include text auras at every viewport size. */
-.maker-shell.maker-image::before,.maker-shell.maker-image::after{display:none}
-.maker-shell.maker-image .tcg-card-bitmap{position:absolute;left:-8px;top:-8px;width:446px;height:618px;max-width:none;border:0;border-radius:0;object-fit:contain}
-.maker-shell.maker-image.is-printing{background:linear-gradient(145deg,#272735,#11151e);border:1px solid #b6a47566;border-radius:21px}
 
 /* The shared face owns its rules layout, including offscreen image rendering. */
 .maker-shell .card-info{position:absolute;left:17px;right:17px;z-index:10;border-radius:3px}
@@ -85,8 +81,9 @@
 /* Type streaks and a wider rarity-colored rim share the frame. */
 .maker-shell .card-type-streaks{padding:13.5px;opacity:.77;background:linear-gradient(145deg,var(--type-line),color-mix(in srgb,var(--type-line) 35%,transparent) 26% 38%,color-mix(in srgb,var(--type-line) 95%,white) 50%,color-mix(in srgb,var(--type-line) 32%,transparent) 62% 76%,var(--type-line)),linear-gradient(35deg,color-mix(in srgb,var(--type-line) 84%,transparent),transparent 35% 65%,var(--type-line))}
 .maker-shell .maker-card .inner-frame{border-color:color-mix(in srgb,var(--type-line) 55%,var(--b2));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--b2) 42%,transparent),inset 0 0 12px color-mix(in srgb,var(--type-line) 20%,transparent)}
-.maker-shell.maker-image.is-printing>.tcg-card-bitmap{opacity:0}
 /* A slow or failed image keeps the same current card face, never a blank slot. */
-.maker-image>.tcg-card-loading-name{position:absolute;inset:auto 18px 25%;text-align:center;color:#ecd6a7;font:700 23px/1.3 Georgia,serif;pointer-events:none}
-.maker-image>.tcg-image-live{position:absolute;width:446px;height:618px;z-index:1;transform-origin:0 0;pointer-events:none}
-.maker-image>.tcg-image-live>.maker-shell{position:absolute!important;left:8px!important;top:8px!important;width:430px!important;height:602px!important;transform:none!important;filter:none!important;pointer-events:none}
+
+/* Direct faces keep the native layout and formatted text at every size. */
+.maker-shell.maker-direct::before,.maker-shell.maker-direct::after{display:none}
+.maker-direct>.tcg-direct-face{position:absolute;left:var(--direct-inset,-8px);top:var(--direct-inset,-8px);width:446px;height:618px;transform:scale(var(--direct-scale,1));transform-origin:0 0;pointer-events:none}
+.maker-direct>.tcg-direct-face>.maker-shell{position:absolute!important;left:8px!important;top:8px!important;width:430px!important;height:602px!important;transform:none!important;filter:none!important}

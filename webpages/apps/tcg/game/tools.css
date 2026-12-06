@@ -133,13 +133,11 @@
 .tcg-inspection-stats .tcg-health-shield{font-size:14px;line-height:1.3}
 
 /* Gallery thumbnails fill their slots without one ResizeObserver per card. */
-.tcg-library-grid>.tcg-card>.maker-image{inset:0;width:100%;height:100%;transform:none;filter:none}
-.tcg-library-grid>.tcg-card>.maker-image .tcg-card-bitmap{inset:0;width:100%;height:100%;max-width:100%}
+.tcg-library-grid>.tcg-card>.maker-direct{inset:0;width:100%;height:100%;transform:none;filter:none}
 /* The saved-deck builder uses the gallery's lightweight image cards. */
 .tcg-deck-view-card,.tcg-deck-choice{min-width:0;position:relative}
 .tcg-library-grid :is(.tcg-deck-view-card,.tcg-deck-choice)>.tcg-card{width:100%;height:auto;aspect-ratio:446/618;min-width:0}
-.tcg-library-grid :is(.tcg-deck-view-card,.tcg-deck-choice)>.tcg-card>.maker-image{inset:0;width:100%;height:100%;transform:none;filter:none}
-.tcg-library-grid :is(.tcg-deck-view-card,.tcg-deck-choice) .tcg-card-bitmap{inset:0;width:100%;height:100%;max-width:100%}
+.tcg-library-grid :is(.tcg-deck-view-card,.tcg-deck-choice)>.tcg-card>.maker-direct{inset:0;width:100%;height:100%;transform:none;filter:none}
 .tcg-deck-copy-count{position:absolute;right:5px;bottom:5px;padding:3px 7px;border-radius:5px;background:#101722e8;color:#ffe6a6;font-weight:700;pointer-events:none}
 .tcg-saved-fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:18px}.tcg-saved-fields label{display:grid;gap:6px;color:#a8b4bf;font:12px Arial,sans-serif}
 .tcg-saved-fields :is(input,select){width:100%;min-width:0;padding:10px;background:#17212c;border:1px solid #c4a66d40;border-radius:6px;color:#eee1c4}

@@ -1,14 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {catalog} from '../webpages/apps/tcg/shared/cards.js';
 import {characterPortraitCards,galleryURL} from '../webpages/apps/tcg/shared/character-tags.js';
-import {cardThemeCSS,cardThemeSheets,cardThemeVersion} from '../webpages/apps/tcg/shared/card-theme.js';
 import {safeLobbyURL,returnFromDuel,listenForDuelReturn} from '../webpages/apps/tcg/game/navigation.js';
 test('character profile previews contain only character cards and link to a matching gallery filter',()=>{
  const cards=characterPortraitCards(Object.values(catalog),'C10');assert.ok(cards.some(c=>c.id==='kiara'));assert.ok(cards.every(c=>c.type==='character'));assert.ok(cards.every(c=>c.characterTags.includes('C10')));assert.match(galleryURL('C10','kiara','character'),/character=C10&card=kiara&type=character/);
-});
-test('the image printer loads one complete current theme independent of host stylesheets, retries failures and shares the bundle',async()=>{
- await assert.rejects(cardThemeCSS(async()=>({ok:false})),/Card styles/);
- const requests=[],fetcher=async path=>{requests.push(path);return{ok:true,text:async()=>path};};const [a,b]=await Promise.all([cardThemeCSS(fetcher),cardThemeCSS(fetcher)]);assert.equal(a,b);assert.deepEqual(requests,cardThemeSheets.map(path=>path+'?v='+cardThemeVersion));assert.match(a,/formatter.css/);assert.match(a,/card-face.css/);
 });
 test('returning from a duel notifies its original lobby, closes its tab and has a safe fallback for direct-open tabs',()=>{
  const calls=[],host={location:{origin:'https://example.org',replace:url=>calls.push(['replace',url])},close:()=>calls.push(['close']),setTimeout:fn=>fn()};
