@@ -42,7 +42,7 @@
         ]
       }
     },
-    "kaden":{"id":"kaden","card_number":"004 S1","sample":true,"name":"Kaden Icelander","rarity":"SSR","category":"Character","art":"/images/ai_ML/004.jpeg","stats":{"hp":14,"attack":3,"defense":1,"intelligence":5},"design":{"full_art_rules":true},"character_tags":["C2"],
+    "kaden":{"id":"kaden","card_number":"004 S1","sample":true,"name":"Kaden Icelander","rarity":"SSR","category":"Character","art":"/images/ai_ML/004.jpeg","stats":{"hp":14,"attack":3,"defense":1,"intelligence":5},"design":{"full_art_rules":true},"character_tags":["C2"],"subtype":"<span class=\"box;species-icelorian\">Icelorian</span> / Mystical Legends / Blue Legion / IT Agency","role":"/images/mlg-assets/Characters/c-roles/c2_role.svg",
       "additional":[
         {"text":"","abilityId":"frostwork","generated":true},
         {"text":"","generated":true,"ruleTag":"Guard","cardFields":["guard"]},

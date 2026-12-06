@@ -45,6 +45,10 @@ import {mountAttachments,mountStatus,attachmentDetails} from './attachments.js?v
 import {createGame,restoreGame,validateDeck,definition,dp,stats,attackPower,pay,reactionDetails,activateReaction,play,equip,attack,defend,legalTargets,endTurn,activateAbility,abilityState,attachmentChoices,resolveOpening,abilityTargets,abilityChoices,summonCandidates,damagePreview,statusLabels} from './online/engine-bridge.js';
 const app=document.querySelector('#tcg-app'),root=document.querySelector('#tcg-root'),embeddedLobby=!!document.querySelector('[data-tcg-play]');let duelToken='',duelReturnTo=lobbyPath;let game=null,view='play',error='',turnControlsOpen=false;
 const actionFactories=new WeakMap(),cardInstances=new WeakMap(),cardDefinitions=new WeakMap();
+// Keep the mobile arrow attached to the tray controls as their height changes.
+const compactTurnControls=matchMedia('(max-width:700px), (max-height:500px)');
+function positionTurnControls(){const panel=app.querySelector('.tcg-turn-panel'),side=app.querySelector('.tcg-side-controls');if(!panel||!side)return;if(compactTurnControls.matches)side.prepend(panel);else app.append(panel);}
+compactTurnControls.addEventListener('change',positionTurnControls);
 let resetEndTurn=()=>{},keyboardCardSerial=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetEndTurn();});
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -59,7 +63,7 @@ function actionButton(label,fn,definition={},cls=''){
 async function previewAttack(uid,attackId,count=1){
  try{const forecast=online?await online.preview(uid,attackId,count):attackForecast(game,uid,attackId,count),content=node('div','tcg-attack-preview');content.append(formattedNode('h3','','Incoming attack · '+forecast.power+' ATK'),node('p','tcg-muted',forecast.notice));
  for(const row of forecast.rows){const line=node('section','tcg-forecast-row');line.append(formattedNode('strong','',row.name+' · '+row.damage+' damage'),node('span','',row.lethal?'Would be defeated':Math.max(0,row.hp-row.damage)+' HP remaining'));if(row.reaction)line.append(formattedNode('p','',row.reaction));content.append(line);}
- const confirm=button('Declare Attack',()=>{dialog.close();try{attack(game,uid,attackId,{targetCount:count});handoff(1-game.active,'Choose an attack recipient.','defend');}catch(e){error=e.message;render();}},'tcg-primary');content.append(button('← Back',()=>dialog.close()),confirm);const dialog=popup('Attack Preview',content,{parent:zoomDialog,closeOnly:true});
+ const confirm=button('Declare Attack',()=>{dialog.close();try{attack(game,uid,attackId,{targetCount:count});handoff(1-game.active,'Choose an attack recipient.','defend');}catch(e){error=e.message;render();}},'tcg-primary');const footer=node('div','tcg-attack-preview-actions');footer.append(button('← Back',()=>dialog.close()),confirm);content.append(footer);const dialog=popup('Attack Preview',content,{parent:zoomDialog,closeOnly:true});
  }catch(e){error=e.message;render();}
 }
 const execute=fn=>{if(matchOptions.ai&&(game.active!==0||game.pending||game.phase==='opening'))return;lastMove=null;let notice='';try{error='';fn();const entry=game?.log.at(-1);notice=entry?.message;}catch(e){error=e.message;}if(notice)lastMove={text:notice};render();};
@@ -118,7 +122,7 @@ function showBoard(player=game.players[0],{blockers=false}={}){
  function paint(){
   releaseCardImages(grid);for(const card of grid.querySelectorAll('.tcg-card'))unfitCard(card);grid.replaceChildren();buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
   const owner=game.players[selected],legal=new Set(game.pending&&selected===1-game.active?legalTargets(game).map(c=>c.uid):[]);
-  for(const unit of [owner.district,...owner.characters,...owner.locations,...owner.armory]){
+  for(const unit of [owner.district,...owner.characters,...owner.locations]){
    const cell=node('section','tcg-board-overview-card'),source=app.querySelector('[data-card-uid="'+unit.uid+'"]'),preview=cardView(definition(unit),unit,owner,{onInspect:c=>inspect(source||c,{parent:dialog,back:()=>zoomDialog?.close()})});
    mountStatus(preview,unit,game,false);mountAttachments(preview,unit,{inspectItem:inspectAttachment,inspectCharacter:()=>inspect(source||preview,{parent:dialog})});cell.append(preview,node('strong','',definition(unit).name));
    if(blockers&&legal.has(unit.uid))cell.append(button('Block · '+damagePreview(game,unit)+' damage',()=>{dialog.close();resolveDefense(unit.uid);}));grid.append(cell);
@@ -471,7 +475,7 @@ function render(){if(!game){modes();return;}if(view==='covered')return;refreshRe
  const dock=node('section','tcg-dock'),tabs=node('div','tcg-dock-tabs');
  const handTab=button('Hand · '+p.hand.length,()=>{hand.hidden=false;armory.hidden=true;handTab.setAttribute('aria-pressed','true');armoryTab.setAttribute('aria-pressed','false');animateDraws(p,hand.querySelector('.tcg-card-row'),app.querySelector('.tcg-board-active .tcg-deck-pile'));});
  const armoryTab=button('Armory · '+p.armory.length,()=>{hand.hidden=true;armory.hidden=false;handTab.setAttribute('aria-pressed','false');armoryTab.setAttribute('aria-pressed','true');});
- handTab.setAttribute('aria-pressed','true');armoryTab.setAttribute('aria-pressed','false');armory.hidden=true;tabs.setAttribute('aria-label','Card tray');tabs.append(handTab,armoryTab);const sideControls=node('aside','tcg-side-controls');sideControls.setAttribute('aria-label','Card tray controls');sideControls.append(tabs);if(!online)sideControls.append(autoControl());dock.append(sideControls,hand,armory);app.append(dock);
+ handTab.setAttribute('aria-pressed','true');armoryTab.setAttribute('aria-pressed','false');armory.hidden=true;tabs.setAttribute('aria-label','Card tray');tabs.append(handTab,armoryTab);const sideControls=node('aside','tcg-side-controls');sideControls.setAttribute('aria-label','Card tray controls');sideControls.append(tabs);if(!online)sideControls.append(autoControl());dock.append(sideControls,hand,armory);app.append(dock);positionTurnControls();
  for(const tray of [hand,armory])fanHand(tray.querySelector('.tcg-card-row'),{lock:settings.handLock});
  animateDraws(p,hand.querySelector('.tcg-card-row'),app.querySelector('.tcg-board-active .tcg-deck-pile'));
  animateDraws(game.players[1-ownIndex],app.querySelector('.tcg-concealed-fan'),app.querySelector('.tcg-board-opponent .tcg-deck-pile'),{concealed:true});

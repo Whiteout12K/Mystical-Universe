@@ -132,3 +132,17 @@ body>.tcg-status-box{position:fixed}.tcg-status-box p{margin:0 0 8px}.tcg-status
 .tcg-element-impact::after{content:'';position:absolute;inset:16%;border:3px solid var(--impact-color);border-radius:50%;box-shadow:0 0 10px var(--impact-color)}
 .impact-water::after{border-width:3px 0 5px;transform:rotate(-25deg);border-radius:40% 70% 30% 60%}.impact-fire::after{clip-path:polygon(50% 0,65% 35%,90% 20%,80% 65%,100% 80%,50% 100%,0 80%,20% 65%,10% 20%,35% 35%);background:var(--impact-color)}
 .impact-wind::after{border-width:2px 0 4px;transform:rotate(-40deg);border-radius:50% 15%}.impact-shadow{background:radial-gradient(ellipse,#3f1b63 15%,var(--impact-color) 40%,transparent 70%)}.impact-earth::after{border-radius:12%;transform:rotate(30deg)}.impact-light::after{background:linear-gradient(transparent 45%,var(--impact-color) 50%,transparent 55%),linear-gradient(90deg,transparent 45%,var(--impact-color) 50%,transparent 55%);border:0}
+
+/* Compact turn controls share the tray rail, so the arrow stays above its tabs. */
+@media(max-width:700px),(max-height:500px){
+ .tcg-table .tcg-side-controls{z-index:75}
+ .tcg-side-controls>.tcg-turn-panel{position:relative;inset:auto;display:flex;align-items:center;gap:0;z-index:1;width:100%;max-width:none;padding:0;border:0;background:none;box-shadow:none}
+ .tcg-side-controls .tcg-turn-actions{position:absolute;left:calc(100% + 8px);bottom:0;padding:7px;border:1px solid #cba87855;border-radius:9px;background:#2d222df5;box-shadow:0 4px 14px #0005}
+ .tcg-side-controls .tcg-turn-panel.is-open .tcg-turn-actions{min-width:124px;grid-template-columns:1fr}
+ .tcg-table .tcg-mana{top:calc(36% - 20px)}
+}
+@media(max-height:600px){.tcg-table .tcg-mana{top:calc(26% - 16px)}}
+@media(max-height:500px){
+ .tcg-table .tcg-mana{top:calc(28% - 12px)}
+ .tcg-side-controls .tcg-turn-panel.is-open .tcg-turn-actions{min-width:245px;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
