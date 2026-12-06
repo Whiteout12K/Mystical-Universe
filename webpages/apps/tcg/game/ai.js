@@ -1,3 +1,4 @@
+import {aiLevels} from './features/settings.js';
 import {choiceVariants,cardUtility} from './ai-choices.js';
 import {preferredPayment} from '../shared/mana-payment.js';
 import {shieldValue} from '../shared/modifiers.js';
@@ -26,7 +27,7 @@ export function applyAIAction(game,action){
  else if(action.kind==='opening')resolveOpening(game,action.indexes);
  else if(action.kind==='end')endTurn(game);
 }
-export function chooseAIAction(game,{used=new Set(),lookahead=true,limit=32}={}){
+export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookahead=aiLevels[difficulty]?.lookahead??true,limit=aiLevels[difficulty]?.limit??24}={}){
  if(game.winner!==null)return null;
  if(game.phase==='opening')return{kind:'opening',indexes:[]};
  const responder=game.responseOwner??(game.pending?1-game.active:game.active),reaction=chooseReaction(game,responder);if(reaction)return reaction;if(game.responseOwner!==undefined&&game.responseOwner!==null)return{kind:'skip-reactions',owner:responder};
@@ -74,12 +75,12 @@ export function chooseAIAction(game,{used=new Set(),lookahead=true,limit=32}={})
   }catch{/* This candidate cannot satisfy the current rules. */}
  }
  ranked.sort((a,b)=>b.score-a.score);
- if(lookahead)for(const entry of ranked.slice(0,4))if(entry.copy.winner===null&&entry.copy.active===owner){
+ if(lookahead)for(const entry of ranked.slice(0,aiLevels[difficulty]?.branches??4))if(entry.copy.winner===null&&entry.copy.active===owner){
   const nextUsed=new Set(used);nextUsed.add(entry.candidate.key);
-  const next=chooseAIAction(entry.copy,{used:nextUsed,lookahead:false,limit:10});const future=Math.max(0,next?.gain||0)*.5;entry.value+=future;entry.score+=future;
+  const next=chooseAIAction(entry.copy,{used:nextUsed,difficulty,lookahead:false,limit:10});const future=Math.max(0,next?.gain||0)*.5;entry.value+=future;entry.score+=future;
  }
  ranked.sort((a,b)=>b.score-a.score);
- const best=ranked.find(entry=>entry.value>0.01);return best?{...best.candidate,gain:best.gain,previewFaces:best.copy.players.flatMap(p=>[p.district,...p.characters,...p.locations,...p.armory].map(definition))}:{kind:'end'};
+ const positive=ranked.filter(entry=>entry.value>0.01);const best=difficulty==='practice'&&positive.length>1?positive[1]:positive[0];return best?{...best.candidate,gain:best.gain,previewFaces:best.copy.players.flatMap(p=>[p.district,...p.characters,...p.locations,...p.armory].map(definition))}:{kind:'end'};
 }
 function settleAttack(game){let count=0;while(game.pending&&game.winner===null&&count++<24){const target=aiDefender(game);if(!target)break;defend(game,target.uid);}}
 function boardValue(game,owner){

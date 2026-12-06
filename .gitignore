@@ -14,3 +14,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+
+# TCG multiplayer development dependencies and generated output
+workers/tcg-rooms/node_modules/
+workers/tcg-rooms/.wrangler/
+workers/tcg-rooms/coverage/
+
+# Generated static deployment upload
+.pages-dist/

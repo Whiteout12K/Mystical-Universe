@@ -1,3 +1,4 @@
+import {effectDiagnostics} from './validation.js';
 import {ruleHeading} from '../shared/abilities.js';
 import {manaElements} from '../shared/mana-identity.js';
 import {normalizeCard} from '../shared/cards.js';
@@ -63,6 +64,7 @@ export function validateDatabase(db){
   const finite=(obj)=>{for(const value of Object.values(obj||{})){if(typeof value==='number'&&!Number.isFinite(value))throw Error(c.name+': values must be finite.');if(value&&typeof value==='object')finite(value);}};finite(c);
   for(const [element,value] of Object.entries(c.game.cost||{}))if(!manaElements.includes(element)||!Number.isInteger(value)||value<0)throw Error(c.name+': mana costs must be nonnegative whole numbers.');
   for(const value of Object.values(c.stats))if(!Number.isInteger(value)||value<0)throw Error(c.name+': printed stats must be nonnegative whole numbers.');
+  const issue=effectDiagnostics(c).find(i=>i.level==='error');if(issue)throw Error(c.name+': '+issue.message);
   const ids=new Set();for(const a of c.game.abilities||[]){if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(a.discardCost&&(!Number.isInteger(a.discardCost.amount)||a.discardCost.amount<1||a.discardCost.amount>5))throw Error(c.name+': discard costs require one to five cards.');if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');for(const e of a.effects)validateEffect(e,c.name);}
   for(const a of c.game.attacks||[]){if(!a.id||ids.has('@printed-'+a.id))throw Error(c.name+': attack IDs must be unique.');ids.add('@printed-'+a.id);}
   for(const row of c.additional)for(const id of links(row))if(!ids.has(id))throw Error(c.name+': a paragraph references a missing mechanic ('+id+').');

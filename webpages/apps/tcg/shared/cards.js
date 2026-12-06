@@ -1,5 +1,5 @@
 import {skillIdentityText} from './mana-identity.js';
-import database from '../tcg-cards.json?v=polish-1' with {type:'json'};
+import database from '../tcg-cards.json' with {type:'json'};
 import {abilityText,triggerLabel,ruleHeading,manaCostParts,attackText} from './abilities.js';
 import {valueText} from './rules.js';
 

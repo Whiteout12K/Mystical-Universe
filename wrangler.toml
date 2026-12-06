@@ -1,7 +1,30 @@
-name = "mystical-universe"
+name = "mysticallegends"
 compatibility_date = "2026-08-18"
+pages_build_output_dir = "."
 
 [[d1_databases]]
 binding = "DB"
 database_name = "mystical-data"
 database_id = "e6835e5c-04af-4d35-a5dd-09a8ec980243"
+
+[[durable_objects.bindings]]
+name = "TCG_ROOMS"
+class_name = "MatchRoom"
+script_name = "mystical-tcg-rooms"
+
+[env.production]
+compatibility_date = "2026-02-24"
+
+[env.production.vars]
+TURNSTILE_HOSTNAMES = "mysticallegends.org,www.mysticallegends.org,mysticallegends.pages.dev"
+TURNSTILE_SITEKEY = "0x4AAAAAAGZDnzO9xhVRDdZZ"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "mystical-data"
+database_id = "e6835e5c-04af-4d35-a5dd-09a8ec980243"
+
+[[env.production.durable_objects.bindings]]
+name = "TCG_ROOMS"
+class_name = "MatchRoom"
+script_name = "mystical-tcg-rooms"

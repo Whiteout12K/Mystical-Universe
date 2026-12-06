@@ -1,3 +1,4 @@
+import {inspectDeck,deckSuggestions} from './features/deck-insights.js';
 import {cards,catalog,districts,deckPresets} from '../shared/cards.js';
 import {readDecks,saveDeck,deleteDeck} from './deck-tools.js?v=deck-menu-1';
 import {deckSections,drawCopies,deckCompletionError,setDeckRole,deckFromTemplate} from './deck-selection.js';
@@ -44,9 +45,10 @@ export function savedDeckSection({storage,cardView,inspect,popup,releaseCardImag
   const source=original||deckFromTemplate(template,template.name+' · My Deck'),draft=structuredClone(source),content=el('div','tcg-saved-editor'),fields=el('div','tcg-saved-fields tcg-deck-name-field');
   const name=el('input');name.value=draft.name;name.maxLength=60;name.setAttribute('aria-label','Deck name');const nameField=el('label');nameField.append(el('span','','Deck name'),name);fields.append(nameField);
   const roles=el('div','tcg-library-grid tcg-deck-roles'),status=el('p','tcg-deck-editor-status'),grid=el('div','tcg-library-grid tcg-deck-choice-grid'),footer=el('div','tcg-deck-editor-footer'),message=el('p','tcg-tool-notice');message.setAttribute('role','status');let filter={},selectedOnly=true,dialog;
+  const insights=el('details','tcg-deck-insights'),insightTitle=el('summary','','Deck Check & Composition'),analysisBody=el('div');insights.append(insightTitle,analysisBody);
   const save=button('Save Deck',()=>{
    try{
-    const invalid=deckCompletionError(draft);if(invalid)throw Error(invalid);
+    const invalid=inspectDeck(draft).errors[0];if(invalid)throw Error(invalid);
     if(original){const latest=readDecks(storage).find(d=>d.id===original.id);if(JSON.stringify(latest)!==JSON.stringify(original))throw Error('This deck changed in another window. Reopen it before saving.');}
     saveDeck(storage,draft,{id:original?.id||'',name:name.value});dialog.close();paint();
    }catch(error){message.textContent=error.message;}
@@ -74,11 +76,18 @@ export function savedDeckSection({storage,cardView,inspect,popup,releaseCardImag
    }
   }
   function update(){
-   const error=deckCompletionError(draft),total=draft.deck.length+(draft.district?1:0);status.textContent=total+' / 40 cards'+(error?' · '+error:' · Ready to save');status.classList.toggle('is-invalid',!!error);save.disabled=!!error||!name.value.trim();
+   const analysis=inspectDeck(draft),error=analysis.errors[0],total=draft.deck.length+(draft.district?1:0);status.textContent=total+' / 40 cards'+(error?' · '+error:' · Ready to save');status.classList.toggle('is-invalid',!!error);save.disabled=!!error||!name.value.trim();paintInsights(analysis);
    for(const cell of grid.children){
     const id=cell.dataset.cardId;if(catalog[id]?.type==='district')continue;
     const count=drawCopies(draft,id),totalCopies=draft.deck.filter(value=>value===id).length;cell.querySelector('.tcg-deck-quantity').textContent=String(count);cell.querySelector('[data-remove]').disabled=count===0;cell.querySelector('[data-add]').disabled=totalCopies>=2||draft.deck.length>=39;
    }
+  }
+  function paintInsights(analysis){
+   analysisBody.replaceChildren();insightTitle.textContent=analysis.errors.length?'Deck Check · '+analysis.errors.length+' issue(s)':'Deck Check · Ready';
+   for(const issue of analysis.errors)analysisBody.append(el('p','tcg-deck-error',issue));for(const warning of analysis.warnings)analysisBody.append(el('p','tcg-deck-warning',warning));
+   analysisBody.append(el('p','',Object.entries(analysis.types).map(([type,n])=>n+' '+type).join(' · ')),el('p','','Cost curve (0–7+): '+analysis.curve.join(' / ')),el('p','','Element requirements: '+(Object.entries(analysis.affinities).map(([c,n])=>c+' '+n).join(' · ')||'Colorless')),el('p','','Printed mana sources: '+Object.entries(analysis.production).map(([c,n])=>c+' '+n).join(' · ')),el('p','',analysis.draw+' draw · '+analysis.search+' search · '+analysis.discard+' discard effects'));
+   const suggestions=el('div','tcg-deck-suggestions');suggestions.append(el('h4','','Suggested for this leader'));
+   for(const {card,reason}of deckSuggestions(draft)){const row=el('div');row.append(el('strong','',card.name),el('small','',reason),button('Find in Library',()=>{selectedOnly=false;filter={query:card.name};for(const [key,input]of Object.entries(filters.controls))input.value=key==='query'?card.name:'';paintGrid();}));suggestions.append(row);}analysisBody.append(suggestions);
   }
   function paintGrid(){
    clean(grid);grid.replaceChildren();selected.setAttribute('aria-pressed',String(selectedOnly));available.setAttribute('aria-pressed',String(!selectedOnly));
@@ -93,7 +102,7 @@ export function savedDeckSection({storage,cardView,inspect,popup,releaseCardImag
   }
   name.oninput=update;const filters=cardFilters(value=>{filter=value;paintGrid();});footer.append(status,save);
   if(original){const remove=button('Delete Deck',()=>{}),reset=confirmTurn(remove,()=>{try{deleteDeck(storage,original.id);dialog.close();paint();}catch(error){message.textContent=error.message;}},{confirmation:'Confirm Delete Deck'});footer.append(remove);content.addEventListener('dispose',reset,{once:true});}
-  content.append(fields,el('p','tcg-muted','Open a card to set your Leader and District. Both count toward the 40-card deck.'),roles,tabs,filters.bar,grid,message,footer);paintRoles();paintGrid();dialog=popup(original?'Edit '+original.name:'Create a Deck',content,{closeOnly:true});dialog.addEventListener('close',()=>{clean(roles);clean(grid);content.dispatchEvent(new Event('dispose'));},{once:true});
+  content.append(fields,el('p','tcg-muted','Open a card to set your Leader and District. Both count toward the 40-card deck.'),roles,insights,tabs,filters.bar,grid,message,footer);paintRoles();paintGrid();dialog=popup(original?'Edit '+original.name:'Create a Deck',content,{closeOnly:true});dialog.addEventListener('close',()=>{clean(roles);clean(grid);content.dispatchEvent(new Event('dispose'));},{once:true});
  }
  paint();const unsubscribe=storage.subscribe(paint);return {element:section,dispose:unsubscribe};
 }

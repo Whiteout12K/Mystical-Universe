@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mystical-tcg-rooms",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-06",
+  "account_id": "cf764e17ea24d2f23f83daaef0aeef26",
+  "durable_objects": {"bindings": [{"name": "ROOMS", "class_name": "MatchRoom"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["MatchRoom"]}],
+  "observability": {"enabled": true, "head_sampling_rate": 0.1, "traces": {"enabled": true, "head_sampling_rate": 0.1}}
+}

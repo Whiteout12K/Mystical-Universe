@@ -44,6 +44,13 @@ export function createGame(config,rng=Math.random,{startingPlayer=0,mulligan=fal
  for(const p of players)p.leaderUid=p.characters[0].uid;
  const game={players,active:startingPlayer,startingPlayer,phase:mulligan?'opening':'play',openingPlayer:startingPlayer,openingComplete:[false,false],turn:0,pending:null,winner:null,log:[],triggerSerial:0,triggerEvents:[]};randomSources.set(game,rng);if(!mulligan)startTurn(game);return game;
 }
+// Restored UIDs must never collide with newly summoned units.
+export function restoreGame(snapshot,rng=Math.random){
+ const game=structuredClone(snapshot);for(const match of JSON.stringify(game).matchAll(/"card-(\d+)"/g))serial=Math.max(serial,Number(match[1]));
+ const byUid=new Map();for(const p of game.players)for(const c of [p.district,...p.characters,...p.locations,...p.armory,...p.ruins])for(const item of [c,...(c.skills||[]),...(c.equipment||[])])byUid.set(item.uid,item);
+ for(const ticket of game.pendingReactions||[])for(const key of ['card','target'])if(ticket.event?.[key]?.uid&&byUid.has(ticket.event[key].uid))ticket.event[key]=byUid.get(ticket.event[key].uid);
+ randomSources.set(game,rng);game.ruleQueue={events:[],running:false};delete game.ruleEvent;return game;
+}
 export function resolveOpening(g,indexes=[]){
  if(g.phase!=='opening')throw Error('Opening hands are already settled.');
  const player=g.openingPlayer,p=g.players[player];

@@ -1,0 +1,365 @@
+/* Feature panels share the website's warm fantasy palette. No perpetual effects. */
+.tcg-feature-controls,
+.tcg-feature-settings,
+.tcg-action-review,
+.tcg-practice-menu {
+  display: grid;
+  gap: 14px;
+}
+.tcg-feature-controls {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+.tcg-feature-controls input {
+  grid-column: 1/-1;
+  width: 100%;
+}
+.tcg-setting-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #d3b68526;
+}
+.tcg-setting-row > span {
+  flex: 1;
+}
+.tcg-setting-row small {
+  display: block;
+  color: #beafa5;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.tcg-setting-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  accent-color: #b56c8f;
+}
+.tcg-setting-row select {
+  padding: 9px;
+  background: #302331;
+  color: #f1ddbd;
+}
+.tcg-preserve-mana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 15px;
+  border: 1px solid #c3a47155;
+}
+.tcg-preserve-mana label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.tcg-practice-choice,
+.tcg-pending-effect,
+.tcg-forecast-row,
+.tcg-resume-match {
+  padding: 16px;
+  border: 1px solid #c5a57455;
+  border-radius: 7px;
+  background: #35253666;
+}
+.tcg-pending-effect + .tcg-pending-effect,
+.tcg-forecast-row + .tcg-forecast-row {
+  margin-top: 12px;
+}
+.tcg-forecast-row > span {
+  display: block;
+  color: #dbc7b6;
+}
+.tcg-resume-match {
+  margin: 20px 0 28px;
+}
+.tcg-table .tcg-card:is(.tcg-playable, .tcg-has-action, .tcg-keyboard-active, .tcg-hand-raised) {
+  outline: 0 !important;
+  box-shadow: none;
+  --selection-glow: #f4d894d1;
+}
+.tcg-table .tcg-card:is(.tcg-keyboard-active, .tcg-hand-raised) {
+  --selection-glow: #f3bad6c9;
+}
+.tcg-card:is(.tcg-playable, .tcg-has-action, .tcg-keyboard-active, .tcg-hand-raised)
+  > .maker-direct
+  > .tcg-direct-face
+  > .maker-shell {
+  filter: drop-shadow(0 0 10px var(--selection-glow))
+    drop-shadow(0 0 21px var(--selection-glow)) !important;
+}
+.tcg-has-action:after {
+  content: '◇';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  color: #ffe49b;
+  z-index: 25;
+  text-shadow: 0 1px 3px #000;
+}
+.tcg-keyboard-active:focus {
+  z-index: 80;
+}
+.tcg-unavailable-reason,
+.tcg-deck-error {
+  color: #ffb1b8;
+  font-size: 0.9rem;
+}
+.tcg-deck-warning {
+  color: #e2c094;
+}
+.tcg-deck-insights {
+  padding: 16px;
+  margin: 18px 0;
+  border: 1px solid #bd9a6955;
+  border-radius: 6px;
+}
+.tcg-deck-insights > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #f0cbdc;
+}
+.tcg-deck-insights p {
+  margin: 12px 0;
+  line-height: 1.5;
+}
+.tcg-deck-suggestions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tcg-deck-suggestions h4 {
+  grid-column: 1/-1;
+}
+.tcg-deck-suggestions > div {
+  display: grid;
+  gap: 6px;
+  background: #b17e9c12;
+  padding: 12px;
+}
+.tcg-deck-suggestions small {
+  color: #c9b7af;
+}
+.tcg-feature-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tcg-feature-table :is(th, td) {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid #bc9f6f55;
+}
+.tcg-match-utility {
+  position: fixed;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 80vw;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  z-index: 80;
+  font:
+    11px/1.3 Arial,
+    sans-serif;
+  color: #c6b5a7;
+  background: #251b27e8;
+  border-radius: 6px;
+  padding: 4px 9px;
+}
+.tcg-match-utility button {
+  min-height: 28px;
+  padding: 3px 9px;
+}
+.tcg-match-utility [data-connection] {
+  max-width: 160px;
+}
+.tcg-dismiss-hand {
+  font-size: 11px;
+  padding: 5px;
+  min-height: 28px;
+}
+.tcg-replay-card > p {
+  font-size: 0.85rem;
+}
+.tcg-balance {
+  overflow-x: auto;
+}
+.tcg .tcg-attack-preview h3 {
+  color: #ffb7bc;
+}
+.tcg-action-review > .tcg-primary {
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  .tcg-match-utility {
+    font-size: 10px;
+    gap: 6px;
+    max-width: 95vw;
+    width: max-content;
+  }
+  .tcg-match-utility [data-connection] {
+    max-width: 95px;
+  }
+  .tcg-deck-suggestions {
+    grid-template-columns: 1fr;
+  }
+  .tcg-feature-table :is(th, td) {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+}
+
+/* All five resource links use the same quiet menu treatment. */
+.tcg-mode-footer {
+  display: grid;
+  gap: 10px;
+}
+.tcg-mode-facts {
+  display: flex;
+  gap: 22px;
+  justify-content: center;
+}
+.tcg-mode-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+}
+.tcg-menu .tcg-mode-links > .tcg-text-button {
+  font:
+    12px/1.4 Arial,
+    sans-serif;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.tcg-zoom .tcg-small-action {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  border: 0;
+  background: transparent;
+  color: #cbb8a9;
+  box-shadow: none;
+  width: auto;
+  justify-self: start;
+}
+.tcg-zoom .tcg-small-action:hover:not(:disabled) {
+  color: #f7c9dd;
+  background: #f7c9dd0a;
+}
+.tcg-zoom .tcg-small-action[hidden] {
+  display: none;
+}
+.tcg-card-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.tcg-card-choice:after {
+  content: '⌄';
+  font-size: 15px;
+  color: #cfb58f;
+}
+.tcg-card-choice.is-choice-required {
+  border-color: #eaa7b9;
+}
+.tcg-picker-tools {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-top: 8px;
+}
+.tcg-picker-tools > button:first-child {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tcg-payment-targets {
+  color: #eec5d8;
+  line-height: 1.5;
+}
+.tcg-feature-settings,
+.tcg-setting-row > span,
+.tcg-balance {
+  min-width: 0;
+}
+.tcg-practice-menu {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.tcg-practice-choice {
+  display: grid;
+  gap: 10px;
+}
+.tcg-practice-choice h3,
+.tcg-practice-choice p {
+  margin: 0;
+}
+.tcg-feature-table td:first-child {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .tcg-mode-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 8px;
+    width: 100%;
+  }
+  .tcg-mode-links > button:last-child {
+    grid-column: 1/-1;
+  }
+  .tcg-setting-row {
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .tcg-setting-row > select {
+    max-width: 55%;
+  }
+  .tcg-preserve-mana {
+    gap: 12px 16px;
+    padding: 12px;
+  }
+  .tcg-practice-menu {
+    grid-template-columns: 1fr;
+  }
+  .tcg-zoom:not(.tcg-card-inspection) .tcg-modal-heading {
+    position: sticky;
+    top: -16px;
+    z-index: 6;
+    background: #231b29;
+    padding: 10px 0;
+    margin-top: -10px;
+    align-items: center;
+  }
+  .tcg-modal-heading h2 {
+    overflow-wrap: anywhere;
+    font-size: clamp(18px, 5vw, 22px);
+  }
+  .tcg-picker-tools {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.tcg-balance>button{margin:10px 8px 0 0}.tcg-balance>h3{margin-top:20px}
+
+.tcg-exit-button{background:#54212c!important;border-color:#9e4f5c!important;color:#ffe5e9!important}
+.tcg-log-button{background:#653650!important;border-color:#c88ba8!important;color:#ffe3ef!important}
+.tcg-log .tcg-log-entry.is-reaction{margin-top:0;margin-bottom:0;padding-top:1px;padding-bottom:1px;padding-left:8px;line-height:1.45;margin-left:calc(var(--log-depth,0)*16px)}
+.tcg-room-code{display:block;font:700 clamp(24px,5vw,38px)/1.4 monospace;letter-spacing:.14em;color:#f4bed6}
+.tcg-room-player{padding:10px 14px;margin:10px 0;border:1px solid #b5839b55;border-radius:12px;background:#39263b66}
+.tcg-online-deck-form{display:grid;gap:12px;max-width:650px;margin:18px 0}
+.tcg-online-deck-form .tcg-field{display:grid;gap:5px}.tcg-online-deck-form :is(input,select,textarea){width:100%;min-width:0;padding:10px;border-radius:8px;background:#251f2b;color:#f8e7db;border:1px solid #ab869a77}
+.tcg-online-deck-form details>*{margin:8px 0}.tcg-online-deck-form textarea{display:block}.tcg-ai-reason{border-top:1px solid #c1a6b344;padding-top:8px;color:#e1cfdd}
+.tcg-replay-view{width:min(1500px,98vw);max-width:98vw;height:94dvh;max-height:94dvh;background:#241d2b}.tcg-replay-board{display:grid;gap:20px;background:radial-gradient(ellipse at center,#68405244,#211a2988);padding:16px;border:1px solid #bd8c9e55;border-radius:14px}.tcg-replay-field{min-height:220px;border-bottom:1px solid #d4a6ba44}.tcg-replay-cards{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}.tcg-replay-cards .tcg-replay-card{width:clamp(100px,13vw,170px);min-width:0}.tcg-replay-cards .tcg-card{width:100%}.tcg-replay .tcg-feature-controls{position:sticky;top:0;background:#2e2335;z-index:50;padding:10px}.tcg-replay .tcg-feature-controls input{min-width:100px;flex:1}.tcg-replay-field h3{font-size:17px;color:#f3c7d9}@media(max-width:600px){.tcg-match-utility{flex-wrap:wrap;gap:5px;font-size:10px}.tcg-match-utility button{font-size:11px;padding:5px 7px}.tcg-replay-board{padding:8px}.tcg-replay-cards{gap:8px}.tcg-replay-cards .tcg-replay-card{width:110px}.tcg-mode-choices{grid-template-columns:1fr}}

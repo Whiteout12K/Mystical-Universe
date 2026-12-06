@@ -1,3 +1,4 @@
+import {effectDiagnostics} from './validation.js';
 import {editorAccess} from '../shared/editor-access.js';
 if(!await editorAccess())throw Error('Card editing is restricted to Avery and offline mode.');
 import {effectSummary} from '../shared/effect-summary.js';
@@ -24,7 +25,12 @@ function dirty(){
  return hasChanges;
 }
 function status(text,error=false){$('status').textContent=text;$('status').classList.toggle('is-error',error);}
-function controls(){const changed=dirty();$('save').disabled=saving||!changed;$('save').textContent=saving?'Saving…':'Save Changes';$('save-state').textContent=changed?'Unsaved':'Saved';$('undo').disabled=position===0;$('redo').disabled=position===revisions.length-1;}
+function renderDiagnostics(){
+ let panel=$('effect-diagnostics');if(!panel){panel=el('section','editor-diagnostics');panel.id='effect-diagnostics';$('status').before(panel);}
+ const issues=effectDiagnostics(card());panel.replaceChildren();if(!issues.length){panel.hidden=true;return;}panel.hidden=false;panel.append(el('strong','','Effect Check'));
+ for(const issue of issues){const line=button((issue.level==='error'?'Fix: ':'Check: ')+issue.message,()=>{const index=card().additional.findIndex(row=>links(row).includes(issue.abilityId));if(index>=0){paragraph=index;renderParagraphTools();renderInspector();}});line.className='editor-diagnostic '+issue.level;panel.append(line);}
+}
+function controls(){renderDiagnostics();const changed=dirty();$('save').disabled=saving||!changed;$('save').textContent=saving?'Saving…':'Save Changes';$('save-state').textContent=changed?'Unsaved':'Saved';$('undo').disabled=position===0;$('redo').disabled=position===revisions.length-1;}
 function draft(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{if(dirty())localStorage.setItem(DRAFT,JSON.stringify({base:JSON.stringify(disk),data:db,active}));else localStorage.removeItem(DRAFT);}catch{status('Browser draft storage is unavailable. Save or download your changes.');}},400);}
 function commit(structural=false,{typing=false}={}){
  searchIndex=null;

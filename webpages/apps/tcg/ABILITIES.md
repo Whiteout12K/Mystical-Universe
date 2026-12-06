@@ -1,5 +1,7 @@
 # Card abilities
 
+For play quality-of-life features, settings, recovery, replay, AI levels and deck insights, see [FEATURES.md](FEATURES.md).
+
 Open `card_maker.html` to edit the shared card library visually. Its supporting code lives in `editor/`: `app.js` handles the document and preview, `fields.js` builds mechanic controls, `model.js` manages templates and compact serialization, and `storage.js` remembers the approved Mystical-Universe root folder. The root holds the two page entry points and the shared JSON. `game/` holds the duel engine, interface, animation and game styles. Rendering lives in `shared/card-face.js` and `shared/formatter.js`; conditions and formulas live in `shared/rules.js`.
 
 Click a paragraph directly on the card. Enter splits it into another paragraph, while Shift+Enter inserts a line break. Use the dropdown below the card to select a paragraph, then assign existing/new abilities, printed attacks or card-rule parameters. A paragraph can reference multiple mechanics. “Use Rules Text” synchronizes its wording with those mechanics; typing changes it to custom wording. Custom HTML is sanitized and automatically formatted. Mechanics are explicit data, never inferred from arbitrary prose.

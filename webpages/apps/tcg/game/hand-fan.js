@@ -18,19 +18,19 @@ function layout(row){
  });
 }
 const observer=new ResizeObserver(entries=>{for(const {target}of entries)layout(target);});
-export function fanHand(row){layout(row);observer.observe(row);if(!gestures.has(row))scrub(row);}
+export function fanHand(row,{lock=false}={}){layout(row);observer.observe(row);if(!gestures.has(row))scrub(row,lock);}
 export function releaseHands(){observer.disconnect();for(const dispose of gestures.values())dispose();gestures.clear();}
 
 // Scrub the hand with one finger. Raising a card never plays it: release opens
 // its inspection sheet, where the player can deliberately choose an action.
 const gestures=new Map();
-function scrub(row){
+function scrub(row,lock){
  let gesture=null,raised=null,suppressUntil=0;
  const clear=()=>{raised?.classList.remove('tcg-hand-raised');raised=null;};
  const pick=x=>{const cards=[...row.querySelectorAll(':scope>.tcg-card')];let best=null,distance=Infinity;for(const card of cards){const rect=card.getBoundingClientRect(),d=Math.abs(x-(rect.left+rect.width/2));if(d<distance){distance=d;best=card}}if(best!==raised){clear();raised=best;raised?.classList.add('tcg-hand-raised');}};
  const down=e=>{if(e.pointerType!=='touch'||!e.isPrimary||gesture||e.target.closest('button,select'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};pick(e.clientX);row.setPointerCapture(e.pointerId);};
  const move=e=>{if(gesture?.id!==e.pointerId)return;if(Math.abs(e.clientX-gesture.x)>8)gesture.moved=true;pick(e.clientX);};
- const finish=e=>{if(gesture?.id!==e.pointerId)return;const chosen=raised;gesture=null;clear();if(row.hasPointerCapture(e.pointerId))row.releasePointerCapture(e.pointerId);if(e.type==='pointerup'&&chosen){suppressUntil=performance.now()+600;chosen.dispatchEvent(new CustomEvent('tcg-inspect',{bubbles:false}));}};
+ const finish=e=>{if(gesture?.id!==e.pointerId)return;const chosen=raised;gesture=null;if(!lock||e.type!=='pointerup')clear();if(row.hasPointerCapture(e.pointerId))row.releasePointerCapture(e.pointerId);if(e.type==='pointerup'&&chosen){suppressUntil=performance.now()+600;chosen.dispatchEvent(new CustomEvent('tcg-inspect',{bubbles:false}));}};
  const click=e=>{if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}};
  row.addEventListener('pointerdown',down);row.addEventListener('pointermove',move);row.addEventListener('pointerup',finish);row.addEventListener('pointercancel',finish);row.addEventListener('lostpointercapture',finish);row.addEventListener('click',click,true);
  gestures.set(row,()=>{clear();for(const [event,handler]of [['pointerdown',down],['pointermove',move],['pointerup',finish],['pointercancel',finish],['lostpointercapture',finish]])row.removeEventListener(event,handler);row.removeEventListener('click',click,true);});

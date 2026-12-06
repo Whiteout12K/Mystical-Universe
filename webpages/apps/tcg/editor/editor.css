@@ -111,3 +111,4 @@
 .editor-effect-interaction{color:#bfb5a3;font-size:13px;line-height:1.55;margin:0}
 .editor-array-entry>.editor-note{display:block;padding:4px 0 8px}
 body[data-editor-locked]>.editor-app{display:none}.editor-access-message{max-width:650px;margin:15vh auto;padding:30px;color:#ecd7b0;font:16px/1.7 Arial,sans-serif}.editor-access-message a{color:#e2bd78}
+.editor-diagnostics{display:grid;gap:6px;padding:12px;margin:10px 0;border:1px solid #d9ad6f66;border-radius:6px;background:#b6771e14}.editor-diagnostic{display:block;text-align:left;font:inherit;padding:8px;border:0;background:transparent;color:#e1c6a0}.editor-diagnostic.error{color:#ffb3ba}

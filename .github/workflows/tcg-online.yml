@@ -1,0 +1,22 @@
+name: TCG multiplayer checks
+on:
+  push:
+    paths: ['workers/tcg-rooms/**', 'functions/api/tcg/**', 'webpages/apps/tcg/**', 'tests/test-tcg-online.mjs', '.github/workflows/tcg-online.yml']
+  pull_request:
+    paths: ['workers/tcg-rooms/**', 'functions/api/tcg/**', 'webpages/apps/tcg/**', 'tests/test-tcg-online.mjs', '.github/workflows/tcg-online.yml']
+permissions:
+  contents: read
+jobs:
+  online:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: workers/tcg-rooms/package-lock.json
+      - run: npm ci --prefix workers/tcg-rooms
+      - run: npm test --prefix workers/tcg-rooms
+      - run: npm run check --prefix workers/tcg-rooms
+      - run: node --test tests/test-tcg-online.mjs tests/test-tcg-quality-of-life.mjs tests/test-tcg-interactions.mjs
