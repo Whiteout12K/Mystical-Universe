@@ -1,20 +1,47 @@
+import {ruleHeading} from '../shared/abilities.js';
 import {manaElements} from '../shared/mana-identity.js';
 import {normalizeCard} from '../shared/cards.js';
 import {effectOptions,triggerOptions} from '../shared/rules.js';
 export const types=['character','district','location','skill','equipment'];
 export const cardRuleTags={production:'Territory',governingStats:'Governing Effect',restBlock:'While Resting',restDP:'While Resting',allyBlockDraw:'While Resting',summonRequirement:'Summon Requirement',protections:'Passive Effect',lowHpGuard:'Passive Effect',guard:'Guard',affinityAttack:'Territory',intAura:'Aura',guardAura:'Aura',matchAttack:'Aura',onEquipHeal:'On Equip',onEquipShield:'On Equip',onAttackHeal:'On Attack',attackMana:'On Attack',onHit:'On Attack',turnMana:'Turn Start',turnHeal:'Turn Start',passive:'Turn Start',summonDraw:'On Summon',atk:'Equipped',def:'Equipped',int:'Equipped',bonus:'Attack',maxTargets:'Attack',pierceDefense:'Attack',pierceInt:'INT Check',attackHeal:'After Attack'};
 export const ruleTagFor=(entry,key)=>key==='production'&&entry.game.type==='district'?'Governing Effect':key==='summonDraw'&&entry.game.type==='location'?'On Play':key==='onHit'&&entry.game.type==='skill'?'Attack':cardRuleTags[key];
-const heading=tag=>'<b class="box box1">'+tag+'</b> ';
+const heading=ruleHeading;
 export const links=row=>[...new Set([row.abilityId,...(row.abilityIds||[])].filter(Boolean))];
 export function setLinks(row,ids){delete row.abilityId;delete row.abilityIds;if(ids.length===1)row.abilityId=ids[0];else if(ids.length)row.abilityIds=ids;}
 export function synchronize(entry){
  const rendered=normalizeCard(entry).print.additional||[];for(const [index,row]of (entry.additional||[]).entries())if(row.generated)row.text=rendered[index]?.text||row.text;
  return entry;
 }
+// Compact only generated rows; authored wording and explicit custom layouts stay intact.
+export function compactRestSections(entry){
+ const abilities=(entry.game.abilities||[]).filter(a=>a.exhaust),ids=new Set(abilities.map(a=>a.id));
+ if(!ids.has('channel'))return entry;
+ const rows=entry.additional||[],rest=rows.filter(row=>row.generated&&(links(row).some(id=>ids.has(id))||row.ruleTag==='While Resting'||row.ruleTags?.includes('While Resting')));
+ if(!rest.length)return entry;
+ const merged={text:'',generated:true},abilityIds=[...new Set(rest.flatMap(links))];setLinks(merged,abilityIds);
+ const tags=[...new Set(rest.flatMap(row=>[...(row.ruleTags||[]),...(row.ruleTag?[row.ruleTag]:[])]))].filter(tag=>tag==='While Resting');if(tags.length)merged.ruleTags=tags;
+ const fields=[...new Set(rest.flatMap(row=>row.cardFields||[]))];if(fields.length)merged.cardFields=fields;
+ const remaining=rows.filter(row=>!rest.includes(row)),flavor=remaining.findIndex(row=>/class=["']flavor/.test(row.text||''));remaining.splice(flavor<0?remaining.length:flavor,0,merged);entry.additional=remaining;return entry;
+}
+export function compactAttackSections(entry){
+ const attackIds=new Set((entry.game.abilities||[]).filter(a=>a.trigger==='on-attack').map(a=>a.id));
+ const rows=entry.additional||[];
+ for(const row of [...rows]){
+  const ids=links(row);if(!row.generated||!(row.ruleTag==='On Attack'||ids.length&&ids.every(id=>attackIds.has(id))))continue;
+  const index=rows.indexOf(row),next=rows[index+1],previous=rows[index-1];
+  const target=next?.generated?next:previous?.generated?previous:null;if(!target)continue;
+  const ordered=index<rows.indexOf(target)?[row,target]:[target,row],allIds=[...new Set(ordered.flatMap(links))];setLinks(target,allIds);
+  const tags=[...new Set([...(target.ruleTags||[]),...(row.ruleTags||[]),...(row.ruleTag?[row.ruleTag]:[])])].filter(tag=>tag!==target.ruleTag);
+  if(tags.length)target.ruleTags=tags;
+  const fields=[...new Set(ordered.flatMap(r=>r.cardFields||[]))];if(fields.length)target.cardFields=fields;
+  rows.splice(index,1);
+ }
+ return entry;
+}
 export function prepareDatabase(source){
  const db=structuredClone(source);
  for(const entry of Object.values(db.cards)){
-  if(!entry.additional||!entry.game.useAuthoredRules){const counts={};entry.additional=normalizeCard(entry).rules.map(rule=>{const index=counts[rule.tag]||0;counts[rule.tag]=index+1;return {text:heading(rule.tag)+rule.text,style:{paddingTop:5},...(rule.abilityId?{abilityId:rule.abilityId}:{}),generated:true,ruleTag:rule.tag,ruleIndex:index};});if(entry.flavor)entry.additional.push({text:'<span class="flavor">'+entry.flavor+'</span>',style:{paddingTop:5}});}
+  if(!entry.additional||!entry.game.useAuthoredRules){const counts={};entry.additional=normalizeCard(entry).rules.map(rule=>{const index=counts[rule.tag]||0;counts[rule.tag]=index+1;return {text:heading(rule.tag,rule.text)+rule.text,style:{paddingTop:5},...(rule.abilityId?{abilityId:rule.abilityId}:{}),generated:true,ruleTag:rule.tag,ruleIndex:index};});if(entry.flavor)entry.additional.push({text:'<span class="flavor">'+entry.flavor+'</span>',style:{paddingTop:5}});}
   entry.game.useAuthoredRules=true;entry.game.abilities??=[];
   for(const row of entry.additional){if(row.cardFields)continue;const plain=row.text.replace(/<[^>]*>/g,'');let tag=row.ruleTag;if(!tag&&!links(row).length){if(/resting.*block/i.test(plain))tag='While Resting';else if(/Summon Requirement/.test(plain))tag='Summon Requirement';else if(/reduce all damage/.test(plain))tag='Passive Effect';}const fields=Object.keys(cardRuleTags).filter(key=>Object.hasOwn(entry.game,key)&&ruleTagFor(entry,key)===tag);if(fields.length)row.cardFields=fields;}
  }
@@ -23,7 +50,7 @@ export function prepareDatabase(source){
 export function newCard(db,type,templateId){
  if(!types.includes(type))throw Error('Choose a card type.');
  const template=db.cards[templateId]||Object.values(db.cards).find(c=>c.game.type===type);if(!template)throw Error('Choose a template.');
- let n=Math.max(0,...Object.keys(db.cards).filter(k=>/^\d+$/.test(k)).map(Number))+1;while(db.cards[String(n).padStart(3,'0')])n++;
+ let n=Math.max(0,...Object.keys(db.cards).filter(k=>/^\d+$/.test(k)).map(Number),...Object.values(db.cards).map(c=>Number.parseInt(c.card_number,10)||0))+1;while(db.cards[String(n).padStart(3,'0')])n++;
  const id=String(n).padStart(3,'0'),entry=structuredClone(template),name='New '+type[0].toUpperCase()+type.slice(1);entry.id=id;entry.card_number=id+' S1';entry.name=name;entry.art='';delete entry.role;delete entry.flavor;entry.game.id='new-'+type+'-'+id;delete entry.game.artFallback;entry.category=type[0].toUpperCase()+type.slice(1);entry.game.type=type;entry.sample=true;
  db.cards[id]=entry;return id;
 }
@@ -75,5 +102,4 @@ export function compactDatabase(db){
  });
  const other=Object.entries(db).filter(([key])=>!['cards','default_card'].includes(key));lines.push('  }'+(other.length?',':''));other.forEach(([key,value],i)=>lines.push('  '+JSON.stringify(key)+':'+JSON.stringify(value)+(i<other.length-1?',':'')));lines.push('}');return lines.join('\n')+'\n';
 }
-const effectDefaults={'summon-minions':{amount:2,hp:3,def:1,atk:0},ready:{},mill:{amount:2,owner:'opponent'},'mana-drain':{amounts:{colorless:2}},'return-hand':{},'shield-break':{},mana:{amounts:{colorless:1}},buff:{stats:{atk:1},duration:'turn'},heal:{amount:2},draw:{amount:1},shield:{amount:2,duration:'next-turn'},'element-buff':{affinity:'light',amount:3,duration:'turn'},damage:{amount:2},cleanse:{},status:{id:'burn',amount:3,turns:2},search:{filter:{type:'character'},destination:'hand'},recover:{filter:{type:'skill'},destination:'hand'},discard:{owner:'self',amount:1},attach:{cardTypes:['skill','artifact']}};
-export function effectTemplate(type){return {type,...structuredClone(effectDefaults[type]||{})};}
+export {effectTemplate} from '../shared/effects.js';

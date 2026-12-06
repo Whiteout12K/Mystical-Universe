@@ -1,9 +1,10 @@
 import {CardImageCache} from './card-image-cache.js';
-import {cardFace} from './card-face.js?v=type-streaks-1';
+import {cardFace} from './card-face.js?v=card-numbers-1';
 
 // Print a face once, then share a session-only PNG across the table and viewer.
 // Original artwork stays in its original files; nothing is written to disk.
 const pending=new Map(),imageEntries=new WeakMap(),cache=new CardImageCache(key=>print(key.definition,key.scale),{limit:128}),keys=new WeakMap();
+const minionKeys=new Map();
 let styles=null;
 function cardStyles(){
  return styles??=[...document.styleSheets].filter(sheet=>/(?:\/shared\/(?:card-face|formatter)|\/assets\/css\/mlg)\.css/.test(sheet.href||''))
@@ -47,7 +48,7 @@ async function print(d,scale){
   if(!blob)return source;const url=URL.createObjectURL(blob);try{await decode(url);return url;}catch(error){URL.revokeObjectURL(url);throw error;}
  }catch{return source;}finally{canvas.width=canvas.height=0;}
 }
-function imageKey(d,scale){let sizes=keys.get(d);if(!sizes){sizes=new Map();keys.set(d,sizes);}if(!sizes.has(scale))sizes.set(scale,{definition:d,scale});return sizes.get(scale);}
+function imageKey(d,scale){if(d.minion){const key=[scale,d.hp,d.def,d.atk].join(':');if(!minionKeys.has(key)){if(minionKeys.size>=64)minionKeys.delete(minionKeys.keys().next().value);minionKeys.set(key,{definition:d,scale});}return minionKeys.get(key);}let sizes=keys.get(d);if(!sizes){sizes=new Map();keys.set(d,sizes);}if(!sizes.has(scale))sizes.set(scale,{definition:d,scale});return sizes.get(scale);}
 function load(shell,d,scale){
  const image=shell.firstElementChild,value=cache.get(imageKey(d,scale),image,{priority:scale>1});imageEntries.set(image,value);
  const apply=url=>{image.decoding='sync';image.src=url;shell.classList.remove('is-printing');};

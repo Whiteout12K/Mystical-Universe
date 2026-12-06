@@ -1,0 +1,86 @@
+/* Plum velvet, warm parchment and antique gold frame the fantasy battlefield. */
+body.tcg-match{background:#17121c}
+.tcg-table .tcg-board{border:1px solid #bca67724;border-radius:0;background:radial-gradient(ellipse at center,#c3974b0e,transparent 75%),#2b202a;box-shadow:inset 0 0 0 3px #110c1850}
+.tcg-table .tcg-board-opponent{background-color:#241b29;border-bottom-color:#bca67766}
+.tcg-table .tcg-board-active{background-color:#30232b;border-top-color:#bca67766}
+.tcg-table .tcg-field-embroidery{display:block;opacity:.3;filter:none}
+.tcg-table .tcg-free-field::before{display:none}
+.tcg-table .tcg-dp{padding:5px 12px;border:1px solid #bca67730;border-radius:20px;background:#241a24;opacity:1;font:600 12px/1.2 Arial,sans-serif;letter-spacing:.04em;text-shadow:none}
+.tcg-table .tcg-toolbar{background:#241b29;border-color:#cba87840;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+.tcg-table .tcg-toolbar>div{font:600 12px/1.4 Arial,sans-serif;letter-spacing:.02em}
+.tcg-table .tcg-side-controls{background:#2d222d;border-color:#cba87840;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tcg-table .tcg-mana{background:#2b202b;border-color:#cba87840;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tcg-table .tcg-turn-actions .tcg-primary{background:#685439;border-color:#d7b77880}
+.tcg-table .tcg-turn-actions .tcg-turn-armed{background:#8a6131;border-color:#f2c77c}
+.tcg-table .tcg-card>.tcg-live-stats{right:-26px;left:auto;top:4px;width:42px;min-width:0;translate:none;background:#30232ff2;border-color:#cba87860;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 2px 5px #0004}
+.tcg-field-delta{position:absolute;left:35%;top:12%;z-index:80;pointer-events:none;color:#ffb1a5;font:700 clamp(22px,3vw,34px)/1 Arial,sans-serif;text-shadow:0 1px 2px #121921,1px 0 2px #121921,-1px 0 2px #121921}
+.tcg-field-delta.is-heal{color:#b7edaa}
+/* The dialog is the sole scroll surface. Details and actions are painted eagerly. */
+.tcg-card-inspection[open]{animation:none;transform:none;scale:none;filter:none;background:#241c28;scroll-padding-block:66px 24px;touch-action:pan-y}
+.tcg-card-inspection .tcg-inspect-actions{contain:none;content-visibility:visible;overflow:visible}
+.tcg-card-inspection .tcg-inspect-layout{content-visibility:visible;contain:none}
+.tcg-card-inspection .tcg-modal-heading{position:sticky;top:-24px;z-index:100;min-height:48px;margin:-1px 0 12px;padding:7px 0;background:#241c28}
+.tcg-card-inspection .tcg-modal-heading button{background:#3b2b3c;border-color:#9db2be55;min-height:44px;min-width:80px}
+.tcg-card-inspection .tcg-inspection-stats{background:#382a3b;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tcg-card-inspection .tcg-detail-rules{white-space:normal}
+.tcg-card-inspection :is(.tcg-detail-rules,.tcg-inspect-controls,.tcg-inline-controls){content-visibility:visible;contain:none}
+.tcg-card-inspection :is(button,select){touch-action:manipulation;min-height:44px}
+@media(max-width:700px){
+ .tcg-match .tcg{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+ #tcg-app.tcg-table{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);gap:2px}
+ .tcg-table .tcg-toolbar{left:8px;top:8px;max-width:34%;padding:6px 8px}
+ .tcg-table .tcg-toolbar>div{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+ .tcg-table .tcg-turn-toggle{width:44px;min-height:44px;font-size:26px;background:#3b2b3c}
+ .tcg-table .tcg-turn-actions button{min-height:44px;font:600 12px/1.3 Arial,sans-serif}
+ .tcg-table .tcg-side-controls{left:6px;padding:5px;max-width:100px;border-radius:8px}
+ .tcg-side-controls .tcg-dock-tabs button{min-height:44px;padding:8px;font:600 11px Arial,sans-serif}
+ .tcg-table .tcg-mana{left:6px;border-radius:9px}
+ .tcg-table .tcg-card>.tcg-live-stats{right:-21px;width:34px}
+ .tcg-table .tcg-card .maker-shell{filter:none}
+ .tcg-card-inspection.tcg-zoom{width:100%;max-width:100%;max-height:100dvh;margin:0;inset:auto 0 0;border-width:1px 0 0;border-radius:16px 16px 0 0;padding:0 16px max(24px,env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto}
+ .tcg-card-inspection .tcg-modal-heading{top:0;margin:0 -1px 14px;padding:8px 0;border-bottom:1px solid #b7a2732b}
+ .tcg-card-inspection .tcg-inspect-layout{gap:20px;padding-bottom:12px}
+ .tcg-card-inspection .tcg-card-enlarged{width:min(100%,280px);position:relative;top:auto}
+ .tcg-card-inspection .tcg-card-enlarged .maker-shell{filter:none}
+ .tcg-card-inspection .tcg-inspect-actions{padding-bottom:12px;font-size:15px;line-height:1.55}
+ .tcg-card-inspection .tcg-inspect-actions h3{margin:0 0 8px;font-size:25px}
+ .tcg-card-inspection .tcg-inspect-actions .tcg-detail-rules{font-size:16px;line-height:1.5}
+ .tcg-card-inspection .tcg-inline-controls{padding-block:8px 12px}
+ .tcg-card-inspection .tcg-inline-controls :is(button,select){min-height:46px;font-size:15px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .tcg-card-inspection .tcg-inspect-layout{grid-template-columns:minmax(140px,.65fr) minmax(0,1fr);gap:20px}
+ .tcg-card-inspection .tcg-card-enlarged{width:min(100%,210px);position:relative}
+ .tcg-card-inspection .tcg-modal-heading{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.tcg-card-inspection[open]{animation:none}}
+
+.tcg-ai-notice{position:absolute;top:8px;right:12px;z-index:65;max-width:42%;padding:8px 12px;border:1px solid #cba87850;border-radius:8px;background:#2c202eee;color:#f0d59b;font:600 12px/1.4 Arial,sans-serif;pointer-events:none}
+.tcg-ai-notice:empty{display:none}
+.tcg-setup-screen .tcg-ai-setup{display:block!important}
+
+.tcg-payment{max-width:480px;margin:auto}.tcg-payment-cost{font-weight:700;color:#f0d59b}
+.tcg-payment-row{display:grid;grid-template-columns:1fr auto 76px;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #cba87825}
+.tcg-payment-row small{color:#b8acba}.tcg-payment-row input{width:76px;min-height:44px;padding:8px;background:#382a3b;border:1px solid #cba87860;border-radius:6px;color:#fff1d4;font:600 16px Arial,sans-serif}
+.tcg-payment>button{width:100%;min-height:46px;margin-top:12px}
+
+.tcg-table .tcg-turn-actions .tcg-auto[aria-pressed=true],.tcg-defense>.tcg-auto[aria-pressed=true]{background:#715735;border-color:#f1d393;color:#fff0c5}
+.tcg-defense>.tcg-auto{min-height:44px;margin-bottom:12px;padding:10px 18px}
+.tcg-table .tcg-turn-actions .tcg-auto{white-space:normal}
+
+.tcg-side-controls>.tcg-auto{min-height:44px;padding:8px;border:1px solid #cba87855;border-radius:6px;background:#382a3b;color:#ead6b2;font:600 11px/1.3 Arial,sans-serif;white-space:normal;touch-action:manipulation}
+.tcg-side-controls>.tcg-auto[aria-pressed=true]{background:#715735;border-color:#f1d393;color:#fff0c5}
+
+.tcg-move-explanation{position:absolute;left:50%;top:calc(50% - 24px);translate:-50% -50%;z-index:65;width:max-content;max-width:min(680px,88%);padding:9px 16px;margin:0;border:1px solid #cfb57a66;border-radius:7px;background:#261c2bf5;color:#f4e1b8;font:600 13px/1.5 Arial,sans-serif;text-align:center;pointer-events:none}
+.tcg-table .tcg-move-source::after,.tcg-table .tcg-move-target::after{content:'';position:absolute;inset:-4px;z-index:60;border:2px solid #eed293;border-radius:10px;pointer-events:none}
+.tcg-table .tcg-move-target::after{border-color:#e6ac83}
+@media(prefers-reduced-motion:no-preference){.tcg-table .tcg-move-source::after,.tcg-table .tcg-move-target::after{animation:tcg-move-ring 1.6s ease-out}@keyframes tcg-move-ring{from{opacity:0;scale:1.08}20%,75%{opacity:1;scale:1}to{opacity:.3;scale:1}}}
+@media(max-width:700px){.tcg-move-explanation{font-size:12px;max-width:90%;padding:8px 12px}}
+
+/* Facedown bodies use the same back as the draw pile and concealed hand. */
+.tcg-card.tcg-facedown-unit{aspect-ratio:446/618;border:0;padding:0;border-radius:0;background:none;box-shadow:none;overflow:visible;isolation:isolate}
+.tcg-facedown-unit>.tcg-card-back{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tcg-field-status>.is-minion-kind{background:#302435ee;border-color:#d2b77e70;color:#f2dfb7;font-weight:600;white-space:normal;text-align:center;line-height:1.35}
+.tcg-inspect-layout .tcg-facedown-unit{position:relative;width:100%;aspect-ratio:446/618}
+
+.tcg-defense .tcg-card-row:has(.tcg-facedown-unit){padding-top:48px}

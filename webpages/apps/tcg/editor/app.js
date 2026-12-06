@@ -3,7 +3,7 @@ import {manaIdentity,skillIdentity,skillIdentityText} from '../shared/mana-ident
 import {recipes,addRecipe} from './effect-library.js';
 import {hydrateCardArt} from '../shared/card-art.js';
 import {cardDatabase,normalizeCard} from '../shared/cards.js';
-import {cardFace} from '../shared/card-face.js?v=type-streaks-1';
+import {cardFace} from '../shared/card-face.js?v=card-numbers-1';
 import {rich,formatText} from '../shared/formatter.js';
 import {abilityText,attackText,triggerLabel} from '../shared/abilities.js';
 import {prepareDatabase,compactDatabase,validateDatabase,newCard,links,setLinks,synchronize,types,effectTemplate,cardRuleTags,ruleTagFor} from './model.js';

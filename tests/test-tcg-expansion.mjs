@@ -12,7 +12,7 @@ let effectSerial=0;
 function effectRun(g,effects,{target='self',targetUid='',source=g.players[g.active].characters[0]}={}){const d=catalog[source.id],previous=d.abilities;const testId='expansion-test-'+(++effectSerial);d.abilities=[{id:testId,trigger:'activated',target,effects}];try{return activateAbility(g,source.uid,testId,{targetUid});}finally{d.abilities=previous;}}
 
 test('forty new gallery cards retain valid artwork, unique definitions and serializable linked paragraphs',()=>{
- const added=Object.values(cardDatabase.cards).filter(c=>c.collection==='Fieldcraft');assert.equal(added.length,40);assert.equal(Object.keys(cardDatabase.cards).length,71);
+ const added=Object.values(cardDatabase.cards).filter(c=>c.collection==='Fieldcraft');assert.equal(added.length,40);assert.equal(Object.keys(cardDatabase.cards).length,75);
  for(const card of added){if(card.art)assert(existsSync(new URL('..'+card.art,import.meta.url)),card.art);assert(catalog[card.game.id]);assert(catalog[card.game.id].rules.length>=2,card.name);}
  const prepared=prepareDatabase(cardDatabase);assert(validateDatabase(prepared));assert(validateDatabase(prepareDatabase(JSON.parse(compactDatabase(prepared)))));
  assert(!catalog['body-minion']);assert.match(validateDeck([...defaultDeck().slice(0,38),'body-minion'],'avery'),/valid deck/);
@@ -55,5 +55,5 @@ test('recipes are independent, editable, linked and described using supported ef
 });
 
 test('new weapons apply their printed ATK bonus when equipped',()=>{
- for(const id of ['weapon-lucis','weapon-breaker']){const g=fresh(),p=g.players[0],host=p.characters[0],before=stats(p,host).atk,item=cast(g,id);rich(p);equip(g,item.uid,host.uid);assert.equal(stats(p,host).atk,before+2);assert.equal(catalog[id].atk,2);}
+ for(const id of ['weapon-lucis','weapon-breaker']){const g=fresh(),p=g.players[0],host=p.characters[0],before=stats(p,host).atk,item=cast(g,id);rich(p);equip(g,item.uid,host.uid);assert.equal(stats(p,host).atk,before+catalog[id].atk);assert.ok(catalog[id].atk>0);}
 });

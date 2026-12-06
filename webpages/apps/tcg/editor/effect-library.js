@@ -1,10 +1,5 @@
 // A small vocabulary of effect families and editable starting points.
-export const effectGroups=[
- {name:'Cards & minions',items:['draw','summon-minions','search','recover','discard','mill','return-hand']},
- {name:'Combat & protection',items:['damage','buff','heal','shield','shield-break','ready']},
- {name:'Mana & attachments',items:['mana','mana-drain','element-buff','attach']},
- {name:'Statuses',items:['status','cleanse']}
-];
+export {effectGroups} from '../shared/effects.js';
 export const recipes=[
  {id:'bodies',name:'Two facedown bodies',group:'Cards & minions',ability:{name:'Facedown Reinforcements',trigger:'activated',target:'self',limit:'turn',cost:{colorless:2},effects:[{type:'summon-minions',amount:2,hp:3,def:1,atk:0}]}},
  {id:'draw',name:'Draw two cards',group:'Cards & minions',ability:{name:'Fresh Plans',trigger:'activated',target:'self',limit:'turn',cost:{colorless:2},effects:[{type:'draw',amount:2}]}},

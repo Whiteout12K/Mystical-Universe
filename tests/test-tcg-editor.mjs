@@ -13,7 +13,7 @@ const override=(id,abilities,run)=>{const old=catalog[id].abilities;catalog[id].
 test('compact editor serialization preserves every card, deck, authored binding and generated description',()=>{
  const db=prepareDatabase(cardDatabase);assert(validateDatabase(db));const text=compactDatabase(db),copy=JSON.parse(text);assert.equal(compactDatabase(prepareDatabase(copy)),text);assert(text.split('\n').length<Object.keys(db.cards).length*16);assert.deepEqual(copy.decks,cardDatabase.decks);
  for(const [id,c]of Object.entries(db.cards)){const before=normalizeCard(c),after=normalizeCard(copy.cards[id]);assert.equal(after.text,before.text,id);assert.deepEqual(after.print.additional.map(r=>r.text),before.print.additional.map(r=>r.text),id);}
- assert(copy.cards['001'].additional[0].text.includes('{{abilities.'));assert(copy.cards.kaden.additional[0].generated);assert.equal(copy.cards.kaden.additional[0].text,'');
+ assert(copy.cards['001'].game.abilities.find(a=>a.id==='channel').text.includes('{{effects.'));assert(copy.cards['001'].additional[0].generated);assert(copy.cards.kaden.additional[0].generated);assert.equal(copy.cards.kaden.additional[0].text,'');
 });
 test('every card type can be created from an independent template without changing preset decks',()=>{
  const db=prepareDatabase(cardDatabase),before=structuredClone(db.decks),original=JSON.stringify(db.cards['001']);const made=types.map(type=>newCard(db,type,type==='character'?'001':undefined));assert.equal(new Set(made).size,5);assert(validateDatabase(db));assert.deepEqual(db.decks,before);db.cards[made[0]].stats.hp=99;assert.equal(JSON.stringify(db.cards['001']),original);

@@ -1,6 +1,6 @@
 import {cards,catalog,districts,deckPresets} from '../shared/cards.js';
 import {readDecks,saveDeck,deleteDeck} from './deck-tools.js?v=deck-menu-1';
-import {deckSections,drawCopies,deckCompletionError,setDeckRole} from './deck-selection.js';
+import {deckSections,drawCopies,deckCompletionError,setDeckRole,deckFromTemplate} from './deck-selection.js';
 import {cardFilters} from './deck-menu.js?v=deck-roles-1';
 import {matchingCards} from './deck-tools.js?v=deck-menu-1';
 import {confirmTurn} from './turn-confirm.js?v=deck-menu-1';
@@ -9,7 +9,7 @@ const button=(text,fn)=>{const b=el('button','',text);b.type='button';b.onclick=
 const closeTop=()=>[...document.querySelectorAll('dialog[open]')].at(-1)?.close();
 export function savedDeckSection({storage,cardView,inspect,popup,releaseCardImages,unfitCard}){
  const section=el('section','tcg-saved-decks'),heading=el('div','tcg-saved-heading'),list=el('div','tcg-saved-list'),notice=el('p','tcg-muted');notice.setAttribute('role','status');
- const title=el('h3','','Saved Decks'),profile=el('p','tcg-saved-profile'),create=button('+ New Deck',()=>edit());heading.append(title,create);section.append(heading,profile,list,notice);
+ const title=el('h3','','Saved Decks'),profile=el('p','tcg-saved-profile'),create=button('+ New Deck',()=>edit());heading.append(title,create);section.append(heading,profile,list,notice,el('p','tcg-art-notice','AI was used to create the card images, based on original characters created entirely by the artist of Mystical Legends. Official artwork will eventually replace these AI-generated images.'));
  function clean(grid){releaseCardImages(grid);for(const card of grid.querySelectorAll('.tcg-card'))unfitCard(card);}
  function paint(){
   const records=readDecks(storage);title.textContent='Saved Decks · '+records.length+' / 10';profile.textContent=storage.label;notice.textContent=storage.message;create.disabled=!storage.loaded||records.length>=10;list.replaceChildren();
@@ -29,8 +29,19 @@ export function savedDeckSection({storage,cardView,inspect,popup,releaseCardImag
   for(const [id,count]of counts){const cell=el('div','tcg-deck-view-card');cell.append(cardView(catalog[id],null,null,{fit:false,onInspect:open}),el('span','tcg-deck-copy-count',count+'×'));grid.append(cell);}
   dialog=popup(record.name,content,{closeOnly:true});dialog.addEventListener('close',()=>{clean(front);clean(grid);},{once:true});
  }
- function edit(original){
-  const source=original||{...deckPresets[0],id:'',name:'My Deck '+(readDecks(storage).length+1),leader:'',district:''},draft=structuredClone(source),content=el('div','tcg-saved-editor'),fields=el('div','tcg-saved-fields tcg-deck-name-field');
+ function chooseTemplate(){
+  const content=el('div','tcg-template-picker'),choices=el('div','tcg-template-choices');let dialog;
+  content.append(el('p','tcg-muted','Choose a balanced 40-card starting deck. You can change its cards, Leader and District afterward.'));
+  for(const template of deckPresets){
+   const row=el('section','tcg-template-choice'),preview=el('div','tcg-template-preview'),copy=el('div','tcg-template-copy');
+   preview.append(cardView(catalog[template.leader],null,null,{fit:false,onInspect:card=>inspect(card,{parent:dialog,back:closeTop})}));
+   copy.append(el('h3','',template.name),el('p','',template.description),button('Use '+template.name,()=>{dialog.close();edit(null,template);}));row.append(preview,copy);choices.append(row);
+  }
+  content.append(choices);dialog=popup('Choose a Deck Template',content,{closeOnly:true});dialog.addEventListener('close',()=>clean(content),{once:true});
+ }
+ function edit(original,template){
+  if(!original&&!template){chooseTemplate();return;}
+  const source=original||deckFromTemplate(template,template.name+' · My Deck'),draft=structuredClone(source),content=el('div','tcg-saved-editor'),fields=el('div','tcg-saved-fields tcg-deck-name-field');
   const name=el('input');name.value=draft.name;name.maxLength=60;name.setAttribute('aria-label','Deck name');const nameField=el('label');nameField.append(el('span','','Deck name'),name);fields.append(nameField);
   const roles=el('div','tcg-library-grid tcg-deck-roles'),status=el('p','tcg-deck-editor-status'),grid=el('div','tcg-library-grid tcg-deck-choice-grid'),footer=el('div','tcg-deck-editor-footer'),message=el('p','tcg-tool-notice');message.setAttribute('role','status');let filter={},selectedOnly=true,dialog;
   const save=button('Save Deck',()=>{

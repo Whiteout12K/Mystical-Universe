@@ -1,7 +1,7 @@
-import {cardImage} from '../shared/card-image.js?v=type-streaks-1';
+import {cardImage} from '../shared/card-image.js?v=move-flow-2';
 import {definition,abilityState} from './engine.js';
 import {cardAbilities} from '../shared/abilities.js';
-import {fitCard} from '../shared/card-face.js?v=type-streaks-1';
+import {fitCard} from '../shared/card-face.js?v=card-numbers-1';
 import {appendCardRules,formatText} from '../shared/formatter.js';
 import {modifierStats,statusLabels,shieldValue} from '../shared/modifiers.js';
 import {cardIcon,cardIconKind} from '../shared/card-icons.js';
@@ -32,7 +32,9 @@ export function mountAttachments(card,character,{inspectItem,inspectCharacter}){
  }
 }
 export function mountStatus(card,character,game,interactive){
+ card.querySelector(':scope>.tcg-field-status')?.remove();
  const status=el('span','tcg-field-status');
+ if(character.minion)status.append(el('span','is-minion-kind',character.minion.atk>0?'Facedown Minion · Ally':'Facedown Construct · Blocker'));
  if(character.rested)status.append(el('span','is-resting','Resting'));else if(character.attacked&&!(character.statuses||[]).some(s=>s.id==='frozen'))status.append(el('span','is-used','Acted'));
  const modifiers=modifierStats(character),buffs={ATK:(character.tempAtk||0)+(character.tempStats?.atk||0)+(modifiers.atk||0),DEF:(character.tempStats?.def||0)+(modifiers.def||0),INT:(character.tempStats?.int||0)+(modifiers.int||0),HP:(character.tempHp||0)+(modifiers.hp||0)};
  for(const [stat,value]of Object.entries(buffs))if(value){const item=el('span','is-buffed');formatText(item,(value>0?'+':'')+value+' '+stat);status.append(item);}

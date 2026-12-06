@@ -21,7 +21,7 @@ export function cardFace(d,{hydrate=true}={}){
  const mana=make('div','maker-mana-cost');mana.setAttribute('aria-label',(d.type==='equipment'?'Equip cost: ':'Mana cost: ')+Object.entries(d.cost||{}).map(([color,count])=>count+' '+color).join(', '));
  for(const color of ['colorless','light','shadow','fire','water','wind','earth'])for(let i=0;i<(d.cost?.[color]||0);i++){const dot=make('span','maker-mana-dot mana-dot-'+color);dot.title=color+' mana';mana.append(dot);}card.append(mana);
  const subtype=make('div','card-subtype');appendIdentity(subtype,d);subtype.title=subtype.textContent;
- card.append(stats,info,make('div','card-category',d.type.toUpperCase()),make('div','card-name',d.name),subtype,make('div','card-id',original?.card_number||'PROTOTYPE'),make('div','card-rarity '+rarity,d.rarity||original?.rarity||'C'),make('div','card-legal','Mystical Legends © · All Rights Reserved'));
+ card.append(stats,info,make('div','card-category',d.type.toUpperCase()),make('div','card-name',d.name),subtype,make('div','card-id',original?.card_number||''),make('div','card-rarity '+rarity,d.rarity||original?.rarity||'C'),make('div','card-legal','Mystical Legends © · All Rights Reserved'));
  const streaks=make('span','card-type-streaks');streaks.setAttribute('aria-hidden','true');shell.append(streaks,card);faces.set(d,shell.cloneNode(true));if(hydrate)hydrateCardArt(shell);return shell;
 }
 const observer=new ResizeObserver(entries=>{for(const {target,contentRect}of entries)target.style.setProperty('--maker-scale',Math.max(.05,Math.min((contentRect.width-12)/430,(contentRect.height-12)/602)))});

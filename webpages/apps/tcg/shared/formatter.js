@@ -5,7 +5,7 @@
  * Only explicitly authored trigger boxes are shown for archive text.
  * Change typography/colors once in formatter.css for every card surface.
  */
-import {triggerLabel,cardAbilities} from './abilities.js';
+import {triggerLabel,ruleHeading,cardAbilities} from './abilities.js';
 import {cardIdentities} from './card-identities.js';
 const affinities=new Set(['colorless','light','shadow','fire','water','wind','earth']);
 const statusNames=new Set(['burn','frozen','marked','charged','electrocute']);
@@ -71,7 +71,14 @@ export function rich(parent,html,{numbers=true,terms=numbers}={}){parent.classLi
   if(!['B','STRONG','I','EM','SPAN','BR'].includes(element.tagName)){element.replaceWith(...element.childNodes);continue;}
   const classes=element.getAttribute('class')||'';for(const attr of [...element.attributes])element.removeAttribute(attr.name);
   if(classes)element.className=classes.trim().split(/[;\s]+/).filter(Boolean).map(affinityClass).join(' ');
- }const walker=document.createTreeWalker(template.content,NodeFilter.SHOW_TEXT);while(walker.nextNode())walker.currentNode.textContent=titleCaseBrackets(walker.currentNode.textContent);parent.append(template.content);if(terms)formatTerms(parent);if(numbers)markNumbers(parent);
+ }
+ for(const badge of template.content.querySelectorAll('.box1,.box2,.box3')){
+  const label=badge.textContent.trim().toLowerCase();
+  if(label==='activated effect')badge.remove();
+  else if(label==='on attack')badge.replaceWith(document.createTextNode(ruleHeading('On Attack',badge.nextSibling?.textContent||'')));
+  else if(label==='while resting'){const following=badge.nextSibling?.textContent||'';badge.replaceWith(document.createTextNode(/^(?:\s*)(?:while|when)\b.{0,30}\bresting\b/i.test(following)?'':'While resting, '));}
+ }
+ const walker=document.createTreeWalker(template.content,NodeFilter.SHOW_TEXT);while(walker.nextNode())walker.currentNode.textContent=titleCaseBrackets(walker.currentNode.textContent);parent.append(template.content);if(terms)formatTerms(parent);if(numbers)markNumbers(parent);
 }
 export function appendCardRules(parent,d){
  parent.classList.add('tcg-formatted');const slots=new Map();
@@ -83,7 +90,7 @@ export function appendCardRules(parent,d){
    const attackTag=[...line.querySelectorAll('.box1,.box2,.box3')].some(tag=>tag.textContent.trim().toLowerCase()==='attack');
    if(attackTag){if(!slots.has('@attack'))slots.set('@attack',line);for(const attack of d.attacks||[])if(!slots.has('@printed-'+attack.id)&&((d.attacks||[]).length===1||line.textContent.toLowerCase().includes(attack.name.toLowerCase())))slots.set('@printed-'+attack.id,line);}
   }return slots;}
- for(const rule of d.rules||[{text:d.text}]){const line=make('div','additional');if(rule.tag&&rule.label!==false)line.append(make('b','box box1',triggerLabel(rule.tag)),document.createTextNode(' '));formatText(line,rule.text);parent.append(line);if(rule.abilityId)slots.set(rule.abilityId,line);if(rule.tag?.toLowerCase()==='attack')slots.set('@attack',line);}
+ for(const rule of d.rules||[{text:d.text}]){const line=make('div','additional');if(rule.tag&&rule.label!==false){const heading=ruleHeading(rule.tag,rule.text);if(heading.startsWith('<b'))line.append(make('b','box box1',triggerLabel(rule.tag)),document.createTextNode(' '));else if(heading)line.append(document.createTextNode(heading));}formatText(line,rule.text);parent.append(line);if(rule.abilityId)slots.set(rule.abilityId,line);if(rule.tag?.toLowerCase()==='attack')slots.set('@attack',line);}
  if(d.flavor)parent.append(make('div','additional flavor',d.flavor));
  return slots;
 }

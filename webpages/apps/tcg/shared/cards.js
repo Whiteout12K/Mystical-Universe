@@ -1,6 +1,6 @@
 import {skillIdentityText} from './mana-identity.js';
-import database from '../tcg-cards.json?v=kiara-lightning-3' with {type:'json'};
-import {abilityText,triggerLabel,manaCostParts,attackText} from './abilities.js';
+import database from '../tcg-cards.json?v=plain-attack-1' with {type:'json'};
+import {abilityText,triggerLabel,ruleHeading,manaCostParts,attackText} from './abilities.js';
 import {valueText} from './rules.js';
 
 // One source for the card maker, printed faces, deck tools and engine.
@@ -14,7 +14,7 @@ export function normalizeCard(entry){
  const rule=(tag,text)=>c.rules.push({tag,text});
  if(c.summonRequirement)rule('Summon Requirement','To play this card, discard one of your characters with '+Object.entries(c.summonRequirement.filter.minStats).map(([stat,value])=>value+' or more '+stat.toUpperCase()).join(' and ')+'.');
  if(c.type==='character'){
-  if(c.restBlock)rule('While Resting','On its first block each opposing turn, reduce damage by '+c.restBlock+'. Gain +'+(c.restDP||0)+' DP.'+(c.allyBlockDraw?' When an ally blocks, you may spend 1 [Light] mana to draw a card.':''));
+  if(c.restBlock)rule('While Resting','On its first block each opposing turn, reduce damage by '+c.restBlock+'.'+(c.restDP?' Gain +'+c.restDP+' DP.':'')+(c.allyBlockDraw?' When an ally blocks, you may spend 1 [Light] mana to draw a card.':''));
   if(c.summonDraw)rule('On Summon','Draw '+c.summonDraw+' card'+(c.summonDraw===1?'':'s')+'.');
   if(c.attackMana||c.onHit?.length)rule('On Attack',attackText({...c,bonus:0}).replace(/^Deal ATK \+ 0\. /,''));
   if(c.onAttackHeal)rule('On Attack','Restore '+c.onAttackHeal+' HP to self after declaring an attack.');
@@ -47,7 +47,7 @@ export function normalizeCard(entry){
  c.text=c.rules.map(r=>r.tag+': '+r.text).join('\n');
  c.print={...entry,additional:entry.additional?.map(row=>{
   let text=row.text||'';
-  if(row.generated){const ids=[row.abilityId,...(row.abilityIds||[])].filter(Boolean),rules=ids.length?ids.map(id=>c.rules.find(r=>r.abilityId===id)).filter(Boolean):c.rules.filter(r=>r.tag===row.ruleTag).slice(row.ruleIndex||0,(row.ruleIndex||0)+1);for(const rule of c.rules)if(row.ruleTags?.includes(rule.tag)&&!rules.includes(rule)&&!rule.abilityId)rules.push(rule);if(rules.length)text=rules.map(rule=>'<b class="box box1">'+triggerLabel(rule.tag)+'</b> '+rule.text).join('<br>');}
+  if(row.generated){const ids=[row.abilityId,...(row.abilityIds||[])].filter(Boolean),rules=ids.length?ids.map(id=>c.rules.find(r=>r.abilityId===id)).filter(Boolean):c.rules.filter(r=>r.tag===row.ruleTag).slice(row.ruleIndex||0,(row.ruleIndex||0)+1);for(const rule of c.rules)if(row.ruleTags?.includes(rule.tag)&&!rules.includes(rule)&&!rule.abilityId)rules.push(rule);if(rules.length)text=rules.map(rule=>ruleHeading(rule.tag,rule.text)+rule.text).join(' ');}
   return {...row,text:text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=valueAt(c,path);return value&&typeof value==='object'&&('of' in value||'stat' in value)?valueText(value):String(value??'');})};
  })};
  return c;
@@ -56,6 +56,6 @@ export const catalog=Object.fromEntries(Object.values(database.cards).filter(c=>
 export const cards=Object.values(catalog).filter(c=>c.type!=='district');
 export const districts=Object.values(catalog).filter(c=>c.type==='district');
 export const deckPresets=database.decks;
-export const defaultDeck=()=>[...deckPresets[0].deck];
+export function defaultDeck(leader=''){const template=deckPresets.find(d=>d.leader===leader)||deckPresets.find(d=>d.deck.includes(leader))||deckPresets[0],deck=[...template.deck];if(leader&&catalog[leader]?.type==='character'&&!deck.includes(leader)){deck.pop();deck.push(leader);}return deck;}
 
 export const minionDefinition={id:'body-minion',name:'Facedown Minion',type:'character',affinity:'shadow',hp:3,atk:0,def:1,int:0,rarity:'C',cost:{},minion:true,abilities:[],rules:[{tag:'Minion',text:'A facedown body. Its original card has no active abilities. When defeated, reveal and discard that card.'}],attacks:[{id:'minion-strike',name:'Minion Strike',bonus:0}]};

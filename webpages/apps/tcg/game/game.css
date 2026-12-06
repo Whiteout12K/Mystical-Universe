@@ -510,3 +510,13 @@ body:has(dialog[open])>.tcg-status-layer{visibility:hidden}
 .tcg-passive-flash{border:0;background:none;box-shadow:none;border-radius:0;padding:8px}
 .tcg-passive-label{padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff0bc;font:800 clamp(16px,2vw,23px)/1.15 Arial,sans-serif;letter-spacing:.03em;text-shadow:0 0 2px #13141cff,0 0 7px #13141cf0,0 2px 12px #000b}
 .tcg-game-menu .tcg-turn-armed{border-color:#efc574;color:#ffe5a7;background:#4a3925}
+
+/* Keep the handoff readable before the next player's private board is revealed. */
+.tcg-covered .tcg-handoff{padding:clamp(16px,4vh,40px) 20px;overflow:auto;border-color:#d9bc7966;background:radial-gradient(ellipse at 50% 40%,#bc955522,transparent 70%)}
+.tcg-handoff .tcg-handoff-ended{margin:0 0 24px;padding:8px 16px;border-bottom:1px solid #cfb47c44;color:#aeb9c3;font-size:clamp(13px,2vw,17px)}
+.tcg-handoff .tcg-eyebrow{margin:0;color:#e6c78d;font-size:12px;letter-spacing:.18em}
+.tcg-handoff .tcg-handoff-player{max-width:100%;overflow-wrap:anywhere;margin:12px 0;font-size:clamp(28px,6vw,54px);line-height:1.15;color:#fff0c9}
+.tcg-handoff .tcg-handoff-phase{margin:0 0 12px;color:#a6dfd5;font-size:clamp(18px,3vw,25px);font-weight:700}
+.tcg-handoff .tcg-muted{margin:8px 0;line-height:1.6}
+.tcg-handoff button{margin-top:16px;min-height:52px;padding:12px 24px;font-size:16px;white-space:normal}
+@media(max-height:500px){.tcg-handoff .tcg-handoff-ended{margin-bottom:10px}.tcg-handoff .tcg-handoff-player{font-size:28px;margin:8px 0}.tcg-handoff .tcg-handoff-phase{font-size:18px}.tcg-handoff button{margin-top:8px}}

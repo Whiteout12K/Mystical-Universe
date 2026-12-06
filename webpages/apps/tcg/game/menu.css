@@ -1,7 +1,6 @@
 /* The lobby stays separate from the full-screen battle layout. */
 body.tcg-menu{background:radial-gradient(ellipse at 18% 22%,#6e593c20,transparent 55%),radial-gradient(ellipse at 90% 80%,#37617619,transparent 50%),#0c1118}
-.tcg-menu #subheader-placeholder,.tcg-menu #subfooter-placeholder{display:none}
-.tcg-menu .tcg{max-width:980px;min-height:100svh;padding:24px 28px 32px;display:flex;flex-direction:column}
+.tcg-menu .tcg{max-width:980px;min-height:70svh;padding:24px 28px 32px;display:flex;flex-direction:column}
 .tcg-menu .tcg-heading{margin:0 0 22px;padding:0 0 17px;gap:16px;border-bottom:1px solid #cab17b26;align-items:center}
 .tcg-menu .tcg-heading h1{font-size:29px;letter-spacing:.06em;line-height:1.2}
 .tcg-menu .tcg-heading .tcg-eyebrow{font-size:9px;margin:0 0 5px;color:#a7987d;letter-spacing:.16em}
@@ -109,3 +108,12 @@ body.tcg-menu{background:radial-gradient(ellipse at 18% 22%,#6e593c20,transparen
 .tcg-selected-deck-summary{margin:12px 0 0;color:#aab7c4;font:12px/1.6 Arial,sans-serif}
 
 .tcg-saved-decks>p[role=status]{margin:10px 0 0;padding-bottom:24px;line-height:1.6}
+
+.tcg-art-notice{margin:0;padding:14px 16px;border:1px solid #e6a25940;border-radius:9px;background:#dd873512;color:#e6c3a0;font:12px/1.65 Arial,sans-serif}
+
+.tcg-template-choices{display:grid;gap:16px;margin-top:20px}
+.tcg-template-choice{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:20px;padding:18px;border:1px solid #c4a66d40;border-radius:12px;background:#261d2b}
+.tcg-template-preview .tcg-card{width:100%;height:auto;min-width:0;aspect-ratio:446/618}
+.tcg-template-copy h3{margin:0 0 10px;font:22px Georgia,serif;color:#f0d59b}.tcg-template-copy p{margin:0 0 14px;color:#c9c3ba;font:13px/1.6 Arial,sans-serif}
+.tcg-template-copy button{min-height:44px;width:100%;font-weight:600}
+@media(max-width:450px){.tcg-template-choice{grid-template-columns:78px minmax(0,1fr);padding:13px;gap:13px}.tcg-template-copy h3{font-size:19px}.tcg-template-copy p{font-size:12px}}

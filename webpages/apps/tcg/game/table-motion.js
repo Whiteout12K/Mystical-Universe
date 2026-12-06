@@ -24,6 +24,7 @@ function measure(){
 }
 const resize=new ResizeObserver(()=>{if(!measureFrame)measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure();});});
 export function releasePlacements(){resize.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);frame=measureFrame=0;dirty.clear();mounted.clear();}
+export function flushPlacements(){cancelAnimationFrame(measureFrame);measureFrame=0;measure();}
 export function clearPlacements(){releasePlacements();positions.clear();}
 export function movable(card,key,{index=0,total=1,enabled=true,invertY=false}={}){
  if(!positions.has(key))positions.set(key,{x:total===1?.5:(index+.5)/total,y:.5});

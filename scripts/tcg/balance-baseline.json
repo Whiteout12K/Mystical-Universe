@@ -1,0 +1,400 @@
+{
+  "games": 48,
+  "decks": [
+    "Radiant Vanguard",
+    "Tempest Constructs"
+  ],
+  "wins": [
+    24,
+    23
+  ],
+  "draws": 1,
+  "meanTurns": 19.3,
+  "results": [
+    {
+      "seed": 1,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 16,
+      "steps": 108,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 1,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 21,
+      "steps": 183,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 2,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 40,
+      "steps": 355,
+      "reason": "Tempest Constructs wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 2,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 20,
+      "steps": 167,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 3,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 12,
+      "steps": 67,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 3,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 11,
+      "steps": 67,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 4,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 17,
+      "steps": 151,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 4,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 12,
+      "steps": 98,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 5,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 41,
+      "steps": 337,
+      "reason": "Radiant Vanguard wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 5,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 24,
+      "steps": 219,
+      "reason": "Radiant Vanguard wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 6,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 18,
+      "steps": 148,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 6,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 15,
+      "steps": 128,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 7,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 20,
+      "steps": 166,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 7,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 33,
+      "steps": 284,
+      "reason": "Radiant Vanguard wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 8,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 18,
+      "steps": 159,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 8,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 16,
+      "steps": 122,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 9,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 15,
+      "steps": 128,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 9,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 16,
+      "steps": 128,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 10,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 12,
+      "steps": 60,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 10,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 11,
+      "steps": 55,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 11,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 13,
+      "steps": 91,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 11,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 16,
+      "steps": 129,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 12,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 32,
+      "steps": 344,
+      "reason": "Tempest Constructs wins by defeating the opposing district!"
+    },
+    {
+      "seed": 12,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 29,
+      "steps": 317,
+      "reason": "Tempest Constructs wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 13,
+      "startingPlayer": 0,
+      "winner": null,
+      "turn": 51,
+      "steps": 332,
+      "reason": "Radiant Vanguard cannot draw: the deck is empty."
+    },
+    {
+      "seed": 13,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 49,
+      "steps": 431,
+      "reason": "Radiant Vanguard wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 14,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 26,
+      "steps": 224,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 14,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 12,
+      "steps": 52,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 15,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 14,
+      "steps": 121,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 15,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 13,
+      "steps": 105,
+      "reason": "Radiant Vanguard wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 16,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 13,
+      "steps": 73,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 16,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 12,
+      "steps": 73,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 17,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 13,
+      "steps": 119,
+      "reason": "Radiant Vanguard wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 17,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 14,
+      "steps": 107,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 18,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 17,
+      "steps": 146,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 18,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 14,
+      "steps": 107,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 19,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 16,
+      "steps": 149,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 19,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 17,
+      "steps": 146,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 20,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 23,
+      "steps": 241,
+      "reason": "Radiant Vanguard wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 20,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 19,
+      "steps": 169,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 21,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 25,
+      "steps": 246,
+      "reason": "Radiant Vanguard wins by defeating the opposing leader!"
+    },
+    {
+      "seed": 21,
+      "startingPlayer": 1,
+      "winner": 0,
+      "turn": 20,
+      "steps": 191,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 22,
+      "startingPlayer": 0,
+      "winner": 0,
+      "turn": 15,
+      "steps": 118,
+      "reason": "Radiant Vanguard wins with 12 District Points!"
+    },
+    {
+      "seed": 22,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 15,
+      "steps": 123,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 23,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 12,
+      "steps": 78,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 23,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 13,
+      "steps": 88,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 24,
+      "startingPlayer": 0,
+      "winner": 1,
+      "turn": 16,
+      "steps": 150,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    },
+    {
+      "seed": 24,
+      "startingPlayer": 1,
+      "winner": 1,
+      "turn": 11,
+      "steps": 89,
+      "reason": "Tempest Constructs wins with 12 District Points!"
+    }
+  ],
+  "method": "Same deterministic local planner on both sides; 24 shuffle seeds, each starting player; lookahead disabled, 20 candidate evaluation cap; 50-turn horizon. Draw means horizon reached, not an engine draw rule."
+}

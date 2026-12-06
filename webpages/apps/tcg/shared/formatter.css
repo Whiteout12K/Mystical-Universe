@@ -33,7 +33,7 @@
 .tcg-inspect-actions .tcg-formatted .additional{line-height:1.65}
 /* Readable printed typography at the native 430 × 602 card size. */
 :root{--tcg-card-body-size:16.83px;--tcg-card-paragraph-gap:7px}
-.maker-shell .card-info.tcg-formatted{font:400 var(--tcg-card-body-size)/1.18 Arial,sans-serif;padding:7px 7.7px;max-height:350px;bottom:86px;overflow:visible}
+.maker-shell .card-info.tcg-formatted{font:400 var(--tcg-card-body-size)/1.18 Arial,sans-serif;padding:7px 7.7px;max-height:350px;bottom:80px;overflow:visible}
 .maker-shell .card-info.tcg-formatted .additional{font-size:inherit;line-height:inherit;margin:0;padding-top:0!important}
 .maker-shell .card-info.tcg-formatted .additional+.additional{margin-top:var(--tcg-card-paragraph-gap)}
 .maker-shell .card-info.tcg-formatted .flavor{font-size:14.85px;line-height:1.18}

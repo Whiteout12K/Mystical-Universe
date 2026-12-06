@@ -1,0 +1,27 @@
+// Canonical effect vocabulary: stored type, user-facing label, family and fields.
+// Rule execution and generated wording use these same stable type identifiers.
+const definitions=[
+ ['mana','Create Mana','Mana & attachments',{amounts:{colorless:1}}],
+ ['buff','Change Stats','Combat & protection',{stats:{atk:1},duration:'turn'}],
+ ['heal','Restore HP','Combat & protection',{amount:2}],
+ ['draw','Draw Cards','Cards & minions',{amount:1}],
+ ['shield','Grant Shield','Combat & protection',{amount:2,duration:'next-turn'}],
+ ['element-buff','Element Damage Bonus','Mana & attachments',{affinity:'light',amount:3,duration:'turn'}],
+ ['damage','Deal Damage','Combat & protection',{amount:2}],
+ ['cleanse','Remove Statuses','Statuses',{}],
+ ['status','Apply a Status','Statuses',{id:'burn',amount:3,turns:2}],
+ ['search','Search Deck','Cards & minions',{filter:{type:'character'},destination:'hand'}],
+ ['recover','Recover from Discard','Cards & minions',{filter:{type:'skill'},destination:'hand'}],
+ ['discard','Discard Cards','Cards & minions',{owner:'self',amount:1,random:false}],
+ ['attach','Attach a Card','Mana & attachments',{cardTypes:['skill','artifact']}],
+ ['summon-minions','Create Facedown Minions','Cards & minions',{amount:2,hp:3,def:1,atk:0}],
+ ['ready','Ready a Character','Combat & protection',{}],
+ ['mill','Mill Deck Cards','Cards & minions',{amount:2,owner:'opponent'}],
+ ['mana-drain','Drain Opposing Mana','Mana & attachments',{amounts:{colorless:2}}],
+ ['return-hand','Return to Hand','Cards & minions',{}],
+ ['shield-break','Remove Shield','Combat & protection',{}]
+];
+export const effectDefinitions=Object.fromEntries(definitions.map(([type,label,group,defaults])=>[type,{type,label,group,defaults,fields:['type','target',...Object.keys(defaults)]}]));
+export const effectTypes=definitions.map(([type])=>type);
+export const effectGroups=['Cards & minions','Combat & protection','Mana & attachments','Statuses'].map(name=>({name,items:definitions.filter(d=>d[2]===name).map(d=>d[0])}));
+export function effectTemplate(type){if(!Object.hasOwn(effectDefinitions,type))throw Error('Choose a supported effect.');return{type,...structuredClone(effectDefinitions[type].defaults)};}
