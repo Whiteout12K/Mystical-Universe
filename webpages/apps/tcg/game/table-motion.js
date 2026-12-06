@@ -1,3 +1,4 @@
+import {eventText} from './event-text.js';
 import {fieldY} from './card-layout.js';
 import {scheduleStatusHUD} from './status-hud.js';
 // Cosmetic positions are normalized to the field and survive resize/re-render.
@@ -24,6 +25,7 @@ function measure(){
 }
 const resize=new ResizeObserver(()=>{if(!measureFrame)measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure();});});
 export function releasePlacements(){resize.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);frame=measureFrame=0;dirty.clear();mounted.clear();}
+export function arrangeField(keys){const columns=Math.max(2,Math.ceil(Math.sqrt(keys.length)));keys.forEach((key,index)=>positions.set(key,{x:keys.length===1?.45:.05+(index%columns+.5)/columns*.8,y:(Math.floor(index/columns)+.5)/Math.ceil(keys.length/columns)}));}
 export function flushPlacements(){cancelAnimationFrame(measureFrame);measureFrame=0;measure();}
 export function clearPlacements(){releasePlacements();positions.clear();}
 export function movable(card,key,{index=0,total=1,enabled=true,invertY=false}={}){
@@ -41,4 +43,4 @@ export function movable(card,key,{index=0,total=1,enabled=true,invertY=false}={}
  card.addEventListener('keydown',e=>{if(!e.altKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();place(config.x+(e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0),config.y+(e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0));});
 }
 let noticeTimer=0;
-export function announce(text){if(!text)return;clearTimeout(noticeTimer);document.querySelector('.tcg-action-toast')?.remove();const toast=document.createElement('div');toast.className='tcg-action-toast';toast.setAttribute('role','status');toast.textContent=text;document.body.append(toast);noticeTimer=setTimeout(()=>toast.remove(),2000);}
+export function announce(text){if(!text)return;clearTimeout(noticeTimer);let status=document.querySelector('.tcg-status-box');if(!status){status=document.createElement('aside');status.className='tcg-status-box';status.setAttribute('role','status');document.body.append(status);}const line=document.createElement('p');eventText(line,text);status.prepend(line);noticeTimer=setTimeout(()=>{line.remove();if(!status.children.length)status.remove();},3200);}

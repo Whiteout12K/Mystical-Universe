@@ -1,0 +1,49 @@
+/* Shared website palette for the embedded lobby, setup, dialogs and duel. */
+body.tcg-menu,body.tcg-match{--tcg-surface:#231b29;--tcg-edge:#c5a56a55;--tcg-paper:#f2e6d0;--tcg-accent:#773447;color:var(--tcg-paper);background:radial-gradient(ellipse at 70% 0,#63324740,transparent 50%),#19151d}
+.tcg-menu .tcg-website-play{max-width:none;min-height:0;padding:48px 0 0;margin:30px 0 0;position:relative;scroll-margin-top:82px}
+.tcg-play-anchor{position:absolute;top:0;scroll-margin-top:82px}
+.tcg-website-play .tcg-mode-screen{max-width:100%;padding:0 0 24px;margin:0}
+.tcg-menu .tcg-mode-choice,.tcg-menu .tcg-setup-player{background:linear-gradient(140deg,#392333,#231b29);border:1px solid var(--tcg-edge);box-shadow:none}
+.tcg-menu .tcg-mode-choice:hover:not(:disabled){background:#432b3b;border-color:#d5b478;box-shadow:0 10px 24px #0003}
+.tcg-menu .tcg-mode-description,.tcg-menu .tcg-muted,.tcg-menu .tcg-saved-profile,.tcg-menu .tcg-selected-deck-summary{color:#bfb09f}
+.tcg-menu .tcg-mode-description,.tcg-menu .tcg-menu-heading p:last-child,.tcg-menu .tcg-field,.tcg-menu .tcg-saved-profile{font-size:14px;line-height:1.65}
+.tcg-menu .tcg-mode-status,.tcg-menu .tcg-mode-arrow,.tcg-menu .tcg-mode-footer{color:#d5b478;font-size:12px}
+.tcg .tcg-primary,.tcg-table .tcg-turn-actions .tcg-primary{background:#773447;border-color:#aa6577;color:#fff0d5}
+.tcg button:hover:not(:disabled){background-color:#4b3044;border-color:#d5b478}
+.tcg input,.tcg select{background:#2a222d;color:#f0e3ca;border-color:var(--tcg-edge);min-height:44px;font-size:16px}
+.tcg button{min-height:42px}
+.tcg-menu .tcg-saved-row,.tcg-menu .tcg-saved-decks{border-color:var(--tcg-edge);background:#241c2855}
+.tcg-menu .tcg-saved-decks{padding:24px;border-radius:10px;margin-top:32px}
+.tcg-menu .tcg-saved-heading h3{font-size:1.6rem}
+.tcg-menu .tcg-setup-heading h2,.tcg-menu .tcg-menu-heading h2{font-size:clamp(1.9rem,4vw,2.7rem);letter-spacing:-.02em;color:#f3dfb5}
+.tcg .tcg-zoom,.tcg .tcg-handoff,.tcg-card-inspection[open]{background:#231b29;border-color:var(--tcg-edge);color:#eadcc3}
+.tcg .tcg-local-badge,.tcg .tcg-player-switcher button,.tcg .tcg-opening-option{background:#302333;border-color:var(--tcg-edge);color:#e7cda5}
+.tcg .tcg-player-switcher button[aria-pressed=true]{background:#773447;border-color:#aa6577}
+.tcg-table .tcg-board-active>.tcg-board-browser{position:absolute;left:auto;right:0;top:50%;bottom:auto;translate:0 -50%;margin:0;min-width:0;min-height:46px;border-radius:8px 0 0 8px;z-index:210;background:#773447!important;border-color:#d5b47880;padding:9px 11px!important;font-size:12px!important}
+.tcg-table .tcg-board-opponent>.tcg-opponent-hand{top:0;display:grid;grid-template-columns:auto 34px;grid-template-rows:auto auto;align-items:start;gap:0 8px}
+.tcg-opponent-hand>.tcg-concealed-fan{grid-column:1;grid-row:1;height:40px}
+.tcg-opponent-hand>.tcg-opponent-mana{grid-column:2;grid-row:1;align-self:center;margin:0}
+.tcg-opponent-hand>.tcg-hand-count{grid-column:1;grid-row:2;margin-top:0}
+.tcg-table .tcg-board-opponent{--opponent-hand-space:64px}
+@media(max-width:700px){.tcg-menu .tcg-website-play{padding:32px 0 0}.tcg-menu .tcg-saved-decks{padding:18px 12px}.tcg-table .tcg-board-active>.tcg-board-browser{font-size:10px!important;padding:8px!important;min-height:42px}.tcg-table .tcg-board-opponent{--opponent-hand-space:54px}.tcg-opponent-hand>.tcg-concealed-fan{height:33px}.tcg-table .tcg-board-opponent>.tcg-opponent-hand{top:0}}
+.tcg-menu .tcg .tcg-primary{background:#773447;border-color:#aa6577;color:#fff0d5}
+.tcg-menu .tcg-field input,.tcg-menu .tcg-field select{background:#2a222d;color:#f0e3ca;border-color:#c5a56a55;min-height:44px;font-size:16px}
+/* Keep the right-edge board control between the draw and discard piles. */
+.tcg-table .tcg-board-active>.tcg-piles{inset:12px 9px 12px auto;max-height:min(280px,calc(100% - 24px));gap:64px}
+@media(max-height:500px){.tcg-table .tcg-board-active>.tcg-piles{inset:auto 90px 8px auto;width:105px;height:72px;max-height:72px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:10px}}
+body.tcg-menu dialog.tcg-zoom,body.tcg-match dialog.tcg-zoom{background:#231b29;border-color:#c5a56a77;color:#eadcc3}
+.tcg-zoom button,.tcg-zoom input,.tcg-zoom select{background:#302333;color:#f0e3ca;border:1px solid #c5a56a55;border-radius:5px;min-height:42px;padding:9px 12px;font-size:14px}
+.tcg-zoom button:hover:not(:disabled){background:#4b3044;border-color:#d5b478}
+.tcg-zoom .tcg-primary{background:#773447;border-color:#aa6577}
+/* Put the board browser above the player's draw pile; leave its field clear. */
+.tcg-table .tcg-board-active>.tcg-board-browser{top:0;right:0;translate:none;min-height:38px;border-radius:0 0 0 8px}
+.tcg-table .tcg-board-active>.tcg-piles{inset:48px 9px 12px auto;max-height:min(235px,calc(100% - 60px));gap:14px}
+.tcg-opponent-hand>.tcg-hand-count{margin-top:10px;font:700 13px/1.3 Arial,sans-serif;background:#211827e8;padding:2px 7px;border-radius:4px;z-index:2}
+.tcg-table .tcg-board-opponent{--opponent-hand-space:84px}
+@media(max-width:700px){.tcg-table .tcg-board-active>.tcg-board-browser{top:0;min-height:36px}.tcg-table .tcg-board-opponent{--opponent-hand-space:74px}.tcg-opponent-hand>.tcg-hand-count{font-size:12px;margin-top:9px}}
+@media(max-height:500px){.tcg-table .tcg-board-active>.tcg-piles{inset:44px 8px auto auto;max-height:82px;gap:8px}}
+/* Fan corners extend beyond the fan's layout box; reserve that overhang. */
+.tcg-opponent-hand>.tcg-hand-count{margin-top:18px}
+.tcg-table .tcg-board-opponent{--opponent-hand-space:96px}
+@media(max-width:700px){.tcg-opponent-hand>.tcg-hand-count{margin-top:20px}.tcg-table .tcg-board-opponent{--opponent-hand-space:90px}.tcg-status-box{top:90px}}
+@media(max-width:700px){.tcg-opponent-hand>.tcg-hand-count{margin-top:26px}.tcg-table .tcg-toolbar>div{left:12px;top:10px;max-width:85px}}

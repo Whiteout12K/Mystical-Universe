@@ -1,9 +1,10 @@
+import {upgradeSavedDeck} from '../shared/card-aliases.js';
 import {maxTCGDecks,tcgDecksError} from '../../../../data/tcg-decks.mjs';
 import {manaIdentity,skillIdentity} from '../shared/mana-identity.js';
 import {catalog,deckPresets} from '../shared/cards.js';
 import {validateDeck} from './engine.js';
 const key='mystical-tcg-decks-v1';
-export function readDecks(storage){try{const data=JSON.parse(storage.getItem(key)||'[]');return Array.isArray(data)?data.filter(d=>typeof d.id==='string'&&typeof d.name==='string'&&catalog[d.district]?.type==='district'&&Array.isArray(d.deck)&&!validateDeck(d.deck,d.leader)):[];}catch{return [];}}
+export function readDecks(storage){try{const data=JSON.parse(storage.getItem(key)||'[]');return Array.isArray(data)?data.map(d=>upgradeSavedDeck(d,catalog,deckPresets)).filter(d=>d&&typeof d.id==='string'&&typeof d.name==='string'&&catalog[d.district]?.type==='district'&&Array.isArray(d.deck)&&!validateDeck(d.deck,d.leader)):[];}catch{return [];}}
 export function saveDeck(storage,deck,{id='',name='My Deck'}={}){
  const error=validateDeck(deck.deck,deck.leader);if(error)throw Error(error);if(catalog[deck.district]?.type!=='district')throw Error('Choose a district.');
  const records=readDecks(storage),saved={id:id||'saved-'+crypto.randomUUID(),name:name.trim().slice(0,60)||'My Deck',leader:deck.leader,district:deck.district,deck:[...deck.deck]};
@@ -23,5 +24,5 @@ export function deckAnalysis(deck,leader,district){
 }
 export function matchingCards(cards,{query='',type='',affinity='',cost=''}={}){
  const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
- return cards.filter(c=>(!type||c.type===type)&&(!affinity||(c.type==='character'?manaIdentity(c):c.type==='skill'?skillIdentity(c):[c.affinity]).includes(affinity))&&(!cost||Math.min(7,Object.values(c.cost||{}).reduce((n,v)=>n+v,0))===Number(cost))&&words.every(word=>[c.name,c.type,c.subtype,c.text,c.print?.subtype].filter(Boolean).join(' ').toLowerCase().includes(word)));
+ return cards.filter(c=>(!type||c.type===type)&&(!affinity||(c.type==='character'?manaIdentity(c):c.type==='skill'?skillIdentity(c):[c.affinity]).includes(affinity))&&(!cost||Math.min(7,Object.values(c.cost||{}).reduce((n,v)=>n+v,0))===Number(cost))&&words.every(word=>[c.name,c.type,c.subtype,c.text,c.print?.subtype,...(c.characterTags||[])].filter(Boolean).join(' ').toLowerCase().includes(word)));
 }

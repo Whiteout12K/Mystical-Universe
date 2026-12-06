@@ -1,5 +1,5 @@
 import {skillIdentityText} from './mana-identity.js';
-import database from '../tcg-cards.json?v=plain-attack-1' with {type:'json'};
+import database from '../tcg-cards.json?v=polish-1' with {type:'json'};
 import {abilityText,triggerLabel,ruleHeading,manaCostParts,attackText} from './abilities.js';
 import {valueText} from './rules.js';
 
@@ -7,14 +7,15 @@ import {valueText} from './rules.js';
 export const cardDatabase=database;
 const valueAt=(object,path)=>path.split('.').reduce((value,key)=>Array.isArray(value)&&!/^\d+$/.test(key)?value.find(item=>item.id===key):value?.[key],object);
 export function normalizeCard(entry){
- const c={...entry.game,name:entry.name,rarity:entry.rarity,image:entry.game.artFallback||entry.art,flavor:entry.flavor};
+ const c={...entry.game,name:entry.name,rarity:entry.rarity,image:entry.game.artFallback||entry.art,flavor:entry.flavor,characterTags:entry.character_tags||[]};
  if(c.type==='character')Object.assign(c,{hp:entry.stats.hp,atk:entry.stats.attack,def:entry.stats.defense||0,int:entry.stats.intelligence||0});
  else if(['location','district'].includes(c.type))Object.assign(c,{hp:entry.stats.hp,def:entry.stats.defense||0,dp:entry.stats.dp||0});
  c.abilities??=[];c.rules=c.abilities.map(ability=>({tag:triggerLabel(ability.trigger),text:abilityText(ability),abilityId:ability.id}));
  const rule=(tag,text)=>c.rules.push({tag,text});
  if(c.summonRequirement)rule('Summon Requirement','To play this card, discard one of your characters with '+Object.entries(c.summonRequirement.filter.minStats).map(([stat,value])=>value+' or more '+stat.toUpperCase()).join(' and ')+'.');
  if(c.type==='character'){
-  if(c.restBlock)rule('While Resting','On its first block each opposing turn, reduce damage by '+c.restBlock+'.'+(c.restDP?' Gain +'+c.restDP+' DP.':'')+(c.allyBlockDraw?' When an ally blocks, you may spend 1 [Light] mana to draw a card.':''));
+  if(c.canBlockResting&&!c.restBlock)rule('While Resting','Can block while resting.');
+  if(c.restBlock)rule('While Resting',(c.canBlockResting?'Can block while resting. ':'')+'On its first block each opposing turn, reduce damage by '+c.restBlock+'.'+(c.restDP?' Gain +'+c.restDP+' DP.':'')+(c.allyBlockDraw?' When an ally blocks, you may spend 1 [Light] mana to draw a card.':''));
   if(c.summonDraw)rule('On Summon','Draw '+c.summonDraw+' card'+(c.summonDraw===1?'':'s')+'.');
   if(c.attackMana||c.onHit?.length)rule('On Attack',attackText({...c,bonus:0}).replace(/^Deal ATK \+ 0\. /,''));
   if(c.onAttackHeal)rule('On Attack','Restore '+c.onAttackHeal+' HP to self after declaring an attack.');
@@ -58,4 +59,4 @@ export const districts=Object.values(catalog).filter(c=>c.type==='district');
 export const deckPresets=database.decks;
 export function defaultDeck(leader=''){const template=deckPresets.find(d=>d.leader===leader)||deckPresets.find(d=>d.deck.includes(leader))||deckPresets[0],deck=[...template.deck];if(leader&&catalog[leader]?.type==='character'&&!deck.includes(leader)){deck.pop();deck.push(leader);}return deck;}
 
-export const minionDefinition={id:'body-minion',name:'Facedown Minion',type:'character',affinity:'shadow',hp:3,atk:0,def:1,int:0,rarity:'C',cost:{},minion:true,abilities:[],rules:[{tag:'Minion',text:'A facedown body. Its original card has no active abilities. When defeated, reveal and discard that card.'}],attacks:[{id:'minion-strike',name:'Minion Strike',bonus:0}]};
+export const minionDefinition={id:'body-minion',name:'Facedown',type:'character',affinity:'shadow',hp:3,atk:0,def:1,int:0,rarity:'C',cost:{},minion:true,abilities:[],rules:[{tag:'Minion',text:'A facedown body. Its original card has no active abilities. When defeated, reveal and discard that card.'}],attacks:[{id:'minion-strike',name:'Minion Strike',bonus:1}]};

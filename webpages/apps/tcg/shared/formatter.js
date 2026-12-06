@@ -113,3 +113,8 @@ export function markNumbers(parent){
   if(found){fragment.append(document.createTextNode(text.slice(last)));n.replaceWith(fragment);}
  }
 }
+
+// Format help and interface prose without replacing links or interactive controls.
+export function formatParagraphs(root){
+ for(const parent of root.querySelectorAll('p:not(.tcg-formatted)')){parent.classList.add('tcg-formatted');formatTerms(parent);markNumbers(parent);}
+}

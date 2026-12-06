@@ -1,5 +1,5 @@
 import {cardImage} from '../shared/card-image.js?v=move-flow-2';
-import {definition,abilityState} from './engine.js';
+import {definition,abilityState,reactionDetails} from './engine.js';
 import {cardAbilities} from '../shared/abilities.js';
 import {fitCard} from '../shared/card-face.js?v=card-numbers-1';
 import {appendCardRules,formatText} from '../shared/formatter.js';
@@ -34,12 +34,14 @@ export function mountAttachments(card,character,{inspectItem,inspectCharacter}){
 export function mountStatus(card,character,game,interactive){
  card.querySelector(':scope>.tcg-field-status')?.remove();
  const status=el('span','tcg-field-status');
- if(character.minion)status.append(el('span','is-minion-kind',character.minion.atk>0?'Facedown Minion · Ally':'Facedown Construct · Blocker'));
+ if(character.minion)status.append(el('span','is-minion-kind','Facedown'));
  if(character.rested)status.append(el('span','is-resting','Resting'));else if(character.attacked&&!(character.statuses||[]).some(s=>s.id==='frozen'))status.append(el('span','is-used','Acted'));
  const modifiers=modifierStats(character),buffs={ATK:(character.tempAtk||0)+(character.tempStats?.atk||0)+(modifiers.atk||0),DEF:(character.tempStats?.def||0)+(modifiers.def||0),INT:(character.tempStats?.int||0)+(modifiers.int||0),HP:(character.tempHp||0)+(modifiers.hp||0)};
  for(const [stat,value]of Object.entries(buffs))if(value){const item=el('span','is-buffed');formatText(item,(value>0?'+':'')+value+' '+stat);status.append(item);}
  const shield=shieldValue(character);if(shield){const item=el('span','tcg-shield-badge','+'+shield);item.setAttribute('aria-label',shield+' Shield');status.append(item);}
  for(const label of statusLabels(character,{includeShield:false})){const item=el('span','is-effect');formatText(item,label);status.append(item);}
- if(interactive){const available=[character,...(character.skills||[]),...(character.equipment||[])].flatMap(source=>cardAbilities(definition(source)).filter(a=>abilityState(game,source,a).enabled));const attacks=!character.attacked&&!(character.statuses||[]).some(s=>s.id==='frozen')&&((character.skills||[]).length||(definition(character).attacks||[]).length);if(available.length||attacks){const ready=el('span','is-ready','◇ '+(available.length+(attacks?1:0)));ready.title=available.length+' available abilities'+(attacks?' · Attack available':'');ready.setAttribute('aria-label',ready.title);status.append(ready);}}
- if(status.children.length)card.append(status);
+ const attachments=[...(character.skills||[]),...(character.equipment||[])];if(attachments.length){const icons=el('span','tcg-overhead-attachments');icons.title=attachments.map(item=>definition(item).name).join(' · ');icons.setAttribute('aria-label',icons.title);for(const item of attachments.slice(0,4))icons.append(cardIcon(definition(item)));if(attachments.length>4)icons.append(document.createTextNode('+'+(attachments.length-4)));status.append(icons);}
+ const reactions=(game.pendingReactions||[]).filter(r=>[character,...(character.skills||[]),...(character.equipment||[])].some(c=>c.uid===r.sourceUid)&&reactionDetails(game,r.id)?.state.enabled).length;if(reactions){const ready=el('span','is-ready','↳ '+reactions);ready.title='Optional paid reactions available';status.append(ready);}
+ if(interactive){const available=[character,...(character.skills||[]),...(character.equipment||[])].flatMap(source=>cardAbilities(definition(source)).filter(a=>abilityState(game,source,a).enabled));const attacks=!character.attacked&&!character.rested&&!(character.statuses||[]).some(s=>s.id==='frozen')&&((character.skills||[]).length||(definition(character).attacks||[]).length);if(available.length||attacks){const ready=el('span','is-ready','◇ '+(available.length+(attacks?1:0)));ready.title=available.length+' available abilities'+(attacks?' · Attack available':'');ready.setAttribute('aria-label',ready.title);status.append(ready);}}
+ if(status.children.length){status.tabIndex=0;status.setAttribute('role','button');status.setAttribute('aria-label','Inspect '+definition(character).name+' effects and attachments');const inspect=()=>card.dispatchEvent(new CustomEvent('tcg-inspect'));status.onclick=e=>{e.stopPropagation();inspect();};status.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();inspect();}};card.append(status);}
 }

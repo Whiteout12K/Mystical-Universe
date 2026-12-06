@@ -77,7 +77,7 @@
 :is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-number{color:inherit}
 
 /* Increase color saturation by 20% at the original lightness. */
-:is(.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions){
+:is(.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions,.tcg-formatted:not(.maker-shell *)){
  --tcg-bold:#e1bb66;--tcg-rule-light:#fb82be;--tcg-rule-fire:#ff9163;
  --tcg-rule-water:#72c5f8;--tcg-rule-wind:#f9d566;--tcg-rule-earth:#a9d96f;
  --tcg-rule-shadow:#bc8ff8;--tcg-rule-hp:#9dd77a;--tcg-rule-atk:#f69393;
@@ -89,3 +89,5 @@
 
 /* Standalone and nested quantities retain the transparent rules text aura. */
 .maker-shell .maker-card.maker-full-art-rules .card-info.tcg-formatted .tcg-number{color:inherit;text-shadow:inherit}
+
+.tcg-rules .tcg-formatted,.tcg-public-card-copy .tcg-formatted{font-size:16px;line-height:1.65;color:#fff8ed}.tcg-zoom .tcg-rules p{font-size:16px}

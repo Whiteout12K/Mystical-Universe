@@ -18,7 +18,7 @@ function layout(row){
  });
 }
 const observer=new ResizeObserver(entries=>{for(const {target}of entries)layout(target);});
-export function fanHand(row){observer.observe(row);if(!gestures.has(row))scrub(row);}
+export function fanHand(row){layout(row);observer.observe(row);if(!gestures.has(row))scrub(row);}
 export function releaseHands(){observer.disconnect();for(const dispose of gestures.values())dispose();gestures.clear();}
 
 // Scrub the hand with one finger. Raising a card never plays it: release opens

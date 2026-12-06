@@ -1,7 +1,7 @@
 // Shared, data-only conditions and formulas for the editor and rules engine.
 // No JavaScript expressions or eval: conditions compose with all / any / not.
 import {fieldCards,matchesCard,shieldValue} from './modifiers.js';
-export const automaticTriggers=['turn-start','turn-end','on-attack','after-attack','on-block','on-damage','on-heal','on-rest','on-equip','on-defeat','on-card-play','on-draw'];
+export const automaticTriggers=['on-incoming-attack','turn-start','turn-end','on-attack','after-attack','on-block','on-damage','on-heal','on-rest','on-equip','on-defeat','on-card-play','on-draw'];
 export const triggerOptions=['activated','on-summon','on-play',...automaticTriggers];
 export const targetOptions=['self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'];
 export {effectTypes as effectOptions} from './effects.js';

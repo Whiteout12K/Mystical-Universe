@@ -3,7 +3,7 @@ import {manaElements} from '../shared/mana-identity.js';
 import {normalizeCard} from '../shared/cards.js';
 import {effectOptions,triggerOptions} from '../shared/rules.js';
 export const types=['character','district','location','skill','equipment'];
-export const cardRuleTags={production:'Territory',governingStats:'Governing Effect',restBlock:'While Resting',restDP:'While Resting',allyBlockDraw:'While Resting',summonRequirement:'Summon Requirement',protections:'Passive Effect',lowHpGuard:'Passive Effect',guard:'Guard',affinityAttack:'Territory',intAura:'Aura',guardAura:'Aura',matchAttack:'Aura',onEquipHeal:'On Equip',onEquipShield:'On Equip',onAttackHeal:'On Attack',attackMana:'On Attack',onHit:'On Attack',turnMana:'Turn Start',turnHeal:'Turn Start',passive:'Turn Start',summonDraw:'On Summon',atk:'Equipped',def:'Equipped',int:'Equipped',bonus:'Attack',maxTargets:'Attack',pierceDefense:'Attack',pierceInt:'INT Check',attackHeal:'After Attack'};
+export const cardRuleTags={canBlockResting:'While Resting',production:'Territory',governingStats:'Governing Effect',restBlock:'While Resting',restDP:'While Resting',allyBlockDraw:'While Resting',summonRequirement:'Summon Requirement',protections:'Passive Effect',lowHpGuard:'Passive Effect',guard:'Guard',affinityAttack:'Territory',intAura:'Aura',guardAura:'Aura',matchAttack:'Aura',onEquipHeal:'On Equip',onEquipShield:'On Equip',onAttackHeal:'On Attack',attackMana:'On Attack',onHit:'On Attack',turnMana:'Turn Start',turnHeal:'Turn Start',passive:'Turn Start',summonDraw:'On Summon',atk:'Equipped',def:'Equipped',int:'Equipped',bonus:'Attack',maxTargets:'Attack',pierceDefense:'Attack',pierceInt:'INT Check',attackHeal:'After Attack'};
 export const ruleTagFor=(entry,key)=>key==='production'&&entry.game.type==='district'?'Governing Effect':key==='summonDraw'&&entry.game.type==='location'?'On Play':key==='onHit'&&entry.game.type==='skill'?'Attack':cardRuleTags[key];
 const heading=ruleHeading;
 export const links=row=>[...new Set([row.abilityId,...(row.abilityIds||[])].filter(Boolean))];
@@ -63,7 +63,7 @@ export function validateDatabase(db){
   const finite=(obj)=>{for(const value of Object.values(obj||{})){if(typeof value==='number'&&!Number.isFinite(value))throw Error(c.name+': values must be finite.');if(value&&typeof value==='object')finite(value);}};finite(c);
   for(const [element,value] of Object.entries(c.game.cost||{}))if(!manaElements.includes(element)||!Number.isInteger(value)||value<0)throw Error(c.name+': mana costs must be nonnegative whole numbers.');
   for(const value of Object.values(c.stats))if(!Number.isInteger(value)||value<0)throw Error(c.name+': printed stats must be nonnegative whole numbers.');
-  const ids=new Set();for(const a of c.game.abilities||[]){if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');for(const e of a.effects)validateEffect(e,c.name);}
+  const ids=new Set();for(const a of c.game.abilities||[]){if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(a.discardCost&&(!Number.isInteger(a.discardCost.amount)||a.discardCost.amount<1||a.discardCost.amount>5))throw Error(c.name+': discard costs require one to five cards.');if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');for(const e of a.effects)validateEffect(e,c.name);}
   for(const a of c.game.attacks||[]){if(!a.id||ids.has('@printed-'+a.id))throw Error(c.name+': attack IDs must be unique.');ids.add('@printed-'+a.id);}
   for(const row of c.additional)for(const id of links(row))if(!ids.has(id))throw Error(c.name+': a paragraph references a missing mechanic ('+id+').');
   if((c.game.type==='skill'||c.game.type==='equipment')&&!c.game.cost)c.game.cost={};
@@ -73,8 +73,9 @@ export function validateDatabase(db){
 }
 function validateEffect(e,name){
  const invalid=message=>{throw Error(name+': '+message);},amount=e.amount;
+ if(e.type==='damage'&&e.affinity&&!manaElements.includes(e.affinity))invalid('choose a supported damage element.');
  if(e.target&&!['self','leader'].includes(e.target))invalid('individual effects can override their target with self or leader.');
- if(['heal','draw','shield','element-buff','damage','discard','mill','summon-minions'].includes(e.type)&&!(typeof amount==='object'&&amount||Number.isInteger(amount)&&amount>=0))invalid('choose a nonnegative whole amount or formula.');
+ if(['heal','draw','shield','element-buff','damage','discard','mill','summon-minions','reduce-damage'].includes(e.type)&&!(typeof amount==='object'&&amount||Number.isInteger(amount)&&amount>=0))invalid('choose a nonnegative whole amount or formula.');
  if(e.type==='buff'&&(!e.stats||!Object.keys(e.stats).length))invalid('a stat buff needs at least one stat.');
  if(e.type==='buff'&&typeof e.stats.hp==='number'&&e.stats.hp<0)invalid('temporary HP additions cannot be negative.');
  if(e.type==='mana'&&(!e.amounts||!Object.keys(e.amounts).length))invalid('choose at least one mana amount.');

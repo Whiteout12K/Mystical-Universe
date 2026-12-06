@@ -6,7 +6,7 @@
 
 
 
-<meta charset="utf-8">
+<meta charset="utf-8"><script type="importmap">{"imports":{"/webpages/apps/tcg/game/play.js":"/webpages/apps/tcg/game/play.js?v=polish-1","/webpages/apps/tcg/game/ai.js":"/webpages/apps/tcg/game/ai.js?v=next-1","/webpages/apps/tcg/game/ai-choices.js":"/webpages/apps/tcg/game/ai-choices.js?v=next-1","/webpages/apps/tcg/game/hand-fan.js":"/webpages/apps/tcg/game/hand-fan.js?v=next-1","/webpages/apps/tcg/game/engine.js":"/webpages/apps/tcg/game/engine.js?v=polish-1","/webpages/apps/tcg/game/card-feedback.js":"/webpages/apps/tcg/game/card-feedback.js?v=next-1","/webpages/apps/tcg/game/attachments.js":"/webpages/apps/tcg/game/attachments.js?v=next-1","/webpages/apps/tcg/game/status-hud.js":"/webpages/apps/tcg/game/status-hud.js?v=next-1","/webpages/apps/tcg/game/field-motion.js":"/webpages/apps/tcg/game/field-motion.js?v=polish-1","/webpages/apps/tcg/game/passive-motion.js":"/webpages/apps/tcg/game/passive-motion.js?v=next-1","/webpages/apps/tcg/game/deck-tools.js":"/webpages/apps/tcg/game/deck-tools.js?v=polish-1","/webpages/apps/tcg/editor/app.js":"/webpages/apps/tcg/editor/app.js?v=polish-1","/webpages/apps/tcg/editor/fields.js":"/webpages/apps/tcg/editor/fields.js?v=polish-1","/webpages/apps/tcg/editor/model.js":"/webpages/apps/tcg/editor/model.js?v=polish-1","/webpages/apps/tcg/editor/library.js":"/webpages/apps/tcg/editor/library.js?v=next-1","/webpages/apps/tcg/editor/effect-library.js":"/webpages/apps/tcg/editor/effect-library.js?v=next-1","/webpages/apps/tcg/shared/cards.js":"/webpages/apps/tcg/shared/cards.js?v=polish-1","/webpages/apps/tcg/shared/abilities.js":"/webpages/apps/tcg/shared/abilities.js?v=next-1","/webpages/apps/tcg/shared/ability-costs.js":"/webpages/apps/tcg/shared/ability-costs.js?v=next-1","/webpages/apps/tcg/shared/effect-text.js":"/webpages/apps/tcg/shared/effect-text.js?v=polish-1","/webpages/apps/tcg/shared/effect-summary.js":"/webpages/apps/tcg/shared/effect-summary.js?v=next-1","/webpages/apps/tcg/shared/character-tags.js":"/webpages/apps/tcg/shared/character-tags.js?v=unified-1","/webpages/apps/tcg/shared/card-image.js":"/webpages/apps/tcg/shared/card-image.js?v=polish-1","/webpages/apps/tcg/game/ai.js?v=move-flow-2":"/webpages/apps/tcg/game/ai.js?v=next-1","/webpages/apps/tcg/game/field-motion.js?v=move-flow-2":"/webpages/apps/tcg/game/field-motion.js?v=polish-1","/webpages/apps/tcg/game/attachments.js?v=move-flow-2":"/webpages/apps/tcg/game/attachments.js?v=next-1","/webpages/apps/tcg/shared/card-image.js?v=move-flow-2":"/webpages/apps/tcg/shared/card-image.js?v=polish-1","/webpages/apps/tcg/game/navigation.js":"/webpages/apps/tcg/game/navigation.js?v=unified-1","/webpages/apps/tcg/shared/card-theme.js":"/webpages/apps/tcg/shared/card-theme.js?v=polish-1","/webpages/apps/tcg/shared/card-face.js":"/webpages/apps/tcg/shared/card-face.js?v=unified-1","/webpages/apps/tcg/shared/formatter.js":"/webpages/apps/tcg/shared/formatter.js?v=polish-1","/webpages/apps/tcg/character-preview.js":"/webpages/apps/tcg/character-preview.js?v=unified-1","/webpages/apps/tcg/public-gallery.js":"/webpages/apps/tcg/public-gallery.js?v=polish-1","/webpages/apps/tcg/shared/card-face.js?v=card-numbers-1":"/webpages/apps/tcg/shared/card-face.js?v=unified-1","/webpages/apps/tcg/game/damage-feedback.js":"/webpages/apps/tcg/game/damage-feedback.js?v=polish-1","/webpages/apps/tcg/shared/card-aliases.js":"/webpages/apps/tcg/shared/card-aliases.js?v=polish-1","/webpages/apps/tcg/shared/editor-access.js":"/webpages/apps/tcg/shared/editor-access.js?v=polish-1","/webpages/apps/tcg/shared/effects.js":"/webpages/apps/tcg/shared/effects.js?v=polish-1","/webpages/apps/tcg/editor/boot.js":"/webpages/apps/tcg/editor/boot.js?v=polish-1","/webpages/apps/tcg/game/deck-tools.js?v=deck-menu-1":"/webpages/apps/tcg/game/deck-tools.js?v=polish-1"}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MLG - Loading Character</title>
 
@@ -626,6 +626,8 @@ hr.my-4{
   <div id="characterTeams" class="character-team-list"></div>
 </section>
 
+<section id="characterTcgSection" class="container my-4" data-character-tcg aria-labelledby="characterTcgHeading"><h5 id="characterTcgHeading" class="mb-3">TCG Card Gallery</h5><p data-tcg-count>Explore this character’s cards.</p><div class="tcg-character-cards" data-character-cards></div><a class="tcg-link" data-tcg-gallery-link href="/webpages/apps/tcg/gallery.html">View Card Gallery</a></section>
+<script type="module" src="/webpages/apps/tcg/character-preview.js?v=unified-1"></script>
 <script>
 "use strict";
 
@@ -1151,6 +1153,8 @@ async function loadCharacterTeams(){
 
 function setupCharacter(character){
   characterData=character;
+  $("characterTcgSection").dataset.character=getSelectedCharacterId();
+  document.dispatchEvent(new CustomEvent('tcg-character-change'));
   activeSkillIndex=-1;
   createCharacterFormSelector();
   document.title=`MLG - ${character.name}`;

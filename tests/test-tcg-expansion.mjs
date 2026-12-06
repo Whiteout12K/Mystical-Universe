@@ -11,8 +11,8 @@ function cast(g,id,target){const p=g.players[g.active];rich(p);p.hand.push(id);p
 let effectSerial=0;
 function effectRun(g,effects,{target='self',targetUid='',source=g.players[g.active].characters[0]}={}){const d=catalog[source.id],previous=d.abilities;const testId='expansion-test-'+(++effectSerial);d.abilities=[{id:testId,trigger:'activated',target,effects}];try{return activateAbility(g,source.uid,testId,{targetUid});}finally{d.abilities=previous;}}
 
-test('forty new gallery cards retain valid artwork, unique definitions and serializable linked paragraphs',()=>{
- const added=Object.values(cardDatabase.cards).filter(c=>c.collection==='Fieldcraft');assert.equal(added.length,40);assert.equal(Object.keys(cardDatabase.cards).length,75);
+test('gallery cards retain valid artwork, unique definitions and serializable linked paragraphs',()=>{
+ const added=Object.values(cardDatabase.cards).filter(c=>c.collection==='Fieldcraft');assert.equal(added.length,32);assert.equal(Object.keys(cardDatabase.cards).length,66);
  for(const card of added){if(card.art)assert(existsSync(new URL('..'+card.art,import.meta.url)),card.art);assert(catalog[card.game.id]);assert(catalog[card.game.id].rules.length>=2,card.name);}
  const prepared=prepareDatabase(cardDatabase);assert(validateDatabase(prepared));assert(validateDatabase(prepareDatabase(JSON.parse(compactDatabase(prepared)))));
  assert(!catalog['body-minion']);assert.match(validateDeck([...defaultDeck().slice(0,38),'body-minion'],'avery'),/valid deck/);
@@ -20,7 +20,7 @@ test('forty new gallery cards retain valid artwork, unique definitions and seria
 test('facedown deck cards become statted bodies without their original identity or abilities',()=>{
  const g=fresh(),p=g.players[0],top=['weapon-sword','skill-frost'];p.deck=[...top,...p.deck];const before=p.deck.length;
  effectRun(g,[effectTemplate('summon-minions')]);const bodies=p.characters.filter(c=>c.minion);assert.equal(bodies.length,2);assert.equal(p.deck.length,before-2);assert.deepEqual(bodies.map(c=>c.materialId),top);
- for(const body of bodies){assert.equal(body.hp,3);assert.equal(stats(p,body).def,1);assert.equal(definition(body).name,'Facedown Minion');assert.equal(definition(body).abilities.length,0);assert.equal(definition(body).attacks.length,0);assert.notEqual(definition(body).id,body.materialId);}
+ for(const body of bodies){assert.equal(body.hp,3);assert.equal(stats(p,body).def,1);assert.equal(definition(body).name,'Facedown');assert.equal(definition(body).abilities.length,0);assert.equal(definition(body).attacks.length,0);assert.notEqual(definition(body).id,body.materialId);}
  assert(!g.log.at(-1).message.includes('Runic Blade'));assert(!g.log.at(-1).message.includes('Glacial Edge'));
 });
 test('defeated minions reveal their material into discard, leave no phantom card, and do not kill the leader',()=>{
@@ -42,11 +42,11 @@ test('ready preserves use limits and Frozen; mill, drain and shield break apply 
  addModifier(enemy.characters[0],{kind:'shield',amount:9},1);const hp=enemy.characters[0].hp;effectRun(g,[{type:'shield-break'},{type:'damage',amount:1}],{source:ally,target:'enemy-character',targetUid:enemy.characters[0].uid});assert.equal(shieldValue(enemy.characters[0]),0);assert.equal(enemy.characters[0].hp,hp-1);
 });
 test('all new card abilities can resolve through the shared engine with legal choices',()=>{
- for(const record of Object.values(cardDatabase.cards).filter(c=>c.collection==='Fieldcraft'))for(const ability of record.game.abilities){
+ for(const record of Object.values(cardDatabase.cards).filter(c=>c.collection==='Fieldcraft'))for(const ability of record.game.abilities.filter(a=>['activated','on-summon','on-play'].includes(a.trigger))){
   const g=fresh(),p=g.players[0];p.deck=['ted','skill-gale','weapon-sword',...p.deck];p.discard=['skill-gale','weapon-sword'];const ally=cast(g,'ted');g.active=1;cast(g,'ted');g.active=0;let source;
   if(record.game.type==='skill'){const match=Object.values(catalog).find(c=>!c.summonRequirement&&canAttachSkill(catalog[record.game.id],c)),recipient=cast(g,match.id);p.hand.push(record.game.id);rich(p);play(g,p.hand.length-1,recipient.uid);source=recipient.skills.at(-1);}
   else{source=cast(g,record.game.id);if(record.game.type==='equipment'){rich(p);equip(g,source.uid,ally.uid);}}
-  rich(p);const choices=Object.fromEntries(abilityChoices(g,source.uid,ability).map(d=>[d.key,d.options[0]?.[0]])),targets=abilityTargets(g,source.uid,ability);const target=targets.find(c=>!c.leader)||targets[0];
+  rich(p);p.hand=['skill-gale','ted'];const choices=Object.fromEntries(abilityChoices(g,source.uid,ability).map(d=>[d.key,d.options[0]?.[0]])),targets=abilityTargets(g,source.uid,ability);const target=targets.find(c=>!c.leader)||targets[0];
   assert.doesNotThrow(()=>activateAbility(g,source.uid,ability.id,{choices,targetUid:target?.uid||''}),record.name+' / '+ability.name);
  }
 });

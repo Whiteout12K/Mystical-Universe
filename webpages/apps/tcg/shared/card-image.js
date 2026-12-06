@@ -1,15 +1,11 @@
+import {cardThemeCSS} from './card-theme.js';
 import {CardImageCache} from './card-image-cache.js';
 import {cardFace} from './card-face.js?v=card-numbers-1';
 
 // Print a face once, then share a session-only PNG across the table and viewer.
 // Original artwork stays in its original files; nothing is written to disk.
-const pending=new Map(),imageEntries=new WeakMap(),cache=new CardImageCache(key=>print(key.definition,key.scale),{limit:128}),keys=new WeakMap();
+const pending=new Map(),imageEntries=new WeakMap(),fallbackEntries=new WeakMap(),cache=new CardImageCache(key=>print(key.definition,key.scale),{limit:128}),keys=new WeakMap();
 const minionKeys=new Map();
-let styles=null;
-function cardStyles(){
- return styles??=[...document.styleSheets].filter(sheet=>/(?:\/shared\/(?:card-face|formatter)|\/assets\/css\/mlg)\.css/.test(sheet.href||''))
-  .map(sheet=>[...sheet.cssRules].map(rule=>rule.cssText).join('\n')).join('\n');
-}
 function dataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});}
 async function artworkTexture(blob,scale){
  if(typeof createImageBitmap!=='function')return blob;
@@ -22,21 +18,21 @@ async function artworkTexture(blob,scale){
   return await new Promise(resolve=>canvas.toBlob(result=>resolve(result||blob),blob.type==='image/jpeg'?'image/jpeg':'image/png',.92));
  }finally{bitmap.close();canvas.width=canvas.height=0;}
 }
+const iconData=new Map();
+async function embeddedImage(source,fallback,scale,art){
+ const key=source+'|'+(fallback||'');if(!art&&iconData.has(key))return iconData.get(key);
+ const task=(async()=>{let response=await fetch(source);if(!response.ok&&fallback&&fallback!==source)response=await fetch(fallback);if(!response.ok)throw Error('Card artwork could not load.');const blob=await response.blob();return dataURL(art?await artworkTexture(blob,scale):blob);})();
+ if(!art){iconData.set(key,task);if(iconData.size>24)iconData.delete(iconData.keys().next().value);task.catch(()=>{if(iconData.get(key)===task)iconData.delete(key);});}
+ return task;
+}
 async function embedImages(face,scale){
- await Promise.all([...face.querySelectorAll('img')].map(async image=>{
-  const source=image.dataset.artSource||image.src,fallback=image.dataset.cardFallback;
-  let response=await fetch(source);
-  if(!response.ok&&fallback&&fallback!==source)response=await fetch(fallback);
-  if(!response.ok)throw Error('Card artwork could not load.');
-  const blob=await response.blob(),texture=image.classList.contains('card-art')?await artworkTexture(blob,scale):blob;
-  image.src=await dataURL(texture);image.removeAttribute('srcset');
- }));
+ await Promise.all([...face.querySelectorAll('img')].map(async image=>{image.src=await embeddedImage(image.dataset.artSource||image.src,image.dataset.cardFallback,scale,image.classList.contains('card-art'));image.removeAttribute('srcset');}));
 }
 function decode(src){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error('Card image could not render.'));image.src=src;});}
 async function print(d,scale){
  await new Promise(resolve=>requestAnimationFrame(resolve));
  const face=cardFace(d,{hydrate:false});await embedImages(face,scale);
- const css=cardStyles()+`\n*{box-sizing:border-box} .maker-shell{position:absolute;left:8px;top:8px;transform:none!important;filter:none!important;isolation:isolate} .maker-shell .maker-card{width:430px;height:602px}`;
+ const css=await cardThemeCSS()+`\n*{box-sizing:border-box} .maker-shell{position:absolute;left:8px;top:8px;transform:none!important;filter:none!important;isolation:isolate} .maker-shell .maker-card{width:430px;height:602px}`;
  const markup=new XMLSerializer().serializeToString(face);
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="446" height="618"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:446px;height:618px;font:16px/1.5 Arial,sans-serif"><style>${css.replaceAll('&','&amp;').replaceAll('<','&lt;')}</style>${markup}</div></foreignObject></svg>`;
  const source='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),image=await decode(source);
@@ -50,18 +46,20 @@ async function print(d,scale){
 }
 function imageKey(d,scale){if(d.minion){const key=[scale,d.hp,d.def,d.atk].join(':');if(!minionKeys.has(key)){if(minionKeys.size>=64)minionKeys.delete(minionKeys.keys().next().value);minionKeys.set(key,{definition:d,scale});}return minionKeys.get(key);}let sizes=keys.get(d);if(!sizes){sizes=new Map();keys.set(d,sizes);}if(!sizes.has(scale))sizes.set(scale,{definition:d,scale});return sizes.get(scale);}
 function load(shell,d,scale){
- const image=shell.firstElementChild,value=cache.get(imageKey(d,scale),image,{priority:scale>1});imageEntries.set(image,value);
- const apply=url=>{image.decoding='sync';image.src=url;shell.classList.remove('is-printing');};
+ const image=shell.firstElementChild;
+ if(scale>1&&cache.peek(imageKey(d,1))?.url){const fallback=cache.get(imageKey(d,1),image);fallbackEntries.set(image,fallback);image.src=fallback.url;shell.classList.remove('is-printing');}
+ const value=cache.get(imageKey(d,scale),image,{priority:scale>1});imageEntries.set(image,value);
+ const apply=url=>{image.decoding='sync';image.src=url;shell.classList.remove('is-printing');const fallback=fallbackEntries.get(image);if(fallback){cache.release(fallback,image);fallbackEntries.delete(image);}};
  if(value.url){apply(value.url);return;}
  value.promise.then(apply).catch(()=>{
   // Stay image-only even when a browser cannot print an SVG card face.
-  image.src=d.print?.art||d.image||'';image.alt=d.name+' — open for card details';
+  if(fallbackEntries.has(image))return;image.src=d.print?.art||d.image||'';image.alt=d.name+' — open for card details';
   shell.classList.remove('is-printing');shell.classList.add('card-image-fallback');
  });
 }
 const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
  for(const {target,isIntersecting}of entries)if(isIntersecting){const item=pending.get(target);pending.delete(target);observer.unobserve(target);if(item)load(target,item.definition,item.scale);}
-},{rootMargin:'48px'}):null;
+},{rootMargin:'180px'}):null;
 export function cardImage(d,{immediate=false,quality='table'}={}){
  const scale=quality==='full'?2:1;
  const shell=document.createElement('div');shell.className='maker-shell maker-image rarity-'+(d.rarity||'C').toLowerCase();
@@ -73,7 +71,7 @@ export function releaseCardImages(root){
  for(const shell of root.querySelectorAll('.maker-image')){
   if(pending.has(shell)){observer?.unobserve(shell);pending.delete(shell);}
   const image=shell.firstElementChild,value=imageEntries.get(image);
-  if(value){cache.release(value,image);imageEntries.delete(image);}
+  if(value){cache.release(value,image);imageEntries.delete(image);}const fallback=fallbackEntries.get(image);if(fallback){cache.release(fallback,image);fallbackEntries.delete(image);}
  }
 }
 

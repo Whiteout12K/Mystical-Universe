@@ -1,8 +1,10 @@
+import {emphasizeCard} from './card-feedback.js';
+import {triggerLabel} from '../shared/abilities.js';
 // Opening cues wait for the player to see the board; later cues stay immediate.
 const histories=new WeakMap(),active=new Set();
 export const openingEffectDelay=900;
 export function releasePassiveMotion(){
- for(const cue of active){clearTimeout(cue.timer);cue.sequences.forEach(sequence=>cue.history.pending.delete(sequence));cue.animation?.cancel();cue.overlay?.remove();cue.card.classList.remove('tcg-passive-triggered');}
+ for(const cue of active){clearTimeout(cue.timer);cue.sequences.forEach(sequence=>cue.history.pending.delete(sequence));cue.animation?.cancel();cue.overlay?.remove();cue.card.classList.remove('tcg-passive-triggered');cue.restore?.();}
  active.clear();
 }
 export function showPassiveTriggers(game,root){
@@ -23,10 +25,10 @@ export function showPassiveTriggers(game,root){
    if(!card.isConnected){active.delete(cue);return;}
    sequences.forEach(sequence=>history.seen.add(sequence));
    const overlay=document.createElement('span');overlay.className='tcg-passive-flash';overlay.setAttribute('role','status');
-   const label=document.createElement('span');label.className='tcg-passive-label';label.textContent='Effect activated';overlay.append(label);card.append(overlay);card.classList.add('tcg-passive-triggered');cue.overlay=overlay;
+   const label=document.createElement('span');label.className='tcg-passive-label';const event=game.triggerEvents.find(e=>e.sequence===sequences.at(-1));label.textContent=event?.label||triggerLabel(event?.trigger)||'Effect activated';label.title=event?.detail||label.textContent;cue.restore=emphasizeCard(card);overlay.append(label);card.append(overlay);card.classList.add('tcg-passive-triggered');cue.overlay=overlay;
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const animation=overlay.animate(reduced?[{opacity:1},{opacity:1,offset:.95},{opacity:0}]:[{opacity:0},{opacity:1,offset:.05},{opacity:1,offset:.9},{opacity:0}],{duration:2000,easing:'ease-out'});cue.animation=animation;
-   animation.finished.catch(()=>{}).finally(()=>{overlay.remove();card.classList.remove('tcg-passive-triggered');active.delete(cue);});
+   animation.finished.catch(()=>{}).finally(()=>{overlay.remove();card.classList.remove('tcg-passive-triggered');cue.restore?.();active.delete(cue);});
   };
   const delay=Math.max(0,history.readyAt-performance.now());
   if(delay)cue.timer=setTimeout(show,delay);else show();

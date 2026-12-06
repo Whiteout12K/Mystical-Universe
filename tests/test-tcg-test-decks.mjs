@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {cardDatabase,catalog,deckPresets,defaultDeck} from '../webpages/apps/tcg/shared/cards.js';
-import {validateDeck,createGame,play,activateAbility,attack,defend,definition,endTurn,damagePreview} from '../webpages/apps/tcg/game/engine.js';
+import {validateDeck,createGame,play,activateAbility,attack,defend,definition,endTurn,damagePreview,activateReaction} from '../webpages/apps/tcg/game/engine.js';
 import {deckFromTemplate,deckSections} from '../webpages/apps/tcg/game/deck-selection.js';
 import {canAttachSkill} from '../webpages/apps/tcg/shared/mana-identity.js';
 import {validateDatabase} from '../webpages/apps/tcg/editor/model.js';
@@ -21,8 +21,8 @@ test('Avery heals an ally, creates Light and draws on each allied attack while r
  const g=fresh(),p=g.players[0];rich(p);p.hand=['lux'];play(g,0);const lux=p.characters.find(c=>c.id==='lux');lux.hp=3;p.characters[0].hp=8;
  activateAbility(g,lux.uid,'afterimage');const bodies=p.characters.filter(c=>c.minion);assert.equal(bodies.length,2);assert.equal(definition(bodies[0]).atk,1);
  const light=p.mana.light;activateAbility(g,p.leaderUid,'channel',{targetUid:lux.uid});assert.equal(lux.hp,5);assert.equal(p.characters[0].hp,10);assert.equal(p.mana.light,light+2);
- const hand=p.hand.length;attack(g,bodies[0].uid,'card:minion-strike',{targetCount:1});assert.equal(p.hand.length,hand+1);defend(g,g.players[1].district.uid);
- attack(g,bodies[1].uid,'card:minion-strike',{targetCount:1});assert.equal(p.hand.length,hand+2);
+ const hand=p.hand.length;attack(g,bodies[0].uid,'card:minion-strike',{targetCount:1});assert.equal(p.hand.length,hand);activateReaction(g,g.pendingReactions[0].id);assert.equal(p.hand.length,hand+1);defend(g,g.players[1].district.uid);
+ attack(g,bodies[1].uid,'card:minion-strike',{targetCount:1});assert.equal(p.hand.length,hand+1);activateReaction(g,g.pendingReactions[0].id);assert.equal(p.hand.length,hand+2);
 });
 test('constructs are tanky blockers with no printed attack',()=>{
  const g=fresh(true),p=g.players[0];rich(p);activateAbility(g,p.leaderUid,'frostwork');const body=p.characters.find(c=>c.minion),d=definition(body);

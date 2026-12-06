@@ -106,3 +106,8 @@
 .editor-library-card[aria-current=true]{box-shadow:inset 3px 0 #d5b87b}
 .editor-inspector{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.editor-app *, .editor-modal{scroll-behavior:auto;transition:none;animation:none}}
+.editor-link>.editor-effect-summary{padding:12px 14px;margin:10px 0 18px;background:#d1a7660c;border-left:2px solid #d1a76666;border-radius:0 6px 6px 0}
+.editor-effect-summary .editor-rule-preview{margin:0 0 8px;font-size:14px;line-height:1.6}
+.editor-effect-interaction{color:#bfb5a3;font-size:13px;line-height:1.55;margin:0}
+.editor-array-entry>.editor-note{display:block;padding:4px 0 8px}
+body[data-editor-locked]>.editor-app{display:none}.editor-access-message{max-width:650px;margin:15vh auto;padding:30px;color:#ecd7b0;font:16px/1.7 Arial,sans-serif}.editor-access-message a{color:#e2bd78}

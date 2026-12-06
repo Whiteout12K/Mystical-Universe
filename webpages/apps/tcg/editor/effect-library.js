@@ -1,6 +1,8 @@
 // A small vocabulary of effect families and editable starting points.
 export {effectGroups} from '../shared/effects.js';
 export const recipes=[
+ {id:'cycle',name:'Discard any card to draw two',group:'Cards & minions',ability:{name:'New Perspective',trigger:'activated',target:'self',limit:'turn',discardCost:{amount:1,filter:{}},effects:[{type:'draw',amount:2}]}},
+ {id:'recycle-skill',name:'Discard a Skill for damage',group:'Cards & minions',ability:{name:'Spellburst',trigger:'activated',target:'enemy-character',limit:'turn',discardCost:{amount:1,filter:{type:'skill'}},effects:[{type:'damage',amount:3}]}},
  {id:'bodies',name:'Two facedown bodies',group:'Cards & minions',ability:{name:'Facedown Reinforcements',trigger:'activated',target:'self',limit:'turn',cost:{colorless:2},effects:[{type:'summon-minions',amount:2,hp:3,def:1,atk:0}]}},
  {id:'draw',name:'Draw two cards',group:'Cards & minions',ability:{name:'Fresh Plans',trigger:'activated',target:'self',limit:'turn',cost:{colorless:2},effects:[{type:'draw',amount:2}]}},
  {id:'reclaim',name:'Recover a skill',group:'Cards & minions',ability:{name:'Recall',trigger:'activated',target:'self',effects:[{type:'recover',filter:{type:'skill'},destination:'hand'}]}},

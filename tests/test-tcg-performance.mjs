@@ -23,9 +23,9 @@ test('status HUD batches field measurements, skips idle frames and releases deta
  const flush=()=>{const pending=[...frames.values()];frames.clear();for(const fn of pending)fn();};
  scheduleStatusHUD();assert.equal(frames.size,0);
  const field={getBoundingClientRect(){fieldReads++;return{left:0,top:0,right:800,bottom:600};}};
- const card=()=>({isConnected:true,closest:()=>field,getBoundingClientRect:()=>({left:30,top:60,right:130,bottom:200,width:100})});
- const label=()=>({hidden:false,offsetHeight:20,classList:{add(){}},remove(){},style:new Proxy({},{set(o,k,v){writes++;o[k]=v;return true;}})});
- const a=card(),b=card(),la=label(),lb=label();pinStatus(a,la);pinStatus(b,lb);assert.equal(frames.size,1);flush();assert.equal(fieldReads,1);assert.equal(writes,6);
+ const card=()=>({dataset:{cardUid:'fixture'},isConnected:true,closest:()=>field,getBoundingClientRect:()=>({left:30,top:60,right:130,bottom:200,width:100,height:140})});
+ const label=()=>({dataset:{},hidden:false,offsetHeight:20,classList:{add(){}},remove(){},style:new Proxy({},{set(o,k,v){writes++;o[k]=v;return true;}})});
+ const a=card(),b=card(),la=label(),lb=label();pinStatus(a,la);pinStatus(b,lb);assert.equal(frames.size,1);flush();assert.equal(fieldReads,1);assert.equal(writes,6);assert.equal(la.dataset.cardUid,'fixture');assert.equal(la.style.top,'36px');
  scheduleStatusHUD();flush();assert.equal(fieldReads,2);assert.equal(writes,6);
  a.isConnected=false;scheduleStatusHUD();flush();assert(!observed.has(a));assert(!observed.has(la));releaseStatusHUD();assert.equal(observed.size,0);assert.equal(frames.size,0);
 });

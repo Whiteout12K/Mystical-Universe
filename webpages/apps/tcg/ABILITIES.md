@@ -94,3 +94,45 @@ Avery, Kiara and Pyrus retain their authored `additional` paragraph layouts with
 Opening Redraw is optional and off by default. Each player privately chooses any opening cards to replace once. The replacements come from the current deck before the returned cards reshuffle. Both hands remain seven cards; the starting player still skips the first turn draw. Rematches reuse both configurations and the opening rule, and alternate the starting player.
 
 Discard piles are public and ordered oldest to newest in state; the last card is displayed face up. Defeated characters are placed after their discarded skills so the character is on top. Equipment returns to the armory. Destroyed locations go to discard; `ruins` now contains only retained mana-source records, not a second copy of the location card. Both piles remain inspectable during defense and after victory.
+
+## Shared effect presentation and card costs
+
+Use existing effect primitives to create custom cards without adding UI handlers. `shared/effects.js` defines the editor vocabulary and templates. `shared/effect-text.js` produces the effect sentences used by printed cards and summaries; `shared/effect-summary.js` adds timing, costs, limits and resolution order. `game/engine.js` validates the entire activation before spending resources. The card picker and AI consume the same `abilityChoices` descriptors.
+
+An optional `discardCost` is paid before effects, independently of mana. It accepts one to five distinct hand cards; `filter` uses the same type, element, ID and stat filters as deck search. These costs also make automatic triggers optional reactions. For example:
+
+```json
+{
+  "id": "new-perspective",
+  "trigger": "activated",
+  "target": "self",
+  "limit": "turn",
+  "cost": {"colorless": 1},
+  "discardCost": {"amount": 1, "filter": {}},
+  "effects": [{"type": "draw", "amount": 2}]
+}
+```
+
+Use `{"type":"skill"}` to require a Skill or `{"id":"skill-frost"}` to require that exact card. Duplicate selections, unavailable cards, and invalid mana payments reject the whole activation without mutation. A card spent as a cost cannot also be attached by that activation.
+
+To add an entirely new primitive, add its template in `effects.js`, sentence in `effect-text.js`, validation/execution in the engine, and tests for atomic failure and successful resolution. New cards composed from existing primitives need data only. Prefer generated wording or `{{path.to.value}}` bindings so text follows edits to mechanics.
+
+## Feedback and character galleries
+
+`game/card-feedback.js` leases temporary foreground emphasis to damage, healing and effect cues. Overlapping cues release independently. Status positions update only on scroll, resize, layout changes and card motion; there is no permanent animation loop.
+
+Every source card has `character_tags`, such as `["C1"]` or `["C2","C6"]`. These are related-character associations: a character card identifies its character; shared locations, skills and equipment can belong to multiple character collections. The editor exposes the tags, and the public gallery and character-profile previews use `shared/character-tags.js`. Public gallery URLs accept `?character=C10&card=kiara`.
+
+## Website rendering and lobby
+
+All extracted card images use `shared/card-theme.js`: the same ordered, versioned CSS bundle is fetched once per page and shared by the image printer. Do not snapshot host-page styles; profile pages and marketing pages can have different CSS. Full-quality and table-quality images share this template and differ only in resolution.
+
+The introduction page embeds the lobby in `[data-tcg-play]`; Play links target `#play`. `play.html` is the dedicated duel tab and redirects direct visits to the integrated lobby. `game/navigation.js` notifies the corresponding launcher on menu return and closes the duel tab, with a same-origin lobby fallback when a browser cannot close it.
+
+## Character editions and editor access
+
+The built-in library keeps one character card per C-number. Source cards 001–006 remain Avery, Kiara, Pyrus, Kaden, Teddric and River. Retired edition IDs are absent from the gallery and editor; `shared/card-aliases.js` upgrades older saved deck references on read, fills excess duplicate slots from a compatible preset, and does not rewrite stored records until saved. Tempest Constructs now uses Atlas instead of the retired Ceresara edition.
+
+The card editor is available to Avery’s account or offline use (localhost, an offline profile, or a disconnected browser). `shared/editor-access.js` controls editor links; `editor/boot.js` gates direct visits before importing the editor application. Folder writes recheck access, and profile/connection changes can lock the UI while preserving its draft.
+
+Damage events record the source element and actual HP loss on the recipient. `game/damage-feedback.js` draws one bounded, CSS-only elemental impact per visible hit. Reduced-motion mode uses a short opacity fade. Optional `damage.affinity` overrides the source element and generates matching effect text.
