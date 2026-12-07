@@ -27,6 +27,9 @@ export function explainAIAction(game, action, owner) {
     return 'Use an available reaction when its estimated benefit exceeds its cost.';
   if (action.kind === 'ability')
     return 'Use a legal effect that improves the current position or enables a follow-up.';
+  if (action.kind === 'roll-crit') return 'Roll the critical die once for this attack.';
+  if (action.kind === 'resolve-area') return 'Resolve all marked recipients without choosing blockers.';
+  if (action.kind === 'discard-spell') return 'Discard a spell with no useful legal resolution.';
   if (action.kind === 'end')
     return 'No evaluated continuation improves the position enough to commit resources.';
   return 'Keep the opening hand and begin the planned setup.';

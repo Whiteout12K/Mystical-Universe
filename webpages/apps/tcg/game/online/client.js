@@ -1,4 +1,4 @@
-import {onlineLimits,normalizeRoomCode,validRoomCode} from './protocol.js';
+import {onlineLimits,normalizeRoomCode,supportedRoomCode} from './protocol.js';
 export async function roomAPI(path,{method='GET',body}={}){
  const response=await fetch('/api/tcg/'+path,{method,credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)});
  let data;try{data=await response.json();}catch{throw Error('The room service did not respond. Try again.');}if(!response.ok)throw Error(data.error||'Unable to open this room.');return data;
@@ -6,7 +6,7 @@ export async function roomAPI(path,{method='GET',body}={}){
 export function readGuestPreferences(){try{const value=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('ml_tcg_prefs='))?.slice(13);return value?JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(value))))):{};}catch{return{};}}
 export function writeGuestPreferences(value){try{const encoded=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(value)))));if(encoded.length>3500)throw Error('Deck preference is too large for a cookie.');document.cookie='ml_tcg_prefs='+encoded+'; Path=/; SameSite=Lax; Max-Age=2592000'+(location.protocol==='https:'?'; Secure':'');return true;}catch{return false;}}
 export function rememberRoom(code){document.cookie='ml_tcg_room='+code+'; Path=/; SameSite=Lax; Max-Age=2592000'+(location.protocol==='https:'?'; Secure':'');}
-export function rememberedRoom(){const value=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('ml_tcg_room='))?.slice(12);return validRoomCode(value)?value:'';}
+export function rememberedRoom(){const value=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('ml_tcg_room='))?.slice(12);return supportedRoomCode(value)?value:'';}
 export class OnlineClient{
  constructor(code,{onState=()=>{},onStatus=()=>{},onError=()=>{}}={}){this.code=normalizeRoomCode(code);this.onState=onState;this.onStatus=onStatus;this.onError=onError;this.room=null;this.pending=new Map();this.busy=false;this.closed=false;this.attempt=0;this.heartbeat=0;this.timer=0;this.socket=null;this.reconnect=()=>{if(!this.closed&&(!this.socket||this.socket.readyState>1))this.connect();};window.addEventListener('online',this.reconnect);document.addEventListener('visibilitychange',this.reconnect);this.pagehide=()=>this.close();window.addEventListener('pagehide',this.pagehide);}
  async start(){await roomAPI('session');await roomAPI('rooms/'+this.code+'/join',{method:'POST',body:{}});this.connect();}

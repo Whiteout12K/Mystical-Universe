@@ -1,9 +1,10 @@
+import {hasCardEffect} from './element-effects.js';
 // Shared, data-only conditions and formulas for the editor and rules engine.
 // No JavaScript expressions or eval: conditions compose with all / any / not.
 import {fieldCards,matchesCard,shieldValue} from './modifiers.js';
 export const automaticTriggers=['on-incoming-attack','turn-start','turn-end','on-attack','after-attack','on-block','on-damage','on-heal','on-rest','on-equip','on-defeat','on-card-play','on-draw'];
 export const triggerOptions=['activated','on-summon','on-play',...automaticTriggers];
-export const targetOptions=['self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'];
+export const targetOptions=['character','self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'];
 export {effectTypes as effectOptions} from './effects.js';
 export const subjects=['self','target','event','leader','district','opponent-leader','opponent-district','allies','enemies','locations','enemy-locations','hand','deck','discard','enemy-hand','enemy-deck','enemy-discard'];
 export const comparisons={gte:(a,b)=>a>=b,lte:(a,b)=>a<=b,eq:(a,b)=>a===b,ne:(a,b)=>a!==b,gt:(a,b)=>a>b,lt:(a,b)=>a<b};
@@ -33,7 +34,7 @@ export function conditionMet(condition,context){
  if(condition.left!==undefined&&(!comparisons[condition.operator||'gte']||!comparisons[condition.operator||'gte'](ruleValue(condition.left,context),ruleValue(condition.right??0,context))))return false;
  const subject=subjectValue(condition.subject,context);
  if(condition.filter&&(!subject||Array.isArray(subject)||!matchesCard(context.definition(subject),condition.filter,context.stats(context.game.players[context.owner],subject))))return false;
- if(condition.status&&((subject?.statuses||[]).some(s=>s.id===condition.status)!==(condition.present!==false)))return false;
+ if(condition.status&&(hasCardEffect(subject,condition.status)!==(condition.present!==false)))return false;
  return true;
 }
 const subjectNames={self:'this character',target:'the chosen card',event:'the triggering card',leader:'your leader',district:'your district','opponent-leader':'the opposing leader','opponent-district':'the opposing district',allies:'allied characters',enemies:'opposing characters',locations:'your locations','enemy-locations':'opposing locations',hand:'cards in your hand',deck:'cards in your deck',discard:'cards in your discard','enemy-hand':'cards in the opponent’s hand','enemy-deck':'cards in the opponent’s deck','enemy-discard':'cards in the opponent’s discard'};

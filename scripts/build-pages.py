@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Create the static Pages upload without server source, credentials, or tooling."""
+import os
 import shutil
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / '.pages-dist'
+OUTPUT = Path(os.environ.get('ML_PAGES_OUTPUT_DIR', ROOT / '.pages-dist')).resolve()
+if OUTPUT == ROOT or OUTPUT in ROOT.parents:
+    raise ValueError('The deployment output must be a separate generated directory.')
 PUBLIC_DIRS = {'assets', 'books', 'data', 'images', 'includes', 'JScratch', 'news', 'webpages', 'wiki'}
 PUBLIC_ROOT = {'404.html', 'index.html', 'robots.txt', 'sitemap.xml', '_headers', '_redirects'}
 paths = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=ROOT).decode().split('\0')

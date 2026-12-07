@@ -52,3 +52,12 @@ test('AI attaches an affordable matching attack skill and uses it before ending 
  }
  assert.equal(attached,true);assert.equal(attacked,true);
 });
+test('AI prepares equipment and equips it instead of wasting an otherwise useful turn',async()=>{
+ const {cardAbilities}=await import('../webpages/apps/tcg/shared/abilities.js');
+ const g=createGame(configs(),()=>.4),p=g.players[g.active];
+ for(const card of [p.district,...p.characters])for(const ability of cardAbilities(catalog[card.id]))card.abilityUses[ability.id]=ability.limit==='turn'?g.turn:true;
+ p.hand=['weapon-axe'];p.mana={colorless:4,light:1,water:1};
+ const first=chooseAIAction(g);assert.equal(first.kind,'play');applyAIAction(g,first);
+ const second=chooseAIAction(g);assert.equal(second.kind,'equip');applyAIAction(g,second);
+ assert.equal(p.armory.length,0);assert.equal(p.characters[0].equipment[0].id,'weapon-axe');
+});

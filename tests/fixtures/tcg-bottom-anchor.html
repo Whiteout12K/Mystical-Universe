@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TCG bottom anchor checks</title>
+<link rel="stylesheet" href="/webpages/apps/tcg/shared/card-face.css">
+<style>body{background:#17121c;color:#fff;font:14px Arial}#sample{position:relative;width:470px;height:660px;margin:30px}#results{white-space:pre-wrap}</style>
+<h1>Bottom-anchored card rules</h1><pre id="results">Running…</pre><div id="sample"></div>
+<script type="module">
+import {cardFace} from '/webpages/apps/tcg/shared/card-face.js';
+import {catalog} from '/webpages/apps/tcg/shared/cards.js';
+const host=document.querySelector('#sample'),results=[];
+function render(count,scale){
+ const d=structuredClone(catalog.avery);d.print.additional=[{text:'Original rule.'},{text:'<span class="flavor">Fixed splash footer.</span>'},...Array.from({length:count},()=>({text:'An added rule with enough text to wrap onto another line and increase the height.'}))];
+ const shell=cardFace(d,{hydrate:false});shell.style.setProperty('--view-scale',scale);host.replaceChildren(shell);
+ const info=shell.querySelector('.card-info'),splash=shell.querySelector('.tcg-splash'),category=shell.querySelector('.card-category');
+ return {bottom:info.getBoundingClientRect().bottom,top:info.getBoundingClientRect().top,splashBottom:splash.getBoundingClientRect().bottom,footerTop:category.getBoundingClientRect().top,height:info.clientHeight,lastRuleBottom:info.querySelector('.additional:last-child').getBoundingClientRect().bottom,splashTop:splash.getBoundingClientRect().top};
+}
+const near=(a,b)=>Math.abs(a-b)<.5;
+for(const scale of [1,.65]){
+ const before=render(0,scale),after=render(15,scale),removed=render(0,scale);
+ const check=(name,ok)=>results.push((ok?'PASS ':'FAIL ')+scale+'× '+name);
+ check('new rules grow upward beyond the former height cap',after.top<before.top&&after.height>350);
+ check('rules bottom remains fixed',near(before.bottom,after.bottom));
+ check('splash stays fixed even when rules are appended after it',near(before.splashBottom,after.splashBottom)&&after.lastRuleBottom<after.splashTop);
+ check('removing rules restores the original top and bottom',near(before.top,removed.top)&&near(before.bottom,removed.bottom));
+ check('splash clears the card type footer',after.splashBottom<after.footerTop);
+}
+document.querySelector('#results').textContent=results.join('\n');
+</script></html>

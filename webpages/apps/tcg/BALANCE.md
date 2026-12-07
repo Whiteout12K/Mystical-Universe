@@ -1,46 +1,94 @@
-# Two test decks
+# Starter deck balance and card expansion
 
-There are exactly two built-in templates. Each contains 39 selected cards including one Leader, plus one District. The Leader and District begin in play; the draw pile starts with 38 cards before the opening draw. Each other included card has two copies. New saved decks must choose one of these templates and remain editable afterward. Existing personal decks are preserved.
+`tcg-cards.json` is the source for card rules, displayed effect text, and both
+40-card templates. The district is included in 40; each preset's `deck` has 39
+cards, including its leader. Maximum two copies of a card. Synergy does not restrict deck eligibility. Keep Avery's character
+card unchanged during this refinement; his deck may change.
 
-| Template | Leader / District | Characters including Leader | Locations | Skills | Equipment |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Radiant Vanguard | Avery / Regnum Academy | 11 | 8 | 10 | 10 |
-| Tempest Constructs | Kaden / Tempest Aquia Bastion | 11 | 8 | 10 | 10 |
+## Deck intent
 
-The District is the remaining card in each 40-card deck.
+- **Radiant Vanguard:** Light / Water / Fire, with a small Wind package for
+  Ceresara. Healing, equipment search, ally attacks and optional paid draws.
+  Fewer weapons keep healing and tutoring from also dominating damage growth.
+- **Tempest Constructs:** Water / Wind / Shadow. Three-construct limit, Charged
+  setups, INT-based area damage, repeat actions through paid discard, and
+  equipment recovery. Wind and Shadow locations cost 1 matching mana + 1
+  Colorless; Mirror Foundry costs Water + Shadow. These restrictive colored costs
+  trade flexibility for enough tempo to develop a board alongside paid effects.
 
-Radiant Vanguard uses Light, Water and Fire. Avery rests to generate Light and heal himself and an ally. After each allied attack while he rests, the player may spend one Light to draw; this is not limited to once per turn. Lux makes fragile 1-ATK allies that support this draw engine. Pyrus, skills and weapons provide the later damage. Equipment and location tutors improve consistency without summoning expensive characters for free.
+Kaden's channel restores 2 HP to himself. His district can grant a 3-point shield
+for 1 Water, once per turn. Charlotte trades one discarded card and mana for two
+draws. Construct generators cap their own player's facedown constructs at three;
+Lux's attacking minions are a different card identity and are not counted.
 
-Tempest Constructs uses Water, Wind and Shadow. Kaden and equipment turn deck cards into defensive bodies with zero ATK. Kiara and Tempest Cascade spread damage and Charged stacks; Water attacks consume five stacks for five bonus damage. Lucy finds skills, while Charlotte and Shadow cards sustain the hand. Construct creation consumes actual deck cards and costs mana, so blockers compete with offensive effects.
+## New cards
 
-Most characters are single-element. Avery is Light/Water, Kaden is Water/Wind and Kiara is Water/Wind/Shadow. The mixed Tempest Cascade skill can attach only where both Water and Wind are in the host's cost. Ability costs may require other available mana without changing a character's identity.
+| Number | Card | Purpose |
+| --- | --- | --- |
+| 080 | Ceresara | Cleanse and heal self plus one ally; first healing trigger generates Light |
+| 081 | Purifying Gale | Light/Wind skill; cleanse wearer and leader, heal wearer after attacking |
+| 082 | Storm Conductor | Charged setup; paid damage and shield when targeting a Charged enemy |
+| 083 | Undertow Relay | After using an action, pay mana and discard to ready and draw, once per turn |
+| 084 | Echo Capacitor | Optional paid draw, Water generation and leader healing when a construct falls |
+| 085 | Reclamation Dock | Discard equipment and pay mana to draw two and build a construct |
+| 086 | Purification Grove | Wind production with optional paid leader healing |
 
-## Pacing and costs
+Ceresara uses C20's alter-form marker; preserve Lux's base form. Card IDs remain
+stable for imports, saves and online rooms. All effects use existing shared
+engine primitives and generated text bindings; no card-specific UI logic.
 
-- A player may play one Location from hand per turn. Effects that put cards directly into play are separate.
-- Districts each produce four mana: two Colorless and two thematic colored mana. Both have 24 HP and 1 DEF.
-- Included Locations normally cost three mana, produce one colored mana and provide two DP. Ember Foundry costs four, produces two Fire and has only five HP. This allows Pyrus to be played without requiring both Foundry copies first.
-- Basic attack-skill bonuses are one or two instead of three or four. Weapons add one to three ATK and gain another ATK after attacking, once per turn while the host is below 10 ATK. The bonus applies to future attacks. Strong multi-target attacks and reactions carry costs or require resting.
-- Radiant's low-defense offensive bodies can exploit openings; Tempest's constructs absorb ordinary attacks but take full effect damage.
+## Pressure and survival
 
-## Validation baseline
+Weapons gain up to **2 permanent ATK after an attack**, once per attached source
+per turn, capped at **12 current ATK**. Selected attacking skills gain **1**,
+capped at **10 current ATK**. Formula-based clamping prevents overshooting a cap;
+existing higher ATK is not reduced. Skills and weapons can each trigger on the
+same attack. This growth happens after damage, preparing later attacks.
 
-Run `node scripts/tcg/simulate-test-decks.mjs 24` from the repository root. The checked-in baseline uses 24 shuffle seeds with both starting players, the same local planner on both sides, lookahead disabled, a 20-candidate evaluation cap and a 50-turn horizon. See `scripts/tcg/balance-baseline.json` for every seed and outcome.
+Mana Conduit and Storm Rod provide 2 INT. Shadow Severance has +2 damage and
+ignores 2 DEF. Kiara's pulse deals floor(INT / 2 - 1), clamped 1–3, to enemy
+characters; Tempest Cascade deals floor(INT / 4), clamped 1–2. Districts and
+locations are excluded from `all-enemies`.
 
-Before removing Avery’s once-per-turn attack-draw limit, the 48-game result was 24 Radiant wins, 23 Tempest wins and one game reaching the turn horizon, averaging 19.3 turns. This is a reproducible smoke test, not a claim of perfect balance or human win rates. Further testing should track whether the healing/construct loops stall games, whether Charged reactions become too reliable, and how often either deck misses its early elemental sources.
+Aegis adds 2 DEF, heals 2 and shields 2 on equip. Seal Ring adds 1 DEF / 1 INT,
+heals 1 and shields 1. Memory and Echo Capacitor add 1 DEF / 1 INT and heal 1.
+Tide Ward and Root Guard add 2 DEF and heal 2. Costs account for these stronger
+bonuses; mandatory colored mana still cannot be substituted.
 
-New cards 072–075 are Dawnfire Oath, Dawn Lens, Tempest Cascade and Storm Rod. They use the existing native type icon artwork rather than additional generated images.
+## Verification
 
-## Equipment pressure and card cycling
+Run from the repository root:
 
-Runic Blade and Gladius Lucis begin at +2 ATK; Ward Breaker and Foundry Axe at +3; Storm Rod at +2 and Mana Conduit at +1. Their ordinary on-attack buff is permanent, once per turn, and stops while the equipped host has at least 10 ATK. Characters still need an attack skill or printed attack; equipment never creates an implicit attack. Aegis Sigil now has an optional one-Light incoming-attack reduction.
+```sh
+node --test tests/test-tcg-ceresara.mjs tests/test-tcg-future-effects.mjs tests/test-tcg-mana-payment.mjs tests/test-tcg-polish.mjs
+node scripts/tcg-balance-audit.mjs /tmp/tcg-balance.json
+```
 
-Field Journal and Sage Insignia can pay one Colorless and discard a chosen card to draw two. Memory Vessel can discard a Skill and pay one Shadow to deal two damage to all opposing characters. These options use the shared discard-cost system and compete with developing the field.
+The audit uses twelve fixed shuffle seeds and both starting seats (24 games),
+standard AI, a 36-turn limit and a 600-action safety limit. It refreshes optional
+paid reactions before each decision, matching play. The earlier refinement sample
+finished **12–12**, all games completed, average **14 turns**, no rejected actions.
+This is regression evidence, not proof of equal human-play win rates. Keep human
+results in the in-game balance notebook and review damage, costs and starting-seat
+advantage together. Do not adjust cards merely to preserve a particular seed score.
 
-A 24-game pacing simulation across 12 shuffle seeds and both starting players completed every game, with 13 Radiant wins and 11 Tempest wins, averaging 16.9 turns. It used the current equipment changes and inexpensive non-lookahead planner. Results are in `scripts/tcg/balance-pacing.json`. This is a small automated pacing check, not a human balance study; the older 48-game baseline above remains historical.
 
-## Character-edition cleanup
+## Element-role expansion
 
-The library now has 66 definitions, including 18 unique character cards. Cards 001–006 remain intact. Academy, Winged, Vanguard, Magnet, Envoy and Interlude editions and other repeated C-number character definitions are retired. The two Ceresara slots in Tempest Constructs are now Atlas Aquia. Earlier simulation figures above describe the pre-cleanup lists.
+See `ELEMENTS.md` for the sixteen revised characters and new skills 087–088.
+Radiant Vanguard trades one Wellspring and Root Guard for two Dawn Accords.
+Tempest Constructs adds Alteria in place of Carla, and trades Mana Shear and one
+Memory Crystal for two Riptide Sigils. Both remain legal 40-card decks with at
+most two copies; synergy is advice, not an eligibility condition. The new fixed
+24-game sample finished 11–13, no unfinished games or rejected actions, average
+14.875 turns. Preserve the separate older sample as history, not a current claim.
 
-A post-cleanup run of 24 games across the same 12 seeds and both starting players completed all games: 9 Radiant wins, 15 Tempest wins, averaging 15.5 turns. See `scripts/tcg/balance-character-cleanup.json`. This small automated sample shows no turn-limit stalls but is not a claim of equal human win rates.
+
+## Codex, Mage and Sage expansion
+
+See `CODEX.md`. Cards 089–105 add one-shot Mage spells, shared Sages, stat-based
+and escalating attacks, random area damage and whole-field attacks. Dawn Accord
+is now Mage; Riptide Sigil is Sage. Both presets showcase the new modes and remain
+legal at forty cards with at most two copies. Sages sit to the right of DP and do
+not attack, block or receive damage. They can be dispelled. Fixed-seed AI samples
+remain smoke evidence rather than proof of equal human-play win rates.

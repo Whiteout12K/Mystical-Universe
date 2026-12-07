@@ -356,7 +356,7 @@
 
 .tcg-exit-button{background:#54212c!important;border-color:#9e4f5c!important;color:#ffe5e9!important}
 .tcg-log-button{background:#653650!important;border-color:#c88ba8!important;color:#ffe3ef!important}
-.tcg-log .tcg-log-entry.is-reaction{margin-top:0;margin-bottom:0;padding-top:1px;padding-bottom:1px;padding-left:8px;line-height:1.45;margin-left:calc(var(--log-depth,0)*16px)}
+.tcg-log .tcg-log-entry.is-reaction{margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;padding-left:8px;line-height:1.35;margin-left:calc(var(--log-depth,0)*16px)}
 .tcg-room-code{display:block;font:700 clamp(24px,5vw,38px)/1.4 monospace;letter-spacing:.14em;color:#f4bed6}
 .tcg-room-player{padding:10px 14px;margin:10px 0;border:1px solid #b5839b55;border-radius:12px;background:#39263b66}
 .tcg-online-deck-form{display:grid;gap:12px;max-width:650px;margin:18px 0}
@@ -365,3 +365,10 @@
 .tcg-replay-view{width:min(1500px,98vw);max-width:98vw;height:94dvh;max-height:94dvh;background:#241d2b}.tcg-replay-board{display:grid;gap:20px;background:radial-gradient(ellipse at center,#68405244,#211a2988);padding:16px;border:1px solid #bd8c9e55;border-radius:14px}.tcg-replay-field{min-height:220px;border-bottom:1px solid #d4a6ba44}.tcg-replay-cards{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}.tcg-replay-cards .tcg-replay-card{width:clamp(100px,13vw,170px);min-width:0}.tcg-replay-cards .tcg-card{width:100%}.tcg-replay .tcg-feature-controls{position:sticky;top:0;background:#2e2335;z-index:50;padding:10px}.tcg-replay .tcg-feature-controls input{min-width:100px;flex:1}.tcg-replay-field h3{font-size:17px;color:#f3c7d9}@media(max-width:600px){.tcg-match-utility{flex-wrap:wrap;gap:5px;font-size:10px}.tcg-match-utility button{font-size:11px;padding:5px 7px}.tcg-replay-board{padding:8px}.tcg-replay-cards{gap:8px}.tcg-replay-cards .tcg-replay-card{width:110px}.tcg-mode-choices{grid-template-columns:1fr}}
 
 .tcg-attack-preview-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding-bottom:6px}
+/* A compact shared row for persistent Sages and unresolved one-shot Mages. */
+.tcg-table>.tcg-spell-zone{position:absolute;left:calc(50% + 64px);top:39%;transform:translateY(-50%);z-index:35;display:flex;gap:8px;max-width:calc(50% - 80px);padding:5px 8px;border:1px solid #e9b7d34d;border-radius:9px;background:#231c29e8;overflow-x:auto;scrollbar-width:thin}
+.tcg-table>.tcg-spell-zone[hidden]{display:none}
+.tcg-spell-zone .tcg-shared-spell{width:62px!important;min-width:62px!important;height:87px!important;flex:0 0 62px!important;margin:0!important}
+.tcg-dice-button{font-size:23px!important;min-height:58px;padding:12px 22px!important;background:#49304d!important;border-color:#edbddb!important}
+.tcg-dice-result{font-size:23px;font-weight:700;color:#ffdb9c}
+@media(max-width:700px){.tcg-table>.tcg-spell-zone{left:calc(50% + 48px);top:38%;gap:4px;padding:3px 5px;max-width:calc(50% - 60px)}.tcg-spell-zone .tcg-shared-spell{width:43px!important;min-width:43px!important;height:60px!important;flex-basis:43px!important}}

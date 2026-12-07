@@ -1,4 +1,4 @@
-import {createGame,restoreGame,play,equip,attack,defend,endTurn,resolveOpening,activateAbility,activateReaction,definition,abilityState,abilityTargets,abilityChoices,attachmentChoices,summonCandidates,reactionDetails,legalTargets,damagePreview} from '../../../webpages/apps/tcg/game/engine.js';
+import {createGame,restoreGame,play,equip,attack,defend,rollCritical,resolveAreaAttack,discardSpell,endTurn,resolveOpening,activateAbility,activateReaction,definition,abilityState,abilityTargets,abilityChoices,attachmentChoices,summonCandidates,reactionDetails,legalTargets,damagePreview} from '../../../webpages/apps/tcg/game/engine.js';
 import {cardAbilities} from '../../../webpages/apps/tcg/shared/abilities.js';
 import {catalog} from '../../../webpages/apps/tcg/shared/cards.js';
 import {validateOnlineDeck} from '../../../webpages/apps/tcg/shared/deck-code.js';
@@ -9,7 +9,7 @@ import {onlineLimits,protocolVersion,secureRandom} from '../../../webpages/apps/
 
 export function refreshReactions(game){
  const valid=(game.pendingReactions||[]).map(r=>reactionDetails(game,r.id)).filter(Boolean);
- game.pendingReactions=valid.map(d=>d.ticket);game.responseOwner=valid.find(d=>d.state.enabled)?.ticket.owner??null;
+ game.pendingReactions=valid.map(d=>d.ticket);game.responseOwner=game.pending?.needsRoll?null:valid.find(d=>d.state.enabled)?.ticket.owner??null;
 }
 export function participantSeat(room,keys){return room.players.findIndex(p=>p&&p.keys.some(k=>keys.includes(k)));}
 export function newRoom(code,keys,now=Date.now()){
@@ -49,6 +49,9 @@ export function applyRoomCommand(room,seat,message,now=Date.now()){
    if(a.kind==='play')play(game,a.index,a.targetUid,{sacrificeUid:a.sacrificeUid,payment:a.payment});
    else if(a.kind==='equip')equip(game,a.uid,a.targetUid,{payment:a.payment});
    else if(a.kind==='attack')attack(game,a.uid,a.attackId,{targetCount:a.targetCount||1});
+   else if(a.kind==='roll-crit')rollCritical(game);
+   else if(a.kind==='resolve-area')resolveAreaAttack(game);
+   else if(a.kind==='discard-spell')discardSpell(game,a.uid);
    else if(a.kind==='defend')defend(game,a.uid,{drawOnBlock:!!a.drawOnBlock,payment:a.payment});
    else if(a.kind==='ability')activateAbility(game,a.uid,a.abilityId,{targetUid:a.targetUid,handIndex:a.handIndex,choices:a.choices,payment:a.payment});
    else if(a.kind==='reaction'){const details=reactionDetails(game,a.reactionId);if(details?.ticket.owner!==seat)throw Error('This is not your reaction.');activateReaction(game,a.reactionId,{targetUid:a.targetUid,handIndex:a.handIndex,choices:a.choices,payment:a.payment});}
@@ -63,17 +66,17 @@ export function applyRoomCommand(room,seat,message,now=Date.now()){
  return {room:copy,duplicate:false};
 }
 export function cleanPublicUnit(unit){if(!unit)return null;const result=structuredClone(unit);delete result.materialId;result.skills=(unit.skills||[]).map(cleanPublicUnit);result.equipment=(unit.equipment||[]).map(cleanPublicUnit);return result;}
-export function publicFrame(game,label){const frame=replayFrame(game,label);for(const p of frame.players){p.district=cleanPublicUnit(p.district);for(const key of ['characters','locations','armory'])p[key]=p[key].map(cleanPublicUnit);}return frame;}
+export function publicFrame(game,label){const frame=replayFrame(game,label);for(const p of frame.players){p.district=cleanPublicUnit(p.district);for(const key of ['characters','locations','armory','spells'])p[key]=(p[key]||[]).map(cleanPublicUnit);}if(frame.pending?.attackerSnapshot)frame.pending.attackerSnapshot=cleanPublicUnit(frame.pending.attackerSnapshot);return frame;}
 export function publicLog(entries,seat){return entries.map(entry=>{const e={...entry};if(e.player!==seat&&typeof e.message==='string')e.message=e.message.replace(/searches for .+? into hand/g,'searches the deck and adds a card to hand');return e;});}
 function choiceDescriptors(choices){return choices.map(c=>({...c,options:[...c.options].sort((a,b)=>String(a[1]).localeCompare(String(b[1]))||String(a[0]).localeCompare(String(b[0])))}));}
 export function projectGame(source,seat){
  const game=restoreGame(source,secureRandom),originalActive=game.active,canAct=game.phase==='play'&&game.active===seat&&!game.pending&&game.responseOwner===null&&game.winner===null;
  const p=game.players[seat],meta={seat,canAct,abilities:{},reactions:{},summons:{},attachments:{},hands:p.hand.map((_,i)=>handAvailability(game,i,seat)),legalTargets:game.pending?legalTargets(game).map(c=>c.uid):[],damage:{}};
  if(game.pending)for(const c of legalTargets(game))meta.damage[c.uid]=damagePreview(game,c);
- const publicPlayers=game.players.map((p,i)=>({...p,district:cleanPublicUnit(p.district),characters:p.characters.map(cleanPublicUnit),locations:p.locations.map(cleanPublicUnit),armory:p.armory.map(cleanPublicUnit),hand:i===seat?[...p.hand]:Array(p.hand.length).fill(null),deck:i===seat?[...p.deck].sort():Array(p.deck.length).fill(null)}));
+ const publicPlayers=game.players.map((p,i)=>({...p,district:cleanPublicUnit(p.district),characters:p.characters.map(cleanPublicUnit),locations:p.locations.map(cleanPublicUnit),armory:p.armory.map(cleanPublicUnit),spells:(p.spells||[]).map(cleanPublicUnit),hand:i===seat?[...p.hand]:Array(p.hand.length).fill(null),deck:i===seat?[...p.deck].sort():Array(p.deck.length).fill(null)}));
  for(const ticket of game.pendingReactions||[])if(ticket.owner===seat){const d=reactionDetails(game,ticket.id);if(d)meta.reactions[ticket.id]={sourceUid:d.entry.source.uid,hostUid:d.entry.host.uid,ability:d.ability,state:d.state,targetUids:d.targets.map(c=>c.uid),choices:choiceDescriptors(d.choices)};}
  game.active=seat;
- const hosts=[p.district,...p.characters,...p.locations];
+ const hosts=[p.district,...p.characters,...p.locations,...(p.spells||[])];
  for(const host of hosts)for(const source of [host,...(host.skills||[]),...(host.equipment||[])])for(const ability of cardAbilities(definition(source))){
   const state=canAct?abilityState(game,source,ability):{enabled:false,reason:'Wait for your action window.'};
   meta.abilities[source.uid]||={};meta.abilities[source.uid][ability.id]={state,targetUids:abilityTargets(game,source.uid,ability).map(c=>c.uid),choices:choiceDescriptors(abilityChoices(game,source.uid,ability))};
@@ -81,7 +84,7 @@ export function projectGame(source,seat){
  for(const id of new Set(p.hand)){meta.summons[id]=canAct?summonCandidates(game,id).map(c=>c.uid):[];meta.attachments[id]=canAct?attachmentChoices(game,catalog[id]).map(e=>({sourceUid:e.source.uid,hostUid:e.host.uid,ability:e.ability})):[];}
  game.active=originalActive;
  const pendingReactions=(game.pendingReactions||[]).filter(r=>r.owner===seat).map(r=>({...r,event:r.event?{owner:r.event.owner,amount:r.event.amount,card:cleanPublicUnit(r.event.card),target:cleanPublicUnit(r.event.target)}:{}}));
- return {players:publicPlayers,active:game.active,startingPlayer:game.startingPlayer,phase:game.phase,openingPlayer:game.openingPlayer,openingComplete:game.openingComplete,turn:game.turn,pending:game.pending,winner:game.winner,log:publicLog(game.log.slice(-100),seat),logSerial:game.logSerial,logTrimmed:game.logTrimmed,pendingReactions,responseOwner:game.responseOwner,endRequested:game.endRequested,triggerSerial:game.triggerSerial,triggerEvents:game.triggerEvents,online:meta};
+ return {players:publicPlayers,active:game.active,startingPlayer:game.startingPlayer,phase:game.phase,openingPlayer:game.openingPlayer,openingComplete:game.openingComplete,turn:game.turn,pending:game.pending?{...game.pending,attackerSnapshot:cleanPublicUnit(game.pending.attackerSnapshot)}:null,winner:game.winner,log:publicLog(game.log.slice(-100),seat),logSerial:game.logSerial,logTrimmed:game.logTrimmed,pendingReactions,responseOwner:game.responseOwner,endRequested:game.endRequested,triggerSerial:game.triggerSerial,triggerEvents:game.triggerEvents,online:meta};
 }
 export function roomView(room,seat,connections=[false,false]){
  return {version:protocolVersion,code:room.code,revision:room.revision,status:room.status,seat,players:room.players.map((p,i)=>p?{name:p.name,ready:p.ready,configured:!!p.config,deckName:p.config?.name||'',connected:connections[i],...(i===seat?{config:p.config}:{})}:null),bothAwayAt:room.bothAwayAt,abandonMs:onlineLimits.abandonMs,endedReason:room.endedReason||'',game:room.game?projectGame(room.game,seat):null};

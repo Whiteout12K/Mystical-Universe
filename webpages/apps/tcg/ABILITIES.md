@@ -138,3 +138,48 @@ The built-in library keeps one character card per C-number. Source cards 001–0
 The card editor is available to Avery’s account or offline use (localhost, an offline profile, or a disconnected browser). `shared/editor-access.js` controls editor links; `editor/boot.js` gates direct visits before importing the editor application. Folder writes recheck access, and profile/connection changes can lock the UI while preserving its draft.
 
 Damage events record the source element and actual HP loss on the recipient. `game/damage-feedback.js` draws one bounded, CSS-only elemental impact per visible hit. Reduced-motion mode uses a short opacity fade. Optional `damage.affinity` overrides the source element and generates matching effect text.
+
+
+## Compact printed reminders
+
+Locations follow Sky House: “While active, contributes N DP. Produces [mana] per turn until the end of the game.” Printed production persists after defeat; DP and other active effects still end. Do not add a separate generated Retained Source/On Defeat paragraph. Equipment combines its bonuses with “Return to armory on wearer’s defeat.” Its mana icons and expanded equip cost show payment; free armory placement and slot limits remain in How to Play rather than repeating on each card. The engine rules are unchanged. Generated legacy reminder rows migrate out of editor drafts/templates; authored custom wording stays intact.
+
+For deployment builds, set `ML_PAGES_OUTPUT_DIR` to a temporary directory outside Google Drive, then remove that generated directory after deploying. Avoid leaving duplicate website uploads or installed tool dependencies inside this repository.
+
+
+## Ceresara and capped equipment growth
+
+Ceresara is the C20 alter form of Lux: `character_tags: ["C20"]` plus
+`character_variant: "alter"`. Preserve both distinct character cards. The retired
+alias mapping `ceresara` to `lux` must remain removed.
+
+The 080–086 expansion uses existing effect primitives: cleanse/heal, optional
+paid on-defeat reactions, filtered discard, ready, and capped construct creation.
+See `BALANCE.md` for deck intent and verification commands.
+
+Weapon `battle-temper` and skill `combat-mastery` trigger **after-attack**, once per
+source each turn. Their permanent ATK buffs use a formula: remaining room below
+the cap, bounded to the printed gain. Weapons add at most 2 toward 12 ATK; selected
+skills add at most 1 toward 10 ATK. This clamps the result rather than merely
+checking a threshold before adding. Current ATK includes equipment and other buffs.
+Skills and weapons on the same host each keep their own once-per-turn use.
+
+Kiara and Tempest Cascade use bounded INT formulas for effect damage. Formula
+values are floored by `shared/rules.js`. `all-enemies` means enemy characters,
+including constructs; it does not damage the district or locations. Keep the
+printed formula and the engine data together. Use generated rows and template
+bindings so later editor changes update the displayed numbers automatically.
+
+
+## Element attack modifiers and named effects
+
+See `ELEMENTS.md` for the complete shared schema and character additions.
+`element-weaken`, `element-resist` and `element-vulnerable` use the same
+`affinity`, nonnegative `amount` and `duration` fields as `element-buff`.
+A stat `buff` can carry an optional short `label`, such as Enlightened or Weakened.
+Labels do not themselves change rules. Cleanse now removes harmful modifiers as
+well as statuses, preserving helpful buffs. All attack forecasts use the same
+element arithmetic as actual damage; direct ability damage is unchanged.
+
+
+See [CODEX.md](CODEX.md) for the described effect dropdown, supported named statuses, stat-based/escalating/area attacks, Mage/Sage authoring, online dice permissions and regression checks.

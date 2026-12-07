@@ -1,3 +1,4 @@
+import {elementEffectTypes} from '../shared/element-effects.js';
 import {
   targetOptions,
   triggerOptions,
@@ -76,7 +77,7 @@ export function effectDiagnostics(entry) {
       if (!Object.hasOwn(effectDefinitions, e.type))
         report('error', index, 'Unsupported effect: ' + e.type);
       if (
-        ['buff', 'shield', 'element-buff'].includes(e.type) &&
+        ['buff', 'shield', ...elementEffectTypes].includes(e.type) &&
         e.duration === undefined
       )
         report(

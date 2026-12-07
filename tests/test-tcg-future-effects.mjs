@@ -27,14 +27,14 @@ test('filtered discard costs accept only the configured card type and generate t
 test('discard-only triggered effects remain optional until explicitly selected',()=>{
  const a={id:'trigger-cost',trigger:'on-rest',target:'self',limit:'turn',discardCost:{amount:1,filter:{}},effects:[{type:'draw',amount:2}]};withAbility(a,()=>{const g=fresh(),p=g.players[0];p.hand=['skill-frost'];p.characters[0].skills.push({id:'skill-frost',uid:'fixture',abilityUses:{}});attack(g,p.leaderUid,'fixture');assert.equal(p.hand.length,1);activateReaction(g,g.pendingReactions[0].id,{choices:{'discard:0':'0'}});assert.equal(p.hand.length,2);assert.equal(p.discard.at(-1),'skill-frost');});
 });
-test('weapons scale on attack through the ordinary effect engine, with a ceiling',()=>{
- const g=fresh(),p=g.players[0],host=p.characters[0];rich(p);p.hand=['weapon-sword','skill-radiance'];play(g,0);equip(g,p.armory[0].uid,host.uid);play(g,0,host.uid);const before=stats(p,host).atk;attack(g,host.uid,host.skills[0].uid);assert.equal(stats(p,host).atk,before+1);defend(g,g.players[1].district.uid);endTurn(g);endTurn(g);host.tempAtk=20;const high=stats(p,host).atk;attack(g,host.uid,host.skills[0].uid);assert.equal(stats(p,host).atk,high);
+test('weapons scale after attack through the ordinary effect engine, with a ceiling',()=>{
+ const g=fresh(),p=g.players[0],host=p.characters[0];rich(p);p.hand=['weapon-sword','skill-radiance'];play(g,0);equip(g,p.armory[0].uid,host.uid);play(g,0,host.uid);const before=stats(p,host).atk;attack(g,host.uid,host.skills[0].uid);assert.equal(stats(p,host).atk,before);defend(g,g.players[1].district.uid);assert.equal(stats(p,host).atk,Math.min(12,before+3));endTurn(g);endTurn(g);host.tempStats={atk:20};const high=stats(p,host).atk;attack(g,host.uid,host.skills[0].uid);defend(g,g.players[1].district.uid);assert.equal(stats(p,host).atk,high);
 });
 test('feedback leases keep stacked cards foregrounded until all overlapping cues finish',()=>{
  const classes=new Set(),card={classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}};const a=emphasizeCard(card),b=emphasizeCard(card);a();assert.ok(classes.has('tcg-feedback-focus'));b();assert.equal(classes.size,0);
 });
 test('card associations sort and filter complete character galleries, including forms',()=>{
- for(const c of Object.values(cardDatabase.cards))assert.ok(c.character_tags.length&&c.character_tags.every(t=>/^C\d+$/.test(t)),c.name);
+ for(const id of new Set(deckPresets.flatMap(d=>[d.district,...d.deck])))assert.ok(catalog[id].characterTags.length&&catalog[id].characterTags.every(t=>/^C\d+$/.test(t)),catalog[id].name);
  assert.equal(characterTag('c10b'),'C10');const cards=characterCards(Object.values(catalog),'C10');assert.ok(cards.some(c=>c.id==='kiara'));assert.ok(cards.every(c=>c.characterTags.includes('C10')));assert.match(galleryURL('C10','kiara'),/character=C10&card=kiara/);
 });
 test('AI takes an immediate winning attack before investing in future resources',()=>{

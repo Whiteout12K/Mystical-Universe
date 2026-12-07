@@ -23,6 +23,9 @@ export function replayFrame(game, label) {
         district: p.district,
         characters: p.characters,
         locations: p.locations,
+        spells: p.spells||[],
+        globalAuras: p.globalAuras||[],
+        exile: p.exile||[],
         armory: p.armory,
         mana: p.mana,
         handCount: p.hand.length,
@@ -73,7 +76,7 @@ export function validSession(data) {
         [...p.hand, ...p.deck, ...p.discard].every((id) =>
           Object.hasOwn(catalog, id),
         ) &&
-        [...p.characters, ...p.locations, ...p.armory].every(
+        [...p.characters, ...p.locations, ...(p.spells||[]), ...p.armory].every(
           (c) => c?.uid && (c.minion || Object.hasOwn(catalog, c.id)),
         ),
     )

@@ -1,3 +1,7 @@
+import {attackDefinitionError} from '../shared/attack-patterns.js';
+import {spellDefinitionError} from '../shared/spells.js';
+import {statusIds,statusCodex,hasStatus,statusAmount,beanIds} from '../shared/status-codex.js';
+import {elementEffectTypes} from '../shared/element-effects.js';
 import {effectDiagnostics} from './validation.js';
 import {ruleHeading} from '../shared/abilities.js';
 import {manaElements} from '../shared/mana-identity.js';
@@ -43,6 +47,7 @@ export function prepareDatabase(source){
  const db=structuredClone(source);
  for(const entry of Object.values(db.cards)){
   if(!entry.additional||!entry.game.useAuthoredRules){const counts={};entry.additional=normalizeCard(entry).rules.map(rule=>{const index=counts[rule.tag]||0;counts[rule.tag]=index+1;return {text:heading(rule.tag,rule.text)+rule.text,style:{paddingTop:5},...(rule.abilityId?{abilityId:rule.abilityId}:{}),generated:true,ruleTag:rule.tag,ruleIndex:index};});if(entry.flavor)entry.additional.push({text:'<span class="flavor">'+entry.flavor+'</span>',style:{paddingTop:5}});}
+  if(['location','equipment'].includes(entry.game.type))entry.additional=entry.additional.filter(row=>!(row.generated&&['Retained Source','Armory'].includes(row.ruleTag)));
   entry.game.useAuthoredRules=true;entry.game.abilities??=[];
   for(const row of entry.additional){if(row.cardFields)continue;const plain=row.text.replace(/<[^>]*>/g,'');let tag=row.ruleTag;if(!tag&&!links(row).length){if(/resting.*block/i.test(plain))tag='While Resting';else if(/Summon Requirement/.test(plain))tag='Summon Requirement';else if(/reduce all damage/.test(plain))tag='Passive Effect';}const fields=Object.keys(cardRuleTags).filter(key=>Object.hasOwn(entry.game,key)&&ruleTagFor(entry,key)===tag);if(fields.length)row.cardFields=fields;}
  }
@@ -64,9 +69,10 @@ export function validateDatabase(db){
   const finite=(obj)=>{for(const value of Object.values(obj||{})){if(typeof value==='number'&&!Number.isFinite(value))throw Error(c.name+': values must be finite.');if(value&&typeof value==='object')finite(value);}};finite(c);
   for(const [element,value] of Object.entries(c.game.cost||{}))if(!manaElements.includes(element)||!Number.isInteger(value)||value<0)throw Error(c.name+': mana costs must be nonnegative whole numbers.');
   for(const value of Object.values(c.stats))if(!Number.isInteger(value)||value<0)throw Error(c.name+': printed stats must be nonnegative whole numbers.');
+  const spellError=spellDefinitionError(c.game);if(spellError)throw Error(c.name+': '+spellError);if(c.game.type==='skill'&&!c.game.spellMode){const error=attackDefinitionError(c.game);if(error)throw Error(c.name+': '+error);}
   const issue=effectDiagnostics(c).find(i=>i.level==='error');if(issue)throw Error(c.name+': '+issue.message);
   const ids=new Set();for(const a of c.game.abilities||[]){if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(a.discardCost&&(!Number.isInteger(a.discardCost.amount)||a.discardCost.amount<1||a.discardCost.amount>5))throw Error(c.name+': discard costs require one to five cards.');if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');for(const e of a.effects)validateEffect(e,c.name);}
-  for(const a of c.game.attacks||[]){if(!a.id||ids.has('@printed-'+a.id))throw Error(c.name+': attack IDs must be unique.');ids.add('@printed-'+a.id);}
+  for(const a of c.game.attacks||[]){const error=attackDefinitionError(a);if(error)throw Error(c.name+': '+error);if(!a.id||ids.has('@printed-'+a.id))throw Error(c.name+': attack IDs must be unique.');ids.add('@printed-'+a.id);}
   for(const row of c.additional)for(const id of links(row))if(!ids.has(id))throw Error(c.name+': a paragraph references a missing mechanic ('+id+').');
   if((c.game.type==='skill'||c.game.type==='equipment')&&!c.game.cost)c.game.cost={};
  }
@@ -75,14 +81,15 @@ export function validateDatabase(db){
 }
 function validateEffect(e,name){
  const invalid=message=>{throw Error(name+': '+message);},amount=e.amount;
+ if(e.label!==undefined&&(typeof e.label!=='string'||e.label.length>40))invalid('use a short effect label.');
  if(e.type==='damage'&&e.affinity&&!manaElements.includes(e.affinity))invalid('choose a supported damage element.');
  if(e.target&&!['self','leader'].includes(e.target))invalid('individual effects can override their target with self or leader.');
- if(['heal','draw','shield','element-buff','damage','discard','mill','summon-minions','reduce-damage'].includes(e.type)&&!(typeof amount==='object'&&amount||Number.isInteger(amount)&&amount>=0))invalid('choose a nonnegative whole amount or formula.');
+ if(['heal','draw','shield',...elementEffectTypes,'damage','discard','mill','summon-minions','reduce-damage'].includes(e.type)&&!(typeof amount==='object'&&amount||Number.isInteger(amount)&&amount>=0))invalid('choose a nonnegative whole amount or formula.');
  if(e.type==='buff'&&(!e.stats||!Object.keys(e.stats).length))invalid('a stat buff needs at least one stat.');
  if(e.type==='buff'&&typeof e.stats.hp==='number'&&e.stats.hp<0)invalid('temporary HP additions cannot be negative.');
  if(e.type==='mana'&&(!e.amounts||!Object.keys(e.amounts).length))invalid('choose at least one mana amount.');
- if(e.type==='status'&&(!['burn','frozen','marked','charged','electrocute'].includes(e.id)||!Number.isInteger(e.turns)||e.turns<1))invalid('choose a supported status and a positive turn duration.');
- if(e.type==='element-buff'&&!['light','shadow','fire','water','wind','earth','colorless'].includes(e.affinity))invalid('choose an element for the damage bonus.');
+ if(e.type==='status'&&(!statusIds.includes(e.id)||!Number.isInteger(e.turns)||e.turns<1))invalid('choose a supported status and a positive turn duration.');
+ if(elementEffectTypes.includes(e.type)&&!['light','shadow','fire','water','wind','earth','colorless'].includes(e.affinity))invalid('choose an element for the damage bonus.');
  if(e.type==='attach'&&(!e.cardTypes?.length||e.cardTypes.some(type=>!['skill','weapon','artifact'].includes(type))))invalid('choose eligible attachment types.');
  if(e.type==='discard'&&e.owner!=='opponent'&&(e.amount!==1||e.random))invalid('your chosen discard must be one card.');
  if(e.type==='discard'&&e.owner==='opponent'&&!e.random)invalid('opponent discards must be random.');
@@ -106,3 +113,19 @@ export function compactDatabase(db){
  const other=Object.entries(db).filter(([key])=>!['cards','default_card'].includes(key));lines.push('  }'+(other.length?',':''));other.forEach(([key,value],i)=>lines.push('  '+JSON.stringify(key)+':'+JSON.stringify(value)+(i<other.length-1?',':'')));lines.push('}');return lines.join('\n')+'\n';
 }
 export {effectTemplate} from '../shared/effects.js';
+
+// Keep identity, artwork and authored prose when changing how a Skill is played.
+export function setSkillMode(entry,mode){
+ if(entry.game.type!=='skill'||!['','mage','sage'].includes(mode))throw Error('Choose a Skill mode.');
+ const game=entry.game;
+ entry.additional=entry.additional.filter(row=>!(row.generated&&['Attach','Attack','INT Check','After Attack','Mage','Sage','Shared Aura'].includes(row.ruleTag)));
+ if(!mode){delete game.spellMode;delete game.sageAura;entry.subtype='';game.bonus??=1;entry.additional.push({text:'',generated:true,ruleTag:'Attack'});return;}
+ game.spellMode=mode;entry.subtype='<span class="box">'+(mode==='mage'?'Mage':'Sage')+'</span>';
+ for(const key of ['bonus','maxTargets','damageFormula','scaling','pattern','crit','ignoreDefense','onHit','pierceInt','pierceDefense'])delete game[key];
+ for(const ability of game.abilities||[]){ability.trigger='on-play';ability.limit='summon';ability.cost={};}
+ if(mode==='mage'){
+  delete game.sageAura;
+  if(!game.abilities?.length){game.abilities=[{id:'resolve',trigger:'on-play',target:'self',limit:'summon',effects:[{type:'draw',amount:1}]}];entry.additional.push({text:'',generated:true,abilityId:'resolve'});}
+ }else{game.sageAura??={affinity:game.affinity||'light',amount:1};entry.additional.push({text:'',generated:true,ruleTag:'Shared Aura'});}
+ entry.additional.unshift({text:'',generated:true,ruleTag:mode==='mage'?'Mage':'Sage'});
+}

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>TCG formatting checks</title>
 <link rel="stylesheet" href="/assets/css/bootstrap-min.css">
-<link rel="stylesheet" href="/webpages/apps/tcg/shared/formatter.css">
+<link rel="stylesheet" href="/webpages/apps/tcg/shared/formatter.css?v=battle-clarity-1">
 <style>body{padding:24px;background:#111820;color:#e8e2d5}#samples{display:grid;gap:12px}.maker-shell .card-info.tcg-formatted{position:static;background:#eee3ce;padding:12px;color:#222;max-height:none}.tcg-inspect-actions{padding:12px}#results{white-space:pre-wrap;color:inherit}</style>
 <h1>Shared TCG formatter</h1><pre id="results">Running…</pre><div id="samples"></div>
 <script type="module">
@@ -33,6 +33,7 @@ check('affinity/effect quantities share their colors',[...effects.querySelectorA
 const authored=sample('<b class="box;box1">On Summon</b> <b class="shadow">[Shadow]</b> <b>+4</b> HP<br>ATK',{html:true});
 check('legacy shadow class cannot invoke Bootstrap shadow styling',!authored.querySelector('.shadow')&&!!authored.querySelector('.tcg-affinity-shadow'));
 check('trigger headings remain intact',authored.querySelector('.box1').textContent==='On Summon'&&!authored.querySelector('.box1 .tcg-term'));
+const plurals=sample('Skills, artifacts, weapons, leaders, characters, locations and districts.');check('plural card types format without changing wording',plurals.querySelectorAll('.tcg-term').length===7&&plurals.textContent==='Skills, artifacts, weapons, leaders, characters, locations and districts.');
 const before=authored.innerHTML;formatTerms(authored);markNumbers(authored);check('reformatting is idempotent',authored.innerHTML===before);
 const boundaries=sample('ATTACKER defaults intelligence2, DEFENSELESS stays intact. <b>+3</b><br>ATK',{html:true});
 check('partial words and separate lines do not link values',!boundaries.querySelector('.card-atk .tcg-number')&&boundaries.querySelectorAll('.tcg-term').length===1);

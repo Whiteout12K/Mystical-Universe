@@ -1,3 +1,4 @@
+import {isAttackSkill} from '../../shared/spells.js';
 import {catalog} from '../../shared/cards.js';
 import {cardAbilities} from '../../shared/abilities.js';
 import {canAttachSkill} from '../../shared/mana-identity.js';
@@ -30,7 +31,7 @@ export function handAvailability(game, index, owner = game.active) {
   if (d.type !== 'equipment' && !paymentPlan(player.mana, d.cost || {}))
     return {enabled: false, reason: 'Not enough matching mana.'};
   if (
-    d.type === 'skill' &&
+    isAttackSkill(d) &&
     !player.characters.some((c) => canAttachSkill(d, definition(c)))
   )
     return {
@@ -65,7 +66,7 @@ export function fieldAvailability(game, unit) {
       p.characters.includes(unit) &&
       !unit.rested &&
       !unit.attacked &&
-      !(unit.statuses || []).some((s) => s.id === 'frozen') &&
+      !(unit.statuses || []).some((s) => ['frozen','blind'].includes(s.id)) &&
       ((definition(unit).attacks || []).length || (unit.skills || []).length);
   return {
     enabled: !!(
@@ -98,7 +99,7 @@ export function attackForecast(game, uid, attackId, targetCount = 1) {
       rows: [],
       notice: 'An attack trigger ends the battle before blocking.',
     };
-  const rows = legalTargets(copy).map((c) => ({
+  const rows = (pending.pattern==='random-enemies'?copy.players[1-copy.active].characters:legalTargets(copy)).map((c) => ({
     uid: c.uid,
     name: definition(c).name,
     hp: c.hp,
@@ -113,11 +114,8 @@ export function attackForecast(game, uid, attackId, targetCount = 1) {
   return {
     power: pending.power,
     rows,
-    notice:
-      'The defender chooses ' +
-      pending.remaining +
-      ' distinct recipient' +
-      (pending.remaining === 1 ? '' : 's') +
+    notice: (pending.needsRoll?'Crit adds a d6 result after declaration. ':'')+(pending.pattern==='random-enemies'?'These are possible targets; distinct recipients are randomized on declaration. ':pending.areaTargets?'Every marked card is hit; no blockers are chosen. ':'' )+
+      (pending.areaTargets?'The area pattern determines recipients.':'The defender chooses '+pending.remaining+' distinct recipient'+(pending.remaining===1?'':'s')) +
       '. Attacking rests this character; it cannot block unless its rules allow it. Optional reactions may change these estimates.',
   };
 }
@@ -136,7 +134,7 @@ export function pendingEffects(game) {
       });
   }
   for (const p of game.players)
-    for (const c of [p.district, ...p.characters, ...p.locations]) {
+    for (const c of [p.district, ...p.characters, ...p.locations, ...(p.spells||[])]) {
       for (const mod of c.modifiers || []) {
         const end = mod.expires;
         rows.push({

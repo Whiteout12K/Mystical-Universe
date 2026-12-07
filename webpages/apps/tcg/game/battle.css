@@ -146,3 +146,22 @@ body>.tcg-status-box{position:fixed}.tcg-status-box p{margin:0 0 8px}.tcg-status
  .tcg-table .tcg-mana{top:calc(28% - 12px)}
  .tcg-side-controls .tcg-turn-panel.is-open .tcg-turn-actions{min-width:245px;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* All transient explanations sit above the independently pinned card icons. */
+.tcg-feedback-layer{position:fixed;inset:0;z-index:600;pointer-events:none}
+.tcg-feedback-layer .tcg-floating-feedback{position:fixed;inset:auto;width:max-content;max-width:min(310px,calc(100vw - 16px));margin:0;pointer-events:none}
+body>.tcg-status-box{z-index:650}
+body:has(dialog[open])>:is(.tcg-feedback-layer,.tcg-status-box){visibility:hidden}
+.tcg-attack-phase-heading{margin:0 0 6px;font:700 21px/1.2 Georgia,serif;color:#ffc6d9}
+.tcg-status-box .tcg-attack-phase-step{font-weight:700;color:#fff0dc}
+.tcg-log .tcg-log-entry{margin-top:1px;margin-bottom:1px;padding-block:2px;line-height:1.4}
+.tcg-log .tcg-log-entry.is-reaction{padding-block:0;line-height:1.35}
+/* The full inspection text is painted eagerly, including on mobile Safari. */
+.tcg-zoom:is([open],.tcg-card-inspection),.tcg-zoom :is(.tcg-inspect-layout,.tcg-inspect-actions,.tcg-detail-rules,.additional,.tcg-inspect-controls){content-visibility:visible!important;contain:none!important;overflow-anchor:none}
+.tcg-card-inspection[open],.tcg-card-inspection .maker-shell{animation:none!important;will-change:auto;filter:none}
+.tcg-card-inspection .tcg-inspect-actions :is(button,fieldset,select){content-visibility:visible;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tcg-room-create,.tcg-room-join{padding:18px 0;border-top:1px solid #bd8f9c55;margin-top:18px;max-width:650px}
+.tcg-room-join-row{display:flex;align-items:end;gap:12px}.tcg-room-join-row .tcg-field{flex:1;margin:0}.tcg-room-join-row input{width:100%;font:700 20px monospace;letter-spacing:.15em}.tcg-room-join-row>button{min-height:46px}
+@media(max-width:500px){.tcg-room-join-row{align-items:stretch;flex-direction:column}.tcg-attack-phase-heading{font-size:18px}}
+
+.tcg-status-box button{border:1px solid #c2a66f77;border-radius:6px;padding:7px 10px;background:#3d2b40;color:#ffebd2;cursor:pointer;font:600 12px/1.4 Arial,sans-serif}

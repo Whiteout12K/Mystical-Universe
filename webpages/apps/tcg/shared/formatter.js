@@ -1,3 +1,4 @@
+import {statusIds,statusCodex,statusIdFromName} from './status-codex.js';
 /* Master card text formatter — shared by printed cards and Card Details.
  * Plain rules: {tag:'On Summon', text:'Gain +3 ATK and 1 [Light] mana.'}
  * Authored HTML: <b>bold</b>, <b class="box box1">On Summon</b>,
@@ -8,7 +9,7 @@
 import {triggerLabel,ruleHeading,cardAbilities} from './abilities.js';
 import {cardIdentities} from './card-identities.js';
 const affinities=new Set(['colorless','light','shadow','fire','water','wind','earth']);
-const statusNames=new Set(['burn','frozen','marked','charged','electrocute']);
+const statusNames=new Set(statusIds);
 const affinityClass=value=>affinities.has(value.toLowerCase())?'tcg-affinity-'+value.toLowerCase():statusNames.has(value.toLowerCase())?'tcg-status-'+value.toLowerCase():value;
 const statClasses={hp:'hp',health:'hp',atk:'atk',attack:'atk',def:'def',defense:'def',int:'int',intelligence:'int',dp:'dp','district points':'dp'};
 const number='(?:[+−±-]\\s*)?\\d+(?:\\.\\d+)?%?';
@@ -21,7 +22,7 @@ const prefixUnit='(?:'+[stat,affinity,status].map(term=>term.replace(/^\\b/,''))
 const suffixUnit='(?:\\b(?:HP|ATK|DEF|INT|DP)|'+[affinity,status].map(term=>term.replace(/\\b$/,'')).join('|')+'|'+bracket+')';
 const valuePrefix=new RegExp('^'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?','i');
 const valueSuffix=new RegExp('[ \\t]*(?::|=|of)?[ \\t]*'+number+'$','i');
-const terms=new RegExp('(?<![\\w.])'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?'+prefixUnit+'|'+suffixUnit+'[ \\t]*(?::|=|of)?[ \\t]*'+number+'|'+stat+'[ \\t]+(?::|=|of)?[ \\t]*'+number+'|'+unit+'|\\b(?:Skill|Artifact|Weapon|Leader|Rest|Resting)\\b','gi');
+const terms=new RegExp('(?<![\\w.])'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?'+prefixUnit+'|'+suffixUnit+'[ \\t]*(?::|=|of)?[ \\t]*'+number+'|'+stat+'[ \\t]+(?::|=|of)?[ \\t]*'+number+'|'+unit+'|\\b(?:Skills?|Artifacts?|Weapons?|Leaders?|Characters?|Locations?|Districts?|Equipment|Rest|Resting)\\b','gi');
 const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 export const authoredCard=d=>d.print||null;
 export const titleCaseBrackets=text=>String(text).replace(/\[([^\[\]\r\n]+)\]/g,(_,value)=>'['+value.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(_,prefix,letter)=>prefix+letter.toUpperCase())+']');
@@ -45,7 +46,7 @@ export function formatTerms(parent){
  const matches=[];
  for(const match of text.matchAll(terms)){
   const value=match[0],bracketed=value.match(/\[([^\]]+)\]/),label=value.replace(valuePrefix,'').replace(valueSuffix,'').trim(),key=label.toLowerCase(),element=key.replace(/\s+damage$/,'');let cls='tcg-value';
-  if(bracketed){const name=bracketed[1].trim().toLowerCase(),slug=name.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');cls=affinities.has(name)||statusNames.has(name)?affinityClass(name):'tcg-effect'+(slug?' tcg-effect-'+slug:'');}
+  if(bracketed){const name=bracketed[1].trim().toLowerCase(),statusId=statusIdFromName(name),slug=name.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');cls=affinities.has(name.split(' ')[0])?affinityClass(name.split(' ')[0]):statusId?affinityClass(statusId)+(!['burn','frozen','marked','charged','electrocute'].includes(statusId)?' tcg-status-'+(statusCodex[statusId].kind==='buff'?'beneficial':'harmful'):''):'tcg-effect'+(slug?' tcg-effect-'+slug:'');}
   else if(statClasses[key]){if(label.length>3&&!/\d/.test(value)&&label[0]!==label[0].toUpperCase())continue;cls='card-'+statClasses[key];}
   else if(affinities.has(element))cls=affinityClass(element);
   else if(statusNames.has(key)||key==='shield')cls=statusNames.has(key)?affinityClass(key):'tcg-effect tcg-effect-'+key;
@@ -83,7 +84,7 @@ export function rich(parent,html,{numbers=true,terms=numbers}={}){parent.classLi
 export function appendCardRules(parent,d){
  parent.classList.add('tcg-formatted');const slots=new Map();
  const authored=d.useAuthoredRules?authoredCard(d):null;
- if(authored?.additional){for(const row of authored.additional){const line=make('div','additional');rich(line,row.text||'');if(row.style?.paddingTop!==undefined)line.style.paddingTop=Math.max(0,Math.min(40,Number(row.style.paddingTop)||0))+'px';parent.append(line);if(row.abilityId)slots.set(row.abilityId,line);for(const id of row.abilityIds||[])slots.set(id,line);
+ if(authored?.additional){for(const row of authored.additional){const line=make('div','additional');rich(line,row.text||'');const flavor=[...line.querySelectorAll('.flavor')];if(flavor.length&&line.textContent.trim()===flavor.map(n=>n.textContent).join('').trim())line.classList.add('tcg-splash');if(row.style?.paddingTop!==undefined)line.style.paddingTop=Math.max(0,Math.min(40,Number(row.style.paddingTop)||0))+'px';parent.append(line);if(row.abilityId)slots.set(row.abilityId,line);for(const id of row.abilityIds||[])slots.set(id,line);
    for(const ability of cardAbilities(d)){const explicit=row.abilityId===ability.id||row.abilityIds?.includes(ability.id),trigger=[...line.querySelectorAll('.box1,.box2,.box3')].some(tag=>tag.textContent.trim().toLowerCase()===triggerLabel(ability.trigger).toLowerCase());
     if(!slots.has(ability.id)&&(explicit||trigger||ability.exhaust&&/\brest\b/i.test(line.textContent)))slots.set(ability.id,line);
    }
@@ -91,7 +92,7 @@ export function appendCardRules(parent,d){
    if(attackTag){if(!slots.has('@attack'))slots.set('@attack',line);for(const attack of d.attacks||[])if(!slots.has('@printed-'+attack.id)&&((d.attacks||[]).length===1||line.textContent.toLowerCase().includes(attack.name.toLowerCase())))slots.set('@printed-'+attack.id,line);}
   }return slots;}
  for(const rule of d.rules||[{text:d.text}]){const line=make('div','additional');if(rule.tag&&rule.label!==false){const heading=ruleHeading(rule.tag,rule.text);if(heading.startsWith('<b'))line.append(make('b','box box1',triggerLabel(rule.tag)),document.createTextNode(' '));else if(heading)line.append(document.createTextNode(heading));}formatText(line,rule.text);parent.append(line);if(rule.abilityId)slots.set(rule.abilityId,line);if(rule.tag?.toLowerCase()==='attack')slots.set('@attack',line);}
- if(d.flavor)parent.append(make('div','additional flavor',d.flavor));
+ if(d.flavor)parent.append(make('div','additional flavor tcg-splash',d.flavor));
  return slots;
 }
 export function appendIdentity(parent,d){

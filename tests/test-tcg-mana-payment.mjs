@@ -16,7 +16,7 @@ test('card play and equipment commit the selected mana atomically',()=>{
  const g=game(),p=g.players[0];p.hand=['site-water'];p.mana={water:3,light:3};
  const before=structuredClone(g);assert.throws(()=>play(g,0,'',{payment:{water:99}}));assert.deepEqual(g,before);
  const cost=Object.values((cardCost('site-water'))).reduce((a,b)=>a+b,0);play(g,0,'',{payment:{water:cost}});assert.equal(p.mana.light,3);assert.equal(p.mana.water,3-cost);
- p.hand=['artifact-aegis'];play(g,0);p.mana={earth:4,light:4};const price=cardCost('artifact-aegis'),payment={earth:price.earth||0,light:price.colorless||0};equip(g,p.armory[0].uid,p.characters[0].uid,{payment});assert.equal(p.characters[0].equipment.length,1);
+ p.hand=['artifact-aegis'];play(g,0);p.mana={earth:4,light:4};const price=cardCost('artifact-aegis'),payment={earth:price.earth||0,light:(price.colorless||0)+(price.light||0)};equip(g,p.armory[0].uid,p.characters[0].uid,{payment});assert.equal(p.characters[0].equipment.length,1);
 });
 import {catalog} from '../webpages/apps/tcg/shared/cards.js';
 const cardCost=id=>catalog[id].cost;

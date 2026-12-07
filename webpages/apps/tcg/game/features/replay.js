@@ -55,6 +55,7 @@ export function replayViewer(
         p.district,
         ...p.characters,
         ...p.locations,
+        ...(p.spells||[]),
         ...p.armory,
       ]) {
         if (!definition(c)) continue;

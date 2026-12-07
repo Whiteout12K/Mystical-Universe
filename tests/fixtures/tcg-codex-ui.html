@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>TCG codex editor checks</title>
+<link rel="stylesheet" href="/webpages/apps/tcg/editor/editor.css"><link rel="stylesheet" href="/webpages/apps/tcg/shared/formatter.css">
+<style>body{padding:24px}main{max-width:850px;margin:auto}button{margin:5px}#effect{padding:20px;border:1px solid #735d6b}#result{white-space:pre-wrap}</style>
+<main><h1>Effect codex and spell preview</h1><p>The selector below edits a disposable fixture, never the card database.</p><section id="effect"></section><pre id="result"></pre><button id="spells">Launch Mage &amp; Sage Preview</button><button id="crit">Launch Crit Preview</button><button id="restore">Restore Previous Local Save</button></main>
+<script type="module">
+import {recordForm} from '/webpages/apps/tcg/editor/fields.js';
+import {createGame,play,attack} from '/webpages/apps/tcg/game/engine.js';
+import {addStatus} from '/webpages/apps/tcg/shared/modifiers.js';
+import {deckPresets} from '/webpages/apps/tcg/shared/cards.js';
+import {createMatchSession,matchStorageKey} from '/webpages/apps/tcg/game/features/match-session.js';
+const effect={type:'status',id:'blind',amount:0,turns:1};
+function render(){const host=document.querySelector('#effect');host.replaceChildren();recordForm(host,effect,structural=>{document.querySelector('#result').textContent=JSON.stringify(effect,null,2);if(structural)render();},{kind:'effect'});document.querySelector('#result').textContent=JSON.stringify(effect,null,2);}render();
+function launch(crit){
+ const g=createGame(deckPresets,()=>.4),p=g.players[0];p.mana={light:20,water:20,wind:20,shadow:20,colorless:20,fire:20,earth:20};
+ p.hand=['skill-riptide-sigil','mage-scholars-horizon','skill-frost'];play(g,0);play(g,1,p.leaderUid);
+ if(crit){p.hand=['skill-dawn-accord'];addStatus(p.characters[0],{id:'crit',amount:0,turns:1},p.characters[0]);attack(g,p.leaderUid,p.characters[0].skills[0].uid);}else play(g,0);
+ const session=createMatchSession();session.begin(deckPresets,{ai:false});session.capture(g,{force:true,persist:false});
+ sessionStorage.setItem('tcg-codex-qa-save',JSON.stringify({key:matchStorageKey(),value:localStorage.getItem(matchStorageKey())}));
+ sessionStorage.setItem('tcg-duel-launch:codex-qa',JSON.stringify({configs:deckPresets,options:{ai:false},resume:session.record,returnTo:location.origin+'/tests/fixtures/tcg-codex-ui.html'}));location.href='/webpages/apps/tcg/play.html?duel=codex-qa';
+}
+document.querySelector('#spells').onclick=()=>launch(false);document.querySelector('#crit').onclick=()=>launch(true);
+document.querySelector('#restore').onclick=()=>{const saved=JSON.parse(sessionStorage.getItem('tcg-codex-qa-save')||'null');if(saved){if(saved.value===null)localStorage.removeItem(saved.key);else localStorage.setItem(saved.key,saved.value);sessionStorage.removeItem('tcg-codex-qa-save');}document.querySelector('#result').textContent='Previous save restored.';};
+</script></html>

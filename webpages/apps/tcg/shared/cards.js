@@ -25,19 +25,22 @@ export function normalizeCard(entry){
   for(const protection of c.protections||[])rule('Passive Effect','Your allied '+(Object.values(database.cards).find(entry=>entry.game?.id===protection.target.id)?.name||'character')+' with '+Object.entries(protection.target.minStats||{}).map(([stat,value])=>value+' or more '+stat.toUpperCase()).join(' and ')+' takes '+protection.amount+' less damage from all sources.');
   if(c.passive==='heal')rule('Turn Start','Restore 1 HP to self.');
  }else if(c.type==='location'){
-  rule('Territory','While active, contributes '+c.dp+' DP and produces '+manaCostParts(c.production).join(' + ')+' mana per turn.');
-  rule('Retained Source','When destroyed, this card goes to your discard pile. Its printed mana production remains available; its DP and other effects end.');
+  rule('Territory','While active, contributes '+c.dp+' DP. Produces '+manaCostParts(c.production).join(' + ')+' mana per turn until the end of the game.');
   if(c.turnHeal)rule('Turn Start','Restore '+c.turnHeal+' HP to your leader.');
   if(c.intAura)rule('Aura','Your characters gain +'+c.intAura+' INT.');
   if(c.matchAttack)rule('Aura','Your ['+c.affinity+'] characters gain +'+c.matchAttack+' ATK.');
   if(c.summonDraw)rule('On Play','Draw '+c.summonDraw+' card'+(c.summonDraw===1?'':'s')+'.');
   if(c.turnMana)rule('Turn Start','While active, produce '+c.turnMana+' additional [Colorless] mana.');
   if(c.guardAura)rule('Aura','Your characters gain +'+c.guardAura+' DEF.');
+ }else if(c.type==='skill'&&c.spellMode){
+  rule(c.spellMode==='mage'?'Mage':'Sage',c.spellMode==='mage'?'Pay the printed cost, resolve one ability, then discard. Does not attach.':'Remains between the fields. Affects both sides; cannot attack or block. Remove it with a spell-removal effect.');
+  if(c.sageAura)rule('Shared Aura',(c.sageAura.affinity?(c.sageAura.amount>=0?'+':'')+c.sageAura.amount+' ['+c.sageAura.affinity+'] attack damage for both sides.':'')+Object.entries(c.sageAura.stats||{}).map(([k,v])=>(v>=0?'+':'')+v+' '+k.toUpperCase()+' for all characters.').join(' '));
  }else if(c.type==='skill'){
   rule('Attach','Pay the printed cost to attach to one of your characters. '+skillIdentityText(c));rule('Attack','Use the attached character’s attack for the turn. '+attackText(c));
   if(c.pierceInt)rule('INT Check','With INT '+c.pierceInt+' or higher, ignore the recipient’s DEF.');if(c.attackHeal)rule('After Attack','Restore '+c.attackHeal+' HP to the attacking character.');
  }else if(c.type==='equipment'){
-  rule('Armory','Play free. Pay the printed cost to equip. One weapon and one artifact per character.');rule('Equipped',Object.entries({ATK:c.atk,DEF:c.def,INT:c.int}).filter(([,v])=>v).map(([k,v])=>'+'+v+' '+k).join(', ')+'. Returns to the armory when its character is defeated.');
+  const bonuses=Object.entries({ATK:c.atk,DEF:c.def,INT:c.int}).filter(([,v])=>v).map(([k,v])=>'+'+v+' '+k).join(', ');
+  rule('Equipped',(bonuses?bonuses+'. ':'')+'Return to armory on wearer’s defeat.');
   if(c.onEquipShield)rule('On Equip','Gain a '+c.onEquipShield+' damage Shield until the start of your next turn.');
   if(c.attackMana||c.onHit?.length)rule('On Attack',attackText({...c,bonus:0}).replace(/^Deal ATK \+ 0\. /,''));
   if(c.lowHpGuard)rule('Passive Effect','While the equipping character has '+c.lowHpGuard.hp+' HP or less, reduce all damage it takes by '+c.lowHpGuard.amount+'.');

@@ -2,6 +2,10 @@
 
 Read this guide before modifying play, recovery, AI, deck guidance, or preferences. `ABILITIES.md` describes the rules engine and card schema. `tcg-cards.json` remains the card source of truth. Work on `main` according to the repository's root `AGENTS.md`.
 
+See [BALANCE.md](BALANCE.md) for the two starter decks, capped damage growth, new cards, and reproducible match checks.
+
+See [ELEMENTS.md](ELEMENTS.md) for element buffs/debuffs, named stat effects, character roles and authoring instructions.
+
 ## File map
 
 | Responsibility | File |
@@ -29,14 +33,14 @@ Read this guide before modifying play, recovery, AI, deck guidance, or preferenc
 
 ## Settings and entry points
 
-Settings are available from the mode menu and the duel's Menu button. Defaults are centralized in `featureDefaults`; AI budgets in `aiLevels`; storage/replay bounds in `featureLimits`. Do not add isolated localStorage preferences in UI files.
+Settings are available from the main website mode menu only. Defaults are centralized in `featureDefaults`; AI budgets in `aiLevels`; storage/replay bounds in `featureLimits`. Do not add isolated localStorage preferences in UI files.
 
 | Preference | Default | Effect |
 | --- | --- | --- |
 | `confirmBlocks` | on | Confirm a blocker before incoming damage resolves. Paid plays commit directly from mana selection. Older `confirmActions` values migrate to this blocking preference. |
 | `smartMana` | on | Suggest a payment preserving elements needed by the hand. |
 | `preserveMana` | none | Additional element preservation preference; mandatory colored costs still apply. |
-| `handLock` | on | Keep the scrubbed hand card raised after inspection. Dismiss Selection clears it. |
+| `handLock` | on | Keep the scrubbed hand card raised after inspection; the next touch changes the selection. |
 | `keyboardCards` | on | Left/Right cycle cards; Up/Down switch own field/hand or visible armory; Home/End jump. Works inside an expanded card too. Enter/Space inspect using the existing card handler. Form inputs and choice/settings dialogs keep their normal keys. |
 | `autosave` | on | Persist the current match locally after state changes and on page hide. |
 | `aiDifficulty` | standard | Practice uses fewer evaluations and a weaker positive candidate; Standard searches follow-ups; Tactician evaluates a broader set and more follow-ups. All run the same legal engine. |
@@ -61,7 +65,7 @@ There is one local saved duel per profile. Starting another unfinished duel pres
 
 `restoreGame` advances the engine UID serial beyond saved/live/historical IDs and reconnects saved reaction event card references to their actual field objects. Any new out-of-object runtime state must get a restoration hook here. Never call `createGame` and then copy just HP/hand onto it: pending choices, modifiers, skill attachments, and use limits must survive too.
 
-A card-library signature prevents loading a match against changed card rules. Storage failure is nonfatal and visibly reported. Save revisions reject stale writes from another resumed tab; reopen through Resume Match to use the latest stored state. The current game runs on this device, even when served online: offline/online events update connection status without resetting the board. There is no remote multiplayer transport to reconnect yet. Future remote multiplayer requires an authoritative server snapshot/revision protocol; local autosave is not that protocol.
+A card-library signature prevents loading a match against changed card rules. Storage failure is nonfatal and visibly reported. Save revisions reject stale writes from another resumed tab; reopen through Resume Match to use the latest stored state. The current game runs on this device, even when served online: offline/online events update connection status without resetting the board. Online multiplayer uses the authoritative Durable Object service described below; its match state and reconnect path are separate from local autosave.
 
 ## Replay and balance
 
@@ -100,3 +104,48 @@ Browser checks: desktop and a 390×844 viewport; Settings persistence; create a 
 See [the room service guide](../../../../workers/tcg-rooms/README.md) for file responsibilities, identity/cookie behavior, deployment, limits, and verification. The shared engine remains authoritative: `game/online/engine-bridge.js` forwards online mutations and reads server-provided legal-action metadata. Never send hidden opponent hands or ordered decks to the browser. Guest preferences and the last room use cookies; the match itself persists in Durable Object SQLite. Both seats away for 10 minutes closes the room.
 
 Replay is a direct field control with a public two-sided battlefield, timeline, card inspection, and attached-card inspection. Settings belong in the main website resource menu, never the duel pause menu. Available hand and field actions use the same stronger card-shaped aura. Exit buttons are dark red; Battle Log buttons are pink. AI explanations appear in their own formatted paragraph with proper sentence punctuation.
+
+
+## Battle clarity and shared typography
+
+`game/battle-feedback.js` positions transient effect/heal/damage text in a fixed foreground layer (600), above the pinned status-icon layer (245). Move announcements and the Attack Phase heading use a separate body-level notice (650). The helper updates only for active cues, resize/scroll, and card motion. Keep cleanup tied to animation completion/cancellation. Dialogs hide battlefield notices. `attackPhaseText` explains whether the viewing player must choose blockers, resolve reactions, or wait. Online state updates preserve the game object identity so existing cards and old effect cues do not animate as new cards after every move.
+
+AI equipment valuation treats free hand-to-armory placement as preparation, then compares equip costs, available slots, live attack/defense, attached effects, and follow-up attacks. Equipment candidate keys include their recipient. Tests verify preparation followed by equipping; keep illegal slots and unpayable costs excluded.
+
+`shared/card-face.css` imports the master formatter palette so all website embeds receive the same text colors and sizes. Public expanded cards use the same `.tcg-inspect-actions .tcg-detail-rules` structure as game inspection. Full-art aura rules are independent of viewport size and include numeric spans. Expanded views paint all text eagerly, avoiding paint containment and expensive filters on scrolling text. Plural card-type terms use the master formatter without rewriting the wording.
+
+The editor provides both + Paragraph and + Splash Text. Splash paragraphs retain their flavor styling when the wording is replaced. Mana identity summaries must replace their children before formatting; appending on each keystroke duplicates the affinity line.
+
+New room invitations contain six characters. Join Room has a separate labeled row; Copy Code copies the raw characters without separators. Existing ten-character room links remain accepted only for resuming older rooms until they expire. Code creation retries random-code collisions. See `game/online/protocol.js` for generation and validation.
+
+
+## Deck eligibility
+
+A playable deck has 40 valid cards: 39 selected cards including one designated
+Character leader, plus one District. Other Character cards (including copies of
+the leader's card) are ordinary draw cards, not additional designated leaders.
+A card may appear at most twice, including its leader copy. Minions created by effects are not library deck cards.
+Incompatible skills and missing mana production are advisory warnings only;
+attachment and mana rules still apply when actually playing cards.
+
+`game/engine.js` validates card count and roles, `deck-selection.js` validates the
+District, and `features/deck-insights.js` adds nonblocking advice. Online deck
+imports/configuration reuse these checks via `shared/deck-code.js`. Profile saves
+use the structural guard in `data/tcg-decks.mjs`. Keep these paths consistent and
+keep synergy advice nonblocking and preserve the two-copy limit in the editor, saves, and online validation.
+Both existing presets already meet these structural rules.
+
+
+## Bottom-anchored card rules
+
+The printed `.card-info` is a bottom-anchored flex column with natural height,
+no maximum-height cap, and no shrinking paragraphs. Added lines grow upward;
+removing them brings the top down. Pure flavor rows receive `tcg-splash` in the
+master formatter and stay last visually, even in old cards whose source has
+rules after flavor. CSS ordering preserves editor paragraph indices and ability
+slots. New editor paragraphs insert before the first splash row. Keep the bottom
+offset in `shared/formatter.css`; do not cap the rules height or anchor its top,
+which would push long text and the splash downward.
+
+
+See [CODEX.md](CODEX.md) for the described effect dropdown, supported named statuses, stat-based/escalating/area attacks, Mage/Sage authoring, online dice permissions and regression checks.

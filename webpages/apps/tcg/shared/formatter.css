@@ -33,9 +33,11 @@
 .tcg-inspect-actions .tcg-formatted .additional{line-height:1.65}
 /* Readable printed typography at the native 430 × 602 card size. */
 :root{--tcg-card-body-size:16.83px;--tcg-card-paragraph-gap:7px}
-.maker-shell .card-info.tcg-formatted{font:400 var(--tcg-card-body-size)/1.18 Arial,sans-serif;padding:7px 7.7px;max-height:350px;bottom:80px;overflow:visible}
+.maker-shell .card-info.tcg-formatted{font:400 var(--tcg-card-body-size)/1.18 Arial,sans-serif;padding:7px 7.7px;max-height:none;height:auto;top:auto;bottom:100px;overflow:visible;display:flex;flex-direction:column;gap:var(--tcg-card-paragraph-gap)}
 .maker-shell .card-info.tcg-formatted .additional{font-size:inherit;line-height:inherit;margin:0;padding-top:0!important}
-.maker-shell .card-info.tcg-formatted .additional+.additional{margin-top:var(--tcg-card-paragraph-gap)}
+.maker-shell .card-info.tcg-formatted .additional+.additional{margin-top:0}
+.maker-shell .card-info.tcg-formatted>.additional{flex:none}
+.maker-shell .card-info.tcg-formatted>.tcg-splash{order:1}
 .maker-shell .card-info.tcg-formatted .flavor{font-size:14.85px;line-height:1.18}
 .maker-shell .card-info.tcg-formatted :is(.box1,.box2,.box3){font-size:12.87px;padding:2px 5px;line-height:1.15}
 .maker-shell .card-name{font-size:27px;bottom:38px;line-height:1.05;max-width:76%}
@@ -91,3 +93,18 @@
 .maker-shell .maker-card.maker-full-art-rules .card-info.tcg-formatted .tcg-number{color:inherit;text-shadow:inherit}
 
 .tcg-rules .tcg-formatted,.tcg-public-card-copy .tcg-formatted{font-size:16px;line-height:1.65;color:#fff8ed}.tcg-zoom .tcg-rules p{font-size:16px}
+/* Standalone quantities are white; semantic quantities retain their term hue. */
+:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-number{color:#fff}
+:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) :is(.tcg-term,.tcg-effect,.card-hp,.card-atk,.card-def,.card-int,.card-dp,[class*="tcg-affinity-"],[class*="tcg-status-"]) .tcg-number{color:inherit}
+
+/* Flat, turn-based adaptations of ML Game buffs and debuffs. */
+.tcg-formatted .tcg-effect-enlightened{color:#ffe69a}
+.tcg-formatted .tcg-effect-weakened,.tcg-formatted .tcg-effect-vulnerable{color:#ff9baf}
+.tcg-formatted .tcg-effect-resistance,.tcg-formatted .tcg-effect-grounded,.tcg-formatted .tcg-effect-bastion{color:#9ed9ef}
+.tcg-formatted .tcg-effect-regrowth{color:#b6e695}
+.tcg-formatted :is(.tcg-status-attack-up,.tcg-status-defense-up,.tcg-status-int-up,.tcg-status-hp-increase,.tcg-status-enlightened,.tcg-status-rapid-recovery,.tcg-status-angel-touch,.tcg-status-infinity-beans){color:#b6e695}
+.tcg-formatted :is(.tcg-status-blind,.tcg-status-midnight-frost,.tcg-status-attack-down,.tcg-status-defense-down,.tcg-status-int-down,.tcg-status-fatigue,.tcg-status-life-drain,.tcg-status-armor-weakness){color:#ff9baf}
+.tcg-formatted :is(.tcg-status-crit,.tcg-status-black-ice,.tcg-status-super-shield,.tcg-status-invincibility,.tcg-status-indestructible){color:#cdb3ff}
+
+.tcg-formatted :where(.tcg-status-beneficial){color:#b6e695}
+.tcg-formatted :where(.tcg-status-harmful){color:#ff9baf}

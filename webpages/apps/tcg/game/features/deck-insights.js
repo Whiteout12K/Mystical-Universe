@@ -1,3 +1,4 @@
+import {isAttackSkill} from '../../shared/spells.js';
 import {catalog} from '../../shared/cards.js';
 import {cardAbilities} from '../../shared/abilities.js';
 import {manaIdentity, canAttachSkill} from '../../shared/mana-identity.js';
@@ -18,8 +19,8 @@ export function inspectDeck(draft) {
     .filter((c) => c?.type === 'character');
   for (const id of counts.keys()) {
     const c = catalog[id];
-    if (c?.type === 'skill' && !characters.some((d) => canAttachSkill(c, d)))
-      errors.push(c.name + ' cannot attach to any character in this deck.');
+    if (isAttackSkill(c) && !characters.some((d) => canAttachSkill(c, d)))
+      warnings.push(c.name + ' cannot attach to any character in this deck.');
   }
   const production = {...(catalog[draft.district]?.production || {})};
   for (const id of draft.deck)
@@ -61,7 +62,7 @@ export function deckSuggestions(draft, limit = 6) {
         c.type !== 'district' &&
         (counts.get(c.id) || 0) < 2 &&
         (!c.type ||
-          c.type !== 'skill' ||
+          !isAttackSkill(c) ||
           characters.some((d) => canAttachSkill(c, d))),
     )
     .map((card) => {

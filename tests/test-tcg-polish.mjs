@@ -5,8 +5,8 @@ import {retiredCharacters,upgradeSavedDeck} from '../webpages/apps/tcg/shared/ca
 import {validateDeck,createGame,play,attack,defend} from '../webpages/apps/tcg/game/engine.js';
 import {impactAffinity,impactColors} from '../webpages/apps/tcg/game/damage-feedback.js';
 import {fieldChanges} from '../webpages/apps/tcg/game/field-motion.js';
-test('one character remains per C-number and cards 001 through 006 retain their identity',()=>{
- const tags=new Set();for(const c of Object.values(catalog).filter(c=>c.type==='character'))for(const tag of c.characterTags){assert.ok(!tags.has(tag),tag+' repeated');tags.add(tag);}
+test('one character remains per C-number/form and cards 001 through 006 retain their identity',()=>{
+ const tags=new Set();for(const c of Object.values(catalog).filter(c=>c.type==='character'))for(const tag of c.characterTags){const key=tag+':'+(c.print?.character_variant||'base');assert.ok(!tags.has(key),key+' repeated');tags.add(key);}
  for(const [number,id]of ['avery','kiara','pyrus','kaden','ted','river'].entries()){const c=Object.values(cardDatabase.cards).find(c=>c.game.id===id);assert.equal(c.card_number.slice(0,3),String(number+1).padStart(3,'0'));}
  for(const id of Object.keys(retiredCharacters))assert.equal(catalog[id],undefined,id);for(const p of deckPresets)assert.equal(validateDeck(p.deck,p.leader),'');assert.ok(deckPresets[1].deck.includes('atlas'));
 });

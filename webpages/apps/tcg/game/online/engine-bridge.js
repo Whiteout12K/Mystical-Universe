@@ -2,7 +2,7 @@ import * as local from '../engine.js';
 export * from '../engine.js';
 let adapter=null;
 export function setOnlineEngine(value){adapter=value;}
-const units=g=>g.players.flatMap(p=>[p.district,...p.characters,...p.locations,...p.armory].flatMap(c=>[c,...(c.skills||[]),...(c.equipment||[])]));
+const units=g=>g.players.flatMap(p=>[p.district,...p.characters,...p.locations,...(p.spells||[]),...p.armory].flatMap(c=>[c,...(c.skills||[]),...(c.equipment||[])]));
 const find=(g,id)=>units(g).find(c=>c.uid===id);
 function issue(kind,data,original,args){if(!adapter)return original(...args);adapter.command({kind,...data}).catch(adapter.onError);}
 export function play(g,index,targetUid,options={}){return issue('play',{index,targetUid,...options},local.play,[g,index,targetUid,options]);}
@@ -24,3 +24,7 @@ export function reactionDetails(g,id){
 }
 export function legalTargets(g){return g.online?g.online.legalTargets.map(uid=>find(g,uid)).filter(Boolean):local.legalTargets(g);}
 export function damagePreview(g,card){return g.online?g.online.damage[card?.uid]||0:local.damagePreview(g,card);}
+
+export function rollCritical(g){return issue('roll-crit',{},local.rollCritical,[g]);}
+export function resolveAreaAttack(g){return issue('resolve-area',{},local.resolveAreaAttack,[g]);}
+export function discardSpell(g,uid){return issue('discard-spell',{uid},local.discardSpell,[g,uid]);}
