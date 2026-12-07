@@ -108,7 +108,3 @@
 
 .tcg-formatted :where(.tcg-status-beneficial){color:#b6e695}
 .tcg-formatted :where(.tcg-status-harmful){color:#ff9baf}
-
-/* One aura for every transparent-rule text node, at every viewport size. */
-.maker-shell .maker-card.maker-full-art-rules .card-info.tcg-formatted{--tcg-text-aura:1px 0 1px #10131bf5,-1px 0 1px #10131bf5,0 1px 1px #10131bf5,0 -1px 1px #10131bf5,1px 1px 1px #10131bd9,-1px -1px 1px #10131bd9,1px -1px 1px #10131bd9,-1px 1px 1px #10131bd9,0 0 3px #10131bd9}
-.maker-shell .maker-card.maker-full-art-rules .card-info.tcg-formatted,.maker-shell .maker-card.maker-full-art-rules .card-info.tcg-formatted *{text-shadow:var(--tcg-text-aura)!important;-webkit-text-fill-color:currentColor;-webkit-text-stroke:0;paint-order:stroke fill}

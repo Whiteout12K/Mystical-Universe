@@ -1,0 +1,16 @@
+/* One native text treatment for editor, gallery, expanded cards and live play.
+   Keep literal shadows and a WebKit stroke: text-shadow alone is insufficient
+   protection when a scaled text layer is composited by mobile Safari. */
+.maker-shell .maker-card.maker-full-art-rules .card-info,
+.maker-shell .maker-card.maker-full-art-rules .card-info *{
+ text-shadow:1px 0 0 #10131b,-1px 0 0 #10131b,0 1px 0 #10131b,0 -1px 0 #10131b,1px 1px 0 #10131b,-1px -1px 0 #10131b,1px -1px 0 #10131b,-1px 1px 0 #10131b,0 0 3px rgba(10,12,18,.95)!important;
+ -webkit-text-fill-color:currentColor!important;
+ -webkit-text-stroke:0.35px #10131b!important;
+ paint-order:stroke fill;
+}
+.maker-shell .maker-card.maker-full-art-rules .card-info{
+ -webkit-filter:drop-shadow(0 0 1.25px rgba(10,12,18,.95));
+ filter:drop-shadow(0 0 1.25px rgba(10,12,18,.95));
+ -webkit-text-size-adjust:100%;
+ text-size-adjust:100%;
+}

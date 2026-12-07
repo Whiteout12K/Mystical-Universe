@@ -379,3 +379,7 @@
 /* Both owners align their indicators and spells to the equator. */
 .tcg-table .tcg-board-opponent>.tcg-spell-zone{top:auto;bottom:8px}
 @media(max-width:700px){.tcg-table .tcg-board-opponent>.tcg-spell-zone{top:auto;bottom:7px}}
+
+.tcg-setup-screen .tcg-room-join{max-width:680px;padding:18px;border:1px solid #c99ab25c;border-radius:14px;background:linear-gradient(135deg,#b67b9b12,#372a381f);margin-top:18px}
+.tcg-room-join h3{margin:0 0 7px}.tcg-room-join>.tcg-muted{margin:0 0 12px}.tcg-room-join .tcg-online-deck-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:0 0 12px;max-width:none}.tcg-room-join .tcg-online-deck-form>:not(label){grid-column:1/-1;margin:0}.tcg-join-requirements{font-size:12px;line-height:1.5;color:#c9b9c3;margin:10px 0 0}.tcg-join-requirements.is-ready{color:#b8dcb9}.tcg-room-create h3{font-size:16px}.tcg-room-join button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:500px){.tcg-room-join .tcg-online-deck-form{grid-template-columns:minmax(0,1fr)}.tcg-setup-screen .tcg-room-join{padding:13px}.tcg-room-join :is(input,select){font-size:16px}}

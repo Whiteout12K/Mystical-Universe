@@ -186,3 +186,17 @@ Wording & Effects uses compact panels, responsive rows and a dedicated row for a
 Each linked ability or passive rule in Wording & Effects has its own collapsible, subtly tinted panel. Its generated trigger/cost/outcome sentence remains visible in the summary. All effect sections start collapsed. Manually chosen expansion state survives editor rerenders for that card and paragraph. Shared `abilitySequenceText` joins a single activation's steps with semicolons while preserving decimals; different linked activations remain separate sentences in a shared printed paragraph. Custom wording remains editable.
 
 Both sides' DP and compact Mage/Sage rows align at the equator: top edge of the active player's board, bottom edge of the opposing board. Spells remain owned by their respective board and never enter the movable card layout.
+
+## Transparent infobox text on Safari
+
+`shared/text-aura.css`, imported by the common `card-face.css`, owns the clear-infobox halo across all screen sizes and modes. It combines literal text shadows on every text descendant, a thin WebKit text stroke with the original semantic fill color, and one small drop-shadow on the infobox text layer. Do not restore a zero text stroke or a separate viewport-specific aura in formatter/card-face styles. This covers nested numbers, bold terms, triggers and flavor without duplicating text or generating card images. Device-size browser checks verify computed styles; actual iPhone Safari rendering still needs a real-device check.
+
+Multiplayer setup groups player name, deck/import controls, room code and Join Room inside one panel. The join button stays disabled until name, validated deck and supported room code are present; inline guidance identifies missing requirements without writing guest preferences. Create Room uses the same name/deck and does not require a code. Mana remains a single column on the left in mobile portrait and landscape, with bounded scrolling above the tray controls.
+
+## Battlefield control layout
+
+`interface-controls.js/css` owns the narrow mana rail, unboxed Hand/Armory labels, raised sidebar toggle and top-right Pause/turn icon. Tools and its separate utility panel are removed. Pause contains Replay, Battle Log, connection/save information and exit; narration starts below the icon. Board State opens Battlefield with End Turn (same two-click red confirmation) and Auto at the top, followed by both players' DP tabs and public cards. Optional Auto remains local-only. Deck/discard piles stay in a compact vertical stack near the top of each field, leaving room for the hand fan.
+
+Player name and turn number remain at the top left. Pause contains only a centred SVG pause icon; the sidebar toggle uses a matching centred SVG. Shared native icon geometry lives in `interface-controls.js` to avoid platform font-baseline differences. Extra spacing separates Armory from the sidebar toggle, and Board State from the draw pile.
+
+Hand/Armory labels use a 1px vertical gap. Mana's scrollable height reserves room for the hand fan, tray labels and an 18px clearance; short landscape screens keep mana in the adjacent left-side column.
