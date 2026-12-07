@@ -112,3 +112,36 @@
 .editor-array-entry>.editor-note{display:block;padding:4px 0 8px}
 body[data-editor-locked]>.editor-app{display:none}.editor-access-message{max-width:650px;margin:15vh auto;padding:30px;color:#ecd7b0;font:16px/1.7 Arial,sans-serif}.editor-access-message a{color:#e2bd78}
 .editor-diagnostics{display:grid;gap:6px;padding:12px;margin:10px 0;border:1px solid #d9ad6f66;border-radius:6px;background:#b6771e14}.editor-diagnostic{display:block;text-align:left;font:inherit;padding:8px;border:0;background:transparent;color:#e1c6a0}.editor-diagnostic.error{color:#ffb3ba}
+
+/* Guided mechanics use compact steps rather than deeply padded nested panels. */
+.editor-fields[data-form-kind=ability]{display:flex;flex-direction:column;gap:7px}
+.editor-guide-step{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;margin:0;padding:7px 8px 8px;border:1px solid #90a4ac30;border-radius:7px;min-width:0}
+.editor-guide-step>legend{font-size:12px;font-weight:600;color:#d8c99f;padding:0 4px}
+.editor-guide-step>.editor-note,.editor-guide-step>.editor-common-tools,.editor-guide-step>.editor-effect-sentence,.editor-guide-step>.editor-property:has(fieldset){grid-column:1/-1}
+.editor-guide-step .editor-array,.editor-guide-step .editor-group,.editor-guide-step .editor-condition{margin:0;padding:4px 0;border:0;min-width:0}
+.editor-guide-step .editor-array-entry{margin:4px 0 7px;padding:0 0 5px 7px}
+.editor-guide-step .editor-fields{gap:5px 8px}
+.editor-guide-step .editor-field{gap:2px}
+.editor-guide-step :is(input,select,button){min-height:30px;padding:4px 7px}
+.editor-guide-step .editor-note{margin:2px 0;font-size:11px;line-height:1.4}
+.editor-guide-step .editor-effect-picker{margin:4px 0;padding:3px 7px}
+.editor-guide-step .editor-effect-sentence{margin:4px 0;line-height:1.45}
+.editor-link>.editor-effect-summary{padding:7px 9px;margin:5px 0 9px}
+.editor-guide-step .editor-common-tools{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+@media(max-width:600px){.editor-guide-step :is(input,select){font-size:16px;min-height:36px}}
+
+.editor-array-entry{margin:5px 0 9px;padding:0 0 6px 8px}.editor-array-entry>.editor-note{padding:2px 0 3px}.editor-effect-picker{margin-top:5px;padding:4px 8px}.editor-effect-summary .editor-rule-preview{font-size:12px;line-height:1.45}.editor-effect-interaction{font-size:12px;line-height:1.45}
+
+/* Wording and mechanics share a compact, deliberate visual hierarchy. */
+#paragraph-editor{display:grid;gap:8px;align-content:start}#paragraph-editor>h2{font:600 19px Georgia,serif;margin:0;color:#f0d9bd}#paragraph-editor>.editor-step{margin:0;color:#b6a2b8;font-size:10px;letter-spacing:.1em}
+.editor-wording,.editor-recipe-picker,.editor-manage-links{margin:0;padding:7px 10px;border:1px solid #c4afbd28;border-radius:8px;background:#ffffff03}.editor-wording>summary,.editor-recipe-picker>summary{font-size:12px;color:#dfc5ad;cursor:pointer}.editor-paragraph-copy{padding:8px 0;line-height:1.5}
+.editor-guide-step{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));background:linear-gradient(120deg,#c9a5b908,transparent);padding:7px 9px}.editor-guide-step:has([data-field=effects]){display:block}
+.editor-guide-step .editor-fields{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}.editor-guide-step .editor-property:has(.editor-group),.editor-guide-step .editor-property:has(.editor-condition),.editor-guide-step .editor-property[data-field=effects]{grid-column:1/-1;width:100%}
+.editor-guide-step>.editor-common-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;padding-top:4px;border-top:1px solid #c1a9b51c}.editor-add-option{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-column:1/-1;width:100%;margin:5px 0;gap:5px}.editor-recipe-groups{gap:8px;padding:8px 0}.editor-recipe-groups button{padding:6px 8px;border-radius:5px}.editor-link{margin:0;padding:9px;border:1px solid #ad9bab28;border-radius:9px;background:#ffffff02}.editor-link-heading h3{font-size:14px}
+.editor-inline-more{position:relative;margin-left:auto}.editor-inline-more>summary{list-style:none;cursor:pointer;padding:0 8px;font-size:20px;color:#ceb6ca}.editor-inline-more[open]{display:flex;flex-direction:column;gap:3px}.editor-inline-more button{font-size:11px;min-height:28px}.editor-settings,.editor-recipe-picker,.editor-effect-picker{grid-column:1/-1;clear:both}.editor-recipe-picker[open],.editor-effect-picker[open]{width:100%}
+
+.editor-effect-panel{--effect-tint:#dab293;position:relative;border-left:3px solid color-mix(in srgb,var(--effect-tint) 45%,transparent);padding:8px 10px;background:color-mix(in srgb,var(--effect-tint) 5%,transparent)}
+.editor-effect-panel[data-tone="1"]{--effect-tint:#9cbccf}.editor-effect-panel[data-tone="2"]{--effect-tint:#c3a6ce}
+.editor-effect-panel>summary.editor-link-heading{display:list-item;cursor:pointer;padding-right:28px;color:var(--effect-tint)}.editor-effect-panel>summary h3{display:inline;font-size:13px;color:var(--effect-tint)}
+.editor-effect-panel>summary .editor-rule-preview{margin:5px 0 0;padding:0;border:0;font-size:12px;line-height:1.5;font-weight:400;color:#d0c9c6}
+.editor-effect-panel>.editor-inline-more{position:absolute;right:5px;top:4px}.editor-effect-panel>.editor-effect-summary{padding:5px 0;margin:5px 0 8px;background:none;border:0}.editor-effect-panel[open]{padding-bottom:10px}

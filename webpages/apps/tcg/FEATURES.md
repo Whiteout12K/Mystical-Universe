@@ -149,3 +149,40 @@ which would push long text and the splash downward.
 
 
 See [CODEX.md](CODEX.md) for the described effect dropdown, supported named statuses, stat-based/escalating/area attacks, Mage/Sage authoring, online dice permissions and regression checks.
+
+
+## Compact play controls and mobile parity
+
+`game/interface-controls.js` owns UI-only collapse state, preserved across board
+rerenders. One master button hides mana, turn/tray/Auto controls and battle tools;
+Mana and Tools also collapse individually. Hidden panels are inert and excluded
+from the accessibility tree. Hand cards, shared spells, DP and narration remain
+available. `game/interface-controls.css` is imported by the feature stylesheet;
+it uses translucent fills and transform/opacity transitions without backdrop blur,
+observers or engine rerenders when toggling. Turn controls stay inside the same
+side panel on every viewport. Narration and its top-right placement are unchanged.
+
+Transparent card rules use one viewport-independent aura in `shared/formatter.css`,
+covering every descendant text span, including quantities and flavor. Keep color
+variables, font size, bottom anchoring and shadow identical on mobile/desktop.
+Avoid screen-width-specific text-shadow resets. Browser checks covered master and
+individual collapse, persistence after a move, unchanged narration, and equal
+computed colors/font/shadows at desktop and 390px phone width.
+
+## Contextual effects and narrow control rails
+
+`game/interface-controls.css` stacks End Turn, Menu and Auto in one narrow column. Hand/Armory has its own box above that column. Mana has one element per row; on phones it sits on the right and scrolls within the available height. The master collapse button hides all three rails and Tools, preserving narration.
+
+Effects no longer occupy a Tools or pause-menu entry. View Boards and expanded-card effect badges open explanations from `game/effect-details.js`; formatted named statuses in card rules also support click, Enter and Space. Definitions come from `shared/status-codex.js`, while custom elemental modifiers describe their actual signed amounts. No per-card explanation table is needed.
+
+End Turn keeps the same label on both clicks: the first click changes it to reddish confirmation styling, the second passes the turn. The arm resets after five seconds or another action. View Boards uses the small field-style status indicators; explanatory effect buttons live in expanded card details.
+
+Mage/Sage miniatures live inside their owner's board, at its top edge beside DP. Their container is unframed and scrolls horizontally if needed; they retain compact card sizes. View Boards tabs always show both players' current DP totals. Expanded effects retain their explanatory buttons.
+
+Wording & Effects uses compact panels, responsive rows and a dedicated row for adding optional controls. Paragraph reorder, duplicate, remove and mechanic unlink actions live under ⋯. Card infoboxes anchor 78px above the bottom, keeping flavor close to the name while added text grows upwards.
+
+## Effect sequence display and equator alignment
+
+Each linked ability or passive rule in Wording & Effects has its own collapsible, subtly tinted panel. Its generated trigger/cost/outcome sentence remains visible in the summary. All effect sections start collapsed. Manually chosen expansion state survives editor rerenders for that card and paragraph. Shared `abilitySequenceText` joins a single activation's steps with semicolons while preserving decimals; different linked activations remain separate sentences in a shared printed paragraph. Custom wording remains editable.
+
+Both sides' DP and compact Mage/Sage rows align at the equator: top edge of the active player's board, bottom edge of the opposing board. Spells remain owned by their respective board and never enter the movable card layout.

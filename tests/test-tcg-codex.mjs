@@ -6,7 +6,7 @@ import {effectTemplate} from '../webpages/apps/tcg/shared/effects.js';
 import {effectText} from '../webpages/apps/tcg/shared/effect-text.js';
 import {addStatus} from '../webpages/apps/tcg/shared/modifiers.js';
 import {isSpell} from '../webpages/apps/tcg/shared/spells.js';
-import {createGame,restoreGame,play,equip,activateAbility,attack,defend,damagePreview,legalTargets,rollCritical,resolveAreaAttack,discardSpell,endTurn,stats,canBlock,attackPower} from '../webpages/apps/tcg/game/engine.js';
+import {createGame,restoreGame,play,equip,activateAbility,abilityTargets,attack,defend,damagePreview,legalTargets,rollCritical,resolveAreaAttack,discardSpell,endTurn,stats,canBlock,attackPower} from '../webpages/apps/tcg/game/engine.js';
 import {decisionOwner} from '../webpages/apps/tcg/game/automation.js';
 import {inspectDeck} from '../webpages/apps/tcg/game/features/deck-insights.js';
 const fresh=()=>{const g=createGame(deckPresets,()=>.4);for(const p of g.players)p.mana={colorless:100,light:100,shadow:100,water:100,fire:100,wind:100,earth:100};return g;};
@@ -38,4 +38,19 @@ test('spell removal defeats a Sage and refreshes both players’ auras',()=>{con
 
 test('display names resolve to the same semantic formatter status IDs',()=>{for(const id of statusIds){assert.equal(statusIdFromName(statusCodex[id].name),id);}assert.equal(statusIdFromName("Angel's Touch"),'angel-touch');});
 
-test('mode changes create a usable Mage or Sage without leftover attack settings',()=>{const card=structuredClone(catalog['skill-dazzling-flare'].print),art=card.art;setSkillMode(card,'mage');assert.equal(card.game.spellMode,'mage');assert(card.game.abilities.length);assert(!card.game.onHit);assert.equal(card.art,art);assert(card.additional.some(p=>p.ruleTag==='Mage'));setSkillMode(card,'sage');assert(card.game.sageAura);assert(card.additional.some(p=>p.ruleTag==='Shared Aura'));setSkillMode(card,'');assert(!card.game.spellMode);assert(!card.game.sageAura);assert(card.additional.some(p=>p.ruleTag==='Attack'));});
+test('mode changes create a usable Mage or Sage without leftover attack settings',()=>{const card=structuredClone(catalog['skill-dazzling-flare'].print),art=card.art;setSkillMode(card,'mage');assert.equal(card.game.spellMode,'mage');assert(card.game.abilities.length);assert(!card.game.onHit);assert.equal(card.art,art);assert(card.additional.some(p=>p.ruleTag==='Mage'));setSkillMode(card,'sage');assert(card.game.sageAura);assert(card.additional.some(p=>p.ruleTags?.includes('Shared Aura')));setSkillMode(card,'');assert(!card.game.spellMode);assert(!card.game.sageAura);assert(card.additional.some(p=>p.ruleTag==='Attack'));});
+
+test('Dispel can choose and remove an attached skill without leaving an active orphan',()=>{
+ const g=fresh();g.active=1;const host=g.players[1].characters[0],skill=attach(g,'skill-frost',host);g.active=0;
+ const mage=cast(g,'mage-dispel-convergence'),ability=catalog[mage.id].abilities[0];
+ assert(abilityTargets(g,mage.uid,ability).some(c=>c.uid===skill.uid));
+ activateAbility(g,mage.uid,'resolve',{targetUid:skill.uid});
+ assert(!host.skills.includes(skill));assert(g.players[1].discard.includes(skill.id));assert(g.players[0].discard.includes(mage.id));
+});
+test('spell paragraphs retain all rules with only one Mage or Sage heading',()=>{
+ for(const d of Object.values(catalog).filter(c=>isSpell(c))){
+ const generated=d.print.additional.filter(r=>r.generated);assert.equal(generated.length,1,d.name);
+ assert(!generated[0].text.includes('>On Play<'));assert(!generated[0].text.includes('unless Indestructible'));
+ assert.equal((generated[0].text.match(/class="box box1"/g)||[]).length,1,d.name);
+ }
+});

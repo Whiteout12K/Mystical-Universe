@@ -92,3 +92,9 @@ is now Mage; Riptide Sigil is Sage. Both presets showcase the new modes and rema
 legal at forty cards with at most two copies. Sages sit to the right of DP and do
 not attack, block or receive damage. They can be dispelled. Fixed-seed AI samples
 remain smoke evidence rather than proof of equal human-play win rates.
+
+## Recent area skill refinement
+
+World Ripple costs 2 colorless + 2 Water and deals half the user's INT (minimum 2, maximum 4), ignoring DEF, to both fields. It remains a deliberate friendly-fire risk rather than an inconsequential fixed 1-damage sweep. Chaos Bloom retains its 2 colorless + 1 Wind cost and two random distinct enemy targets, but now deals half INT (2–4), ignoring DEF, so armor does not routinely erase the whole attack. Both use shared formulas and generated rules text.
+
+Verification: all 24 fixed-seed standard-AI games completed (Radiant Vanguard 15, Tempest Constructs 9; mean 14.1 turns). This small regression sample shows a Vanguard lean; it is not evidence of equal human win rates. No preset composition was changed in this refinement.

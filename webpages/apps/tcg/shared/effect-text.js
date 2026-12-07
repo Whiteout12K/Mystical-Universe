@@ -15,7 +15,7 @@ export function effectText(effect,defaultTarget='self'){
   if(effect.type==='mana-drain')lines.push('Remove up to '+manaCostParts(effect.amounts).join(' + ')+' mana from the opponent.');
   if(effect.type==='return-hand')lines.push('Return '+target+' to its owner’s hand. Leaders and districts cannot be returned. Attached skills are discarded and equipment returns to its owner’s armory.');
   if(effect.type==='return-all-hand')lines.push('Return '+target+' and all its attached Skills and Equipment to their owner’s hand. Cannot target leaders or districts.');
-  if(effect.type==='destroy')lines.push('Defeat '+target+' unless Indestructible. Cannot target leaders or districts.');
+  if(effect.type==='destroy')lines.push('Defeat '+target+'. Cannot target leaders or districts.');
   if(effect.type==='exile')lines.push('Exile '+target+' and its attachments for the rest of the match. Cannot target leaders or districts.');
   if(effect.type==='shield-break')lines.push('Remove all Shield from '+target+'.');
   if(effect.type==='draw')lines.push('Draw '+valueText(effect.amount)+' card'+(effect.amount===1?'':'s')+'.');

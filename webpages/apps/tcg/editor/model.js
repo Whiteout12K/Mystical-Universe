@@ -127,5 +127,7 @@ export function setSkillMode(entry,mode){
   delete game.sageAura;
   if(!game.abilities?.length){game.abilities=[{id:'resolve',trigger:'on-play',target:'self',limit:'summon',effects:[{type:'draw',amount:1}]}];entry.additional.push({text:'',generated:true,abilityId:'resolve'});}
  }else{game.sageAura??={affinity:game.affinity||'light',amount:1};entry.additional.push({text:'',generated:true,ruleTag:'Shared Aura'});}
- entry.additional.unshift({text:'',generated:true,ruleTag:mode==='mage'?'Mage':'Sage'});
+ const tag=mode==='mage'?'Mage':'Sage';
+ entry.additional=entry.additional.filter(row=>!(row.generated&&(row.abilityId||row.abilityIds||row.ruleTag==='Shared Aura')));
+ entry.additional.unshift({text:'',generated:true,ruleTag:tag,ruleTags:[tag,...(mode==='sage'?['Shared Aura']:[])],abilityIds:(game.abilities||[]).map(a=>a.id)});
 }

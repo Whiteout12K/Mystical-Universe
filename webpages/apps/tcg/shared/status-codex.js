@@ -18,7 +18,7 @@ const rows=[
  ['hp-increase','HP Increase','Increase maximum HP by X and gain that much current HP. Expiry clamps HP to its normal pool.','buff',{hp:1}],
  ['rapid-recovery','Rapid Recovery','Heal X HP at the start of each affected turn.','buff'],
  ['black-ice','Black Ice','Water attacks gain +X damage and apply Midnight Frost after damaging a target.','buff'],
- ['crit','Crit','Roll a visible d6 before attack resolution; add its result to this attack. One roll covers all recipients.','buff'],
+ ['crit','Crit','Roll visible dice before attack resolution; add its result to this attack. One roll covers all recipients.','buff'],
  ['super-shield','Super Shield','Reduce each incoming attack by X, in addition to DEF and shields.','buff'],
  ['invincibility','Invincibility','Prevent incoming damage while active. Does not prevent destroy, exile or return effects.','buff'],
  ['indestructible','Indestructible','Prevent damage and destroy effects. Return and exile still work.','buff'],

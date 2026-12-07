@@ -19,4 +19,4 @@ jobs:
       - run: npm ci --prefix workers/tcg-rooms
       - run: npm test --prefix workers/tcg-rooms
       - run: npm run check --prefix workers/tcg-rooms
-      - run: node --test tests/test-tcg-codex.mjs tests/test-tcg-codex-online.mjs tests/test-tcg-element-effects.mjs tests/test-tcg-online.mjs tests/test-tcg-battle-feedback.mjs tests/test-tcg-quality-of-life.mjs tests/test-tcg-interactions.mjs tests/test-tcg-ai.mjs tests/test-tcg-deck-eligibility.mjs tests/test-tcg-ceresara.mjs tests/test-tcg-future-effects.mjs tests/test-tcg-mana-payment.mjs
+      - run: node --test tests/test-tcg-ui-modules.mjs tests/test-tcg-codex.mjs tests/test-tcg-codex-online.mjs tests/test-tcg-element-effects.mjs tests/test-tcg-online.mjs tests/test-tcg-battle-feedback.mjs tests/test-tcg-quality-of-life.mjs tests/test-tcg-interactions.mjs tests/test-tcg-ai.mjs tests/test-tcg-deck-eligibility.mjs tests/test-tcg-ceresara.mjs tests/test-tcg-future-effects.mjs tests/test-tcg-mana-payment.mjs

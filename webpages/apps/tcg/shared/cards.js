@@ -1,6 +1,6 @@
 import {skillIdentityText} from './mana-identity.js';
 import database from '../tcg-cards.json' with {type:'json'};
-import {abilityText,triggerLabel,ruleHeading,manaCostParts,attackText} from './abilities.js';
+import {abilityText,abilitySequenceText,triggerLabel,ruleHeading,manaCostParts,attackText} from './abilities.js';
 import {valueText} from './rules.js';
 
 // One source for the card maker, printed faces, deck tools and engine.
@@ -10,7 +10,7 @@ export function normalizeCard(entry){
  const c={...entry.game,name:entry.name,rarity:entry.rarity,image:entry.game.artFallback||entry.art,flavor:entry.flavor,characterTags:entry.character_tags||[]};
  if(c.type==='character')Object.assign(c,{hp:entry.stats.hp,atk:entry.stats.attack,def:entry.stats.defense||0,int:entry.stats.intelligence||0});
  else if(['location','district'].includes(c.type))Object.assign(c,{hp:entry.stats.hp,def:entry.stats.defense||0,dp:entry.stats.dp||0});
- c.abilities??=[];c.rules=c.abilities.map(ability=>({tag:triggerLabel(ability.trigger),text:abilityText(ability),abilityId:ability.id}));
+ c.abilities??=[];c.rules=c.abilities.map(ability=>({tag:triggerLabel(ability.trigger),text:abilitySequenceText(ability),abilityId:ability.id}));
  const rule=(tag,text)=>c.rules.push({tag,text});
  if(c.summonRequirement)rule('Summon Requirement','To play this card, discard one of your characters with '+Object.entries(c.summonRequirement.filter.minStats).map(([stat,value])=>value+' or more '+stat.toUpperCase()).join(' and ')+'.');
  if(c.type==='character'){
@@ -33,7 +33,7 @@ export function normalizeCard(entry){
   if(c.turnMana)rule('Turn Start','While active, produce '+c.turnMana+' additional [Colorless] mana.');
   if(c.guardAura)rule('Aura','Your characters gain +'+c.guardAura+' DEF.');
  }else if(c.type==='skill'&&c.spellMode){
-  rule(c.spellMode==='mage'?'Mage':'Sage',c.spellMode==='mage'?'Pay the printed cost, resolve one ability, then discard. Does not attach.':'Remains between the fields. Affects both sides; cannot attack or block. Remove it with a spell-removal effect.');
+  rule(c.spellMode==='mage'?'Mage':'Sage',c.spellMode==='mage'?'Pay the printed cost, resolve one ability, then discard. Does not attach.':'Remains on your field. Affects both sides; cannot attack or block. Remove it with a spell-removal effect.');
   if(c.sageAura)rule('Shared Aura',(c.sageAura.affinity?(c.sageAura.amount>=0?'+':'')+c.sageAura.amount+' ['+c.sageAura.affinity+'] attack damage for both sides.':'')+Object.entries(c.sageAura.stats||{}).map(([k,v])=>(v>=0?'+':'')+v+' '+k.toUpperCase()+' for all characters.').join(' '));
  }else if(c.type==='skill'){
   rule('Attach','Pay the printed cost to attach to one of your characters. '+skillIdentityText(c));rule('Attack','Use the attached character’s attack for the turn. '+attackText(c));
@@ -51,7 +51,7 @@ export function normalizeCard(entry){
  c.text=c.rules.map(r=>r.tag+': '+r.text).join('\n');
  c.print={...entry,additional:entry.additional?.map(row=>{
   let text=row.text||'';
-  if(row.generated){const ids=[row.abilityId,...(row.abilityIds||[])].filter(Boolean),rules=ids.length?ids.map(id=>c.rules.find(r=>r.abilityId===id)).filter(Boolean):c.rules.filter(r=>r.tag===row.ruleTag).slice(row.ruleIndex||0,(row.ruleIndex||0)+1);for(const rule of c.rules)if(row.ruleTags?.includes(rule.tag)&&!rules.includes(rule)&&!rule.abilityId)rules.push(rule);if(rules.length)text=rules.map(rule=>ruleHeading(rule.tag,rule.text)+rule.text).join(' ');}
+  if(row.generated){const ids=[row.abilityId,...(row.abilityIds||[])].filter(Boolean),rules=ids.length?ids.map(id=>c.rules.find(r=>r.abilityId===id)).filter(Boolean):c.rules.filter(r=>r.tag===row.ruleTag).slice(row.ruleIndex||0,(row.ruleIndex||0)+1);for(const rule of c.rules)if(row.ruleTags?.includes(rule.tag)&&!rules.includes(rule)&&!rule.abilityId)rules.push(rule);if(rules.length)text=(c.spellMode?[...rules].sort((a,b)=>Number(['Mage','Sage'].includes(b.tag))-Number(['Mage','Sage'].includes(a.tag))):rules).map((rule,index)=>ruleHeading(c.spellMode&&index===0?(c.spellMode==='mage'?'Mage':'Sage'):c.spellMode?'':rule.tag,rule.text)+rule.text).join(' ');}
   return {...row,text:text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=valueAt(c,path);return value&&typeof value==='object'&&('of' in value||'stat' in value)?valueText(value):String(value??'');})};
  })};
  return c;

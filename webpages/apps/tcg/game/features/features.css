@@ -1,3 +1,4 @@
+@import url('../interface-controls.css');
 /* Feature panels share the website's warm fantasy palette. No perpetual effects. */
 .tcg-feature-controls,
 .tcg-feature-settings,
@@ -366,9 +367,15 @@
 
 .tcg-attack-preview-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding-bottom:6px}
 /* A compact shared row for persistent Sages and unresolved one-shot Mages. */
-.tcg-table>.tcg-spell-zone{position:absolute;left:calc(50% + 64px);top:39%;transform:translateY(-50%);z-index:35;display:flex;gap:8px;max-width:calc(50% - 80px);padding:5px 8px;border:1px solid #e9b7d34d;border-radius:9px;background:#231c29e8;overflow-x:auto;scrollbar-width:thin}
-.tcg-table>.tcg-spell-zone[hidden]{display:none}
+.tcg-table .tcg-board>.tcg-spell-zone{position:absolute;left:calc(50% + 55px);top:8px;z-index:36;display:flex;gap:6px;max-width:calc(50% - 65px);padding:0;border:0;background:none;box-shadow:none;overflow-x:auto;scrollbar-width:thin}
+.tcg-table .tcg-spell-zone[hidden]{display:none}
 .tcg-spell-zone .tcg-shared-spell{width:62px!important;min-width:62px!important;height:87px!important;flex:0 0 62px!important;margin:0!important}
 .tcg-dice-button{font-size:23px!important;min-height:58px;padding:12px 22px!important;background:#49304d!important;border-color:#edbddb!important}
 .tcg-dice-result{font-size:23px;font-weight:700;color:#ffdb9c}
-@media(max-width:700px){.tcg-table>.tcg-spell-zone{left:calc(50% + 48px);top:38%;gap:4px;padding:3px 5px;max-width:calc(50% - 60px)}.tcg-spell-zone .tcg-shared-spell{width:43px!important;min-width:43px!important;height:60px!important;flex-basis:43px!important}}
+@media(max-width:700px){.tcg-table .tcg-board>.tcg-spell-zone{left:calc(50% + 45px);top:7px;gap:4px;max-width:calc(50% - 52px)}.tcg-spell-zone .tcg-shared-spell{width:43px!important;min-width:43px!important;height:60px!important;flex-basis:43px!important}}
+
+.tcg-table .tcg-board-opponent>.tcg-dp{top:auto;bottom:12px}
+
+/* Both owners align their indicators and spells to the equator. */
+.tcg-table .tcg-board-opponent>.tcg-spell-zone{top:auto;bottom:8px}
+@media(max-width:700px){.tcg-table .tcg-board-opponent>.tcg-spell-zone{top:auto;bottom:7px}}

@@ -183,3 +183,11 @@ element arithmetic as actual damage; direct ability damage is unchanged.
 
 
 See [CODEX.md](CODEX.md) for the described effect dropdown, supported named statuses, stat-based/escalating/area attacks, Mage/Sage authoring, online dice permissions and regression checks.
+
+## Guided effect editing
+
+Ability controls follow four compact steps: (1) trigger, requirements and use limit; (2) mana, discard and resting costs; (3) one or more effects in resolution order; (4) affected target and generated result preview. Advanced properties remain in More Options. On-hit lists use the same compact effect editor. New statuses and temporary stat, shield and element effects default to two rounds. A round means one turn for each player: status counters advance on the affected player's turn, and modifier counters on the source owner's turn. Charged discharge, permanent Beans, escalating Scorch and explicit end-of-turn rules retain their special timing. Existing one-round named statuses now last two rounds.
+
+Mage/Sage paragraphs combine their mode rule, on-play mechanics and shared aura into one generated section with one Mage/Sage heading. Preserve all `abilityIds` and `ruleTags` when editing these combined sections. Generic spell-mode changes create this same layout.
+
+An `enemy` target with `targetFilter.type` set to `skill` or `equipment` also includes attached cards and armory cards. Removal effects detach these instances before discarding, returning or exiling them; statless attached cards remain valid removal targets. Other enemy effects continue to target the ordinary public field. Dispel Convergence uses this shared path. Indestructible remains enforced by the engine without repeating that reminder on removal cards.

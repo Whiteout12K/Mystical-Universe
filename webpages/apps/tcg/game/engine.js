@@ -146,6 +146,7 @@ export function equip(g,equipmentUid,targetUid,{payment=null}={}){ready(g);const
  if(!pay(p.mana,definition(item).cost,true,payment))throw Error('Not enough mana to equip.');p.armory.splice(index,1);target.equipment.push(item);recordLog(g,'Equip',p.name+' equips '+cardName(item)+' to '+cardName(target)+(price(definition(item).cost)?' for '+price(definition(item).cost)+' mana':'')+'.',{...sourceDetails(item),targetUid:target.uid});onEquip(g,item,target);
 }
 export function summonCandidates(g,id){const p=g.players[g.active],filter=catalog[id]?.summonRequirement?.filter;if(!filter)return [];return p.characters.filter(c=>c.hp>0&&matchesCard(definition(c),filter,stats(p,c))).sort((a,b)=>Number(a.leader)-Number(b.leader));}
+function detachCard(player,target){for(const host of [player.district,...player.characters,...player.locations,...(player.spells||[])]){host.skills=(host.skills||[]).filter(c=>c!==target);host.equipment=(host.equipment||[]).filter(c=>c!==target);}player.armory=player.armory.filter(c=>c!==target);}
 function defeatCard(g,owner,target){
  const p=g.players[owner],d=definition(target),sources=[...(target.skills||[]),...(target.equipment||[])];target.hp=0;
  if(d.type==='character'){
@@ -154,7 +155,7 @@ function defeatCard(g,owner,target){
  }else if(d.type==='location'){
   if(!p.locations.includes(target))return;p.locations=p.locations.filter(c=>c!==target);p.ruins.push({id:target.id,uid:'mana-'+target.uid});discardCards(p,[target]);recordLog(g,'Discard',cardName(target)+' goes to discard; loses '+d.dp+' DP but retains '+price(d.production)+' mana production.',{...sourceDetails(target),player:owner});
  }else if(isSpell(d)){p.spells=(p.spells||[]).filter(c=>c!==target);discardCards(p,[target]);refreshSageAuras(g,catalog);
- }else if(!target.discarded){target.discarded=true;discardCards(p,[target]);recordLog(g,'Discard',cardName(target)+' goes to discard.',{...sourceDetails(target),player:owner});}
+ }else if(!target.discarded){detachCard(p,target);target.discarded=true;discardCards(p,[target]);recordLog(g,'Discard',cardName(target)+' goes to discard.',{...sourceDetails(target),player:owner});}
  dispatch(g,'on-defeat',{card:target,owner,sources});
 }
 function protections(p,target){
@@ -235,7 +236,7 @@ function unfilteredTargets(g,uid,ability){
  if(ability.target==='character')return g.players.flatMap(p=>p.characters);
  if(ability.target==='self-or-ally')return p.characters;
  if(ability.target==='enemy-character')return enemy.characters;
- if(ability.target==='enemy')return fieldCards(enemy);
+ if(ability.target==='enemy'){const cards=fieldCards(enemy);return ['skill','equipment'].includes(ability.targetFilter?.type)?cards.flatMap(c=>[c,...(c.skills||[]),...(c.equipment||[])]).concat(enemy.armory):cards;}
  if(ability.target==='event-target'){const target=g.ruleEvent?.target||g.ruleEvent?.card;return target?[target]:[];}
  return [];
 }
@@ -318,7 +319,7 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
  const results=[];if(discardIndices.length){const ids=discardIndices.map(index=>takeHand(p,index));p.discard.push(...ids);results.push(discardCostText(ability)+' ('+ids.map(id=>catalog[id].name).join(', ')+')');const remainingIndex=index=>index-discardIndices.filter(n=>n<index).length;handIndex=remainingIndex(handIndex);choices={...choices};for(const [index,effect]of effects.entries())if(effect.type==='discard'&&effect.owner!=='opponent'&&!effect.random)choices[String(index)]=String(remainingIndex(Number(choices[String(index)])));}
  for(const [index,effect]of effects.entries()){
   if(g.winner!==null)break;
-  const affected=(effect.target==='self'?[host]:effect.target==='leader'?p.characters.filter(c=>c.leader):targets).filter(c=>c.hp>0),duration=effect.duration||'turn',until=durationText(duration);
+  const affected=(effect.target==='self'?[host]:effect.target==='leader'?p.characters.filter(c=>c.leader):targets).filter(c=>c.hp>0||['return-hand','return-all-hand','destroy','exile'].includes(effect.type)&&['skill','equipment'].includes(definition(c).type)&&ownerOf(g,c)>=0&&!c.discarded),duration=effect.duration||'turn',until=durationText(duration);
   if(effect.type==='mana'){for(const [color,value]of Object.entries(effect.amounts))p.mana[color]=(p.mana[color]||0)+value;results.push('creates '+price(effect.amounts)+' mana');}
   if(effect.type==='summon-minions'){
    const count=Math.min(effect.amount,p.deck.length,24-p.characters.length);
@@ -329,7 +330,7 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
   if(effect.type==='shield-break'){for(const c of affected)c.modifiers=(c.modifiers||[]).filter(m=>m.kind!=='shield');results.push('removes Shield from '+affected.map(cardName).join(', '));}
   if(effect.type==='mana-drain'){const pool=g.players[1-g.active].mana;for(const [color,value]of Object.entries(effect.amounts))pool[color]=Math.max(0,(pool[color]||0)-value);results.push('drains opposing mana');}
   if(effect.type==='mill'){const other=g.players[effect.owner==='self'?g.active:1-g.active],ids=other.deck.splice(0,effect.amount);other.discard.push(...ids);results.push(other.name+' mills '+ids.length+' cards');}
-  if(effect.type==='return-hand')for(const c of affected){const other=g.players[ownerOf(g,c)];if(!other)continue;other.characters=other.characters.filter(item=>item!==c);other.locations=other.locations.filter(item=>item!==c);other.spells=(other.spells||[]).filter(item=>item!==c);refreshSageAuras(g,catalog);other.hand.push(c.materialId||c.id);other.armory.push(...(c.equipment||[]));discardCards(other,c.skills||[]);results.push('returns '+cardName(c)+' to its owner’s hand');}
+  if(effect.type==='return-hand')for(const c of affected){const other=g.players[ownerOf(g,c)];if(!other)continue;detachCard(other,c);other.characters=other.characters.filter(item=>item!==c);other.locations=other.locations.filter(item=>item!==c);other.spells=(other.spells||[]).filter(item=>item!==c);refreshSageAuras(g,catalog);other.hand.push(c.materialId||c.id);other.armory.push(...(c.equipment||[]));discardCards(other,c.skills||[]);results.push('returns '+cardName(c)+' to its owner’s hand');}
   if(effect.type==='draw'){const count=Math.min(effect.amount,p.deck.length);draw(p,effect.amount,g);results.push('draws '+count+' card'+(count===1?'':'s'));}
   if(effect.type==='heal')for(const c of affected){const before=c.hp;heal(c,effect.amount,g);results.push('restores '+(c.hp-before)+' HP to '+cardName(c));}
   if(effect.type==='buff'){for(const c of affected)addModifier(c,{kind:'stats',stats:{...effect.stats},...(effect.label?{label:effect.label}:{})},g.active,duration);results.push(affected.map(cardName).join(', ')+': '+effectText(effect,ability.target));}
@@ -344,7 +345,7 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
    if(effect.destination==='field'){const card=unit(id);(definition(card).type==='character'?p.characters:p.locations).push(card);playedTriggers(g,p,card);}else p.hand.push(id);
    if(effect.type==='search')p.deck=shuffle(p.deck,randomSources.get(g)||Math.random);results.push((effect.type==='search'?'searches for ':'recovers ')+catalog[id].name+' into '+(effect.destination==='field'?'play':'hand'));
   }
-  if(['return-all-hand','destroy','exile'].includes(effect.type))for(const c of affected){const owner=ownerOf(g,c),other=g.players[owner];if(!other)continue;if(c.leader||definition(c).type==='district')throw Error('Leaders and districts cannot be removed.');if(effect.type==='destroy'){if(!hasStatus(c,'indestructible'))defeatCard(g,owner,c);}else{const cards=[c,...(c.skills||[]),...(c.equipment||[])];other.characters=other.characters.filter(x=>x!==c);other.locations=other.locations.filter(x=>x!==c);other.spells=(other.spells||[]).filter(x=>x!==c);const ids=cards.map(x=>x.materialId||x.id);if(effect.type==='exile'){other.exile??=[];other.exile.push(...ids);}else other.hand.push(...ids);refreshSageAuras(g,catalog);}results.push(effect.type+' '+cardName(c));}
+  if(['return-all-hand','destroy','exile'].includes(effect.type))for(const c of affected){const owner=ownerOf(g,c),other=g.players[owner];if(!other)continue;if(c.leader||definition(c).type==='district')throw Error('Leaders and districts cannot be removed.');if(effect.type==='destroy'){if(!hasStatus(c,'indestructible'))defeatCard(g,owner,c);}else{const cards=[c,...(c.skills||[]),...(c.equipment||[])];detachCard(other,c);other.characters=other.characters.filter(x=>x!==c);other.locations=other.locations.filter(x=>x!==c);other.spells=(other.spells||[]).filter(x=>x!==c);const ids=cards.map(x=>x.materialId||x.id);if(effect.type==='exile'){other.exile??=[];other.exile.push(...ids);}else other.hand.push(...ids);refreshSageAuras(g,catalog);}results.push(effect.type+' '+cardName(c));}
   if(effect.type==='discard'){
    const owner=effect.owner==='opponent'?1-g.active:g.active,other=g.players[owner],count=Math.min(effect.amount,other.hand.length),ids=[];
    for(let i=0;i<count;i++){const at=effect.random?Math.floor((randomSources.get(g)||Math.random)()*other.hand.length):Number(choices[String(index)]);ids.push(takeHand(other,at));}
@@ -405,7 +406,7 @@ function dispatch(g,trigger,event){
 export function rollCritical(g){
  if(!g.pending?.needsRoll||g.winner!==null)throw Error('No critical die is waiting.');
  const rolled=1+Math.floor((randomSources.get(g)||Math.random)()*6);g.pending.critBonus=rolled;g.pending.power+=rolled;g.pending.critRoll=rolled;g.pending.needsRoll=false;
- recordLog(g,'Crit','[Crit] rolled '+rolled+' on a d6: +'+rolled+' attack damage.',{player:g.active,sourceUid:g.pending.attacker});return rolled;
+ recordLog(g,'Crit','[Crit] rolled '+rolled+' on dice: +'+rolled+' attack damage.',{player:g.active,sourceUid:g.pending.attacker});return rolled;
 }
 function incomingPower(g,target){const pending=g.pending;if(!pending.damageFormula)return pending.power;const attacker=g.players[g.active].characters.find(c=>c.uid===pending.attacker)||pending.attackerSnapshot;return Math.max(0,ruleValue(pending.damageFormula,ruleContext(g,attacker,target))+(pending.formulaBonus||0)+(pending.critBonus||0)-(pending.damageReduction||0));}
 export function resolveAreaAttack(g){

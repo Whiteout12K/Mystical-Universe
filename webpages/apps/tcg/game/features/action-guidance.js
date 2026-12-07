@@ -113,8 +113,9 @@ export function attackForecast(game, uid, attackId, targetCount = 1) {
   }));
   return {
     power: pending.power,
+    variable:pending.damageFormula?.of==='target',
     rows,
-    notice: (pending.needsRoll?'Crit adds a d6 result after declaration. ':'')+(pending.pattern==='random-enemies'?'These are possible targets; distinct recipients are randomized on declaration. ':pending.areaTargets?'Every marked card is hit; no blockers are chosen. ':'' )+
+    notice: (pending.needsRoll?'Crit adds dice result after declaration. ':'')+(pending.pattern==='random-enemies'?'These are possible targets; distinct recipients are randomized on declaration. ':pending.areaTargets?'Every marked card is hit; no blockers are chosen. ':'' )+
       (pending.areaTargets?'The area pattern determines recipients.':'The defender chooses '+pending.remaining+' distinct recipient'+(pending.remaining===1?'':'s')) +
       '. Attacking rests this character; it cannot block unless its rules allow it. Optional reactions may change these estimates.',
   };

@@ -33,7 +33,7 @@
 .tcg-inspect-actions .tcg-formatted .additional{line-height:1.65}
 /* Readable printed typography at the native 430 × 602 card size. */
 :root{--tcg-card-body-size:16.83px;--tcg-card-paragraph-gap:7px}
-.maker-shell .card-info.tcg-formatted{font:400 var(--tcg-card-body-size)/1.18 Arial,sans-serif;padding:7px 7.7px;max-height:none;height:auto;top:auto;bottom:100px;overflow:visible;display:flex;flex-direction:column;gap:var(--tcg-card-paragraph-gap)}
+.maker-shell .card-info.tcg-formatted{font:400 var(--tcg-card-body-size)/1.18 Arial,sans-serif;padding:7px 7.7px;max-height:none;height:auto;top:auto;bottom:78px;overflow:visible;display:flex;flex-direction:column;gap:var(--tcg-card-paragraph-gap)}
 .maker-shell .card-info.tcg-formatted .additional{font-size:inherit;line-height:inherit;margin:0;padding-top:0!important}
 .maker-shell .card-info.tcg-formatted .additional+.additional{margin-top:0}
 .maker-shell .card-info.tcg-formatted>.additional{flex:none}
@@ -108,3 +108,7 @@
 
 .tcg-formatted :where(.tcg-status-beneficial){color:#b6e695}
 .tcg-formatted :where(.tcg-status-harmful){color:#ff9baf}
+
+/* One aura for every transparent-rule text node, at every viewport size. */
+.maker-shell .maker-card.maker-full-art-rules .card-info.tcg-formatted{--tcg-text-aura:1px 0 1px #10131bf5,-1px 0 1px #10131bf5,0 1px 1px #10131bf5,0 -1px 1px #10131bf5,1px 1px 1px #10131bd9,-1px -1px 1px #10131bd9,1px -1px 1px #10131bd9,-1px 1px 1px #10131bd9,0 0 3px #10131bd9}
+.maker-shell .maker-card.maker-full-art-rules .card-info.tcg-formatted,.maker-shell .maker-card.maker-full-art-rules .card-info.tcg-formatted *{text-shadow:var(--tcg-text-aura)!important;-webkit-text-fill-color:currentColor;-webkit-text-stroke:0;paint-order:stroke fill}

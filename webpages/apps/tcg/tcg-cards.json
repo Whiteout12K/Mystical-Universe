@@ -1,16 +1,61 @@
 {
   "default_card":"001",
   "cards":{
+    "100":{"id":"100","card_number":"100 S1","name":"Chaos Bloom","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C9","C15"],"design":{"full_art_rules":true},
+      "additional":[
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus","maxTargets"]}
+      ],
+      "game":{"id":"skill-chaos-bloom","type":"skill","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,"abilities":[],"damageFormula":{"of":"self","stat":"int","multiplier":0.5,"min":2,"max":4},"pattern":"random-enemies","maxTargets":2,"bonus":0,"ignoreDefense":true}
+    },
+    "101":{"id":"101","card_number":"101 S1","name":"World Ripple","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},
+      "additional":[
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-world-ripple","type":"skill","affinity":"water","cost":{"colorless":2,"water":2},"useAuthoredRules":true,"abilities":[],"damageFormula":{"of":"self","stat":"int","multiplier":0.5,"min":2,"max":4},"pattern":"entire-board","ignoreDefense":true,"bonus":0}
+    },
+    "102":{"id":"102","card_number":"102 S1","name":"Dazzling Flare","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},
+      "additional":[
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]}
+      ],
+      "game":{"id":"skill-dazzling-flare","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"abilities":[],"onHit":[{"type":"status","id":"blind","amount":0,"turns":2}],"bonus":1}
+    },
+    "103":{"id":"103","card_number":"103 S1","name":"Black Ice Seal","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},
+      "additional":[
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]},
+        {"text":"","generated":true,"abilityId":"black-ice"}
+      ],
+      "game":{"id":"skill-black-ice-seal","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"bonus":1,
+        "abilities":[
+          {"id":"black-ice","name":"Black Ice","trigger":"activated","limit":"turn","target":"self","cost":{"water":1,"shadow":1},"effects":[{"type":"status","id":"black-ice","amount":1,"turns":2}]}
+        ]
+      }
+    },
+    "104":{"id":"104","card_number":"104 S1","name":"Angel’s Benediction","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Mage","ruleTags":["Mage"],"abilityIds":["resolve"]}],
+      "game":{"id":"mage-angel-benediction","type":"skill","affinity":"light","cost":{"colorless":1,"light":2},"useAuthoredRules":true,"spellMode":"mage",
+        "abilities":[
+          {"id":"resolve","name":"Angel’s Benediction","trigger":"on-play","limit":"summon","target":"self-or-ally","effects":[{"type":"status","id":"angel-touch","amount":1,"turns":2},{"type":"status","id":"crit","amount":0,"turns":2}]}
+        ]
+      }
+    },
+    "105":{"id":"105","card_number":"105 S1","name":"Dispel Convergence","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Mage","ruleTags":["Mage"],"abilityIds":["resolve"]}],
+      "game":{"id":"mage-dispel-convergence","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"spellMode":"mage",
+        "abilities":[
+          {"id":"resolve","name":"Dispel Convergence","trigger":"on-play","limit":"summon","target":"enemy","effects":[{"type":"destroy"}],"targetFilter":{"type":"skill"}}
+        ]
+      }
+    },
     "001":{"id":"001","card_number":"001 S1","sample":false,"name":"Avery Obtainia","rarity":"LR","art":"/images/ai_ML/avery1.jpeg","role":"/images/mlg-assets/Characters/c-roles/c1_role.svg","category":"Character","stats":{"hp":14,"attack":2,"defense":2,"intelligence":5},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-angelor\">Angelor</span> / <span class=\"box;species-waterspirit\">Water Spirit</span> / Mystical Legends / Tempest Aquia","design":{"art_position":"center 50%","full_art_rules":true},"flavor":"“The heaven’s will, made mine.”","character_tags":["C1"],
       "additional":[
         {"text":"","abilityId":"summon-attachment","generated":true},
-        {"text":"While self is resting, after another ally attacks, you may pay 1 [Light] to draw 1 card. Rest self: create 2 [Light] mana. Restore 2 HP to self and up to one other ally. Can block while resting, the first block each turn, reduce damage by 1.","generated":false,"ruleTags":["While Resting"],"cardFields":["restBlock","restDP","allyBlockDraw"],"abilityIds":["rallying-faith","channel"]},
-        {"text":"<span class=\"flavor\">“The heaven’s will, made mine.”</span>","style":{"paddingTop":5}}
+        {"text":"While self is resting, after another ally attacks, you may pay 1 [Light] to draw 1 card. Rest self: create 2 [Light] mana and restore 2 HP to self and up to one other ally. Can block while resting. On the first block each turn, reduce damage by 1.","generated":false,"ruleTags":["While Resting"],"cardFields":["restBlock","restDP","allyBlockDraw"],"abilityIds":["rallying-faith","channel"]},
+        {"text":"<span class=\"flavor\">“Heaven’s will, made mine.”</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"avery","type":"character","affinity":"light","cost":{"colorless":2,"water":1,"light":1},"passive":"","useAuthoredRules":true,"restBlock":1,"restDP":0,"allyBlockDraw":false,"artFallback":"/images/character_art/avery_obtainia_winged.png","canBlockResting":true,
         "abilities":[
           {"id":"summon-attachment","name":"Prepare the Vanguard","trigger":"on-summon","limit":"summon","effects":[{"type":"search","filter":{"type":"equipment"},"destination":"hand"}]},
-          {"id":"channel","name":"Healing Radiance","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"light":2}},{"type":"heal","amount":2}],"exhaust":true,"target":"self-and-ally","text":"Rest self: create {{effects.0.amounts.light}} [Light] mana. Restore {{effects.1.amount}} HP to self and up to one other ally."},
+          {"id":"channel","name":"Healing Radiance","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"light":2}},{"type":"heal","amount":2}],"exhaust":true,"target":"self-and-ally","text":"Rest self: create {{effects.0.amounts.light}} [Light] mana and restore {{effects.1.amount}} HP to self and up to one other ally."},
           {"id":"rallying-faith","name":"Rallying Faith","trigger":"on-attack","triggerScope":"ally","target":"self","limit":"none","condition":{"all":[{"left":{"of":"self","stat":"rested"},"operator":"gte","right":1},{"not":{"subject":"event","filter":{"id":"avery"}}}]},"cost":{"light":1},"effects":[{"type":"draw","amount":1}],"text":"While self is resting, after another ally attacks, you may pay {{cost.light}} [Light] to draw {{effects.0.amount}} card."}
         ]
       }
@@ -28,7 +73,23 @@
         ]
       }
     },
-    "003":{"id":"003","card_number":"003 S1","sample":false,"name":"Pyrus Bourn","rarity":"SSR","art":"/images/character_art/Sketches/pyrus.png","role":"/images/mlg-assets/Characters/c-roles/c7_role.svg","category":"Character","stats":{"hp":10,"attack":4,"intelligence":7,"defense":1},"labels":{"hp":"HP","attack":"ATK","intelligence":"INT"},"subtype":"<span class=\"box;species-larvan\">Larvan</span> / <span class=\"box;species-none\">Non-Mystical</span> / Villain / District 3","design":{"art_position":"center 30%","full_art_rules":true},"character_tags":["C7"],"additional":[{"text":"<b class=\"box box1\">On Summon</b> Search your deck for a&nbsp;[Fire] skill and put it into your hand, then shuffle.","abilityId":"district-recruit","generated":false},{"text":"","abilityId":"@printed-inferno-raine","generated":true},{"text":"<span class=\"flavor\">\"The World Shall be mine for the taking!\"</span>","style":{"paddingTop":5},"generated":false},{"text":"","generated":true,"abilityId":"@printed-rising-inferno"}],"game":{"id":"pyrus","type":"character","affinity":"fire","cost":{"colorless":2,"fire":2},"artFallback":"/images/character_art/pyrus_bourn_full.png","useAuthoredRules":true,"abilities":[{"id":"district-recruit","name":"Kindle the Arsenal","trigger":"on-summon","limit":"summon","effects":[{"type":"search","filter":{"type":"skill","affinity":"fire"},"destination":"hand"}]},{"id":"ember-drive","name":"Ember Drive","trigger":"activated","limit":"turn","target":"self","cost":{"fire":1},"effects":[{"type":"element-buff","affinity":"fire","amount":2,"duration":"turn"}],"text":"Pay {{cost.fire}} [Fire]: gain [Element Boost], +{{effects.0.amount}} [Fire] attack damage this turn. Once per turn."}],"attacks":[{"id":"inferno-raine","name":"Inferno Raine","affinity":"fire","bonus":1,"maxTargets":2,"rest":true,"onHit":[{"type":"status","id":"burn","amount":1,"turns":1}]},{"id":"rising-inferno","name":"Rising Inferno","affinity":"fire","bonus":0,"scaling":{"start":1,"step":1,"max":6}}]}},
+    "003":{"id":"003","card_number":"003 S1","sample":false,"name":"Pyrus Bourn","rarity":"SSR","art":"/images/character_art/Sketches/pyrus.png","role":"/images/mlg-assets/Characters/c-roles/c7_role.svg","category":"Character","stats":{"hp":10,"attack":4,"intelligence":7,"defense":1},"labels":{"hp":"HP","attack":"ATK","intelligence":"INT"},"subtype":"<span class=\"box;species-larvan\">Larvan</span> / <span class=\"box;species-none\">Non-Mystical</span> / Villain / District 3","design":{"art_position":"center 30%","full_art_rules":true},"character_tags":["C7"],
+      "additional":[
+        {"text":"<b class=\"box box1\">On Summon</b> Search your deck for a&nbsp;[Fire] skill and put it into your hand, then shuffle.","abilityId":"district-recruit","generated":false},
+        {"text":"","abilityId":"@printed-inferno-raine","generated":true},
+        {"text":"<span class=\"flavor\">\"The World Shall be mine for the taking!\"</span>","style":{"paddingTop":5},"generated":false}
+      ],
+      "game":{"id":"pyrus","type":"character","affinity":"fire","cost":{"colorless":2,"fire":2},"artFallback":"/images/character_art/pyrus_bourn_full.png","useAuthoredRules":true,
+        "abilities":[
+          {"id":"district-recruit","name":"Kindle the Arsenal","trigger":"on-summon","limit":"summon","effects":[{"type":"search","filter":{"type":"skill","affinity":"fire"},"destination":"hand"}]},
+          {"id":"ember-drive","name":"Ember Drive","trigger":"activated","limit":"turn","target":"self","cost":{"fire":1},"effects":[{"type":"element-buff","affinity":"fire","amount":2,"duration":"turn"}],"text":"Pay {{cost.fire}} [Fire]: gain [Element Boost], +{{effects.0.amount}} [Fire] attack damage this turn. Once per turn."}
+        ],
+        "attacks":[
+          {"id":"inferno-raine","name":"Inferno Raine","affinity":"fire","bonus":1,"maxTargets":2,"rest":true,"onHit":[{"type":"status","id":"burn","amount":1,"turns":2}]},
+          {"id":"rising-inferno","name":"Rising Inferno","affinity":"fire","bonus":0,"scaling":{"start":1,"step":1,"max":6},"pattern":"single"}
+        ]
+      }
+    },
     "kaden":{"id":"kaden","card_number":"004 S1","sample":true,"name":"Kaden Icelander","rarity":"LR","category":"Character","art":"/images/ai_ML/kaden1.jpeg","stats":{"hp":14,"attack":3,"defense":1,"intelligence":8},"design":{"full_art_rules":true},"character_tags":["C2"],"subtype":"<span class=\"box;species-icelorian\">Icelorian</span> / Mystical Legends / Blue Legion / IT Agency","role":"/images/mlg-assets/Characters/c-roles/c2_role.svg",
       "additional":[
         {"text":"","abilityId":"frostwork","generated":true},
@@ -39,7 +100,7 @@
         "abilities":[
           {"id":"channel","name":"Channel","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"water":1,"wind":1}},{"type":"heal","amount":2}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.water}} [Water] and {{effects.0.amounts.wind}} [Wind] mana and restore {{effects.1.amount}} HP to self."},
           {"id":"frostwork","name":"Frostwork","trigger":"activated","limit":"turn","cost":{"water":2,"colorless":1},"effects":[{"type":"summon-minions","amount":1,"hp":5,"def":2,"atk":0}],"text":"Pay {{cost.water}} [Water] + {{cost.colorless}} [Colorless]: create a facedown construct ({{effects.0.hp}} HP / {{effects.0.def}} DEF / {{effects.0.atk}} ATK). Max {{condition.right}} facedown constructs. Once per turn.","condition":{"left":{"of":"allies","filter":{"id":"body-minion"}},"operator":"lt","right":3}},
-          {"id":"ice-lock","name":"Ice Lock","trigger":"activated","limit":"turn","cost":{"water":2,"wind":1},"effects":[{"type":"status","id":"frozen","amount":0,"turns":1}],"target":"enemy-character","exhaust":true,"text":"Pay {{cost.water}} [Water] + {{cost.wind}} [Wind] and rest self to apply [Frozen] to one opposing character. Once per turn."}
+          {"id":"ice-lock","name":"Ice Lock","trigger":"activated","limit":"turn","cost":{"water":2,"wind":1},"effects":[{"type":"status","id":"frozen","amount":0,"turns":2}],"target":"enemy-character","exhaust":true,"text":"Pay {{cost.water}} [Water] + {{cost.wind}} [Wind] and rest self to apply [Frozen] to one opposing character. Once per turn."}
         ]
       }
     },
@@ -155,7 +216,7 @@
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
         {"text":"","abilityId":"combat-mastery","generated":true}
       ],
-      "game":{"id":"skill-frost","type":"skill","affinity":"water","cost":{"water":1,"colorless":1},"bonus":1,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"frozen","amount":0,"turns":1,"requiresInt":7}],"useAuthoredRules":true,
+      "game":{"id":"skill-frost","type":"skill","affinity":"water","cost":{"water":1,"colorless":1},"bonus":1,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"frozen","amount":0,"turns":2,"requiresInt":7}],"useAuthoredRules":true,
         "abilities":[
           {"id":"combat-mastery","name":"Combat Mastery","trigger":"after-attack","target":"self","limit":"turn","condition":{"left":{"of":"self","stat":"atk"},"operator":"lt","right":10},"effects":[{"type":"buff","stats":{"atk":{"of":"self","stat":"atk","multiplier":-1,"add":10,"min":0,"max":1}},"duration":"permanent"}],"text":"After attacking, gain +{{effects.0.stats.atk.max}} ATK permanently, capped at {{condition.right}} ATK. Once per turn."}
         ]
@@ -167,7 +228,7 @@
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
         {"text":"","abilityId":"combat-mastery","generated":true}
       ],
-      "game":{"id":"skill-inferno","type":"skill","affinity":"fire","cost":{"fire":1,"colorless":1},"bonus":2,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"burn","amount":1,"turns":1}],"useAuthoredRules":true,
+      "game":{"id":"skill-inferno","type":"skill","affinity":"fire","cost":{"fire":1,"colorless":1},"bonus":2,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"burn","amount":1,"turns":2}],"useAuthoredRules":true,
         "abilities":[
           {"id":"combat-mastery","name":"Combat Mastery","trigger":"after-attack","target":"self","limit":"turn","condition":{"left":{"of":"self","stat":"atk"},"operator":"lt","right":10},"effects":[{"type":"buff","stats":{"atk":{"of":"self","stat":"atk","multiplier":-1,"add":10,"min":0,"max":1}},"duration":"permanent"}],"text":"After attacking, gain +{{effects.0.stats.atk.max}} ATK permanently, capped at {{condition.right}} ATK. Once per turn."}
         ]
@@ -179,7 +240,7 @@
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus","pierceDefense"]},
         {"text":"","abilityId":"combat-mastery","generated":true}
       ],
-      "game":{"id":"skill-shadow","type":"skill","affinity":"shadow","cost":{"shadow":1,"colorless":1},"bonus":2,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"marked","amount":1,"turns":1}],"useAuthoredRules":true,"pierceDefense":2,
+      "game":{"id":"skill-shadow","type":"skill","affinity":"shadow","cost":{"shadow":1,"colorless":1},"bonus":2,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"marked","amount":1,"turns":2}],"useAuthoredRules":true,"pierceDefense":2,
         "abilities":[
           {"id":"combat-mastery","name":"Combat Mastery","trigger":"after-attack","target":"self","limit":"turn","condition":{"left":{"of":"self","stat":"atk"},"operator":"lt","right":10},"effects":[{"type":"buff","stats":{"atk":{"of":"self","stat":"atk","multiplier":-1,"add":10,"min":0,"max":1}},"duration":"permanent"}],"text":"After attacking, gain +{{effects.0.stats.atk.max}} ATK permanently, capped at {{condition.right}} ATK. Once per turn."}
         ]
@@ -305,7 +366,7 @@
         {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk","onHit"],"ruleTags":["On Attack"]},
         {"text":"","generated":true,"abilityId":"battle-temper"}
       ],
-      "game":{"id":"weapon-axe","type":"equipment","subtype":"weapon","affinity":"fire","cost":{"colorless":3},"onEquipHeal":0,"atk":3,"onHit":[{"type":"status","id":"burn","amount":1,"turns":1}],"useAuthoredRules":true,
+      "game":{"id":"weapon-axe","type":"equipment","subtype":"weapon","affinity":"fire","cost":{"colorless":3},"onEquipHeal":0,"atk":3,"onHit":[{"type":"status","id":"burn","amount":1,"turns":2}],"useAuthoredRules":true,
         "abilities":[
           {"id":"battle-temper","trigger":"after-attack","target":"self","limit":"turn","condition":{"left":{"of":"self","stat":"atk"},"operator":"lt","right":12},"effects":[{"type":"buff","stats":{"atk":{"of":"self","stat":"atk","multiplier":-1,"add":12,"min":0,"max":2}},"duration":"permanent"}],"text":"After attacking, gain up to +{{effects.0.stats.atk.max}} ATK permanently, capped at {{condition.right}} ATK. Once per turn."}
         ]
@@ -914,25 +975,92 @@
         ]
       }
     },
-    "087":{"id":"087","card_number":"087 S1","name":"Dawn Accord","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Mage"},{"text":"","generated":true,"abilityId":"shared-radiance"}],"game":{"id":"skill-dawn-accord","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"abilities":[{"id":"shared-radiance","name":"Shared Radiance","trigger":"on-play","limit":"summon","target":"self-or-ally","cost":{},"effects":[{"type":"element-buff","affinity":"light","amount":2,"duration":"turn"},{"type":"heal","amount":1}]}],"spellMode":"mage"},"subtype":"<span class=\"box\">Mage</span>"},
-    "088":{"id":"088","card_number":"088 S1","name":"Riptide Sigil","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/kaden_spirit_ring.png","stats":{},"character_tags":["C2","C10"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Sage"},{"text":"","generated":true,"ruleTag":"Shared Aura"}],"game":{"id":"skill-riptide-sigil","type":"skill","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"abilities":[],"spellMode":"sage","sageAura":{"affinity":"water","amount":1}},"subtype":"<span class=\"box\">Sage</span>"},
-    "089":{"id":"089","card_number":"089 S1","name":"Scholar’s Horizon","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C15"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Mage"},{"text":"","generated":true,"abilityId":"resolve"}],"game":{"id":"mage-scholars-horizon","type":"skill","affinity":"wind","cost":{"colorless":3,"wind":2},"useAuthoredRules":true,"abilities":[{"id":"resolve","name":"Scholar’s Horizon","trigger":"on-play","limit":"summon","target":"self","effects":[{"type":"draw","amount":5}]}],"spellMode":"mage"},"subtype":"<span class=\"box\">Mage</span>"},
-    "090":{"id":"090","card_number":"090 S1","name":"Soul Sever","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C10","C8"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Mage"},{"text":"","generated":true,"abilityId":"resolve"}],"game":{"id":"mage-soul-sever","type":"skill","affinity":"shadow","cost":{"colorless":2,"shadow":2},"useAuthoredRules":true,"abilities":[{"id":"resolve","name":"Soul Sever","trigger":"on-play","limit":"summon","target":"enemy","effects":[{"type":"destroy"}]}],"spellMode":"mage"},"subtype":"<span class=\"box\">Mage</span>"},
-    "091":{"id":"091","card_number":"091 S1","name":"Complete Recall","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2","C5"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Mage"},{"text":"","generated":true,"abilityId":"resolve"}],"game":{"id":"mage-complete-recall","type":"skill","affinity":"water","cost":{"colorless":1,"water":2},"useAuthoredRules":true,"abilities":[{"id":"resolve","name":"Complete Recall","trigger":"on-play","limit":"summon","target":"character","effects":[{"type":"return-all-hand"}]}],"spellMode":"mage"},"subtype":"<span class=\"box\">Mage</span>"},
-    "092":{"id":"092","card_number":"092 S1","name":"Cinder Rain","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C3"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Mage"},{"text":"","generated":true,"abilityId":"resolve"}],"game":{"id":"mage-cinder-rain","type":"skill","affinity":"fire","cost":{"colorless":2,"fire":2},"useAuthoredRules":true,"abilities":[{"id":"resolve","name":"Cinder Rain","trigger":"on-play","limit":"summon","target":"all-enemies","effects":[{"type":"damage","amount":2,"affinity":"fire"}]}],"spellMode":"mage"},"subtype":"<span class=\"box\">Mage</span>"},
-    "093":{"id":"093","card_number":"093 S1","name":"Infinity Banquet","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C4"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Mage"},{"text":"","generated":true,"abilityId":"resolve"}],"game":{"id":"mage-bean-banquet","type":"skill","affinity":"earth","cost":{"colorless":3,"earth":1,"light":1},"useAuthoredRules":true,"abilities":[{"id":"resolve","name":"Infinity Banquet","trigger":"on-play","limit":"summon","target":"self-or-ally","effects":[{"type":"status","id":"infinity-beans","amount":1,"turns":1},{"type":"status","id":"vert","amount":1,"turns":2},{"type":"status","id":"rouge","amount":1,"turns":2}]}],"spellMode":"mage"},"subtype":"<span class=\"box\">Mage</span>"},
-    "094":{"id":"094","card_number":"094 S1","name":"Astral Reversal","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Mage"},{"text":"","generated":true,"abilityId":"resolve"}],"game":{"id":"mage-astral-reversal","type":"skill","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"abilities":[{"id":"resolve","name":"Astral Reversal","trigger":"on-play","limit":"summon","target":"self-or-ally","effects":[{"type":"cleanse"},{"type":"draw","amount":2}]}],"spellMode":"mage"},"subtype":"<span class=\"box\">Mage</span>"},
-    "095":{"id":"095","card_number":"095 S1","name":"Zero Hour","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Sage"},{"text":"","generated":true,"ruleTag":"Shared Aura"}],"game":{"id":"sage-zero-hour","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"abilities":[],"sageAura":{"affinity":"wind","amount":-1},"spellMode":"sage"},"subtype":"<span class=\"box\">Sage</span>"},
-    "096":{"id":"096","card_number":"096 S1","name":"Prismatic Convergence","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C20"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Sage"},{"text":"","generated":true,"ruleTag":"Shared Aura"}],"game":{"id":"sage-prismatic-convergence","type":"skill","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"abilities":[],"sageAura":{"affinity":"light","amount":1},"spellMode":"sage"},"subtype":"<span class=\"box\">Sage</span>"},
-    "097":{"id":"097","card_number":"097 S1","name":"Deflecting Edge","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2","C5"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Attack"}],"game":{"id":"skill-deflecting-edge","type":"skill","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"abilities":[],"damageFormula":{"of":"self","stat":"def","multiplier":1,"min":0,"max":10},"bonus":0}},
-    "098":{"id":"098","card_number":"098 S1","name":"Mirror Verdict","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C8","C10"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Attack"}],"game":{"id":"skill-mirror-verdict","type":"skill","affinity":"shadow","cost":{"colorless":2,"shadow":1},"useAuthoredRules":true,"abilities":[],"damageFormula":{"of":"target","stat":"def","multiplier":1,"min":1,"max":8},"ignoreDefense":true,"bonus":0}},
-    "099":{"id":"099","card_number":"099 S1","name":"Ascending Flame","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C3"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Attack"}],"game":{"id":"skill-ascending-flame","type":"skill","affinity":"fire","cost":{"colorless":1,"fire":1},"useAuthoredRules":true,"abilities":[],"scaling":{"start":1,"step":1,"max":7},"bonus":0,"onHit":[{"type":"status","id":"scorch","amount":1,"turns":3}]}},
-    "100":{"id":"100","card_number":"100 S1","name":"Chaos Bloom","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C9","C15"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Attack"}],"game":{"id":"skill-chaos-bloom","type":"skill","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,"abilities":[],"damageFormula":{"of":"self","stat":"int","multiplier":0.25,"min":1,"max":3},"pattern":"random-enemies","maxTargets":2,"bonus":0}},
-    "101":{"id":"101","card_number":"101 S1","name":"World Ripple","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Attack"}],"game":{"id":"skill-world-ripple","type":"skill","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"abilities":[],"damageFormula":{"of":"self","stat":"atk","multiplier":0,"add":1,"min":1,"max":1},"pattern":"entire-board","ignoreDefense":true,"bonus":0}},
-    "102":{"id":"102","card_number":"102 S1","name":"Dazzling Flare","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Attack"}],"game":{"id":"skill-dazzling-flare","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"abilities":[],"onHit":[{"type":"status","id":"blind","amount":0,"turns":1}],"bonus":1}},
-    "103":{"id":"103","card_number":"103 S1","name":"Black Ice Seal","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Attack"},{"text":"","generated":true,"abilityId":"black-ice"}],"game":{"id":"skill-black-ice-seal","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"abilities":[{"id":"black-ice","name":"Black Ice","trigger":"activated","limit":"turn","target":"self","cost":{"water":1,"shadow":1},"effects":[{"type":"status","id":"black-ice","amount":1,"turns":1}]}],"bonus":1}},
-    "104":{"id":"104","card_number":"104 S1","name":"Angel’s Benediction","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Mage"},{"text":"","generated":true,"abilityId":"resolve"}],"game":{"id":"mage-angel-benediction","type":"skill","affinity":"light","cost":{"colorless":1,"light":2},"useAuthoredRules":true,"abilities":[{"id":"resolve","name":"Angel’s Benediction","trigger":"on-play","limit":"summon","target":"self-or-ally","effects":[{"type":"status","id":"angel-touch","amount":1,"turns":1},{"type":"status","id":"crit","amount":0,"turns":1}]}],"spellMode":"mage"},"subtype":"<span class=\"box\">Mage</span>"},
-    "105":{"id":"105","card_number":"105 S1","name":"Dispel Convergence","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"additional":[{"text":"","generated":true,"ruleTag":"Mage"},{"text":"","generated":true,"abilityId":"resolve"}],"game":{"id":"mage-dispel-convergence","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"abilities":[{"id":"resolve","name":"Dispel Convergence","trigger":"on-play","limit":"summon","target":"enemy","effects":[{"type":"destroy"}],"targetFilter":{"type":"skill"}}],"spellMode":"mage"},"subtype":"<span class=\"box\">Mage</span>"}
+    "087":{"id":"087","card_number":"087 S1","name":"Dawn Accord","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Mage","ruleTags":["Mage"],"abilityIds":["shared-radiance"]}],
+      "game":{"id":"skill-dawn-accord","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"spellMode":"mage",
+        "abilities":[
+          {"id":"shared-radiance","name":"Shared Radiance","trigger":"on-play","limit":"summon","target":"self-or-ally","cost":{},"effects":[{"type":"element-buff","affinity":"light","amount":2,"duration":"turn"},{"type":"heal","amount":1}]}
+        ]
+      }
+    },
+    "088":{"id":"088","card_number":"088 S1","name":"Riptide Sigil","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/kaden_spirit_ring.png","stats":{},"character_tags":["C2","C10"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Sage","ruleTags":["Sage","Shared Aura"],"abilityIds":[]}],
+      "game":{"id":"skill-riptide-sigil","type":"skill","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"abilities":[],"spellMode":"sage","sageAura":{"affinity":"water","amount":1}}
+    },
+    "089":{"id":"089","card_number":"089 S1","name":"Scholar’s Horizon","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C15"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Mage","ruleTags":["Mage"],"abilityIds":["resolve"]}],
+      "game":{"id":"mage-scholars-horizon","type":"skill","affinity":"wind","cost":{"colorless":3,"wind":2},"useAuthoredRules":true,"spellMode":"mage",
+        "abilities":[
+          {"id":"resolve","name":"Scholar’s Horizon","trigger":"on-play","limit":"summon","target":"self","effects":[{"type":"draw","amount":5}]}
+        ]
+      }
+    },
+    "090":{"id":"090","card_number":"090 S1","name":"Soul Sever","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C10","C8"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Mage","ruleTags":["Mage"],"abilityIds":["resolve"]}],
+      "game":{"id":"mage-soul-sever","type":"skill","affinity":"shadow","cost":{"colorless":2,"shadow":2},"useAuthoredRules":true,"spellMode":"mage",
+        "abilities":[
+          {"id":"resolve","name":"Soul Sever","trigger":"on-play","limit":"summon","target":"enemy","effects":[{"type":"destroy"}]}
+        ]
+      }
+    },
+    "091":{"id":"091","card_number":"091 S1","name":"Complete Recall","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2","C5"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Mage","ruleTags":["Mage"],"abilityIds":["resolve"]}],
+      "game":{"id":"mage-complete-recall","type":"skill","affinity":"water","cost":{"colorless":1,"water":2},"useAuthoredRules":true,"spellMode":"mage",
+        "abilities":[
+          {"id":"resolve","name":"Complete Recall","trigger":"on-play","limit":"summon","target":"character","effects":[{"type":"return-all-hand"}]}
+        ]
+      }
+    },
+    "092":{"id":"092","card_number":"092 S1","name":"Cinder Rain","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C3"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Mage","ruleTags":["Mage"],"abilityIds":["resolve"]}],
+      "game":{"id":"mage-cinder-rain","type":"skill","affinity":"fire","cost":{"colorless":2,"fire":2},"useAuthoredRules":true,"spellMode":"mage",
+        "abilities":[
+          {"id":"resolve","name":"Cinder Rain","trigger":"on-play","limit":"summon","target":"all-enemies","effects":[{"type":"damage","amount":2,"affinity":"fire"}]}
+        ]
+      }
+    },
+    "093":{"id":"093","card_number":"093 S1","name":"Infinity Banquet","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C4"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Mage","ruleTags":["Mage"],"abilityIds":["resolve"]}],
+      "game":{"id":"mage-bean-banquet","type":"skill","affinity":"earth","cost":{"colorless":3,"earth":1,"light":1},"useAuthoredRules":true,"spellMode":"mage",
+        "abilities":[
+          {"id":"resolve","name":"Infinity Banquet","trigger":"on-play","limit":"summon","target":"self-or-ally","effects":[{"type":"status","id":"infinity-beans","amount":1,"turns":1},{"type":"status","id":"vert","amount":1,"turns":2},{"type":"status","id":"rouge","amount":1,"turns":2}]}
+        ]
+      }
+    },
+    "094":{"id":"094","card_number":"094 S1","name":"Astral Reversal","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Mage","ruleTags":["Mage"],"abilityIds":["resolve"]}],
+      "game":{"id":"mage-astral-reversal","type":"skill","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"spellMode":"mage",
+        "abilities":[
+          {"id":"resolve","name":"Astral Reversal","trigger":"on-play","limit":"summon","target":"self-or-ally","effects":[{"type":"cleanse"},{"type":"draw","amount":2}]}
+        ]
+      }
+    },
+    "095":{"id":"095","card_number":"095 S1","name":"Zero Hour","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Sage","ruleTags":["Sage","Shared Aura"],"abilityIds":[]}],
+      "game":{"id":"sage-zero-hour","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"abilities":[],"sageAura":{"affinity":"wind","amount":-1},"spellMode":"sage"}
+    },
+    "096":{"id":"096","card_number":"096 S1","name":"Prismatic Convergence","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C20"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
+      "additional":[{"text":"","generated":true,"ruleTag":"Sage","ruleTags":["Sage","Shared Aura"],"abilityIds":[]}],
+      "game":{"id":"sage-prismatic-convergence","type":"skill","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"abilities":[],"sageAura":{"affinity":"light","amount":1},"spellMode":"sage"}
+    },
+    "097":{"id":"097","card_number":"097 S1","name":"Deflecting Edge","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2","C5"],"design":{"full_art_rules":true},
+      "additional":[
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-deflecting-edge","type":"skill","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"abilities":[],"damageFormula":{"of":"self","stat":"def","multiplier":1,"min":0,"max":10},"bonus":0}
+    },
+    "098":{"id":"098","card_number":"098 S1","name":"Mirror Verdict","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C8","C10"],"design":{"full_art_rules":true},
+      "additional":[
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+      ],
+      "game":{"id":"skill-mirror-verdict","type":"skill","affinity":"shadow","cost":{"colorless":2,"shadow":1},"useAuthoredRules":true,"abilities":[],"damageFormula":{"of":"target","stat":"def","multiplier":1,"min":1,"max":8},"ignoreDefense":true,"bonus":0}
+    },
+    "099":{"id":"099","card_number":"099 S1","name":"Ascending Flame","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C3"],"design":{"full_art_rules":true},
+      "additional":[
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]}
+      ],
+      "game":{"id":"skill-ascending-flame","type":"skill","affinity":"fire","cost":{"colorless":1,"fire":1},"useAuthoredRules":true,"abilities":[],"scaling":{"start":1,"step":1,"max":7},"bonus":0,"onHit":[{"type":"status","id":"scorch","amount":1,"turns":3}]}
+    }
   },
   "decks":[{"id":"starter","name":"Radiant Vanguard","description":"Light / Water / Fire with a small Wind splash · Heal and purify allies, tutor equipment, and turn coordinated attacks into card draw.","leader":"avery","district":"regnum","deck":["avery","lux","lux","pyrus","pyrus","river","river","raymond","marin","ceresara","ceresara","site-light","site-water","site-fire","site-fire","site-training","site-training","site-purification","site-purification","skill-dazzling-flare","skill-radiance","skill-frost","skill-ascending-flame","skill-inferno","mage-scholars-horizon","skill-dawnfire","skill-dawnfire","skill-undertow-relay","skill-purifying-gale","skill-world-ripple","weapon-sword","marin","artifact-aegis","mage-angel-benediction","artifact-scroll","skill-dawn-accord","weapon-lucis","mage-dispel-convergence","artifact-dawn-lens"]},{"id":"frozen-watch","name":"Tempest Constructs","description":"Water / Wind / Shadow · Maintain a bounded construct screen, recycle surplus equipment, and convert Charged setups into repeated attacks.","leader":"kaden","district":"agency","deck":["kaden","kiara","kiara","lucy","lucy","charlotte","charlotte","atlas","atlas","mage-soul-sever","alteria","site-water","site-wind","site-wind","site-shadow","site-shadow","site-mirror","site-mirror","site-reclamation","skill-deflecting-edge","skill-frost","skill-shadow","skill-riptide-sigil","skill-undertow-relay","skill-black-ice-seal","skill-tempest-cascade","skill-storm-conductor","skill-storm-conductor","skill-undertow-relay","weapon-staff","weapon-staff","skill-riptide-sigil","mage-complete-recall","skill-chaos-bloom","artifact-seal-ring","weapon-storm-rod","weapon-storm-rod","artifact-echo-capacitor","artifact-echo-capacitor"]}]
 }

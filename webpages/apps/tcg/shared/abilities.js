@@ -33,7 +33,7 @@ export function attackText(attack){
  const lines=['Deal '+base+' '+((attack.bonus||0)<0?'− '+Math.abs(attack.bonus):'+ '+(attack.bonus||0))+(attack.maxTargets>1?' to up to '+attack.maxTargets+' distinct recipients':'')+'.'];
  if(attack.damageFormula||attack.scaling)lines[0]=lines[0].replace(/ \+ 0(?=\.| to)/,'');
  if(attack.pattern&&attack.pattern!=='single')lines.push(({cleave:'The defender chooses distinct recipients.','enemy-characters':'Hit all enemy characters.','enemy-board':'Hit the entire enemy field.','entire-board':'Hit every character, location and district on both fields, including self.','random-enemies':'Randomly hit up to '+(attack.maxTargets||2)+' distinct enemy characters.'})[attack.pattern]||'');
- if(attack.crit)lines.push('[Crit]: roll a d6 and add the result to this attack.');
+ if(attack.crit)lines.push('[Crit]: roll dice and add the result to this attack.');
  if(attack.ignoreDefense)lines.push('Ignore DEF.');
  if(attack.condition)lines.unshift('Requires '+conditionText(attack.condition)+'.');
  if(attack.rest)lines.push('Then rest self.');
@@ -42,3 +42,6 @@ export function attackText(attack){
  if(attack.attackMana)lines.push('On attack, create '+manaCostParts(attack.attackMana).join(' + ')+' mana.');
  return lines.filter(Boolean).join(' ');
 }
+
+// Keep one activation sequence together while leaving decimals intact.
+export function abilitySequenceText(ability){return abilityText(ability).trim().replace(/\.(?=\s+[A-Z]|$)/g,';').replace(/;\s*$/,'').replace(/;\s+/g,'; ')+'.';}

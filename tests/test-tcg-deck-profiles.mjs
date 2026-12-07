@@ -32,3 +32,7 @@ test('bracketed text uses title case without changing surrounding words or effec
 test('menu return uses a second-click confirmation instead of a browser dialog',()=>{
  const button={textContent:'Go Back to Menu',classList:{add(){},remove(){}},setAttribute(){}};let committed=0;const reset=confirmTurn(button,()=>committed++,{confirmation:'Confirm Go Back to Menu'});button.onclick();assert.equal(committed,0);assert.equal(button.textContent,'Confirm Go Back to Menu');button.onclick();assert.equal(committed,1);assert.equal(button.textContent,'Go Back to Menu');reset();
 });
+
+test('end turn keeps its label and commits only on the second click',()=>{
+ const classes=new Set(),button={textContent:'End Turn',classList:{add:v=>classes.add(v),remove:v=>classes.delete(v)},setAttribute(){}};let committed=0;const reset=confirmTurn(button,()=>committed++,{confirmation:'End Turn'});button.onclick();assert.equal(button.textContent,'End Turn');assert(classes.has('tcg-turn-armed'));assert.equal(committed,0);button.onclick();assert.equal(committed,1);assert(!classes.has('tcg-turn-armed'));reset();
+});

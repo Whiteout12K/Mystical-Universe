@@ -4,7 +4,7 @@ import {cardAbilities,triggerLabel} from '../shared/abilities.js';
 import {effectDefinitions} from '../shared/effects.js';
 export const moveHoldMs=2700;
 export function describeMove(game,action,owner){
- if(action.kind==='roll-crit')return{text:'Rolling [Crit] · d6',sourceUid:game.pending?.attacker};
+ if(action.kind==='roll-crit')return{text:'Rolling [Crit] · dice',sourceUid:game.pending?.attacker};
  if(action.kind==='resolve-area')return{text:'Resolving the area attack.',sourceUid:game.pending?.attacker};
  if(action.kind==='discard-spell')return{text:'Discarding an unresolved [Mage] spell.',sourceUid:action.uid};
 
