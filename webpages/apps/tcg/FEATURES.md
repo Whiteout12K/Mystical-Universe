@@ -200,3 +200,9 @@ Multiplayer setup groups player name, deck/import controls, room code and Join R
 Player name and turn number remain at the top left. Pause contains only a centred SVG pause icon; the sidebar toggle uses a matching centred SVG. Shared native icon geometry lives in `interface-controls.js` to avoid platform font-baseline differences. Extra spacing separates Armory from the sidebar toggle, and Board State from the draw pile.
 
 Hand/Armory labels use a 1px vertical gap. Mana's scrollable height reserves room for the hand fan, tray labels and an 18px clearance; short landscape screens keep mana in the adjacent left-side column.
+
+Clear-infobox outline and shadow colors use half their original opacity (0.5 for the outline/directional shadows, 0.475 for the soft halo). The semantic text fill and font weight stay unchanged across devices and card modes.
+
+The clear-infobox halo uses centred zero-offset shadows plus the thin glyph stroke, rather than eight directional shadow copies. Its native card-space dimensions scale together with the text, avoiding diagonal dark build-up between small previews and expanded cards. The half-opacity palette remains unchanged.
+
+The centred clear-infobox halo is 20% stronger than the half-opacity version: stroke/core alpha 0.6 and soft halo alpha 0.57. There are no mobile-specific reductions; the same native outline, zero-offset shadows and prefixed/unprefixed drop-shadow apply in portrait, landscape and expanded views.
