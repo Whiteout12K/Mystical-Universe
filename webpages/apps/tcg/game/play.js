@@ -21,7 +21,7 @@ import {installCardKeyboard} from './features/keyboard.js';
 import {createMatchSession} from './features/match-session.js';
 import {recordBalance} from './features/balance.js';
 import {practiceConfigs,preparePractice,practiceScenarios} from './features/practice.js';
-import {replayViewer} from './features/replay.js';
+import {replayViewer} from './features/replay.js?v=effect-icons-1';
 import {featurePanels} from './features/panels.js';
 import {explainAIAction} from './features/ai-explanations.js';
 import {listenForDuelReturn,returnFromDuel,safeLobbyURL,lobbyPath} from './navigation.js';
@@ -44,6 +44,7 @@ import {confirmTurn} from './turn-confirm.js?v=deck-menu-1';
 import {animateDraws,releaseDrawMotion} from './draw-motion.js?v=battle-1';
 import {showPassiveTriggers,releasePassiveMotion} from './passive-motion.js';
 import {logTurns} from './battle-log.js';
+import {logCardState} from './log-card-state.js';
 import {formatText,appendCardRules,appendIdentity,formatParagraphs} from '../shared/formatter.js';
 import {shieldValue,modifierStats} from '../shared/modifiers.js';
 import {cardAbilities,attachmentAbility,triggerLabel,abilityText,manaCostParts} from '../shared/abilities.js';
@@ -151,7 +152,7 @@ function showBoard(player=game.players[0],{blockers=false}={}){
   const owner=game.players[selected],legal=new Set(game.pending&&selected===1-game.active?legalTargets(game).map(c=>c.uid):[]);
   for(const unit of [owner.district,...owner.characters,...owner.locations,...(owner.spells||[])]){
    const cell=node('section','tcg-board-overview-card'),source=app.querySelector('[data-card-uid="'+unit.uid+'"]'),preview=cardView(definition(unit),unit,owner,{onInspect:c=>inspect(source||c,{parent:dialog,back:()=>zoomDialog?.close()})});
-   mountStatus(preview,unit,game,false);mountAttachments(preview,unit,{inspectItem:inspectAttachment,inspectCharacter:()=>inspect(source||preview,{parent:dialog})});cell.append(preview);const choosingBlocker=blockerMode&&legal.has(unit.uid);if(choosingBlocker)cell.append(formattedNode('p','tcg-target-context',damagePreview(game,unit)+' incoming damage'));const choose=chooseButton(definition(unit).name,()=>{if(choosingBlocker){dialog.close();resolveDefense(unit.uid);}else inspect(source||preview,{parent:dialog});});choose.disabled=blockerMode&&!choosingBlocker;if(choose.disabled)choose.title='This card cannot block the incoming attack. Click its preview to inspect effects.';cell.append(choose);grid.append(cell);
+   mountStatus(preview,unit,game,false);const status=preview.querySelector(':scope>.tcg-field-status');if(status)cell.append(status);mountAttachments(preview,unit,{inspectItem:inspectAttachment,inspectCharacter:()=>inspect(source||preview,{parent:dialog})});cell.append(preview);const choosingBlocker=blockerMode&&legal.has(unit.uid);if(choosingBlocker)cell.append(formattedNode('p','tcg-target-context',damagePreview(game,unit)+' incoming damage'));const choose=chooseButton(definition(unit).name,()=>{if(choosingBlocker){dialog.close();resolveDefense(unit.uid);}else inspect(source||preview,{parent:dialog});});choose.disabled=blockerMode&&!choosingBlocker;if(choose.disabled)choose.title='This card cannot block the incoming attack. Click its preview to inspect effects.';cell.append(choose);grid.append(cell);
   }
  }
  const controls=node('div','tcg-board-state-actions');controls.append(endTurnControl());if(!online)controls.append(autoControl());content.append(controls,tabs,note,grid);dialog=popup('Battlefield',content,{closeOnly:true});dialog.addEventListener('close',()=>resetEndTurn(),{once:true});paint();
@@ -426,12 +427,12 @@ function handoff(player,message,next,previousPlayer=null){
 function area(title,items,renderer){const section=node('section','tcg-area');section.append(node('h3','tcg-area-title',title));const row=node('div','tcg-card-row');if(!items.length)row.append(node('p','tcg-empty','None in play'));for(const item of items)row.append(renderer(item));section.append(row);return section;}
 
 async function showBattleLog(){
- let entries;try{entries=online?await online.log():game.log;}catch(e){onlineError(e);return;}
+ let entries,frames;try{entries=online?await online.log():game.log;frames=online?await online.frames():session?.record?.frames||[];}catch(e){onlineError(e);return;}
  const content=node('div','tcg-battle-log'),exportButton=button('Export Battle Log',()=>{});let dialog;
  content.append(exportButton,button('Replay Actions',showReplay),node('p','tcg-muted','Latest turn first · Actions in play order · Click a card name for details'));
  for(const turn of logTurns(entries)){
   const section=node('section','tcg-log-turn'),heading=node('h3'),list=node('ol','tcg-log');eventText(heading,turn.turn?'Turn '+turn.turn+' · '+game.players[turn.active].name:'Opening Hands',{players:game.players});
-  for(const entry of turn.entries){const line=node('li','tcg-log-entry');line.dataset.eventType=entry.type;line.style.setProperty('--log-depth',Math.min(entry.depth||0,4));if(entry.depth)line.classList.add('is-reaction');eventText(line,entry.message,{players:game.players,onCard:d=>inspect(cardView(d),{parent:dialog,back:()=>zoomDialog?.close()})});list.append(line);}section.append(heading,list);content.append(section);
+  for(const entry of turn.entries){const line=node('li','tcg-log-entry');line.dataset.eventType=entry.type;line.style.setProperty('--log-depth',Math.min(entry.depth||0,4));if(entry.depth)line.classList.add('is-reaction');eventText(line,entry.message,{players:game.players,onCard:d=>{const state=logCardState(d,entry,entries.indexOf(entry),frames,game);inspect(cardView(d,state?.card,state?.player),{parent:dialog,back:()=>zoomDialog?.close()});}});list.append(line);}section.append(heading,list);content.append(section);
  }
  exportButton.onclick=()=>{
   const copy=content.cloneNode(true);copy.querySelectorAll(':scope>button').forEach(n=>n.remove());let css='';for(const sheet of document.styleSheets)if(/formatter\.css/.test(sheet.href||''))try{css+=[...sheet.cssRules].map(r=>r.cssText).join('\n');}catch{}

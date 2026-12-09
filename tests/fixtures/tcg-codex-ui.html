@@ -7,6 +7,7 @@ import {formatText,rich} from '/webpages/apps/tcg/shared/formatter.js';
 import {identityFields} from '/webpages/apps/tcg/editor/identity-fields.js';
 import {recordForm} from '/webpages/apps/tcg/editor/fields.js';
 import {createGame,play,attack,activateAbility,defend} from '/webpages/apps/tcg/game/engine.js';
+import {recordLog} from '/webpages/apps/tcg/game/battle-log.js';
 import {addStatus} from '/webpages/apps/tcg/shared/modifiers.js';
 import {deckPresets,catalog,cardDatabase} from '/webpages/apps/tcg/shared/cards.js';
 import {createMatchSession,matchStorageKey} from '/webpages/apps/tcg/game/features/match-session.js';
@@ -23,7 +24,7 @@ function launch(crit,dispel=false,mode=''){
  if(crit){p.hand=['skill-dawn-accord'];addStatus(p.characters[0],{id:'crit',amount:0,turns:1},p.characters[0]);attack(g,p.leaderUid,p.characters[0].skills[0].uid);}else play(g,0);
  if(dispel){g.active=1;g.players[1].mana={water:20,colorless:20};g.players[1].hand=['skill-frost','skill-riptide-sigil'];play(g,0,g.players[1].leaderUid);play(g,0);g.active=0;p.hand=['mage-dispel-convergence'];play(g,0);}
  if(mode==='backs'){g.active=1;const enemy=g.players[1];enemy.mana={water:30,colorless:30,wind:30};const host=enemy.characters[0],ability=catalog[host.id].abilities.find(a=>a.effects.some(e=>e.type==='summon-minions'));activateAbility(g,host.uid,ability.id);g.active=0;}
- if(mode==='attachments'){g.active=1;const q=g.players[1];q.mana={water:20,wind:20,shadow:20,colorless:20};q.hand=['artifact-aegis','weapon-staff'];play(g,0);play(g,0);q.hand=['skill-frost','awakening-ice-prince'];addStatus(q.characters[0],{id:'burn',amount:2,turns:2},q.characters[0]);}
+ if(mode==='attachments'){g.active=1;const q=g.players[1];q.mana={water:20,wind:20,shadow:20,colorless:20};q.hand=['artifact-aegis','weapon-staff'];play(g,0);play(g,0);q.hand=['skill-frost','awakening-ice-prince'];addStatus(q.characters[0],{id:'burn',amount:2,turns:2},q.characters[0]);recordLog(g,'Rule','Kaden Icelander receives [Burn].',{cardId:'kaden',sourceUid:q.characters[0].uid});}
  if(mode==='costs'){const saved=catalog.avery.abilities;catalog.avery.abilities=[{"id":"spawn-cost-test","trigger":"activated","target":"self","effects":[{"type":"summon-minions","amount":2,"hp":5,"def":2,"atk":1,"attacks":[{"id":"spark","name":"Construct Strike","bonus":2,"affinity":"water"}],"abilities":[{"id":"collective-focus","trigger":"activated","target":"self","limit":"turn","cost":{"light":1},"additionalCosts":[{"type":"rest","who":"other","subjects":"constructs","amount":1},{"type":"hp","who":"self","subjects":"characters","amount":2}],"effects":[{"type":"draw","amount":1},{"type":"heal","amount":1}]}]}]}];try{activateAbility(g,p.leaderUid,'spawn-cost-test');}finally{catalog.avery.abilities=saved;}p.hand=['awakening-enlightened'];}
  if(mode==='awakening'){p.hand=['awakening-enlightened'];play(g,0,p.leaderUid);p.hand=['skill-light-compression'];}
  if(mode==='payment'){p.hand=['mage-astral-reversal'];p.mana.shadow=0;p.mana.fire=0;p.mana.earth=0;}

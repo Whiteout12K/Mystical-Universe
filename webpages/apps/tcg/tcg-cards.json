@@ -170,13 +170,7 @@
         {"text":"Pay 1 [Water] mana; Remove harmful effects from an ally and restore 2 HP to them.","abilityId":"purifying-flow","generated":false},
         {"text":"When any ally is healed, give them +1 [Water] attack damage and +1 Shield until the next turn (stackable).","generated":false,"abilityId":"renewing-current"}
       ],
-      "game":{"id":"river","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"passive":"","summonDraw":0,"onAttackHeal":1,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
-        "abilities":[
-          {"id":"channel","name":"Channel","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"water":1}}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.water}} [Water] mana. Once per turn."},
-          {"id":"purifying-flow","name":"Spiritual Flow","trigger":"activated","limit":"none","cost":{"water":1,"light":0},"effects":[{"type":"cleanse"},{"type":"heal","amount":2}],"target":"self-or-ally"},
-          {"id":"renewing-current","name":"Renewing Current","trigger":"on-heal","limit":"none","target":"self-or-ally","cost":{},"effects":[{"type":"element-buff","affinity":"water","amount":1,"duration":"next-turn"},{"type":"shield","amount":1,"duration":{"turns":1}}],"triggerScope":"ally","text":"When an ally is healed, give that ally +{{effects.0.amount}} [Water] attack damage until your next turn. Once per turn."}
-        ]
-      }
+      "game":{"id":"river","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"passive":"","summonDraw":0,"onAttackHeal":1,"guard":0,"affinityAttack":0,"useAuthoredRules":true,"abilities":[{"id":"channel","name":"Channel","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"water":1}}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.water}} [Water] mana. Once per turn."},{"id":"purifying-flow","name":"Spiritual Flow","trigger":"activated","limit":"none","cost":{"water":1,"light":0},"effects":[{"type":"cleanse"},{"type":"heal","amount":2}],"target":"self-or-ally"},{"id":"renewing-current","name":"Renewing Current","trigger":"on-heal","limit":"none","target":"event-target","cost":{},"effects":[{"type":"element-buff","affinity":"water","amount":1,"duration":"next-turn"},{"type":"shield","amount":1,"duration":"next-turn"}],"triggerScope":"ally","text":"When any ally is healed, give them +{{effects.0.amount}} [Water] attack damage and {{effects.1.amount}} Shield until your next turn (stackable)."}]}
     },
     "site-light":{"id":"site-light","card_number":"069 S1","sample":true,"name":"Luminous Sanctuary","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C1","C20"],
       "additional":[
@@ -341,7 +335,7 @@
         ]
       }
     },
-    "lucy":{"id":"lucy","card_number":"007 S1","sample":false,"name":"Lucy Terner","rarity":"SR","category":"Character","art":"/images/ai_ML/lucy1.jpg","stats":{"hp":8,"attack":3,"defense":1,"intelligence":4},"character_tags":["C15"],"design":{"full_art_rules":true},
+    "lucy":{"id":"lucy","card_number":"007 S1","sample":false,"name":"Lucy Terner","rarity":"SR","category":"Character","art":"/images/ai_ML/lucy1.jpg","stats":{"hp":10,"attack":3,"defense":1,"intelligence":4},"character_tags":["C15"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"Rest self: create 1 [Wind] mana and +1 ATK for all allies for one turn.","generated":false,"abilityIds":["channel","covert-exchange"]},
         {"text":"Pay 1 [Wind]: add a Skill from your deck to hand, then shuffle. Once per turn.","style":{"paddingTop":5},"generated":false},
@@ -360,26 +354,14 @@
         {"text":"","abilityId":"aquia-barrier","generated":true},
         {"text":"","generated":true,"ruleTag":"Guard","cardFields":["guard"]}
       ],
-      "game":{"id":"atlas","type":"character","affinity":"water","cost":{"colorless":4,"water":1},"summonDraw":0,"onAttackHeal":0,"guard":1,"affinityAttack":0,"useAuthoredRules":true,
-        "abilities":[
-          {"id":"channel","trigger":"activated","exhaust":true,"effects":[{"type":"mana","amounts":{"water":1}}],"text":"Rest self: create {{effects.0.amounts.water}} [Water] mana. Once per turn."},
-          {"id":"aquia-barrier","trigger":"activated","target":"self-or-ally","cost":{"water":2},"effects":[{"type":"shield","amount":4,"duration":"next-turn"}],"limit":"none"},
-          {"id":"tideguard","name":"Tideguard","trigger":"on-block","limit":"turn","target":"self","cost":{},"effects":[{"type":"shield","amount":1,"duration":"next-turn"},{"type":"mana","amounts":{"water":1}}],"text":"After self blocks, gain {{effects.0.amount}} Shield and create {{effects.1.amounts.water}} [Water] mana. Once per turn."}
-        ]
-      }
+      "game":{"id":"atlas","type":"character","affinity":"water","cost":{"colorless":3,"water":1},"summonDraw":0,"onAttackHeal":0,"guard":1,"affinityAttack":0,"useAuthoredRules":true,"abilities":[{"id":"channel","trigger":"activated","exhaust":true,"effects":[{"type":"mana","amounts":{"water":1}}],"text":"Rest self: create {{effects.0.amounts.water}} [Water] mana. Once per turn."},{"id":"aquia-barrier","trigger":"activated","target":"self-or-ally","cost":{"water":2},"effects":[{"type":"shield","amount":5,"duration":"next-turn"}],"limit":"none"},{"id":"tideguard","name":"Tideguard","trigger":"on-block","limit":"turn","target":"self","cost":{},"effects":[{"type":"shield","amount":1,"duration":"next-turn"},{"type":"mana","amounts":{"water":1}}],"text":"After self blocks, gain {{effects.0.amount}} Shield and create {{effects.1.amounts.water}} [Water] mana. Once per turn."}]}
     },
     "charlotte":{"id":"charlotte","card_number":"009 S1","sample":true,"name":"Charlotte Levy","rarity":"SSR","category":"Character","art":"/images/ai_ML/charlotte1.jpeg","stats":{"hp":10,"attack":3,"defense":2,"intelligence":6},"character_tags":["C8"],"design":{"full_art_rules":true},"role":"/images/mlg-assets/Characters/c-roles/c8_role.svg",
       "additional":[
         {"text":"","abilityId":"forbidden-memory","generated":true},
         {"text":"","generated":true,"abilityId":"soul-fray"}
       ],
-      "game":{"id":"charlotte","type":"character","affinity":"shadow","cost":{"colorless":2,"shadow":1},"summonDraw":0,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
-        "abilities":[
-          {"id":"channel","name":"Channel","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"shadow":1}}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.shadow}} [Shadow] mana. Once per turn."},
-          {"id":"forbidden-memory","name":"Forbidden Memory","trigger":"activated","limit":"turn","cost":{"shadow":1,"colorless":1},"effects":[{"type":"draw","amount":2}],"discardCost":{"amount":1,"filter":{}},"text":"Pay {{cost.shadow}} [Shadow] + {{cost.colorless}} [Colorless] and discard {{discardCost.amount}} card: draw {{effects.0.amount}} cards. Once per turn."},
-          {"id":"soul-fray","name":"Soul Fray","trigger":"activated","limit":"turn","target":"enemy-character","cost":{"shadow":1},"effects":[{"type":"element-weaken","affinity":"water","amount":2,"duration":"next-turn"},{"type":"element-vulnerable","affinity":"shadow","amount":1,"duration":"next-turn"}],"text":"Pay {{cost.shadow}} [Shadow]: one enemy gains [Weakened], dealing {{effects.0.amount}} less [Water] attack damage, and [Vulnerable], taking +{{effects.1.amount}} [Shadow] attack damage, until your next turn. Once per turn."}
-        ]
-      }
+      "game":{"id":"charlotte","type":"character","affinity":"shadow","cost":{"colorless":2,"shadow":1},"summonDraw":0,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,"abilities":[{"id":"channel","name":"Channel","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"shadow":1}}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.shadow}} [Shadow] mana. Once per turn."},{"id":"forbidden-memory","name":"Forbidden Memory","trigger":"activated","limit":"turn","cost":{"shadow":1,"colorless":1},"effects":[{"type":"draw","amount":3}],"discardCost":{"amount":1,"filter":{}},"text":"Pay {{cost.shadow}} [Shadow] + {{cost.colorless}} [Colorless] and discard {{discardCost.amount}} card: draw {{effects.0.amount}} cards. Once per turn."},{"id":"soul-fray","name":"Soul Fray","trigger":"activated","limit":"turn","target":"enemy-character","cost":{"shadow":1},"effects":[{"type":"element-weaken","affinity":"water","amount":2,"duration":"next-turn"},{"type":"element-vulnerable","affinity":"shadow","amount":1,"duration":"next-turn"}],"text":"Pay {{cost.shadow}} [Shadow]: one enemy gains [Weakened], dealing {{effects.0.amount}} less [Water] attack damage, and [Vulnerable], taking +{{effects.1.amount}} [Shadow] attack damage, until your next turn. Once per turn."}]}
     },
     "amos":{"id":"amos","card_number":"010 S1","sample":true,"name":"Amos Black","rarity":"SSR","category":"Character","art":"/images/ai_ML/amos1.jpeg","stats":{"hp":10,"attack":4,"defense":2,"intelligence":3},"character_tags":["C16"],"design":{"full_art_rules":true},
       "additional":[
@@ -508,36 +490,13 @@
         ]
       }
     },
-    "alteria":{"id":"alteria","card_number":"015 S2","name":"Alteria Aquia","rarity":"SSR","art":"/images/ai_ML/alteria1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":10,"attack":3,"defense":2,"intelligence":6},"storySource":"images/mlg-assets/data-character.json#c18","character_tags":["C18"],"design":{"full_art_rules":true},
-      "additional":[
-        {"text":"Pay 3 [Water] mana and rest self. Return the chosen opposing character to its owner’s hand. Leaders and districts cannot be returned. Attached skills are discarded and equipment returns to its owner’s armory. Once per turn.","abilityId":"tidal-recall","generated":false},
-        {"text":"Rest self for&nbsp;1 [Water] mana.","style":{"paddingTop":5},"abilityIds":["effect-channel-mxfon8yq-1jfm"],"generated":false}
-      ],
-      "game":{"id":"alteria","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,
-        "abilities":[
-          {"id":"tidal-recall","name":"Tidal Recall","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"return-hand"}],"cost":{"water":3},"exhaust":true},
-          {"id":"tidal-exposure","name":"Tidal Exposure","trigger":"on-summon","limit":"summon","target":"all-enemies","cost":{},"effects":[{"type":"element-vulnerable","affinity":"water","amount":1,"duration":"next-turn"}]},
-          {"name":"Channel","trigger":"activated","target":"self","exhaust":true,"effects":[{"type":"mana","amounts":{"water":1}}],"id":"effect-channel-mxfon8yq-1jfm","limit":"none"}
-        ],
-        "attacks":[
-          {"id":"strike","name":"Strike","bonus":1,"affinity":"water"}
-        ]
-      }
+    "alteria":{"id":"alteria","card_number":"015 S2","name":"Alteria Aquia","rarity":"SSR","art":"/images/ai_ML/alteria1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":3,"defense":2,"intelligence":6},"storySource":"images/mlg-assets/data-character.json#c18","character_tags":["C18"],"design":{"full_art_rules":true},
+      "additional":[{"text":"Pay 2 [Water] mana and rest self. Return the chosen opposing character to its owner’s hand. Leaders and districts cannot be returned. Attached skills are discarded and equipment returns to its owner’s armory. Once per turn.","abilityId":"tidal-recall","generated":false},{"text":"Rest self for&nbsp;1 [Water] mana.","style":{"paddingTop":5},"abilityIds":["effect-channel-mxfon8yq-1jfm"],"generated":false}],
+      "game":{"id":"alteria","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"abilities":[{"id":"tidal-recall","name":"Tidal Recall","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"return-hand"}],"cost":{"water":2},"exhaust":true},{"id":"tidal-exposure","name":"Tidal Exposure","trigger":"on-summon","limit":"summon","target":"all-enemies","cost":{},"effects":[{"type":"element-vulnerable","affinity":"water","amount":1,"duration":"next-turn"}]},{"name":"Channel","trigger":"activated","target":"self","exhaust":true,"effects":[{"type":"mana","amounts":{"water":1}}],"id":"effect-channel-mxfon8yq-1jfm","limit":"none"}],"attacks":[{"id":"strike","name":"Strike","bonus":1,"affinity":"water"}]}
     },
     "lux":{"id":"lux","card_number":"016 S2","name":"Lux Luces","rarity":"SSR","art":"/images/ai_ML/lux1.jpg","category":"Character","subtype":"<span class=\"box;species-angelor\">Angelor</span> / Nuntios / Demoness Trio","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":3,"defense":2,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c20","character_tags":["C20"],"design":{"full_art_rules":true},"role":"/images/mlg-assets/Characters/c-roles/c20_role.svg",
-      "additional":[
-        {"text":"Pay 1 [Colorless] + 2 [Light] mana; Place the top 2 cards of your deck facedown as light avatars (2 HP, 0 DEF and 1 ATK) with basic attack. Reveal and discard the underlying card when defeated; Once per turn.","abilityId":"afterimage","generated":false},
-        {"text":"Rest&nbsp;self, provide an ally&nbsp;[Enlightened]:&nbsp;+1 ATK and +1 DEF until your next turn. Once per turn.","generated":false,"abilityId":"enlightenment"}
-      ],
-      "game":{"id":"lux","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,
-        "abilities":[
-          {"id":"afterimage","name":"Light Dilation","trigger":"activated","limit":"turn","cost":{"colorless":1,"light":2},"effects":[{"type":"summon-minions","amount":2,"hp":2,"def":0,"atk":1,"attacks":[{"id":"construct-strike","name":"Light Strike","affinity":"light","bonus":0,"pattern":"single"}]}]},
-          {"id":"enlightenment","name":"Enlightenment","trigger":"activated","limit":"turn","target":"ally","cost":{"light":0},"effects":[{"type":"buff","label":"Enlightened","stats":{"atk":1,"def":1},"duration":"next-turn"}],"text":"Pay {{cost.light}} [Light]: gain [Enlightened], +{{effects.0.stats.atk}} ATK and +{{effects.0.stats.def}} DEF until your next turn. Once per turn.","exhaust":true}
-        ],
-        "attacks":[
-          {"id":"strike","name":"Light Bolt","affinity":"light","bonus":1}
-        ]
-      }
+      "additional":[{"text":"Pay 1 [Colorless] + 2 [Light] mana; Place the top 2 cards of your deck facedown as light avatars (2 HP, 0 DEF and 1 ATK) with basic attack. Reveal and discard the underlying card when defeated; Once per turn.","abilityId":"afterimage","generated":false},{"text":"","generated":true,"abilityId":"enlightenment"}],
+      "game":{"id":"lux","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"abilities":[{"id":"afterimage","name":"Light Dilation","trigger":"activated","limit":"turn","cost":{"colorless":1,"light":2},"effects":[{"type":"summon-minions","amount":2,"hp":2,"def":0,"atk":1,"attacks":[{"id":"construct-strike","name":"Light Strike","affinity":"light","bonus":0,"pattern":"single"}]}]},{"id":"enlightenment","name":"Enlightenment","trigger":"on-heal","limit":"turn","target":"event-target","cost":{},"effects":[{"type":"buff","label":"Enlightened","stats":{"atk":1,"def":1},"duration":"next-turn"}],"text":"When any ally is healed, give them [Enlightened], +{{effects.0.stats.atk}} ATK and +{{effects.0.stats.def}} DEF until your next turn. Once per turn.","exhaust":false,"triggerScope":"ally"}],"attacks":[{"id":"strike","name":"Light Bolt","affinity":"light","bonus":1}]}
     },
     "josh":{"id":"josh","card_number":"017 S2","name":"Josh Picard","rarity":"SR","art":"/images/ai_ML/josh1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":3,"defense":3,"intelligence":2},"storySource":"images/mlg-assets/data-character.json#c21","character_tags":["C21"],"design":{"full_art_rules":true},
       "additional":[
@@ -973,12 +932,7 @@
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
         {"text":"","abilityId":"combat-mastery","generated":true}
       ],
-      "game":{"id":"skill-storm-conductor","type":"skill","affinity":"wind","cost":{"colorless":1,"wind":1,"shadow":1},"useAuthoredRules":true,"bonus":2,"onHit":[{"type":"status","id":"charged","amount":1,"turns":1}],
-        "abilities":[
-          {"id":"grounded-arc","name":"Grounded Arc","trigger":"activated","target":"enemy-character","limit":"turn","cost":{"wind":1,"shadow":1},"condition":{"subject":"target","status":"charged"},"effects":[{"type":"damage","amount":3},{"type":"shield","amount":2,"target":"self","duration":"next-turn"}],"text":"Pay {{cost.wind}} [Wind] + {{cost.shadow}} [Shadow]: deal {{effects.0.amount}} damage to a [Charged] enemy. Gain {{effects.1.amount}} Shield until your next turn. Once per turn."},
-          {"id":"combat-mastery","name":"Combat Mastery","trigger":"after-attack","target":"self","limit":"turn","condition":{"left":{"of":"self","stat":"atk"},"operator":"lt","right":10},"effects":[{"type":"buff","stats":{"atk":{"of":"self","stat":"atk","multiplier":-1,"add":10,"min":0,"max":1}},"duration":"permanent"}],"text":"After attacking, gain +{{effects.0.stats.atk.max}} ATK permanently, capped at {{condition.right}} ATK. Once per turn."}
-        ]
-      }
+      "game":{"id":"skill-storm-conductor","type":"skill","affinity":"wind","cost":{"colorless":1,"wind":1,"shadow":1},"useAuthoredRules":true,"bonus":2,"onHit":[{"type":"status","id":"charged","amount":1,"turns":1}],"abilities":[{"id":"grounded-arc","name":"Grounded Arc","trigger":"activated","target":"enemy-character","limit":"turn","cost":{"wind":1,"shadow":1},"condition":{"subject":"target","status":"charged"},"effects":[{"type":"damage","amount":4},{"type":"shield","amount":2,"target":"self","duration":"next-turn"}],"text":"Pay {{cost.wind}} [Wind] + {{cost.shadow}} [Shadow]: deal {{effects.0.amount}} damage to a [Charged] enemy. Gain {{effects.1.amount}} Shield until your next turn. Once per turn."},{"id":"combat-mastery","name":"Combat Mastery","trigger":"after-attack","target":"self","limit":"turn","condition":{"left":{"of":"self","stat":"atk"},"operator":"lt","right":10},"effects":[{"type":"buff","stats":{"atk":{"of":"self","stat":"atk","multiplier":-1,"add":10,"min":0,"max":1}},"duration":"permanent"}],"text":"After attacking, gain +{{effects.0.stats.atk.max}} ATK permanently, capped at {{condition.right}} ATK. Once per turn."}]}
     },
     "083":{"id":"083","card_number":"043 S1","name":"Undertow Relay","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/kaden_spirit_ring.png","stats":{},"character_tags":["C2","C6"],"design":{"full_art_rules":true},
       "additional":[
@@ -997,11 +951,7 @@
         {"text":"","generated":true,"abilityId":"capture-echo"},
         {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal"]}
       ],
-      "game":{"id":"artifact-echo-capacitor","type":"equipment","affinity":"shadow","cost":{"colorless":2,"shadow":1},"useAuthoredRules":true,"int":1,"subtype":"artifact","def":1,"onEquipHeal":1,
-        "abilities":[
-          {"id":"capture-echo","name":"Capture Echo","trigger":"on-defeat","triggerScope":"ally","target":"self","limit":"turn","condition":{"subject":"event","filter":{"id":"body-minion"}},"cost":{"shadow":1},"effects":[{"type":"draw","amount":1},{"type":"mana","amounts":{"water":1}},{"type":"heal","amount":1,"target":"leader"}],"text":"When an allied facedown construct is defeated, you may pay {{cost.shadow}} [Shadow]: draw {{effects.0.amount}} card, create {{effects.1.amounts.water}} [Water], and heal your leader {{effects.2.amount}} HP. Once per turn."}
-        ]
-      }
+      "game":{"id":"artifact-echo-capacitor","type":"equipment","affinity":"shadow","cost":{"colorless":2,"shadow":1},"useAuthoredRules":true,"int":1,"subtype":"artifact","def":1,"onEquipHeal":1,"abilities":[{"id":"capture-echo","name":"Capture Echo","trigger":"on-defeat","triggerScope":"ally","target":"self","limit":"turn","condition":{"subject":"event","filter":{"id":"body-minion"}},"cost":{"shadow":1},"effects":[{"type":"draw","amount":1},{"type":"mana","amounts":{"water":1}},{"type":"heal","amount":2,"target":"leader"}],"text":"When an allied facedown construct is defeated, you may pay {{cost.shadow}} [Shadow]: draw {{effects.0.amount}} card, create {{effects.1.amounts.water}} [Water], and heal your leader {{effects.2.amount}} HP. Once per turn."}]}
     },
     "085":{"id":"085","card_number":"084 S1","name":"Reclamation Dock","rarity":"R","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C2","C5"],"design":{"full_art_rules":true},
       "additional":[

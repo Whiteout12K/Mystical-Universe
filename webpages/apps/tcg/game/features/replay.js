@@ -1,5 +1,6 @@
 import {eventText} from '../event-text.js';
 import {definition} from '../engine.js';
+import {mountStatus} from '../attachments.js';
 // Read-only public snapshots: private hand/deck contents are never displayed.
 export function replayViewer(
   frames,
@@ -64,6 +65,8 @@ export function replayViewer(
             fit: true,
             onInspect: (c) => inspect(c, {parent: dialog}),
           });
+        mountStatus(card,c,{...frame,pendingReactions:[]},false);
+        const status=card.querySelector(':scope>.tcg-field-status');if(status)cell.append(status);
         cell.append(
           card,
           node('p', '', c.hp + ' HP' + (c.rested ? ' · Resting' : ' · Ready')),

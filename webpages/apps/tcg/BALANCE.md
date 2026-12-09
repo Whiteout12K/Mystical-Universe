@@ -98,3 +98,18 @@ remain smoke evidence rather than proof of equal human-play win rates.
 World Ripple costs 2 colorless + 2 Water and deals half the user's INT (minimum 2, maximum 4), ignoring DEF, to both fields. It remains a deliberate friendly-fire risk rather than an inconsequential fixed 1-damage sweep. Chaos Bloom retains its 2 colorless + 1 Wind cost and two random distinct enemy targets, but now deals half INT (2–4), ignoring DEF, so armor does not routinely erase the whole attack. Both use shared formulas and generated rules text.
 
 Verification: all 24 fixed-seed standard-AI games completed (Radiant Vanguard 15, Tempest Constructs 9; mean 14.1 turns). This small regression sample shows a Vanguard lean; it is not evidence of equal human win rates. No preset composition was changed in this refinement.
+
+## Tempest support refinement — December 9
+
+No new paragraphs or ability entries. Kaden, Kiara, their awakening cards, and both deck lists are unchanged.
+
+| Card | Existing value adjusted |
+| --- | --- |
+| Lucy | HP 8 → 10 |
+| Atlas | Colorless cast cost 4 → 3; Aquia Barrier shield 4 → 5 |
+| Charlotte | Forbidden Memory draw 2 → 3, retaining its mana/discard costs and turn limit |
+| Alteria | HP 10 → 12; Tidal Recall Water cost 3 → 2, retaining rest and target restrictions |
+| Storm Conductor | Grounded Arc damage 3 → 4, still requiring Charged |
+| Echo Capacitor | Existing construct-defeat leader heal 1 → 2, retaining payment and turn limit |
+
+The local 24-match audit finished 14–10 before and 12–12 after, with no unfinished games or rejected actions; mean turns changed from 14.25 to 13.5. Treat this as a limited regression sample, not proof of human balance. Generated rules remain bound to their mechanic values; Alteria’s authored sentence also reflects its lower cost.
