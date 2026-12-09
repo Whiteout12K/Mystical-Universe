@@ -1,3 +1,4 @@
+import {reactionMatches} from '../shared/element-reactions.js';
 import {attachmentOptions} from '../shared/attachment-options.js';
 import {additionalCostChoices,additionalCostState,planAdditionalCosts,commitAdditionalCosts,additionalCostText} from '../shared/additional-costs.js';
 import {constructError,constructDefinition} from '../shared/constructs.js';
@@ -6,7 +7,7 @@ import {advancedElementError,resonanceBonus,subElements,subElementDamage} from '
 import {isSpell,isAttackSkill,refreshSageAuras,sageAttackBonus,spellDefinitionError} from '../shared/spells.js';
 import {statusIds,statusCodex,hasStatus,statusAmount,beanIds} from '../shared/status-codex.js';
 import {effectText} from '../shared/effect-text.js';
-import {elementEffectTypes,elementModifier,elementTakenBonus,harmfulModifier} from '../shared/element-effects.js';
+import {elementEffectTypes,elementModifier,elementTakenBonus,elementResistance,harmfulModifier} from '../shared/element-effects.js';
 import {discardCostChoices,eligibleDiscards,validateDiscardCost,discardCostText,abilityIsPaid} from '../shared/ability-costs.js';
 import {effectDefinitions} from '../shared/effects.js';
 import {paymentPlan} from '../shared/mana-payment.js';
@@ -176,12 +177,12 @@ function protections(p,target){
 }
 function damagePlan(p,target,amount,{attack=false,pierce=false,pierceDefense=0,affinity='',area=false}={}){
  if(isSpell(definition(target))||hasStatus(target,'invincibility')||hasStatus(target,'indestructible'))return {raw:0,guard:0,restBlock:0,protection:[],beforeShield:0,damage:0};
- const marked=attack?(target.statuses||[]).filter(s=>s.id==='marked').reduce((n,s)=>n+s.amount,0):0,raw=Math.max(0,amount+(attack?elementTakenBonus(target,affinity):0)+marked+(attack&&affinity==='water'&&(target.statuses||[]).some(s=>s.id==='charged'&&s.amount>=5)?5:0)-(attack?statusAmount(target,'super-shield'):0)-(attack&&!pierce&&!hasStatus(target,'armor-weakness')?Math.max(0,stats(p,target).def-pierceDefense):0)),guard=attack&&!area?definition(target).guard||0:0,restBlock=attack&&!area&&target.rested&&!target.blocked?definition(target).restBlock||0:0,protection=protections(p,target),beforeShield=Math.max(0,raw-guard-restBlock-protection.reduce((n,s)=>n+s.amount,0));
+ const marked=attack?(target.statuses||[]).filter(s=>s.id==='marked').reduce((n,s)=>n+s.amount,0):0,raw=Math.max(0,amount-elementResistance(target,affinity)+(attack?elementTakenBonus(target,affinity):0)+marked+(attack&&affinity==='water'&&(target.statuses||[]).some(s=>s.id==='charged'&&s.amount>=5)?5:0)-(attack?statusAmount(target,'super-shield'):0)-(attack&&!pierce&&!hasStatus(target,'armor-weakness')?Math.max(0,stats(p,target).def-pierceDefense):0)),guard=attack&&!area?definition(target).guard||0:0,restBlock=attack&&!area&&target.rested&&!target.blocked?definition(target).restBlock||0:0,protection=protections(p,target),beforeShield=Math.max(0,raw-guard-restBlock-protection.reduce((n,s)=>n+s.amount,0));
  return {raw,guard,restBlock,protection,beforeShield,damage:Math.max(0,beforeShield-shieldValue(target))};
 }
 export function damagePreview(g,target){return g.pending?damagePlan(g.players[ownerOf(g,target)],target,incomingPower(g,target),{attack:true,pierce:g.pending.pierce,pierceDefense:g.pending.pierceDefense,affinity:g.pending.affinity,area:!!g.pending.areaTargets}).damage:0;}
 function dealDamage(g,owner,target,amount,options={}){
- const p=g.players[owner],plan=damagePlan(p,target,amount,options);
+ const p=g.players[owner],plan=damagePlan(p,target,amount,options),targetStatuses=(target.statuses||[]).map(s=>s.id),inflictorUid=options.attack?g.pending?.attacker:options.sourceUid,inflictorOwner=g.players.findIndex(p=>sourceEntries(p).some(e=>e.source.uid===inflictorUid)),inflictor=inflictorOwner<0?null:sourceEntries(g.players[inflictorOwner]).find(e=>e.source.uid===inflictorUid)?.host;
  if(options.attack&&plan.guard&&plan.raw>0)passive(g,target,'on-block',target,'reduces incoming damage by '+Math.min(plan.raw,plan.guard)+'.');
  if(plan.restBlock&&plan.raw>plan.guard)passive(g,target,'while-resting',target,'reduces incoming damage by '+Math.min(plan.raw-plan.guard,plan.restBlock)+'.');
  if(plan.raw>plan.guard+plan.restBlock)for(const {source,amount}of plan.protection)passive(g,source,'passive-effect',target,'protects '+cardName(target)+' from '+amount+' damage.');
@@ -195,7 +196,7 @@ function dealDamage(g,owner,target,amount,options={}){
   const shock=(target.statuses||[]).find(s=>s.id==='electrocute');
   if(hit&&target.hp>0&&shock){target.statuses=target.statuses.filter(s=>s!==shock);addStatus(target,{id:'frozen',turns:1}, {id:shock.sourceId,uid:shock.sourceUid});recordLog(g,'Reaction','[Water] converts [Electrocute] into [Frozen].',{player:owner,reaction:true});}
  }
- if(!target.hp)defeatCard(g,owner,target);if(hit)dispatch(g,'on-damage',{card:target,owner,amount:hit});return hit;
+ if(!target.hp)defeatCard(g,owner,target);if(hit)dispatch(g,'on-damage',{card:target,owner,amount:hit});if(hit&&inflictor?.hp>0&&definition(inflictor).type==='character'&&inflictorOwner!==owner&&!options.noElementReaction)dispatch(g,'on-element-hit',{card:inflictor,target,owner:inflictorOwner,affinity:options.affinity,targetStatuses,amount:hit,elementHit:true});return hit;
 }
 export function attackPower(player,character,attackDefinition){
  const d=attackDefinition,formula=d.damageFormula;let base=stats(player,character).atk;if(d.scaling)base=Math.min(d.scaling.max,d.scaling.start+(character.attackUses?.[d.id]||0)*d.scaling.step);if(formula&&formula.of!=='target')base=ruleValue(formula,{game:{players:[player,player]},owner:0,host:character,definition,stats});return Math.max(0,base+(d.bonus||0)+elementBonus(character,d.affinity||definition(character).affinity)+sageAttackBonus(player,d.affinity||definition(character).affinity));
@@ -228,17 +229,15 @@ export function attack(g,uid,attackId='',{targetCount=2,overcharge=false,payment
  dispatch(g,'on-attack',{card:c,owner:g.active});if(!wasRested)dispatch(g,'on-rest',{card:c,owner:g.active});if(g.pending&&g.winner===null)dispatch(g,'on-incoming-attack',{card:g.players[1-g.active].characters.find(c=>c.leader)||g.players[1-g.active].district,owner:1-g.active});if(g.winner!==null){g.pending=null;return;}
  if(d.attackHeal){const before=c.hp;if(heal(c,d.attackHeal,g))passive(g,skill||c,'after-attack',c,'restores '+(c.hp-before)+' HP to '+cardName(c)+'.');}
 }
-export const canBlock=card=>card.hp>0&&!isSpell(definition(card))&&(definition(card).type!=='character'||!hasStatus(card,'midnight-frost')&&(!card.rested||!!definition(card).canBlockResting));
+export const canBlock=card=>card.hp>0&&!isSpell(definition(card))&&(definition(card).type!=='character'||!hasStatus(card,'midnight-frost')&&!hasStatus(card,'ice')&&(!card.rested||!!definition(card).canBlockResting));
 export function legalTargets(g){if(!g.pending||g.winner!==null)return [];if(g.pending.areaTargets)return g.players.flatMap(fieldCards).filter(c=>g.pending.areaTargets.includes(c.uid)&&!g.pending.usedTargets.includes(c.uid));const p=g.players[1-g.active];return fieldCards(p).filter(c=>canBlock(c)&&!(g.pending.usedTargets||[]).includes(c.uid));}
 export function defend(g,uid,{drawOnBlock=false,payment=null}={}){
- if(!g.pending||g.winner!==null)throw Error('No attack to defend.');if(g.pending.needsRoll)throw Error('Roll the critical die first.');if(g.pending.areaTargets&&!g.resolvingArea)throw Error('Resolve this area attack together.');const pending=g.pending,target=legalTargets(g).find(c=>c.uid===uid);if(!target)throw Error('Choose a legal defender.');const owner=ownerOf(g,target),p=g.players[owner];const reaction=pending.subElement==='true-light'&&subElementDamage(pending,target)?'true-light':((pending.subElement==='lightning'||pending.subElement==='glass')&&pending.mixed)||pending.subElement==='ice'?pending.subElement:null;
+ if(!g.pending||g.winner!==null)throw Error('No attack to defend.');if(g.pending.needsRoll)throw Error('Roll the critical die first.');if(g.pending.areaTargets&&!g.resolvingArea)throw Error('Resolve this area attack together.');const pending=g.pending,target=legalTargets(g).find(c=>c.uid===uid);if(!target)throw Error('Choose a legal defender.');const owner=ownerOf(g,target),p=g.players[owner];
  if(drawOnBlock&&payment!==null&&!pay(p.mana,{light:1},false,payment))throw Error('Choose a valid mana payment.');
  const listeners=p.characters.filter(c=>c.uid!==uid&&c.rested&&definition(c).allyBlockDraw),hit=dealDamage(g,owner,target,incomingPower(g,target),{attack:true,pierce:pending.pierce,pierceDefense:pending.pierceDefense,affinity:pending.affinity,area:!!pending.areaTargets,label:pending.name+'’s '+pending.skill});if(!pending.areaTargets)target.blocked=true;
  if(g.winner!==null){g.pending=null;return;}
  if(hit>0)for(const reaction of pending.onHit||[]){const source=sourceEntry(g,reaction.sourceUid)?.source||{id:reaction.sourceId,uid:reaction.sourceUid},effect=reaction.effect;if(effect.type==='status'&&target.hp>0){addStatus(target,effect,source);passive(g,source,'after-attack',g.players[g.active].characters.find(c=>c.uid===pending.attacker)||target,'applies ['+effect.id+'] to '+cardName(target)+'.');}if(effect.type==='leader-heal'){const leader=g.players[g.active].characters.find(c=>c.leader);if(leader&&heal(leader,effect.amount,g))passive(g,source,'after-attack',leader,'restores '+effect.amount+' HP to the leader.');}}
  if(drawOnBlock&&definition(target).type==='character'&&listeners.length&&pay(p.mana,{light:1},true,payment)){const before=p.deck.length;draw(p,1,g);passive(g,listeners[0],'on-ally-block',listeners[0],p.name+' spends 1 [Light] mana to draw '+(p.deck.length<before?'1 card':'no cards (empty deck)')+' after '+cardName(target)+' blocks.');}
- if(hit>0&&pending.subElement==='glass'){const attacker=g.players[g.active].characters.find(c=>c.uid===pending.attacker);if(attacker)addModifier(attacker,{kind:'shield',amount:1},g.active,'next-turn');}
- if(hit>0&&reaction){const attacker=g.players[g.active].characters.find(c=>c.uid===pending.attacker);if(attacker){dispatch(g,'on-element-reaction',{card:attacker,owner:g.active,reaction,victimUid:target.uid,amount:hit});}}
  if(!pending.areaTargets)dispatch(g,'on-block',{card:target,owner,amount:hit});if(!pending.areaTargets)dispatch(g,'after-attack',{card:g.players[g.active].characters.find(c=>c.uid===pending.attacker),target,owner:g.active,amount:hit});
  pending.usedTargets||=[];pending.usedTargets.push(uid);pending.remaining=(pending.remaining||1)-1;checkWin(g);
  if(g.winner!==null||pending.remaining<=0||!legalTargets(g).length){const attacker=g.players[g.active].characters.find(c=>c.uid===pending.attacker);if(attacker&&pending.restAfter)attacker.rested=true;g.pending=null;}
@@ -251,6 +250,7 @@ const abilityLimit=a=>a.limit||(['on-summon','on-play'].includes(a.trigger)?'sum
 function sourceEntry(g,uid){return sourceEntries(g.players[g.active]).find(e=>e.source.uid===uid);}
 function unfilteredTargets(g,uid,ability){
  const host=sourceEntry(g,uid)?.host,p=g.players[g.active],enemy=g.players[1-g.active];
+ if(ability.elementReaction&&ability.target==='enemy')return fieldCards(enemy).filter(c=>c.uid===g.ruleEvent?.target?.uid&&c.hp>0);
  if(['ally','self-and-ally'].includes(ability.target))return p.characters.filter(c=>c!==host);
  if(ability.target==='character')return g.players.flatMap(p=>p.characters);
  if(ability.target==='self-or-ally')return p.characters;
@@ -362,7 +362,7 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
   if(effect.type==='cleanse'){for(const c of affected){c.statuses=(c.statuses||[]).filter(s=>statusCodex[s.id]?.kind==='buff');c.modifiers=(c.modifiers||[]).filter(m=>!harmfulModifier(m));}results.push('cleanses '+affected.map(cardName).join(', '));}
   if(effect.type==='status'){for(const c of affected)addStatus(c,effect,source);results.push('applies ['+effect.id+'] to '+affected.map(cardName).join(', '));}
   if(effect.type==='reduce-damage'){g.pending.damageReduction=(g.pending.damageReduction||0)+effect.amount;g.pending.power=Math.max(0,g.pending.power-effect.amount);results.push('reduces incoming damage by '+effect.amount);}
-  if(effect.type==='damage')for(const c of affected)if(c.hp>0)dealDamage(g,ownerOf(g,c),c,effect.amount,{label:definition(source).name+' — '+triggerLabel(ability.trigger),affinity:effect.affinity||definition(source).affinity});
+  if(effect.type==='damage')for(const c of affected)if(c.hp>0)dealDamage(g,ownerOf(g,c),c,effect.amount,{label:definition(source).name+' — '+triggerLabel(ability.trigger),affinity:effect.affinity||definition(source).affinity,sourceUid:source.uid,noElementReaction:!!automatic?.event?.elementHit});
   if(effect.type==='search'||effect.type==='recover'){
    const pile=effect.type==='search'?p.deck:p.discard,id=choices[String(index)],position=pile.indexOf(id);pile.splice(position,1);
    if(effect.destination==='field'){const card=unit(id);(definition(card).type==='character'?p.characters:p.locations).push(card);if(d.awakening){p.awakeningsUsed??=[];p.awakeningsUsed.push(target.id);passive(g,card,'awakening',target,d.awakening.characterName+' awakens.');}
@@ -391,10 +391,11 @@ export function reactionDetails(g,id){
  const active=g.active,previous=g.ruleEvent;g.active=ticket.owner;g.ruleEvent=ticket.event;
  try{const entry=sourceEntry(g,ticket.sourceUid),ability=entry&&cardAbilities(definition(entry.source)).find(a=>a.id===ticket.abilityId);if(!ability)return null;const automatic={token:automaticToken,entry,event:ticket.event};return{ticket,entry,ability,state:abilityState(g,entry.source,ability,automatic),targets:abilityTargets(g,entry.source.uid,ability),choices:abilityChoices(g,entry.source.uid,ability)};}finally{g.active=active;g.ruleEvent=previous;}
 }
+function notifyElementReaction(g,entry,ability,event){if(ability.elementReaction)dispatch(g,'on-element-reaction',{card:entry.host,target:entry.host,owner:entry.owner??g.active,reaction:ability.elementReaction.kind==='custom'?ability.elementReaction.name.toLowerCase().replace(/[^a-z0-9]+/g,'-'):ability.elementReaction.kind,victimUid:event.target?.uid,amount:event.amount,elementHit:true});}
 export function activateReaction(g,id,options={}){
  const details=reactionDetails(g,id);if(!details||!details.state.enabled)throw Error(details?.state.reason||'This reaction window has closed.');
  const {ticket,entry}=details,active=g.active,previous=g.ruleEvent;g.active=ticket.owner;g.ruleEvent=ticket.event;
- try{activateAbility(g,entry.source.uid,ticket.abilityId,{...options,automatic:{token:automaticToken,entry,event:ticket.event}});visualEffect(g,entry.source,details.ability.trigger,entry.host,abilityText(details.ability),details.ability.name||details.ability.effects.map(e=>effectDefinitions[e.type].label).join(' + '));g.pendingReactions=g.pendingReactions.filter(r=>r.id!==id);}finally{g.active=active;g.ruleEvent=previous;}
+ try{activateAbility(g,entry.source.uid,ticket.abilityId,{...options,automatic:{token:automaticToken,entry,event:ticket.event}});if(details.ability.elementReaction)notifyElementReaction(g,entry,details.ability,ticket.event);visualEffect(g,entry.source,details.ability.trigger,entry.host,abilityText(details.ability),details.ability.name||details.ability.effects.map(e=>effectDefinitions[e.type].label).join(' + '));g.pendingReactions=g.pendingReactions.filter(r=>r.id!==id);}finally{g.active=active;g.ruleEvent=previous;}
 }
 
 // Resolve automatic data-defined reactions without handing private hands to the other player.
@@ -408,7 +409,8 @@ function dispatch(g,trigger,event){
   if(trigger==='on-defeat'){if(!listeners.some(e=>e.source===event.card))listeners.push({source:event.card,host:event.card,owner:event.owner});for(const source of event.sources||[])listeners.push({source,host:event.card,owner:event.owner});}
   for(const entry of listeners)for(const ability of cardAbilities(definition(entry.source))){
    if(ability.trigger!==trigger||!automaticTriggers.includes(trigger))continue;
-   const scope=ability.triggerScope||'self',own=event.owner===entry.owner;
+   if(trigger==='on-element-hit'&&!reactionMatches(ability.elementReaction,event))continue;
+   const scope=trigger==='on-element-hit'?'self':ability.triggerScope||'self',own=event.owner===entry.owner;
    if(trigger==='on-incoming-attack'&&!own)continue;
    if(scope==='self'&&(trigger==='on-incoming-attack'?false:trigger.startsWith('turn-')?!own:event.card!==entry.host&&event.card!==entry.source&&event.host!==entry.host)||scope==='ally'&&!own||scope==='opponent'&&own)continue;
    const active=g.active,previous=g.ruleEvent;g.active=entry.owner;g.ruleEvent=event;
@@ -417,10 +419,11 @@ function dispatch(g,trigger,event){
     const paid=abilityIsPaid(ability);
     if(paid){if(!state.enabled&&state.reason!=='Not enough mana.')continue;g.pendingReactions||=[];g.pendingReactions.push({id:'reaction-'+(g.reactionSerial=(g.reactionSerial||0)+1),owner:entry.owner,sourceUid:entry.source.uid,abilityId:ability.id,turn:g.turn,attackId:trigger==='on-incoming-attack'||ability.effects.some(e=>e.type==='reduce-damage')?g.pending?.id||null:null,event});continue;}
     if(!state.enabled)continue;
+    if(trigger==='on-element-hit'&&ability.target==='enemy'&&!abilityTargets(g,entry.source.uid,ability).includes(event.target))continue;
     const targets=abilityTargets(g,entry.source.uid,ability),chosen=targets.find(c=>c===event.target)||targets.find(c=>c===event.card)||targets[0],choices={},pools={search:[...g.players[entry.owner].deck],recover:[...g.players[entry.owner].discard]};
     for(const descriptor of abilityChoices(g,entry.source.uid,ability)){const pool=pools[ability.effects[Number(descriptor.key)]?.type],id=descriptor.options.find(([id])=>!pool||pool.includes(id))?.[0];choices[descriptor.key]=id;if(pool&&id)pool.splice(pool.indexOf(id),1);}
     const handIndex=choices.attach?.startsWith('armory:')?-1:entry.host.hp>0?g.players[entry.owner].hand.findIndex(id=>!catalog[id].awakening&&(ability.effects||[]).filter(e=>e.type==='attach').every(e=>(e.cardTypes||[]).includes(catalog[id].type==='equipment'?catalog[id].subtype:catalog[id].type)&&(catalog[id].type!=='skill'||canAttachSkill(catalog[id],definition(entry.host)))&&(catalog[id].type!=='equipment'||!entry.host.equipment.some(item=>definition(item).subtype===catalog[id].subtype)))):-1;
-    activateAbility(g,entry.source.uid,ability.id,{targetUid:chosen?.uid||'',choices,handIndex,automatic});passive(g,entry.source,trigger,entry.host,abilityText(ability),ability.name||ability.effects.map(e=>effectDefinitions[e.type].label).join(' + '));
+    activateAbility(g,entry.source.uid,ability.id,{targetUid:chosen?.uid||'',choices,handIndex,automatic});if(trigger==='on-element-hit')notifyElementReaction(g,entry,ability,event);passive(g,entry.source,trigger,entry.host,abilityText(ability),ability.name||ability.effects.map(e=>effectDefinitions[e.type].label).join(' + '));
    }catch(error){recordLog(g,'Rule',definition(entry.source).name+' — '+triggerLabel(trigger)+' could not resolve: '+error.message,{player:entry.owner});}
    finally{g.active=active;g.ruleEvent=previous;}
   }

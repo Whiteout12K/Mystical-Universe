@@ -1,14 +1,18 @@
+import {statusCodex} from './status-codex.js';
+import {reactionTriggerText} from './element-reactions.js';
+import {cardCondition} from './condition-display.js';
 import {additionalCostText} from './additional-costs.js';
 import {advancedAttackText} from './advanced-elements.js';
 export {manaCostParts} from './ability-costs.js';
 import {discardCostText,manaCostParts} from './ability-costs.js';
 import {effectText,durationText,statusText} from './effect-text.js';
 export {effectText,durationText,statusText} from './effect-text.js';
-import {conditionText,valueText} from './rules.js';
+import {conditionText,valueText} from './rules.js?v=resting-editor-1';
 // Shared card vocabulary and data-driven ability descriptions. No DOM or card IDs.
-const labels={'on-element-reaction':'Element Reaction',activated:'Activated Effect','on-summon':'On Summon','on-play':'On Play','on-equip':'On Equip',channel:'Activated Effect',guard:'Passive Effect',aura:'Passive Effect',territory:'Passive Effect','while-resting':'While Resting',equipped:'Equipped Effect','governing-effect':'Passive Effect','retained-source':'On Defeat','int-check':'Condition',armory:'Equip',victory:'Objective'};
+const labels={'on-element-hit':'Reaction','on-element-reaction':'Element Reaction',activated:'Activated Effect','on-summon':'On Summon','on-play':'On Play','on-equip':'On Equip',channel:'Activated Effect',guard:'Passive Effect',aura:'Passive Effect',territory:'Passive Effect','while-resting':'While Resting',equipped:'Equipped Effect','governing-effect':'Passive Effect','retained-source':'On Defeat','int-check':'Condition',armory:'Equip',victory:'Objective'};
 export const triggerLabel=value=>{const key=String(value||'activated').trim().toLowerCase().replace(/[\s_]+/g,'-');return labels[key]||key.split('-').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ');};
 export function ruleHeading(tag,text=''){
+ if(['onelementhit','subelementreaction'].includes(String(tag).replace(/[\s-]/g,'').toLowerCase()))return '';
  const label=triggerLabel(tag);
  if(label==='Activated Effect')return '';
  if(label==='On Attack')return /\battacks?\b|\bafter declaring an attack\b|\bafter dealing damage\b/i.test(text)?'':'On attack, ';
@@ -18,17 +22,17 @@ export function ruleHeading(tag,text=''){
 export const cardAbilities=definition=>definition.abilities||[];
 export const attachmentAbility=ability=>(ability.effects||[]).some(effect=>effect.type==='attach');
 
-export function abilityText(ability){
- if(ability.text){const authored=ability.text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=path.split('.').reduce((obj,key)=>obj&&Object.hasOwn(obj,key)?obj[key]:undefined,ability);return value&&typeof value==='object'?valueText(value):String(value??'');});const cost=additionalCostText(ability);return cost&&!authored.includes(cost)?cost+'. '+authored:authored;}
- const lines=[];
- if(ability.condition)lines.push('Requires '+conditionText(ability.condition)+'.');
+export function abilityText(ability,{expandStatuses=false}={}){
+ if(ability.text&&!ability.elementReaction){const authored=ability.text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=path.split('.').reduce((obj,key)=>obj&&Object.hasOwn(obj,key)?obj[key]:undefined,ability);return value&&typeof value==='object'?valueText(value):String(value??'');});const cost=additionalCostText(ability);return cost&&!authored.includes(cost)?cost+'. '+authored:authored;}
+ const lines=[];if(ability.elementReaction)lines.push(reactionTriggerText(ability.elementReaction));
+ const requirement=cardCondition(ability);if(requirement)lines.push('Requires '+conditionText(requirement)+'.');
  if(manaCostParts(ability.cost).length)lines.push('Pay '+manaCostParts(ability.cost).join(' + ')+' mana.');
  if(ability.additionalCosts?.length)lines.push(additionalCostText(ability)+'.');
  if(ability.discardCost)lines.push(discardCostText(ability)+'.');
  if(ability.exhaust)lines.push('Rest self instead of attacking.');
- for(const effect of ability.effects||[])lines.push(effectText(effect,ability.target));
+ for(const effect of ability.effects||[])lines.push(ability.elementReaction&&effect.type==='status'&&!expandStatuses?'Apply '+(effect.amount||'')+' ['+(statusCodex[effect.id]?.name||effect.id)+'] to '+(effect.target==='leader'?'your leader':effect.target==='self'||ability.target==='self'?'self':'the damaged opponent')+' for '+(effect.turns||1)+' turns.':effectText(effect,ability.target));
  if((ability.limit||'turn')==='turn'&&ability.trigger==='activated')lines.push('Once per turn.');
- return lines.join(' ');
+ const text=lines.join(' ');return ability.elementReaction?text.replace(/, (Apply|Give|Pay|Rest|Restore|Deal|Draw|Create|Remove|Ready)\b/g,(_,word)=>', '+word.toLowerCase()):text;
 }
 
 export function attackText(attack){

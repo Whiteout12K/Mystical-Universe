@@ -453,7 +453,6 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 .tcg-inspect-controls .tcg-action-section{gap:7px}
 .tcg-inspect-controls .tcg-card-actions{gap:28px}
 /* One inexpensive opacity pulse; the card's position and artwork stay untouched. */
-.tcg-passive-flash{position:absolute;inset:1px;z-index:60;pointer-events:none;opacity:0;border:1px solid #fff0bb;border-radius:7px;background:linear-gradient(140deg,#f7d27624,transparent 45%,#f7d27612);box-shadow:0 0 13px 3px #e4c16a99,inset 0 0 12px #ffe6a84d}
 
 /* Battle interaction polish: readable actions, eager text, inexpensive table art. */
 .tcg-attack-button{color:var(--tcg-rule-atk,#f18d8d)!important;font-weight:750!important;min-height:46px;font-size:16px!important}
@@ -490,8 +489,6 @@ body:has(dialog[open])>.tcg-status-layer{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.tcg-table .tcg-dock .tcg-card-row>.tcg-card{transition:none}}
 .tcg-defense .tcg-card>button{display:block;position:absolute;top:calc(100% + 8px);left:0;width:100%;margin:0}
 .tcg-defense .tcg-card>button+button{top:calc(100% + 58px)}
-.tcg-passive-flash{display:grid;place-items:center;padding:12px;text-align:center}
-.tcg-passive-label{padding:12px 16px;border:2px solid #ffe3a1;border-radius:10px;background:#202532f5;color:#ffe6ad;font:700 clamp(14px,2vw,20px)/1.4 Arial,sans-serif;box-shadow:0 6px 22px #0009}
 @media(max-width:700px){.tcg-defense>h2{padding-right:55px;line-height:1.35}.tcg-defense .tcg-card{height:min(39dvh,360px)}.tcg-defense .tcg-card-row{min-height:260px}}
 
 /* The facedown hand has the same upright fan as the local hand, in its own
@@ -507,8 +504,6 @@ body:has(dialog[open])>.tcg-status-layer{visibility:hidden}
 .tcg-identity-note{font:12px/1.6 Arial,sans-serif;color:#b5cfc8;margin:8px 0 12px}
 
 /* Effect cues float over the artwork without a panel or border. */
-.tcg-passive-flash{border:0;background:none;box-shadow:none;border-radius:0;padding:8px}
-.tcg-passive-label{padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff0bc;font:800 clamp(16px,2vw,23px)/1.15 Arial,sans-serif;letter-spacing:.03em;text-shadow:0 0 2px #13141cff,0 0 7px #13141cf0,0 2px 12px #000b}
 .tcg-game-menu .tcg-turn-armed{border-color:#efc574;color:#ffe5a7;background:#4a3925}
 
 /* Keep the handoff readable before the next player's private board is revealed. */
@@ -520,3 +515,5 @@ body:has(dialog[open])>.tcg-status-layer{visibility:hidden}
 .tcg-handoff .tcg-muted{margin:8px 0;line-height:1.6}
 .tcg-handoff button{margin-top:16px;min-height:52px;padding:12px 24px;font-size:16px;white-space:normal}
 @media(max-height:500px){.tcg-handoff .tcg-handoff-ended{margin-bottom:10px}.tcg-handoff .tcg-handoff-player{font-size:28px;margin:8px 0}.tcg-handoff .tcg-handoff-phase{font-size:18px}.tcg-handoff button{margin-top:8px}}
+
+.tcg-passive-label{color:#fff0bc;font:800 clamp(16px,2vw,23px)/1.15 Arial,sans-serif;letter-spacing:.03em;text-shadow:0 1px 2px #13141c}

@@ -1,5 +1,10 @@
+import database from '../tcg-cards.json' with {type:'json'};
 // Card-game adaptations: flat values, explicit turn durations, no real-time timers.
 const rows=[
+ ['true-light','True Light','Gain X ATK and DEF.','buff',{atk:1,def:1}],
+ ['lightning','Lightning','Lose X DEF and INT.','debuff',{def:-1,int:-1}],
+ ['glass','Glass','Gain X DEF.','buff',{def:1}],
+ ['ice','Ice','Cannot block and lose X ATK.','debuff',{atk:-1}],
  ['burn','Burn','Lose X HP at the start of each affected turn.','debuff'],
  ['frozen','Frozen','Cannot attack or activate abilities during the affected turn.','debuff'],
  ['marked','Marked','Take X extra attack damage.','debuff'],
@@ -35,8 +40,16 @@ const rows=[
  ['noir','Noir Bean','Card adaptation: Shadow attacks gain +X damage.','buff'],
  ['infinity-beans','Infinity Beans','Gain X maximum HP, ATK, DEF and INT permanently. Bean variants do not expire while this remains. Cannot be cleansed.','buff',{atk:1,def:1,int:1,hp:1}],
 ];
-export const statusCodex=Object.fromEntries(rows.map(([id,name,description,kind,stats])=>[id,{id,name,description,kind,stats}]));
-export const statusIds=Object.keys(statusCodex);
+export const builtinStatuses=Object.fromEntries(rows.map(([id,name,description,kind,stats])=>[id,{id,name,description,kind,stats}]));
+export const statusCodex={};
+export const statusIds=[];
+export function configureStatuses(definitions={}){
+ for(const key of Object.keys(statusCodex))delete statusCodex[key];
+ Object.assign(statusCodex,structuredClone(builtinStatuses));
+ for(const [id,d]of Object.entries(definitions))statusCodex[id]={...statusCodex[id],...d,id};
+ statusIds.splice(0,statusIds.length,...Object.keys(statusCodex));
+}
+configureStatuses(database.statusDefinitions);
 export const hasStatus=(card,id)=>(card?.statuses||[]).some(s=>s.id===id);
 export const statusAmount=(card,id)=>(card?.statuses||[]).find(s=>s.id===id)?.amount||0;
 export const beanIds=['rouge','jaune','vert','bleu','violet','blanc','noir'];
@@ -44,4 +57,4 @@ export function statusStats(card){const stats={};for(const s of card.statuses||[
 export function codexStatusText(effect){const d=statusCodex[effect.id];if(!d)return '';return '['+d.name+']: '+d.description.replace(/\bX\b/g,String(effect.amount??1))+(effect.id==='infinity-beans'?'':' Lasts '+(effect.turns||1)+' affected turn(s).');}
 const statusSlug=value=>String(value||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const statusAliases=Object.fromEntries(Object.values(statusCodex).flatMap(d=>[[statusSlug(d.id),d.id],[statusSlug(d.name),d.id]]));
-export const statusIdFromName=value=>statusAliases[statusSlug(value)]||'';
+export const statusIdFromName=value=>Object.values(statusCodex).find(d=>statusSlug(d.name)===statusSlug(value)||d.id===statusSlug(value))?.id||statusAliases[statusSlug(value)]||'';

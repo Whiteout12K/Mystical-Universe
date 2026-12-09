@@ -1,0 +1,44 @@
+import {statusCodex,statusIds} from './status-codex.js';
+export const reactionName=rule=>(typeof rule.name==='string'?rule.name.trim():'')||reactionElements[rule.kind]||'Reaction';
+export const reactionElements={'true-light':'True Light',lightning:'Lightning',glass:'Glass',ice:'Ice'};
+export const reactionOutcomeTypes=['status','buff','shield','heal','damage','mana','draw','ready','cleanse','element-buff','element-weaken','element-vulnerable','element-resistance'];
+const elements=['light','water','wind','fire','shadow','earth','colorless'];
+export function reactionAbility(kind){
+ const presets={
+  custom:{name:'New Reaction',element:'light',statuses:['burn'],target:'self',effects:[{type:'heal',amount:1}]},
+  'true-light':{element:'light',statuses:['burn','scorch'],target:'self',effects:[{type:'status',id:'true-light',amount:1,turns:2}]},
+  lightning:{element:'wind',statuses:['frozen','midnight-frost'],target:'enemy',effects:[{type:'status',id:'lightning',amount:1,turns:2},{type:'status',id:'charged',amount:1,turns:2}]},
+  glass:{element:'water',statuses:['charged','electrocute'],target:'self',effects:[{type:'status',id:'glass',amount:1,turns:2},{type:'shield',amount:1,duration:{turns:2}}]},
+  ice:{element:'water',statuses:['charged','electrocute'],target:'enemy',effects:[{type:'status',id:'ice',amount:1,turns:2}]}
+ };
+ if(!presets[kind])throw Error('Choose a supported sub-element.');const p=structuredClone(presets[kind]);
+ return {id:'reaction-'+kind,name:p.name||reactionElements[kind],trigger:'on-element-hit',limit:'none',target:p.target,elementReaction:{kind,name:p.name||reactionElements[kind],element:p.element,statuses:p.statuses,match:'any'},effects:p.effects};
+}
+export function reactionMatches(rule,event){
+ if(!rule||!(event?.amount>0)||event?.affinity!==rule.element||!Array.isArray(event?.targetStatuses)||!rule.statuses?.length)return false;
+ return rule.match==='all'?rule.statuses.every(id=>event.targetStatuses.includes(id)):rule.statuses.some(id=>event.targetStatuses.includes(id));
+}
+export function reactionError(a){
+ const r=a.elementReaction;if(r&&((r.name!==undefined&&typeof r.name!=='string')||r.kind==='custom'&&!r.name?.trim()))return 'Give this reaction a name.';if(r?.description!==undefined&&(typeof r.description!=='string'||r.description.length>2000))return 'Keep the reaction description under 2000 characters.';if(!r)return a.trigger==='on-element-hit'?'Choose the reaction conditions.':'';
+ if(typeof reactionName(r)!=='string'||!reactionName(r).trim()||reactionName(r).length>64||/[<>\[\]]/.test(reactionName(r)))return 'Use a reaction name of 1–64 plain characters without brackets.';
+ if(a.trigger!=='on-element-hit'||!['custom',...Object.keys(reactionElements)].includes(r.kind)||!elements.includes(r.element))return 'Choose a reaction template and triggering damage element.';
+ if(!['any','all'].includes(r.match)||!Array.isArray(r.statuses)||!r.statuses.length||r.statuses.some(id=>!statusIds.includes(id)))return 'Choose one or more supported opponent statuses and any/all matching.';
+ if(a.triggerScope&&a.triggerScope!=='self'||!['self','enemy'].includes(a.target))return 'A reaction belongs to its inflictor; choose the attacker or damaged opponent as recipient.';
+ if((a.effects||[]).some(e=>!reactionOutcomeTypes.includes(e.type)))return 'Choose an automatic reaction outcome: statuses, stats, shield, heal, damage, mana, draw, ready, cleanse or elemental modifiers.';
+ return '';
+}
+export function reactionTriggerText(rule){
+ const names=rule.statuses.map(id=>'['+(statusCodex[id]?.name||id)+']').join(rule.match==='all'?' and ':' or ');
+ return '['+reactionName(rule)+'] After you deal ['+rule.element+'] damage to an opponent with '+names+',';
+}
+
+// Reaction configuration belongs to its dedicated editor, never a card paragraph.
+export function cardParagraphs(entry){
+ const ids=new Set((entry.game?.abilities||entry.abilities||[]).filter(a=>a.elementReaction).map(a=>a.id));
+ return (entry.additional||[]).flatMap(row=>{
+  const refs=[row.abilityId,...row.abilityIds||[]].filter(Boolean);
+  if(!row.generated||!refs.some(id=>ids.has(id)))return [row];
+  const keep=refs.filter(id=>!ids.has(id));if(!keep.length)return [];
+  const next={...row};delete next.abilityId;delete next.abilityIds;if(keep.length===1)next.abilityId=keep[0];else next.abilityIds=keep;return [next];
+ });
+}

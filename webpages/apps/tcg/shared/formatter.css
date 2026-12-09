@@ -7,7 +7,7 @@
  --tcg-rule-burn:#d36b32;--tcg-rule-frozen:#5fafd3;--tcg-rule-marked:#af79c6;
 }
 /* The same hues need lighter shades on the game's dark text surfaces. */
-:is(.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions,.tcg-battle-log,.tcg-defense,.tcg-rules,.tcg-field-status,.tcg-current-effects,.tcg-button-cost){
+:is(.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions,.tcg-battle-log,.tcg-defense,.tcg-rules,.tcg-field-status,.tcg-current-effects,.tcg-button-cost,.tcg-effect-description,.tcg-effect-explanation){
  --tcg-bold:#d7b770;--tcg-rule-light:#f18cbe;--tcg-rule-fire:#f3966f;
  --tcg-rule-water:#7dc2ed;--tcg-rule-wind:#edcf72;--tcg-rule-earth:#a8d078;
  --tcg-rule-shadow:#bd98ef;--tcg-rule-hp:#9fcf82;--tcg-rule-atk:#ee9b9b;
@@ -100,7 +100,7 @@
 /* Flat, turn-based adaptations of ML Game buffs and debuffs. */
 .tcg-formatted .tcg-effect-enlightened{color:#ffe69a}
 .tcg-formatted .tcg-effect-weakened,.tcg-formatted .tcg-effect-vulnerable{color:#ff9baf}
-.tcg-formatted .tcg-effect-resistance,.tcg-formatted .tcg-effect-grounded,.tcg-formatted .tcg-effect-bastion{color:#9ed9ef}
+.tcg-formatted .tcg-effect-grounded,.tcg-formatted .tcg-effect-bastion{color:#9ed9ef}
 .tcg-formatted .tcg-effect-regrowth{color:#b6e695}
 .tcg-formatted :is(.tcg-status-attack-up,.tcg-status-defense-up,.tcg-status-int-up,.tcg-status-hp-increase,.tcg-status-enlightened,.tcg-status-rapid-recovery,.tcg-status-angel-touch,.tcg-status-infinity-beans){color:#b6e695}
 .tcg-formatted :is(.tcg-status-blind,.tcg-status-midnight-frost,.tcg-status-attack-down,.tcg-status-defense-down,.tcg-status-int-down,.tcg-status-fatigue,.tcg-status-life-drain,.tcg-status-armor-weakness){color:#ff9baf}
@@ -149,3 +149,10 @@
 .tcg-formatted .tcg-identity-affiliation{color:#c6afd9;font-weight:600;font-size:.94em;letter-spacing:.015em}.tcg-formatted .tcg-identity-affiliation .tcg-number{color:inherit}.tcg-formatted .tcg-identity-species{white-space:normal}
 
 .tcg-effect-glass{color:#bcebf1;-webkit-text-fill-color:currentColor}
+
+/* Muted category only inside an opened effect explanation. */
+.tcg-effect-description>.tcg-effect-kind,.tcg-effect-explanation .tcg-effect-kind{color:#777!important;-webkit-text-fill-color:#777!important;font-weight:500;text-shadow:none!important}
+
+.tcg-formatted .tcg-effect-element-resistance{color:#9ed9ef}
+
+.tcg-effect-description,.tcg-effect-explanation p{white-space:pre-line}

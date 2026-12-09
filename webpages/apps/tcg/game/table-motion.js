@@ -14,14 +14,17 @@ function measure(){
  // Read every size first, then write positions; pointer movement never reads layout.
  for(const [card,config]of mounted){
   const field=card.parentElement;if(!field)continue;
-  const rect=card.getBoundingClientRect(),hud=[...card.querySelectorAll(':scope>.tcg-live-stats,:scope>.tcg-field-status,:scope>.tcg-skill-strip')].map(el=>el.getBoundingClientRect());
+  const rect=card.getBoundingClientRect(),hud=[...card.querySelectorAll(':scope>.tcg-live-stats,:scope>.tcg-skill-strip')].map(el=>el.getBoundingClientRect());
   // Reserve the actual HUD overhang, rather than letting a stat panel leave the screen.
   config.minX=Math.ceil(Math.max(0,...hud.map(r=>rect.left-r.left)));
   config.minY=Math.ceil(Math.max(0,...hud.map(r=>rect.top-r.top)));
   const right=Math.ceil(Math.max(0,...hud.map(r=>r.right-rect.right))),bottom=Math.ceil(Math.max(Number(card.dataset.stackPeek)||0,...hud.map(r=>r.bottom-rect.bottom)));
   config.maxX=Math.max(config.minX,field.clientWidth-card.offsetWidth-right);config.maxY=Math.max(config.minY,field.clientHeight-card.offsetHeight-bottom);
  }
- for(const card of mounted.keys())paint(card);
+ // Shared vertical bounds keep equal row positions aligned despite attachments.
+ const rows=new Map();
+ for(const [card,config]of mounted){const field=card.parentElement,row=rows.get(field)||{min:0,max:Infinity};row.min=Math.max(row.min,config.minY);row.max=Math.min(row.max,config.maxY);rows.set(field,row);}
+ for(const [card,config]of mounted){const row=rows.get(card.parentElement);config.minY=row.min;config.maxY=Math.max(row.min,row.max);paint(card);}
 }
 const resize=new ResizeObserver(()=>{if(!measureFrame)measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure();});});
 export function releasePlacements(){resize.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);frame=measureFrame=0;dirty.clear();mounted.clear();}

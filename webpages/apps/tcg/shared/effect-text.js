@@ -22,7 +22,7 @@ export function effectText(effect,defaultTarget='self'){
   if(effect.type==='shield')lines.push('Give '+target+' a '+valueText(effect.amount)+' damage Shield '+durationText(effect.duration||'next-turn')+'.');
   if(effect.type==='element-buff')lines.push('[Element Boost]: give '+target+' +'+valueText(effect.amount)+' ['+effect.affinity+'] attack damage '+durationText(effect.duration)+'.');
   if(effect.type==='element-weaken')lines.push('[Weakened]: '+target+' deals '+valueText(effect.amount)+' less ['+effect.affinity+'] attack damage '+durationText(effect.duration)+'.');
-  if(effect.type==='element-resist')lines.push('[Resistance]: '+target+' takes '+valueText(effect.amount)+' less ['+effect.affinity+'] attack damage '+durationText(effect.duration)+'.');
+  if(effect.type==='element-resistance')lines.push('[Element Resistance]: '+target+' takes '+valueText(effect.amount)+' less ['+effect.affinity+'] damage '+durationText(effect.duration)+'.');
   if(effect.type==='element-vulnerable')lines.push('[Vulnerable]: '+target+' takes +'+valueText(effect.amount)+' ['+effect.affinity+'] attack damage '+durationText(effect.duration)+'.');
   if(effect.type==='reduce-damage')lines.push('Reduce the incoming attack by '+valueText(effect.amount)+' damage.');
   if(effect.type==='damage')lines.push('Deal '+valueText(effect.amount)+(effect.affinity?' ['+effect.affinity+']':'')+' damage to '+target+' (ignores DEF).');

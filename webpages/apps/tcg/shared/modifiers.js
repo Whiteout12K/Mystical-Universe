@@ -26,12 +26,12 @@ export function addStatus(card,effect,source){
 }
 export const compactStatusLabel=label=>label.match(/\[[^\]]+\]/)?.[0]||label;
 export function statusLabels(card,{includeShield=true,includeStats=true,compact=false}={}){
- const roundLabel=n=>n+' Round'+(n===1?'':'s');
- const labels=(card.statuses||[]).map(s=>{const name=statusCodex[s.id]?.name||s.id,amount=s.id==='charged'?' '+s.amount+'/5':s.amount?' '+(s.id==='marked'?'+':'')+s.amount:'';return '['+name+']'+amount+' · '+(s.id==='charged'?'Until discharge':s.id==='infinity-beans'?'Permanent':beanIds.includes(s.id)&&hasStatus(card,'infinity-beans')?'While Infinity Beans':s.endsThisTurn?'This turn':roundLabel(s.turns||1));});
- const expiry=m=>m.expires==='never'?'Permanent':m.remainingTurns?roundLabel(m.remainingTurns):m.expires==='start'?'Next turn':'This turn';
+ const turnLabel=n=>n+' Turn'+(n===1?'':'s');
+ const labels=(card.statuses||[]).map(s=>{const name=statusCodex[s.id]?.name||s.id,amount=s.id==='charged'?' '+s.amount+'/5':s.amount?' '+(s.id==='marked'?'+':'')+s.amount:'';return '['+name+']'+amount+' · '+(s.id==='charged'?'Until discharge':s.id==='infinity-beans'?'Permanent':beanIds.includes(s.id)&&hasStatus(card,'infinity-beans')?'While Infinity Beans':s.endsThisTurn?'This turn':turnLabel(s.turns||1));});
+ const expiry=m=>m.expires==='never'?'Permanent':m.remainingTurns?turnLabel(m.remainingTurns):m.expires==='start'?'Next turn':'This turn';
 
  const shield=shieldValue(card);if(includeShield&&shield)labels.push('Shield '+shield);
- for(const m of card.modifiers||[]){if(['element','element-defense'].includes(m.kind))labels.push(elementModifierLabel(m)+' · '+expiry(m));else if(m.kind==='stats'&&includeStats)labels.push((m.label?'['+m.label+'] ':'')+Object.entries(m.stats).map(([k,v])=>(v>=0?'+':'−')+Math.abs(v)+' '+k.toUpperCase()).join(' / ')+' · '+expiry(m));else if(m.kind==='stats'&&m.label)labels.push('['+m.label+'] · '+expiry(m));}
+ for(const m of card.modifiers||[]){if(m.kind==='element-defense'&&m.amount>=0)continue;if(['element','element-defense','element-resistance'].includes(m.kind))labels.push(elementModifierLabel(m)+' · '+expiry(m));else if(m.kind==='stats'&&includeStats)labels.push((m.label?'['+m.label+'] ':'')+Object.entries(m.stats).map(([k,v])=>(v>=0?'+':'−')+Math.abs(v)+' '+k.toUpperCase()).join(' / ')+' · '+expiry(m));else if(m.kind==='stats'&&m.label)labels.push('['+m.label+'] · '+expiry(m));}
  return compact?labels.map(compactStatusLabel):labels;
 }
 export function matchesCard(definition,filter={},live={}){

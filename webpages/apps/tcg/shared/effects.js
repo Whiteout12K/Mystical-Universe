@@ -9,7 +9,7 @@ const definitions=[
  ['shield','Grant Shield','Combat & protection',{amount:2,duration:{turns:2}}],
  ['element-buff','Element Damage Bonus','Mana & attachments',{affinity:'light',amount:3,duration:{turns:2}}],
  ['element-weaken','Weaken Element Attacks','Combat & protection',{affinity:'water',amount:2,duration:{turns:2}}],
- ['element-resist','Resist Element Attacks','Combat & protection',{affinity:'fire',amount:2,duration:{turns:2}}],
+ ['element-resistance','Element Resistance','Combat & protection',{affinity:'water',amount:2,duration:{turns:2}}],
  ['element-vulnerable','Element Vulnerability','Combat & protection',{affinity:'water',amount:2,duration:{turns:2}}],
  ['reduce-damage','Reduce Incoming Damage','Combat & protection',{amount:2}],
  ['damage','Deal Damage','Combat & protection',{amount:2,affinity:''}],

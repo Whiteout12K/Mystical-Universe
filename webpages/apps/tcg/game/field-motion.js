@@ -1,3 +1,4 @@
+import {formatText} from '../shared/formatter.js';
 import {floatBattleFeedback,scheduleBattleFeedback} from './battle-feedback.js';
 import {damageImpact} from './damage-feedback.js';
 import {emphasizeCard} from './card-feedback.js';
@@ -45,7 +46,7 @@ export function animateField(game,root,{onFrame=null}={}){
    }else if(change.kind==='damage'||change.kind==='heal'){
     if(change.kind==='damage')damageImpact(card,change.affinity,animate,{reduced});
     if(!reduced)animate(card,change.kind==='damage'?[{translate:'0 0'},{translate:'-4px 0',offset:.25},{translate:'4px 0',offset:.6},{translate:'0 0'}]:[{scale:1},{scale:1.035},{scale:1}],{duration:340,easing:'ease-out'},()=>{},true);
-    const restore=emphasizeCard(card),label=document.createElement('span');label.className='tcg-field-delta is-'+change.kind;label.textContent=(change.amount>0?'+':'−')+Math.abs(change.amount)+(change.kind==='heal'?' HP healed':' HP damage');label.setAttribute('aria-hidden','true');const releaseLabel=floatBattleFeedback(card,label);
+    const restore=emphasizeCard(card),label=document.createElement('span');label.className='tcg-field-delta is-'+change.kind;formatText(label,(change.amount>0?'+':'−')+Math.abs(change.amount)+(change.kind==='heal'?' HP healed':' HP damage'));label.setAttribute('aria-hidden','true');const releaseLabel=floatBattleFeedback(card,label);
     animate(label,reduced?[{opacity:1},{opacity:0}]:[{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 -5px',offset:.15},{opacity:1,translate:'0 -14px',offset:.7},{opacity:0,translate:'0 -24px'}],{duration:reduced?800:2300,easing:'ease-out'},()=>{releaseLabel();restore();});
    }else if(!reduced){
     const restore=emphasizeCard(card);animate(card,change.kind==='attack'?[{translate:'0 0'},{translate:'0 '+(opponent?'10px':'-10px')},{translate:'0 0'}]:[{scale:1},{scale:change.kind==='rest'?.96:1.04},{scale:1}],{duration:420,easing:'ease-out'},restore,true);

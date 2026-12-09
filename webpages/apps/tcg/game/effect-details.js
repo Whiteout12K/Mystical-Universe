@@ -12,6 +12,7 @@ export function effectDetails(unit,label){
   if(!statusLabels({modifiers:[modifier]},{includeShield:false,includeStats:false}).includes(label))continue;
   let text;
   if(modifier.kind==='element')text='['+modifier.affinity+'] attacks deal '+Math.abs(modifier.amount)+' '+(modifier.amount<0?'less':'more')+' damage.';
+  else if(modifier.kind==='element-resistance')text='Incoming ['+modifier.affinity+'] damage is reduced by '+modifier.amount+'.';
   else if(modifier.kind==='element-defense')text='Incoming ['+modifier.affinity+'] attack damage is '+(modifier.amount<0?'increased':'reduced')+' by '+Math.abs(modifier.amount)+'.';
   else text=Object.entries(modifier.stats||{}).map(([stat,amount])=>(amount>=0?'+':'')+amount+' '+stat.toUpperCase()).join(', ')+'.';
   return text+' '+(modifier.expires==='never'||modifier.duration==='permanent'?'Permanent.':'Expires according to the source card’s duration.');

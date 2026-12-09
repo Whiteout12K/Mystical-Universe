@@ -217,7 +217,7 @@ Payments use the existing `paymentPlan` validator with bounded +/− controls, e
 
 `game/features/match-feedback.js` builds the final public report and JSON download. Engine counters record actual HP lost (excluding overkill), actual restored HP, absorbed shields, cards drawn after opening and declared attacks. Remaining mana is an end-state snapshot. Reports label incomplete older saves. Online projections expose the totals only after the match ends and never add private card identities.
 
-All active status badges show actual remaining rounds or current-turn expiry. Charged says Until discharge; Infinity Beans says Permanent. Named stat/element modifiers also show their stored expiry.
+All active status badges show actual remaining turns or current-turn expiry. Charged says Until discharge; Infinity Beans says Permanent. Named stat/element modifiers also show their stored expiry.
 
 Dismissal guidance lives above CARD DETAILS in the details column, after Back, with its own padding. It does not occupy the space above the rendered image. The turn line under the pink player name keeps the original light yellow. `shared/card-back.js` uses the single `/images/ai_ML/tcg-card-back.png` as a native eager-loading image, avoiding CSS-mask compositing; all concealed hands, draw piles and constructs share this node. Facedown bodies have explicit aspect-ratio sizing in Board State and inspection. A small visible emblem fallback is used only if the existing image fails to load.
 
@@ -246,3 +246,43 @@ Field effect labels show only their bracketed names; expanded views retain full 
 Board State and replay effect strips occupy their own centered row above each card so wrapping does not crop or overlap the image. Battle-log inspection uses `game/log-card-state.js` to resolve a public replay snapshot and matching unit UID, retaining statuses and equipment. Legacy logs fall back to current public state; ambiguous duplicate cards use printed details rather than another instance’s effects.
 
 See [SYNERGIES.md](SYNERGIES.md) for the expanded healing/HP-cost and construct-sacrifice packages, elemental reaction API, editor controls, and Tactician survival/reply planning.
+
+Board State groups each status strip and card inside `.tcg-board-card-frame`, with the same 5px gap as the field HUD. Keep labels in this flow wrapper so grid row spacing cannot separate them from the card; the first row reserves its height and extra rows can overlap their card.
+
+Opened effect descriptions use a dark-gray Buff - / Debuff - category through `shared/effect-kind.js` and `prependEffectKind`. All status chips, expanded card rules, printed faces and editor menus keep plain effect names. Mana elements and sub-elements retain their element labels. Custom live modifier labels derive their category from actual modifier values. Stored effect IDs and bracket names remain stable.
+
+`shared/effect-references.js` derives bracketed effect references from the explanation glossary. The master formatter brackets bare explainable effect names on printed cards and expanded details, preserving numbers, inline emphasis and protected identity/flavor text. Existing brackets remain unchanged, and newly registered effects participate automatically.
+
+## Card row alignment
+
+`game/features/field-polish.css` overlays field and Board State status strips across the upper-left edge of cards; individual labels retain centered text. Labels do not reserve layout height. Board State (including blocker selection) reserves the largest equipment stack uniformly for every card, preserving alignment through wrapped rows. `game/table-motion.js` shares vertical placement bounds within each live field while preserving normalized dragged positions. `game/overlay-layout.js` keeps floating field labels inside the viewport. Replay uses the same overlay alignment.
+
+Field status labels stay inside their owning card’s stacking context, so dragging or raising another card covers the lower card and its effects together. `status-hud.js` clamps their card-relative positions to the viewport; only DP uses a separate global layer. Status labels do not affect placement bounds.
+
+Status strips extend past the top and left edges by equal distances (half a label row’s height), rather than half of a long label’s width. Field labels remain viewport-clamped. Board State and replay use matching 9px corner offsets.
+
+## Effects & Abilities library
+
+The editor sidebar opens `editor/effect-manager.js`: searchable Named Effects, Card Abilities and Effect Actions. Named effects include statuses, elemental modifiers such as [Vulnerable], and sub-elements. Card ability search opens the exact linked paragraph and expanded mechanic controls; Effect Actions starts a new linked ability on the current card. New named statuses use per-stack ATK, DEF, INT or maximum-HP changes. Specialized damage/draw/attachment behavior is authored through card ability actions, not inferred from description text. Built-in status trigger behavior remains fixed; their name, explanation, classification and stat ratios can be overridden.
+
+`statusDefinitions` and `effectDescriptions` are optional top-level maps in `tcg-cards.json`, persisted by the normal draft/undo/import/download/save workflow. `shared/effect-customization.js` validates them; `status-codex.js` loads named stat mechanics, and `effect-glossary.js` loads shared explanation overrides. Never execute description text. Preserve stable IDs when renaming. Save review explicitly lists global effect changes. Deploy the catalog to both the site and room Worker when publishing new mechanics, and start a new match to load the new definitions.
+
+Damage/heal announcement chips use a fitted semi-transparent background and 70% of their former text size (including mobile). Board State player tabs stay in normal document flow and scroll away with the board header. These styles live in `game/battle.css`.
+
+Effect strips on the live field, Board State and replay have no height cap or internal scrollbar: all labels wrap visibly. `status-hud.js` batches sibling-card bounds with its normal position update; strips overlapped by a higher card use 30% opacity (70% transparency). Card stacking still hides the covered portion.
+
+The former elemental damage-reduction effect has been removed from the catalog and effect picker. Legacy positive `element-defense` modifiers no longer affect damage or display badges; negative modifiers still apply vulnerability. Shield and DEF effects remain unchanged.
+
+## Sub-element reaction editor and explanations
+
+`editor/reaction-editor.js` exposes per-card Sub-element Reactions with the usual draft/undo/review workflow. The normal effect list supports multiple ordered outcomes and two-turn defaults. Clicking a sub-element term in game/public expanded views includes card-specific conditions, every configured outcome and an optional custom description. `setEffectContext` in `shared/effect-glossary.js` scopes details to the current card/attachments; `reaction-descriptions.js` builds the explanations, including construct reactions. Active status explanations also consult their source card. Prose is never executed as rules. The schema and migration guide are in ADVANCED-ELEMENTS.md.
+
+Effect popups (regular and sub-element, public gallery and active play) render through `shared/effect-description.js`. Custom prose, rich emphasis, signed stats, elements and named outcomes use the master formatter and the same lighter palette as expanded card rules. Buff/Debuff prefixes remain muted gray.
+
+## Current reaction workflow
+
+Reactions are configured independently of paragraphs in two sections: trigger/recipient, then custom description/outcomes. Nothing is added to card text or expanded view automatically. Write [Name] manually for a clickable outcome-only explanation; bare effect words are neither auto-bracketed nor linked. Source configuration still controls execution. `cardParagraphs` removes legacy automatically linked reaction rows while preserving authored prose and other mechanics. The Effects & Abilities manager routes reaction editing to this dedicated section.
+
+Feedback chips share bounded content-box sizing, padding and line-height so their backgrounds enclose formatted text. Background alpha is 30% lower than the previous damage/heal chips. Damage/heal and activation labels use the master formatter.
+
+Announcements have one visual owner: the floating feedback label. Passive activation no longer mounts a separate card-sized overlay; legacy label backgrounds/borders and the extra box shadow were removed. The shared floating-feedback rule owns the fitted background.

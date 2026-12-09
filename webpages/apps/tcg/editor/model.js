@@ -1,3 +1,6 @@
+import {reactionError,cardParagraphs} from '../shared/element-reactions.js';
+import {validateEffectCustomization} from '../shared/effect-customization.js';
+import {builtinStatuses,configureStatuses} from '../shared/status-codex.js';
 import {additionalCostError} from '../shared/additional-costs.js';
 import {constructError} from '../shared/constructs.js';
 import {advancedElementError} from '../shared/advanced-elements.js';
@@ -17,6 +20,7 @@ const heading=ruleHeading;
 export const links=row=>[...new Set([row.abilityId,...(row.abilityIds||[])].filter(Boolean))];
 export function setLinks(row,ids){delete row.abilityId;delete row.abilityIds;if(ids.length===1)row.abilityId=ids[0];else if(ids.length)row.abilityIds=ids;}
 export function synchronize(entry){
+ entry.additional=cardParagraphs(entry);
  const rendered=normalizeCard(entry).print.additional||[];for(const [index,row]of (entry.additional||[]).entries())if(row.generated)row.text=rendered[index]?.text||row.text;
  return entry;
 }
@@ -51,7 +55,7 @@ export function prepareDatabase(source){
  for(const entry of Object.values(db.cards)){
   if(!entry.additional||!entry.game.useAuthoredRules){const counts={};entry.additional=normalizeCard(entry).rules.map(rule=>{const index=counts[rule.tag]||0;counts[rule.tag]=index+1;return {text:heading(rule.tag,rule.text)+rule.text,style:{paddingTop:5},...(rule.abilityId?{abilityId:rule.abilityId}:{}),generated:true,ruleTag:rule.tag,ruleIndex:index};});if(entry.flavor)entry.additional.push({text:'<span class="flavor">'+entry.flavor+'</span>',style:{paddingTop:5}});}
   if(['location','equipment'].includes(entry.game.type))entry.additional=entry.additional.filter(row=>!(row.generated&&['Retained Source','Armory'].includes(row.ruleTag)));
-  entry.game.useAuthoredRules=true;entry.game.abilities??=[];
+  entry.game.useAuthoredRules=true;entry.game.abilities??=[];entry.additional=cardParagraphs(entry);
   for(const row of entry.additional){if(row.cardFields)continue;const plain=row.text.replace(/<[^>]*>/g,'');let tag=row.ruleTag;if(!tag&&!links(row).length){if(/resting.*block/i.test(plain))tag='While Resting';else if(/Summon Requirement/.test(plain))tag='Summon Requirement';else if(/reduce all damage/.test(plain))tag='Passive Effect';}const fields=Object.keys(cardRuleTags).filter(key=>Object.hasOwn(entry.game,key)&&ruleTagFor(entry,key)===tag);if(fields.length)row.cardFields=fields;}
  }
  return db;
@@ -64,6 +68,7 @@ export function newCard(db,type,templateId){
  db.cards[id]=entry;return id;
 }
 export function validateDatabase(db){
+ validateEffectCustomization(db,builtinStatuses);configureStatuses(db.statusDefinitions);
  if(!db?.cards||typeof db.cards!=='object'||Array.isArray(db.cards))throw Error('This file has no card library.');const gameIds=new Set();
  for(const [key,c]of Object.entries(db.cards)){
   if(!c.name?.trim()||!c.game?.id||!types.includes(c.game.type))throw Error('Card '+key+': name, game ID and type are required.');
@@ -75,7 +80,7 @@ export function validateDatabase(db){
   for(const value of Object.values(c.stats))if(!Number.isInteger(value)||value<0)throw Error(c.name+': printed stats must be nonnegative whole numbers.');
   const advancedError=advancedElementError(c.game);if(advancedError)throw Error(c.name+': '+advancedError);if(c.game.awakening&&!Object.values(db.cards).some(e=>e.game?.id===c.game.awakening.characterId&&e.game.type==='character'))throw Error(c.name+': awakening character does not exist.');const spellError=spellDefinitionError(c.game);if(spellError)throw Error(c.name+': '+spellError);if(c.game.type==='skill'&&!c.game.spellMode){const error=attackDefinitionError(c.game);if(error)throw Error(c.name+': '+error);}
   const issue=effectDiagnostics(c).find(i=>i.level==='error');if(issue)throw Error(c.name+': '+issue.message);
-  const ids=new Set();for(const a of c.game.abilities||[]){const costError=additionalCostError(a);if(costError)throw Error(c.name+': '+costError);if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(a.discardCost&&(!Number.isInteger(a.discardCost.amount)||a.discardCost.amount<1||a.discardCost.amount>5))throw Error(c.name+': discard costs require one to five cards.');if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');for(const e of a.effects)validateEffect(e,c.name);}
+  const ids=new Set();for(const a of c.game.abilities||[]){const reactionIssue=reactionError(a);if(reactionIssue)throw Error(c.name+': '+reactionIssue);const costError=additionalCostError(a);if(costError)throw Error(c.name+': '+costError);if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(a.discardCost&&(!Number.isInteger(a.discardCost.amount)||a.discardCost.amount<1||a.discardCost.amount>5))throw Error(c.name+': discard costs require one to five cards.');if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');for(const e of a.effects)validateEffect(e,c.name);}
   for(const a of c.game.attacks||[]){const error=attackDefinitionError(a);if(error)throw Error(c.name+': '+error);if(!a.id||ids.has('@printed-'+a.id))throw Error(c.name+': attack IDs must be unique.');ids.add('@printed-'+a.id);}
   for(const row of c.additional)for(const id of links(row))if(!ids.has(id))throw Error(c.name+': a paragraph references a missing mechanic ('+id+').');
   if((c.game.type==='skill'||c.game.type==='equipment')&&!c.game.cost)c.game.cost={};
@@ -107,7 +112,7 @@ function validateEffect(e,name){
 export function compactDatabase(db){
  const lines=['{','  "default_card":'+JSON.stringify(db.default_card)+',','  "cards":{'],entries=Object.entries(db.cards);
  entries.forEach(([id,c],i)=>{
-  const {additional,game,...metadata}=c;
+  const {additional:unused,game,...metadata}=c,additional=cardParagraphs(c);
   lines.push('    '+JSON.stringify(id)+':'+JSON.stringify(metadata).slice(0,-1)+',','      "additional":[');
   additional.forEach((row,n)=>{const saved={...row};if(saved.generated){saved.text='';delete saved.style;if(links(saved).length){delete saved.ruleTag;delete saved.ruleIndex;}else if(!saved.ruleIndex)delete saved.ruleIndex;}lines.push('        '+JSON.stringify(saved)+(n<additional.length-1?',':''));});
   lines.push('      ],');

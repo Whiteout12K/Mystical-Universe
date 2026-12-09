@@ -1,8 +1,9 @@
+import {restingCondition} from './condition-display.js';
 import {hasCardEffect} from './element-effects.js';
 // Shared, data-only conditions and formulas for the editor and rules engine.
 // No JavaScript expressions or eval: conditions compose with all / any / not.
 import {fieldCards,matchesCard,shieldValue} from './modifiers.js';
-export const automaticTriggers=['on-element-reaction','on-incoming-attack','turn-start','turn-end','on-attack','after-attack','on-block','on-damage','on-heal','on-rest','on-equip','on-defeat','on-card-play','on-draw'];
+export const automaticTriggers=['on-element-hit','on-element-reaction','on-incoming-attack','turn-start','turn-end','on-attack','after-attack','on-block','on-damage','on-heal','on-rest','on-equip','on-defeat','on-card-play','on-draw'];
 export const triggerOptions=['activated','on-summon','on-play',...automaticTriggers];
 export const targetOptions=['character','self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'];
 export {effectTypes as effectOptions} from './effects.js';
@@ -55,6 +56,7 @@ export function valueText(value){
 }
 export function conditionText(c){
  if(!c)return '';
+ const state=restingCondition(c);if(state)return (state.subject==='self'?'this character':'the chosen card')+(state.resting?' is resting':' is active');
  const parts=[];if(c.reaction)parts.push('a ['+c.reaction.replace(/-/g,' ')+'] reaction occurs');if(c.all)parts.push('('+c.all.map(conditionText).join(' and ')+')');if(c.any)parts.push('('+c.any.map(conditionText).join(' or ')+')');if(c.not)parts.push('not '+conditionText(c.not));
  if(c.stat)parts.push(c.gte+' or more '+c.stat.toUpperCase());if(c.minAllies)parts.push(c.minAllies+' allied characters');
  if(c.left!==undefined)parts.push(valueText(c.left)+' '+({gte:'≥',lte:'≤',eq:'=',ne:'≠',gt:'>',lt:'<'})[c.operator||'gte']+' '+valueText(c.right??0));

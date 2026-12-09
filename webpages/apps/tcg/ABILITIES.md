@@ -174,7 +174,7 @@ bindings so later editor changes update the displayed numbers automatically.
 ## Element attack modifiers and named effects
 
 See `ELEMENTS.md` for the complete shared schema and character additions.
-`element-weaken`, `element-resist` and `element-vulnerable` use the same
+`element-weaken` and `element-vulnerable` use the same
 `affinity`, nonnegative `amount` and `duration` fields as `element-buff`.
 A stat `buff` can carry an optional short `label`, such as Enlightened or Weakened.
 Labels do not themselves change rules. Cleanse now removes harmful modifiers as
@@ -186,7 +186,7 @@ See [CODEX.md](CODEX.md) for the described effect dropdown, supported named stat
 
 ## Guided effect editing
 
-Ability controls follow four compact steps: (1) trigger, requirements and use limit; (2) mana, discard and resting costs; (3) one or more effects in resolution order; (4) affected target and generated result preview. Advanced properties remain in More Options. On-hit lists use the same compact effect editor. New statuses and temporary stat, shield and element effects default to two rounds. A round means one turn for each player: status counters advance on the affected player's turn, and modifier counters on the source owner's turn. Charged discharge, permanent Beans, escalating Scorch and explicit end-of-turn rules retain their special timing. Existing one-round named statuses now last two rounds.
+Ability controls follow four compact steps: (1) trigger, requirements and use limit; (2) mana, discard and resting costs; (3) one or more effects in resolution order; (4) affected target and generated result preview. Advanced properties remain in More Options. On-hit lists use the same compact effect editor. New statuses and temporary stat, shield and element effects default to two turns. Duration counters keep their existing timing: status counters advance on the affected player's turn, and modifier counters on the source owner's turn. Charged discharge, permanent Beans, escalating Scorch and explicit end-of-turn rules retain their special timing. Use Turns for effect duration labels throughout the editor, cards and glossary.
 
 Mage/Sage paragraphs combine their mode rule, on-play mechanics and shared aura into one generated section with one Mage/Sage heading. Preserve all `abilityIds` and `ruleTags` when editing these combined sections. Generic spell-mode changes create this same layout.
 
@@ -209,3 +209,11 @@ Healing listeners affecting the healed card should use `trigger: "on-heal"`, `tr
 Lux’s Enlightenment uses the same allied-heal event target, automatically granting its existing +1 ATK/+1 DEF buff once per turn without resting Lux. Its generated paragraph follows the mechanic, replacing the old manual-rest instruction. Light Dilation and Light Bolt are unchanged.
 
 Element reaction listeners use `on-element-reaction` with `condition: {reaction: "true-light"}` (also Lightning, Glass, Ice). `event-target` is the attacker. See [SYNERGIES.md](SYNERGIES.md) for exact hit/resonance conditions and paid reaction behavior.
+
+`shared/condition-display.js` keeps resting checks readable in the editor (Card → Chosen Target / This Character; Must Be → Resting / Active). Redundant resting requirements on pure unrest abilities are omitted from printed text only. The original condition and its engine validation remain unchanged; other requirements stay visible.
+
+Named effects can be managed from **Effects & Abilities** in the sidebar. New named statuses accept per-stack `stats` with `atk`, `def`, `int` and nonnegative `hp` (maximum pool). Their amount and duration are set by the applying card, using the same `status` action as built-in effects. Descriptions are explanations, not executable mechanics. See FEATURES.md for persistence and publishing.
+
+`element-resistance` reduces all incoming damage with its matching `affinity` by `amount` (minimum zero), including attacks and elemental ability damage. Choose amount, target and duration normally; the editor default is two turns. This is a new named effect, [Element Resistance]; the removed generic effect remains unsupported and is not restored to cards.
+
+Sub-element reactions are ordinary abilities with `trigger:"on-element-hit"` and an `elementReaction` configuration. See ADVANCED-ELEMENTS.md for the schema. They are configured independently of paragraphs and are never automatically printed. The configuration selects the opponent's pre-hit statuses (any/all), damage element and named reaction. Actual outcomes remain in the normal `effects` array, including multiple buffs/debuffs and mixed self/opponent outputs. `elementReaction.description` is optional explanatory prose; it never controls execution.

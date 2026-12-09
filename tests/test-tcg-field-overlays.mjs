@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {statusPosition} from '../webpages/apps/tcg/game/overlay-layout.js';
+import {statusPosition,statusOccluded} from '../webpages/apps/tcg/game/overlay-layout.js';
 import {createGame,attack,defend,legalTargets,canBlock} from '../webpages/apps/tcg/game/engine.js';
 import {catalog} from '../webpages/apps/tcg/shared/cards.js';
 test('long labels extend beyond cards and stay inside mobile viewport',()=>{
@@ -13,4 +13,16 @@ test('a living eligible blocker can block multiple separate attacks',()=>{
  b.hp=100;const id='card:'+catalog.pyrus.attacks[0].id;
  for(let i=0;i<3;i++){a.attacked=false;a.rested=false;attack(g,a.uid,id,{targetCount:1});assert(legalTargets(g).some(c=>c.uid===b.uid));defend(g,b.uid);assert(b.hp>0);assert.equal(g.pending,null);assert(canBlock(b));}
  b.rested=true;assert.equal(canBlock(b),false);b.rested=false;b.hp=0;assert.equal(canBlock(b),false);
+});
+
+test('status strip straddles the upper-left edge without reserving overhead space',()=>{
+ const p=statusPosition({left:100,right:220,top:200,bottom:370,width:120},{width:110,height:40,rowHeight:18},{left:0,top:0,right:390,bottom:844});
+ assert.equal(p.left,91);assert.equal(p.top,191);
+});
+
+test('only a higher overlapping card dims the effect strip',()=>{
+ const strip={left:40,right:140,top:30,bottom:230},overlap={left:90,right:180,top:120,bottom:240},apart={left:200,right:300,top:30,bottom:250};
+ assert(statusOccluded(strip,1,[{layer:2,rect:overlap}]));
+ assert(!statusOccluded(strip,2,[{layer:1,rect:overlap}]));
+ assert(!statusOccluded(strip,1,[{layer:2,rect:apart}]));
 });

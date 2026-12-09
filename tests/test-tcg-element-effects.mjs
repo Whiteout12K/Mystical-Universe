@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs';
 import {catalog,deckPresets} from '../webpages/apps/tcg/shared/cards.js';
 import {createGame,play,attack,defend,activateAbility,attackPower,damagePreview,endTurn,statusLabels,activateReaction} from '../webpages/apps/tcg/game/engine.js';
 import {elementBonus,addModifier} from '../webpages/apps/tcg/shared/modifiers.js';
-import {elementEffectTypes,hasCardEffect} from '../webpages/apps/tcg/shared/element-effects.js';
+import {elementEffectTypes,hasCardEffect,elementTakenBonus,elementResistance} from '../webpages/apps/tcg/shared/element-effects.js';
 import {effectTemplate} from '../webpages/apps/tcg/shared/effects.js';
 import {effectText} from '../webpages/apps/tcg/shared/effect-text.js';
 import {inspectDeck} from '../webpages/apps/tcg/game/features/deck-insights.js';
@@ -21,7 +21,7 @@ function fixture(effects,run,{target='self'}={}) {
 const effect=(type,affinity='water',amount=2,duration='next-turn')=>({type,affinity,amount,duration});
 
 test('every element effect has editor defaults and complete generated wording',()=>{
- for(const type of elementEffectTypes){const e=effectTemplate(type);assert(e.affinity);assert(Number.isInteger(e.amount));assert.match(effectText(e),/attack damage/);assert.match(effectText(e),/\[/);}
+ for(const type of elementEffectTypes){const e=effectTemplate(type);assert(e.affinity);assert(Number.isInteger(e.amount));assert.match(effectText(e),/damage/);assert.match(effectText(e),/\[/);}
 });
 test('element boost and weakening change only matching attacks and clamp at zero',()=>{
  fixture([effect('element-buff'),effect('element-weaken','fire',20)],(g,p,c)=>{
@@ -30,15 +30,15 @@ test('element boost and weakening change only matching attacks and clamp at zero
   assert(statusLabels(c).some(l=>/water Boost/.test(l)));assert(statusLabels(c).some(l=>/fire Weakened/.test(l)));
  });
 });
-test('matching resistance and vulnerability affect both forecast and actual attack damage',()=>{
- for(const [type,delta]of [['element-resist',-2],['element-vulnerable',2]]){
+test('matching vulnerability affect both forecast and actual attack damage',()=>{
+ for(const [type,delta]of [['element-vulnerable',2]]){
   let baseline;
   fixture([], (g,p,c)=>{attack(g,c.uid,c.skills[0].uid);baseline=damagePreview(g,g.players[1].district);});
   fixture([effect(type)],(g,p,c)=>{const target=g.players[1].district;activateAbility(g,c.uid,'fixture',{targetUid:target.uid});attack(g,c.uid,c.skills[0].uid);const preview=damagePreview(g,target),hp=target.hp;assert.equal(preview,Math.max(0,baseline+delta));defend(g,target.uid);assert.equal(hp-target.hp,preview);},{target:'enemy'});
  }
 });
-test('a different element ignores resistance and vulnerability',()=>{
- fixture([effect('element-resist','fire'),effect('element-vulnerable','shadow')],(g,p,c)=>{const target=g.players[1].district;activateAbility(g,c.uid,'fixture',{targetUid:target.uid});attack(g,c.uid,c.skills[0].uid);const expected=attackPower(p,c,catalog['skill-frost'])-catalog.agency.def;assert.equal(damagePreview(g,target),expected);},{target:'enemy'});
+test('a different element ignores vulnerability',()=>{
+ fixture([effect('element-vulnerable','shadow')],(g,p,c)=>{const target=g.players[1].district;activateAbility(g,c.uid,'fixture',{targetUid:target.uid});attack(g,c.uid,c.skills[0].uid);const expected=attackPower(p,c,catalog['skill-frost'])-catalog.agency.def;assert.equal(damagePreview(g,target),expected);},{target:'enemy'});
 });
 test('end-of-turn and next-turn durations expire at the correct boundary',()=>{
  fixture([effect('element-buff','water',2,'turn'),effect('element-buff','water',3,'next-turn')],(g,p,c)=>{activateAbility(g,c.uid,'fixture');assert.equal(elementBonus(c,'water'),5);endTurn(g);assert.equal(elementBonus(c,'water'),3);endTurn(g);assert.equal(elementBonus(c,'water'),0);});
@@ -64,10 +64,25 @@ test('Raymond offers an optional paid reaction with a chosen allied recipient',(
  p.mana={water:20,colorless:20};p.hand=['raymond'];play(g,0);const raymond=p.characters.at(-1),ally=p.characters[0];
  g.active=1;enemy.mana={water:20,colorless:20};enemy.hand=['skill-frost'];play(g,0,enemy.leaderUid);attack(g,enemy.leaderUid,enemy.characters[0].skills[0].uid);
  const ticket=g.pendingReactions.find(r=>r.sourceUid===raymond.uid&&r.abilityId==='thermal-guard');assert(ticket);assert.equal(ally.modifiers.length,0);const mana=p.mana.water;
- activateReaction(g,ticket.id,{targetUid:ally.uid});assert.equal(p.mana.water,mana-1);assert(ally.modifiers.some(m=>m.kind==='element-defense'&&m.affinity==='fire'&&m.amount===2));assert(ally.modifiers.some(m=>m.kind==='shield'&&m.amount===catalog.raymond.abilities.find(a=>a.id==='thermal-guard').effects[1].amount));
+ activateReaction(g,ticket.id,{targetUid:ally.uid});assert.equal(p.mana.water,mana-1);assert(!ally.modifiers.some(m=>m.kind==='element-defense'&&m.amount>0));assert(ally.modifiers.some(m=>m.kind==='shield'&&m.amount===catalog.raymond.abilities.find(a=>a.id==='thermal-guard').effects[0].amount));
 });
 
 test('conditions recognize both named buffs and elemental modifiers without inventing statuses',()=>{
  const card={statuses:[{id:'charged'}],modifiers:[{kind:'stats',stats:{atk:1},label:'Enlightened'},{kind:'element',affinity:'water',amount:-2},{kind:'element-defense',affinity:'fire',amount:2}]};
- assert(hasCardEffect(card,'charged'));assert(hasCardEffect(card,'enlightened'));assert(hasCardEffect(card,'weakened'));assert(hasCardEffect(card,'resistance'));assert(!hasCardEffect(card,'vulnerable'));assert(!hasCardEffect(null,'weakened'));
+ assert(hasCardEffect(card,'charged'));assert(hasCardEffect(card,'enlightened'));assert(hasCardEffect(card,'weakened'));assert(!hasCardEffect(card,'resistance'));assert(!hasCardEffect(card,'vulnerable'));assert(!hasCardEffect(null,'weakened'));
+});
+
+test('removed resistance cannot be created and saved resistance modifiers have no effect or label',()=>{
+ assert(!elementEffectTypes.includes('element-resist'));assert.throws(()=>effectTemplate('element-resist'));
+ const c={modifiers:[{kind:'element-defense',affinity:'water',amount:5}]};assert.deepEqual(statusLabels(c),[]);assert.equal(elementTakenBonus(c,'water'),0);
+});
+
+test('Element Resistance reduces matching attack forecasts and actual hits only',()=>{
+ for(const [affinity,amount]of [['water',2],['fire',2],['water',99]]){
+  let base;fixture([], (g,p,c)=>{attack(g,c.uid,c.skills[0].uid);base=damagePreview(g,g.players[1].district);});
+  fixture([effect('element-resistance',affinity,amount)],(g,p,c)=>{const t=g.players[1].district;activateAbility(g,c.uid,'fixture',{targetUid:t.uid});assert(hasCardEffect(t,'element-resistance'));assert(statusLabels(t).some(s=>s.includes('[Element Resistance]')));attack(g,c.uid,c.skills[0].uid);const expected=Math.max(0,base-(affinity==='water'?amount:0));assert.equal(damagePreview(g,t),expected);const hp=t.hp;defend(g,t.uid);assert.equal(hp-t.hp,expected);},{target:'enemy'});
+ }
+});
+test('Element Resistance also reduces elemental ability damage and expires normally',()=>{
+ fixture([effect('element-resistance','water',2),{type:'damage',affinity:'water',amount:3},{type:'damage',affinity:'fire',amount:3}],(g,p,c)=>{const t=g.players[1].district,hp=t.hp;activateAbility(g,c.uid,'fixture',{targetUid:t.uid});assert.equal(hp-t.hp,4);assert.equal(elementResistance(t,'water'),2);endTurn(g);endTurn(g);assert.equal(elementResistance(t,'water'),0);},{target:'enemy'});
 });

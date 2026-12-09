@@ -1,3 +1,5 @@
+import {glossaryEntry} from './effect-glossary.js';
+import {effectReference,bracketEffectFragment,effectNameCase} from './effect-references.js';
 import {identityFor,identityRanges} from './identity-tags.js';
 import {subElements} from './advanced-elements.js';
 import {statusIds,statusCodex,statusIdFromName} from './status-codex.js';
@@ -10,23 +12,23 @@ import {statusIds,statusCodex,statusIdFromName} from './status-codex.js';
  */
 import {triggerLabel,ruleHeading,cardAbilities} from './abilities.js';
 const affinities=new Set(['colorless','light','shadow','fire','water','wind','earth']);
-const statusNames=new Set(statusIds);
+const statusNames={has:id=>statusIds.includes(id)};
 const affinityClass=value=>affinities.has(value.toLowerCase())?'tcg-affinity-'+value.toLowerCase():statusNames.has(value.toLowerCase())?'tcg-status-'+value.toLowerCase():value;
 const statClasses={hp:'hp',health:'hp',atk:'atk',attack:'atk',def:'def',defense:'def',int:'int',intelligence:'int',dp:'dp','district points':'dp'};
 const number='(?:[+−±–—-]\\s*)?\\d+(?:\\.\\d+)?%?';
 const stat='\\b(?:HP|ATK|DEF|INT|DP|Attack|Defense|Health|Intelligence|District Points)\\b';
 const bracket='\\[[^\\[\\]\\r\\n]+\\]';
 const affinity='\\b(?:Colorless|Light|Shadow|Fire|Water|Wind|Earth)(?:[ \\t]+Damage)?\\b';
-const status='\\b(?:Burn|Frozen|Marked|Shield)\\b';
-const unit='(?:'+stat+'|'+bracket+'|'+affinity+'|'+status+')';
-const prefixUnit='(?:'+[stat,affinity,status].map(term=>term.replace(/^\\b/,'')).join('|')+'|'+bracket+')';
+const status='\\bShield\\b';
+const unit='(?:'+bracket+'|'+status+'|'+stat+'|'+affinity+')';
+const prefixUnit='(?:'+[status,stat,affinity].map(term=>term.replace(/^\\b/,'')).join('|')+'|'+bracket+')';
 const suffixUnit='(?:\\b(?:HP|ATK|DEF|INT|DP)|'+[affinity,status].map(term=>term.replace(/\\b$/,'')).join('|')+'|'+bracket+')';
 const valuePrefix=new RegExp('^'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?','i');
 const valueSuffix=new RegExp('[ \\t]*(?::|=|of)?[ \\t]*'+number+'$','i');
 const terms=new RegExp('(?<![\\w.])'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?'+prefixUnit+'|'+suffixUnit+'[ \\t]*(?::|=|of)?[ \\t]*'+number+'|'+stat+'[ \\t]+(?::|=|of)?[ \\t]*'+number+'|'+unit+'|\\b(?:Skills?|Artifacts?|Weapons?|Leaders?|Characters?|Locations?|Districts?|Equipment|Rest|Resting)\\b','gi');
 const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 export const authoredCard=d=>d.print||null;
-export const titleCaseBrackets=text=>String(text).replace(/\[([^\[\]\r\n]+)\]/g,(_,value)=>'['+value.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(_,prefix,letter)=>prefix+letter.toUpperCase())+']');
+export const titleCaseBrackets=text=>String(text).replace(/\[([^\[\]\r\n]+)\]/g,(_,value)=>'['+effectNameCase(value)+']');
 export function formatText(parent,text){
  parent.classList.add('tcg-formatted');
  if(/<\/?(?:b|strong|i|em|span|br)\b/i.test(String(text))){rich(parent,String(text));return;}
@@ -47,12 +49,12 @@ export function formatTerms(parent){
  const protectedRanges=identityRanges(text),matches=[...protectedRanges];
  for(const match of text.matchAll(terms)){
   if(protectedRanges.some(r=>r.start<match.index+match[0].length&&r.end>match.index))continue;
-  const value=match[0],bracketed=value.match(/\[([^\]]+)\]/),label=value.replace(valuePrefix,'').replace(valueSuffix,'').trim(),key=label.toLowerCase(),element=key.replace(/\s+damage$/,'');let cls='tcg-value';
+  const value=match[0],reference=effectReference(value),bracketed=value.match(/\[([^\]]+)\]/),label=value.replace(valuePrefix,'').replace(valueSuffix,'').trim(),key=label.toLowerCase(),element=key.replace(/\s+damage$/,'');let cls='tcg-value';
   if(bracketed){const name=bracketed[1].trim().toLowerCase(),statusId=statusIdFromName(name),slug=name.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');cls=subElements[name.replace(/ /g,'-')]?'tcg-effect-'+name.replace(/ /g,'-'):affinities.has(name.split(' ')[0])?affinityClass(name.split(' ')[0]):statusId?affinityClass(statusId)+(!['burn','frozen','marked','charged','electrocute'].includes(statusId)?' tcg-status-'+(statusCodex[statusId].kind==='buff'?'beneficial':'harmful'):''):'tcg-effect'+(slug?' tcg-effect-'+slug:'');}
   else if(statClasses[key]){if(label.length>3&&!/\d/.test(value)&&label[0]!==label[0].toUpperCase())continue;cls='card-'+statClasses[key];}
   else if(affinities.has(element))cls=affinityClass(element);
   else if(statusNames.has(key)||key==='shield')cls=statusNames.has(key)?affinityClass(key):'tcg-effect tcg-effect-'+key;
-  matches.push({start:match.index,end:match.index+value.length,cls});
+  matches.push({start:match.index,end:match.index+value.length,cls,effectName:reference?.entry.name||(bracketed?glossaryEntry(bracketed[1])?.name:null),effect:reference?{...reference,start:match.index+reference.start,end:match.index+reference.end}:null});
  }
  matches.sort((a,b)=>a.start-b.start);
  let first=0;
@@ -62,7 +64,7 @@ export function formatTerms(parent){
   const fragment=document.createDocumentFragment();let offset=0;
   for(let i=first;i<matches.length&&matches[i].start<end;i++){
    const match=matches[i],from=Math.max(start,match.start)-start,to=Math.min(end,match.end)-start;
-   fragment.append(document.createTextNode(node.textContent.slice(offset,from)),make('span','tcg-term '+match.cls,node.textContent.slice(from,to)));offset=to;
+   const term=make('span','tcg-term '+match.cls,bracketEffectFragment(node.textContent.slice(from,to),start+from,match.effect));if(match.effectName)term.dataset.effectName=match.effectName;fragment.append(document.createTextNode(node.textContent.slice(offset,from)),term);offset=to;
   }
   fragment.append(document.createTextNode(node.textContent.slice(offset)));node.replaceWith(fragment);
  }
@@ -94,8 +96,9 @@ export function appendCardRules(parent,d){
    const attackTag=[...line.querySelectorAll('.box1,.box2,.box3')].some(tag=>tag.textContent.trim().toLowerCase()==='attack');
    if(attackTag){if(!slots.has('@attack'))slots.set('@attack',line);for(const attack of d.attacks||[])if(!slots.has('@printed-'+attack.id)&&((d.attacks||[]).length===1||line.textContent.toLowerCase().includes(attack.name.toLowerCase())))slots.set('@printed-'+attack.id,line);}
   }return slots;}
- for(const rule of d.rules||[{text:d.text}]){const line=make('div','additional');if(rule.tag&&rule.label!==false){const heading=ruleHeading(rule.tag,rule.text);if(heading.startsWith('<b'))line.append(make('b','box box1',triggerLabel(rule.tag)),document.createTextNode(' '));else if(heading)line.append(document.createTextNode(heading));}formatText(line,rule.text);parent.append(line);if(rule.abilityId)slots.set(rule.abilityId,line);if(rule.tag?.toLowerCase()==='attack')slots.set('@attack',line);}
+ for(const rule of d.rules||[{text:d.text}]){if((d.abilities||[]).some(a=>a.elementReaction&&a.id===rule.abilityId))continue;const line=make('div','additional');if(rule.tag&&rule.label!==false){const heading=ruleHeading(rule.tag,rule.text);if(heading.startsWith('<b'))line.append(make('b','box box1',triggerLabel(rule.tag)),document.createTextNode(' '));else if(heading)line.append(document.createTextNode(heading));}formatText(line,rule.text);parent.append(line);if(rule.abilityId)slots.set(rule.abilityId,line);if(rule.tag?.toLowerCase()==='attack')slots.set('@attack',line);}
  if(d.flavor)parent.append(make('div','additional flavor tcg-splash',d.flavor));
+
  return slots;
 }
 export function appendIdentity(parent,d){
