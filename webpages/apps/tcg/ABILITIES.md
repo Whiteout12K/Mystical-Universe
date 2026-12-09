@@ -207,3 +207,5 @@ Attachment effects support `zone: "hand"`, `"armory"`, or `"hand-or-armory"` in 
 Healing listeners affecting the healed card should use `trigger: "on-heal"`, `triggerScope: "ally"`, and `target: "event-target"`. This binds buffs/shields to the actual healed card rather than a fallback ally. Healing triggers only when HP increases, so a full-health heal cannot generate free bonuses. River’s Renewing Current has no use limit and stacks; both bonuses expire at the beginning of its controller’s next turn.
 
 Lux’s Enlightenment uses the same allied-heal event target, automatically granting its existing +1 ATK/+1 DEF buff once per turn without resting Lux. Its generated paragraph follows the mechanic, replacing the old manual-rest instruction. Light Dilation and Light Bolt are unchanged.
+
+Element reaction listeners use `on-element-reaction` with `condition: {reaction: "true-light"}` (also Lightning, Glass, Ice). `event-target` is the attacker. See [SYNERGIES.md](SYNERGIES.md) for exact hit/resonance conditions and paid reaction behavior.

@@ -147,3 +147,5 @@
 
 /* Character identity labels are metadata, never card-type terms or stat values. */
 .tcg-formatted .tcg-identity-affiliation{color:#c6afd9;font-weight:600;font-size:.94em;letter-spacing:.015em}.tcg-formatted .tcg-identity-affiliation .tcg-number{color:inherit}.tcg-formatted .tcg-identity-species{white-space:normal}
+
+.tcg-effect-glass{color:#bcebf1;-webkit-text-fill-color:currentColor}

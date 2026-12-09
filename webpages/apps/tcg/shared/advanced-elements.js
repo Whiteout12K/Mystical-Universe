@@ -1,5 +1,5 @@
 // TCG adaptations of ML Game lore. Sub-elements keep their parent mana identity.
-export const subElements={'true-light':{name:'True Light',parent:'light',auraBonus:1},lightning:{name:'Lightning',parent:'wind',status:'charged',amount:1},ice:{name:'Ice',parent:'water',status:'midnight-frost',amount:0},plant:{name:'Plant',parent:'earth',heal:1}};
+export const subElements={'true-light':{name:'True Light',parent:'light',auraBonus:1},lightning:{name:'Lightning',parent:'wind',status:'charged',amount:1},glass:{name:'Glass',parent:'water',status:'marked',amount:1,selfShield:1},ice:{name:'Ice',parent:'water',status:'midnight-frost',amount:0},plant:{name:'Plant',parent:'earth',heal:1}};
 const colors=['colorless','light','water','fire','wind','shadow','earth'];
 export function advancedElementError(d){
  if(d.subElement&&(!subElements[d.subElement]||subElements[d.subElement].parent!==d.affinity))return 'Choose a sub-element matching the attack’s parent element.';
@@ -10,7 +10,7 @@ export function advancedElementError(d){
 }
 export function resonanceBonus(player,d,turn){return d.resonance&&player.elementSequence?.turn===turn&&!player.elementSequence.resonated&&player.elementSequence.last===d.resonance.from?d.resonance.bonus:0;}
 export function advancedAttackText(d){const lines=[];
- if(d.subElement){const s=subElements[d.subElement];if(s)lines.push('['+s.name+'] uses ['+s.parent+'] mana and damage bonuses. '+(s.auraBonus?'Deal +1 damage to a target with [Burn], [Scorch], [Charged], [Electrocute], [Frozen] or [Midnight Frost].':s.heal?'After declaring this attack, restore 1 HP to self.':'After dealing damage, apply '+(s.amount?s.amount+' ':'')+'['+(s.status==='charged'?'Charged':'Midnight Frost')+']'+(s.status==='charged'?'.':' for 2 rounds.')));}
+ if(d.subElement){const s=subElements[d.subElement];if(s)lines.push('['+s.name+'] (['+s.parent+']): '+(s.auraBonus?'+1 damage against an elemental aura.':s.heal?'restore 1 HP to self on attack.':s.selfShield?'on hit, apply 1 [Marked] and gain 1 Shield until your next turn.':s.status==='charged'?'on hit, apply 1 [Charged], or 2 with [Water] resonance.':'on hit, apply [Midnight Frost] for 2 rounds.'));}
  if(d.overcharge)lines.push('Overcharge: you may pay '+Object.entries(d.overcharge.cost).map(([k,v])=>v+' ['+k+']').join(' + ')+' extra mana for +'+d.overcharge.bonus+' damage.');
  if(d.resonance)lines.push('Element Resonance: if your previous attack this turn was ['+d.resonance.from+'], gain +'+d.resonance.bonus+' damage. One resonance per turn.');
  return lines.join(' ');

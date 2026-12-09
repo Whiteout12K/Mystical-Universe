@@ -11,7 +11,7 @@ const extra={
 export function glossaryEntry(text){
  const name=String(text).match(/\[([^\]]+)\]/)?.[1]||String(text),key=name.trim().toLowerCase(),id=statusIdFromName(key),status=statusCodex[id];
  if(status)return {name:status.name,description:status.description};
- const sub=subElements[key.replace(/ /g,'-')];if(sub)return {name:sub.name,description:sub.name+' is a sub-element of ['+sub.parent+']. It uses that element’s mana, attachment identity and attack modifiers. '+(sub.auraBonus?'Deal +1 damage to a target carrying Burn, Scorch, Charged, Electrocute, Frozen or Midnight Frost.':sub.heal?'Restore 1 HP to self when declaring this attack.':sub.status==='charged'?'After dealing damage, apply 1 [Charged].':'After dealing damage, apply [Midnight Frost] for 2 rounds.')};
+ const sub=subElements[key.replace(/ /g,'-')];if(sub)return {name:sub.name,description:sub.name+' is a sub-element of ['+sub.parent+']. It uses that element’s mana, attachment identity and attack modifiers. '+(sub.auraBonus?'Deal +1 damage to a target carrying Burn, Scorch, Charged, Electrocute, Frozen or Midnight Frost.':sub.heal?'Restore 1 HP to self when declaring this attack.':sub.selfShield?'After dealing damage, apply 1 [Marked] and gain 1 Shield until your next turn. Following a Wind attack can trigger its printed Element Resonance.':sub.status==='charged'?'After dealing damage, apply 1 [Charged], or 2 when this attack activates Water-to-Wind Element Resonance.':'After dealing damage, apply [Midnight Frost] for 2 rounds.')};
  if(extra[key])return {name:extra[key][0],description:extra[key][1]};return null;
 }
 export function bindEffectGlossary(root,open){

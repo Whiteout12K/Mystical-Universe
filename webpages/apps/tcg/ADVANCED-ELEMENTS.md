@@ -34,3 +34,5 @@ Add these optional controls through **More Options** in card or printed attack s
 Initial cards: Enlightened Mode (Avery), Ice Prince (Kaden), Lightning God Mode (Kiara), Light Compression, Shadow Miasma Lance and Mistywood Vines. The two 40-card presets include their relevant awakenings; Mistywood Vines is available in the library for Earth decks. The two-copy deck limit is unchanged.
 
 Verification: `node --test tests/test-tcg-advanced-elements.mjs`; the main TCG CI suite also covers this file. Test rejected payments and restrictions before state changes, preview/execution agreement, sequence expiry, attachments and authoritative online commands when extending this system.
+
+Glass is a Water sub-element: actual hits apply Marked and grant 1 Shield to the attacker. Printed Wind-to-Water resonance emits a Glass reaction event. Lightning applies 2 Charged rather than 1 when its printed Water-to-Wind resonance fires. See [SYNERGIES.md](SYNERGIES.md) for generic reaction listeners.

@@ -1,7 +1,7 @@
 import {statusCodex} from '../shared/status-codex.js';
 import {isSpell,isAttackSkill} from '../shared/spells.js';
 import {aiLevels} from './features/settings.js';
-import {choiceVariants,cardUtility} from './ai-choices.js';
+import {choiceVariants,cardUtility,publicUnitValue} from './ai-choices.js';
 import {preferredPayment} from '../shared/mana-payment.js';
 import {shieldValue} from '../shared/modifiers.js';
 import {catalog} from '../shared/cards.js';
@@ -15,7 +15,8 @@ export function aiDefender(game){
  const owner=game.players[1-game.active];
  return legalTargets(game).map(card=>{
   const damage=damagePreview(game,card),critical=card.leader||definition(card).type==='district';
-  return{card,score:damage+damage/Math.max(1,card.hp)*5+(damage>=card.hp?(critical?10000:card.minion?3:20+stats(owner,card).atk*2+(card.equipment||[]).length*6):0)+(critical?3:0)};
+  const lethal=damage>=card.hp,urgency=critical?(card.hp<7?60:4):0;
+  return{card,score:lethal?(critical?1e6:publicUnitValue(owner,card)*2):damage+damage/Math.max(1,card.hp)*5+urgency+(critical?damage/Math.max(1,card.hp)*12:0)};
  }).sort((a,b)=>a.score-b.score)[0]?.card;
 }
 export function applyAIAction(game,action){
@@ -86,6 +87,14 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
   const nextUsed=new Set(used);nextUsed.add(entry.candidate.key);
   const next=chooseAIAction(entry.copy,{used:nextUsed,difficulty,lookahead:false,limit:10});const future=Math.max(0,next?.gain||0)*.5;entry.value+=future;entry.score+=future;
  }
+ if(difficulty==='tactician'&&lookahead)for(const entry of ranked.slice(0,3))try{
+  const reply=structuredClone(entry.copy);if(reply.winner!==null||reply.active!==owner||reply.pending)continue;
+  // Opponent hand and deck identities are private: model public-field replies only.
+  reply.players[1-owner].hand=[];reply.players[1-owner].deck=[];const publicBaseline=boardValue(reply,owner);
+  endTurn(reply);if(reply.active===owner||reply.pendingReactions?.length)continue;reply.players[1-owner].hand=[];
+  const response=chooseAIAction(reply,{difficulty:'standard',lookahead:false,limit:6});
+  if(response){applyAIAction(reply,response);settleAttack(reply);const exposure=boardValue(reply,owner)-publicBaseline;if(reply.winner!==null&&reply.winner!==owner){entry.value=-1e6;entry.score=-1e6;}else{entry.value+=Math.min(0,exposure)*.35;entry.score+=Math.min(0,exposure)*.35;}}
+ }catch{/* A required Mage or reaction must resolve before a reply can be modeled. */}
  ranked.sort((a,b)=>b.score-a.score);
  for(const spell of p.spells||[])if(definition(spell).spellMode==='mage'&&!ranked.some(r=>r.candidate.kind==='ability'&&r.candidate.uid===spell.uid))return{kind:'discard-spell',uid:spell.uid};
  const positive=ranked.filter(entry=>entry.value>0.01);const best=difficulty==='practice'&&positive.length>1?positive[1]:positive[0];return best?{...best.candidate,gain:best.gain,previewFaces:best.copy.players.flatMap(p=>[p.district,...p.characters,...p.locations,...p.armory].map(definition))}:{kind:'end'};
@@ -101,7 +110,7 @@ function boardValue(game,owner){
    if(card.hp<=0)continue;
    const threat=own?1:1+Math.min(3,recentThreats.get(card.uid)||0)*.2;
    result+=(critical?10:3)+live.atk*.9*threat+live.def*.7+live.int*.25+(d.dp||0)*8;
-   if(card.leader&&card.hp<6)result-=(6-card.hp)*2;
+   if(critical&&card.hp<8)result-=(8-card.hp)**2*(own?1.5:1.1);
    for(const m of card.modifiers||[]){if(m.kind==='element'&&(!own||m.amount<0||!card.rested&&!card.attacked||m.expires==='never')){const attacks=[...(d.attacks||[]),...(card.skills||[]).map(definition)];if(attacks.some(a=>(a.affinity||d.affinity)===m.affinity))result+=m.amount*.7;}else if(m.kind==='element-defense'){const opponent=game.players[own?1-owner:owner],threat=opponent.characters.some(c=>[...(definition(c).attacks||[]),...(c.skills||[]).map(definition)].some(a=>(a.affinity||definition(c).affinity)===m.affinity));result+=m.amount*(threat?.6:.05);}}
    result+=Object.values(d.production||{}).reduce((n,v)=>n+v,0)*4;
    result+=(card.equipment||[]).reduce((total,item)=>total+3+cardAbilities(definition(item)).length*.35+(definition(item).onHit||[]).length*.5,0);const copies=new Map();
@@ -109,7 +118,7 @@ function boardValue(game,owner){
    for(const status of card.statuses||[]){const info=statusCodex[status.id];if(info?.stats)continue;result+=info?.kind==='buff'?(status.id==='crit'?2:(status.amount||1)*.8):status.id==='charged'?-(status.amount||0)*.7:['frozen','blind'].includes(status.id)?-(4+live.atk*.3*threat):status.id==='midnight-frost'?-(2+live.def*.3):-(status.amount||1)*1.2;}
    if(d.type==='character'&&canBlock(card))result+=card.minion?.4:.25+live.def*.15;
    if(card.rested)result+=(d.restDP||0)*7;
-   if(!card.attacked&&!(card.statuses||[]).some(s=>s.id==='frozen')&&((d.attacks||[]).length||(card.skills||[]).length))result+=Math.max(0,...[...(d.attacks||[]),...(card.skills||[]).map(definition)].map(a=>attackPower(player,card,a)))*.3;
+   if(!card.attacked&&!card.rested&&!(card.statuses||[]).some(s=>s.id==='frozen')&&((d.attacks||[]).length||(card.skills||[]).length))result+=Math.max(0,...[...(d.attacks||[]),...(card.skills||[]).map(definition)].map(a=>attackPower(player,card,a)))*.3;
   }
   const points=dp(player);result+=points>=8?(points-7)*(points-7)*1.8:0;
   // Moving useful equipment into the armory is a free preparation step, not a lost card.

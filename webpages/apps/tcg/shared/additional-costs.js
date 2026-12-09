@@ -12,7 +12,7 @@ export function additionalCostText(ability){return (ability.additionalCosts||[])
  if(c.type==='rest')return 'Rest '+c.amount+' '+(c.who==='other'?'other ':'')+'active allied '+(c.subjects==='constructs'?'constructs':'characters');
  if(c.type==='hp')return 'Pay '+c.amount+' HP from '+who+' (must leave at least 1 HP)';
  if(c.type==='stat')return 'Permanently reduce '+who+'’s '+(c.stat==='hp'?'HP pool':c.stat.toUpperCase())+' by '+c.amount;
- return 'Discard '+c.amount+' other allied non-leader, non-district cards in play';
+ return 'Sacrifice '+c.amount+' other allied '+(c.subjects==='constructs'?'construct'+(c.amount===1?'':'s'):'non-leader, non-district cards in play');
  }).join('; ');}
 const cardsInPlay=p=>[p.district,...p.characters,...p.locations,...(p.spells||[])].flatMap(c=>[c,...(c.skills||[]),...(c.equipment||[])]);
 export function costCandidates(player,host,cost,definition,stats){

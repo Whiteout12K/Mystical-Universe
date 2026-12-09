@@ -6,8 +6,10 @@ import {createGame, reactionDetails} from '../webpages/apps/tcg/game/engine.js';
 import {chooseAIAction, applyAIAction} from '../webpages/apps/tcg/game/ai.js';
 import {decisionOwner} from '../webpages/apps/tcg/game/automation.js';
 
+const difficulty=process.argv[3]||'standard',seeds=Number(process.argv[4]||12);
+if(!['practice','standard','tactician'].includes(difficulty)||!Number.isInteger(seeds)||seeds<1||seeds>64)throw Error('Use: node scripts/tcg-balance-audit.mjs [result.json] [practice|standard|tactician] [1–64 seeds]');
 const records = [];
-for (let seed = 1; seed <= 12; seed++) {
+for (let seed = 1; seed <= seeds; seed++) {
   for (const startingPlayer of [0, 1]) {
     let state = seed * 1009;
     const random = () => {
@@ -27,7 +29,7 @@ for (let seed = 1; seed <= 12; seed++) {
       game.responseOwner = reactions.find(reaction => reaction.state.enabled)?.ticket.owner ?? null;
       const key = game.turn + ':' + decisionOwner(game);
       if (!used.has(key)) used.set(key, new Set());
-      const action = chooseAIAction(game, {used: used.get(key), difficulty: 'standard'});
+      const action = chooseAIAction(game, {used: used.get(key), difficulty});
       try {
         applyAIAction(game, action);
         if (action.key) used.get(key).add(action.key);
@@ -41,6 +43,7 @@ for (let seed = 1; seed <= 12; seed++) {
   }
 }
 const result = {
+  difficulty,
   games: records.length,
   wins: deckPresets.map((deck, index) => ({
     deck: deck.name, wins: records.filter(record => record.winner === index).length,

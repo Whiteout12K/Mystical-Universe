@@ -2,7 +2,7 @@ import {hasCardEffect} from './element-effects.js';
 // Shared, data-only conditions and formulas for the editor and rules engine.
 // No JavaScript expressions or eval: conditions compose with all / any / not.
 import {fieldCards,matchesCard,shieldValue} from './modifiers.js';
-export const automaticTriggers=['on-incoming-attack','turn-start','turn-end','on-attack','after-attack','on-block','on-damage','on-heal','on-rest','on-equip','on-defeat','on-card-play','on-draw'];
+export const automaticTriggers=['on-element-reaction','on-incoming-attack','turn-start','turn-end','on-attack','after-attack','on-block','on-damage','on-heal','on-rest','on-equip','on-defeat','on-card-play','on-draw'];
 export const triggerOptions=['activated','on-summon','on-play',...automaticTriggers];
 export const targetOptions=['character','self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'];
 export {effectTypes as effectOptions} from './effects.js';
@@ -26,6 +26,7 @@ export function ruleValue(value,context){
 }
 export function conditionMet(condition,context){
  if(!condition)return true;
+ if(condition.reaction&&context.event?.reaction!==condition.reaction)return false;
  if(condition.all&&!condition.all.every(c=>conditionMet(c,context)))return false;
  if(condition.any&&!condition.any.some(c=>conditionMet(c,context)))return false;
  if(condition.not&&conditionMet(condition.not,context))return false;
@@ -40,7 +41,7 @@ export function conditionMet(condition,context){
 const subjectNames={self:'this character',target:'the chosen card',event:'the triggering card',leader:'your leader',district:'your district','opponent-leader':'the opposing leader','opponent-district':'the opposing district',allies:'allied characters',enemies:'opposing characters',locations:'your locations','enemy-locations':'opposing locations',hand:'cards in your hand',deck:'cards in your deck',discard:'cards in your discard','enemy-hand':'cards in the opponent’s hand','enemy-deck':'cards in the opponent’s deck','enemy-discard':'cards in the opponent’s discard'};
 const statName=stat=>({hp:'HP',atk:'ATK',def:'DEF',int:'INT'})[stat]||stat.toUpperCase();
 function filterText(filter){
- const parts=[];
+ const parts=[];if(filter.construct!==undefined)parts.push(filter.construct?'construct':'non-construct');
  if(filter.id)parts.push('card '+filter.id);if(filter.type)parts.push(filter.type);if(filter.subtype)parts.push(filter.subtype);if(filter.affinity)parts.push('['+filter.affinity[0].toUpperCase()+filter.affinity.slice(1)+'] affinity');if(filter.affiliation)parts.push('affiliation '+filter.affiliation);if(filter.species)parts.push('species '+filter.species);if(filter.rarity)parts.push(filter.rarity+' rarity');
  for(const [stat,value]of Object.entries(filter.minStats||{}))parts.push(statName(stat)+' ≥ '+value);for(const [stat,value]of Object.entries(filter.maxStats||{}))parts.push(statName(stat)+' ≤ '+value);
  return parts.join(', ');
@@ -54,7 +55,7 @@ export function valueText(value){
 }
 export function conditionText(c){
  if(!c)return '';
- const parts=[];if(c.all)parts.push('('+c.all.map(conditionText).join(' and ')+')');if(c.any)parts.push('('+c.any.map(conditionText).join(' or ')+')');if(c.not)parts.push('not '+conditionText(c.not));
+ const parts=[];if(c.reaction)parts.push('a ['+c.reaction.replace(/-/g,' ')+'] reaction occurs');if(c.all)parts.push('('+c.all.map(conditionText).join(' and ')+')');if(c.any)parts.push('('+c.any.map(conditionText).join(' or ')+')');if(c.not)parts.push('not '+conditionText(c.not));
  if(c.stat)parts.push(c.gte+' or more '+c.stat.toUpperCase());if(c.minAllies)parts.push(c.minAllies+' allied characters');
  if(c.left!==undefined)parts.push(valueText(c.left)+' '+({gte:'≥',lte:'≤',eq:'=',ne:'≠',gt:'>',lt:'<'})[c.operator||'gte']+' '+valueText(c.right??0));
  if(c.filter)parts.push((subjectNames[c.subject||'self']||c.subject)+' matches ('+filterText(c.filter)+')');
