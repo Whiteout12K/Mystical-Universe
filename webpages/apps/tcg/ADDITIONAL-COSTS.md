@@ -40,3 +40,9 @@ In **Create Facedown Minions**, choose **+ Construct Effect** or **+ Construct A
 `shared/awakening-state.js` provides Available, Ready/In Hand, Awakened and Used states. The star appears on field/Board State cards; expanded views explain the state. Hand readiness is shown only to the player whose private hand is currently revealed. Opponent indicators never disclose hidden cards. Removing an awakening leaves its once-per-match use spent.
 
 Tests: `tests/test-tcg-additional-costs.mjs`, plus normal AI, online, editor and effect suites. No starter-card stats or deck lists are changed by these editor additions.
+
+## Named constructs
+
+The editor’s Create Constructs effect includes a **Construct Name** field (`effect.name`, up to 48 plain-text characters). Name, HP, ATK, DEF, attacks and abilities are copied into each unit’s existing `minion` record. `body-minion`, `summon-minions` and `minion` remain stable internal identifiers for old saves and filters. The visible category is Construct. Unnamed legacy units use “Construct”; their hidden material remains private online. Names appear above the card back and in inspection/narration.
+
+The single shared back is `/images/ai_ML/tcg-card-back.png` (430×602). Rebuild it with `python3 scripts/render-tcg-card-back.py`; it rasterizes the established torch/card-frame design, not individual card renders. `shared/card-back.js` serves it eagerly with native image decoding and a fallback emblem.

@@ -1,9 +1,10 @@
-import {catalog} from '../shared/cards.js';
+import {catalog,minionDefinition} from '../shared/cards.js';
+import {constructDefinition} from '../shared/constructs.js';
 import {formatText} from '../shared/formatter.js';
 const escape=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const typeColors={character:'#f0abb1',district:'#e8cd82',location:'#acd7a3',skill:'#a8c6ff',equipment:'#d0b1f1'};
 export function eventText(parent,text,{players=[],onCard=null}={}){
- parent.replaceChildren();const names=new Map();for(const card of Object.values(catalog))names.set(card.name,{card});for(const player of players)names.set(player.name,{player});
+ parent.replaceChildren();const names=new Map();for(const card of Object.values(catalog))names.set(card.name,{card});for(const player of players){for(const unit of player.characters||[])if(unit.minion){const card=constructDefinition(minionDefinition,unit.minion);if(!names.has(card.name))names.set(card.name,{card});}names.set(player.name,{player});}
  const pattern=[...names.keys()].filter(Boolean).sort((a,b)=>b.length-a.length).map(escape).join('|');let offset=0;
  const append=value=>{if(!value)return;const span=document.createElement('span');formatText(span,value);parent.append(span);};
  if(!pattern){append(text);return;}

@@ -1,7 +1,7 @@
 import {additionalCostText} from '../shared/additional-costs.js';
 import {awakeningState} from '../shared/awakening-state.js';
 import {resonanceBonus} from '../shared/advanced-elements.js';
-import {createCardBack as cardBack} from '../shared/card-back.js';
+import {createCardBack as cardBack} from '../shared/card-back.js?v=png-back-1';
 import {feedbackView} from './features/match-feedback.js';
 import {effectDetails,bindEffectGlossary} from './effect-details.js';
 import {mountMatchControls,controlIcon} from './interface-controls.js';
@@ -225,7 +225,7 @@ function cardView(d,instance=null,player=null,{onInspect=null,fit=true}={}){
  if(instance){c.dataset.cardUid=instance.uid;cardInstances.set(c,instance);}
  const costParts=Object.entries(d.cost||{}).filter(([,amount])=>amount>0).map(([affinity,amount])=>amount+' '+('['+affinity[0].toUpperCase()+affinity.slice(1)+']'));
  c.dataset.manaCost=(d.type==='equipment'?'Mana Equip Cost: ':'Mana Cast Cost: ')+(costParts.join(' + ')||'0');
- if(d.minion){c.classList.add('tcg-facedown-unit');const label=node('span','tcg-field-status');label.append(node('span','is-minion-kind',d.atk>0?'Facedown':'Facedown'));c.append(cardBack(),label);}else{c.append(cardImage(d));if(fit)fitCard(c);}
+ if(d.minion){c.classList.add('tcg-facedown-unit');const label=node('span','tcg-field-status');label.append(node('span','is-minion-kind',d.name));c.append(cardBack(),label);}else{c.append(cardImage(d));if(fit)fitCard(c);}
  if(instance&&player&&['character','district','location'].includes(d.type)){const live=node('div','tcg-live-stats');live.setAttribute('aria-label','Current combat statistics');const current=stats(player,instance);
  const hpPool=(d.hp||1)+(instance.tempHp||0)+(modifierStats(instance).hp||0);
  for(const [label,value,base]of [['HP',instance.hp,d.hp],...(d.type==='character'?[['ATK',current.atk,d.atk],['DEF',current.def,d.def],['INT',current.int,d.int]]:[['DEF',current.def,d.def]])]){if(value===undefined)continue;const item=node('span','live-'+label.toLowerCase());item.setAttribute('aria-label',label+' '+value);item.title=label+' '+value;item.append(node('small','',label),node('strong','',label==='HP'&&hpPool!==(d.hp||1)?value+' / '+hpPool:String(value)));if(label==='HP'&&shieldValue(instance)){const shield=node('em','tcg-health-shield','+'+shieldValue(instance));shield.setAttribute('aria-label',shieldValue(instance)+' Shield');item.append(shield);}if(label!=='HP'&&value!==base)item.append(node('em',value>base?'live-positive':'live-negative',(value>base?'+':'')+(value-base)));live.append(item);}c.append(live);

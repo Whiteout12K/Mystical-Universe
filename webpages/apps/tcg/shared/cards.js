@@ -67,4 +67,4 @@ export const districts=Object.values(catalog).filter(c=>c.type==='district');
 export const deckPresets=database.decks;
 export function defaultDeck(leader=''){const template=deckPresets.find(d=>d.leader===leader)||deckPresets.find(d=>d.deck.includes(leader))||deckPresets[0],deck=[...template.deck];if(leader&&catalog[leader]?.type==='character'&&!deck.includes(leader)){deck.pop();deck.push(leader);}return deck;}
 
-export const minionDefinition={id:'body-minion',name:'Facedown',type:'character',affinity:'shadow',hp:3,atk:0,def:1,int:0,rarity:'C',cost:{},minion:true,abilities:[],rules:[{tag:'Minion',text:'A facedown body. Its original card has no active abilities. When defeated, reveal and discard that card.'}],attacks:[{id:'minion-strike',name:'Minion Strike',bonus:1}]};
+export const minionDefinition={id:'body-minion',name:'Construct',type:'character',affinity:'shadow',hp:3,atk:0,def:1,int:0,rarity:'C',cost:{},minion:true,abilities:[],rules:[{tag:'Construct',text:'A facedown construct. Its original card has no active abilities. When defeated, reveal and discard that card.'}],attacks:[{id:'minion-strike',name:'Construct Strike',bonus:1}]};

@@ -113,3 +113,9 @@ No new paragraphs or ability entries. Kaden, Kiara, their awakening cards, and b
 | Echo Capacitor | Existing construct-defeat leader heal 1 → 2, retaining payment and turn limit |
 
 The local 24-match audit finished 14–10 before and 12–12 after, with no unfinished games or rejected actions; mean turns changed from 14.25 to 13.5. Treat this as a limited regression sample, not proof of human balance. Generated rules remain bound to their mechanic values; Alteria’s authored sentence also reflects its lower cost.
+
+## Named constructs and starter variety
+
+Both templates retain 40 cards including one leader and one district, with no more than two copies. Radiant Vanguard exchanges a second Marin for Josh and a second Fire location for Radiant Strike: 12 characters, 12 attack Skills, 3 Mage cards, 7 locations, 5 equipment, 1 district. Tempest exchanges a second Mana Conduit for Carla, a second Riptide Sigil for Shadow Severance, and a second Mirror Refuge for Gale Lance: 11 characters, 12 attack Skills, 3 Mage/Sage cards, 7 locations, 6 equipment, 1 district. The extra attack choices support early action without making every Skill a spell or requiring a weapon first.
+
+Named bodies remain facedown: Ice Echo, Light Avatar, Gale Sprite, Mirror Guard, Salvage Guard. Mirror Guard gains 1 Shield after blocking, once per turn; Salvage Guard has 4 HP and returns 1 Water on defeat. These are normal data-defined construct abilities, not special engine cases. Kaden and Kiara’s character stats/costs are unchanged. The 24-match local sample completed 12–12, mean 13.625 turns, no rejected actions. Human results remain the stronger guide to balance.

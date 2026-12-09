@@ -35,7 +35,7 @@ const discardCards=(player,cards)=>player.discard.push(...cards.map(card=>card.m
 const unit=(id,leader=false)=>({uid:'card-'+(++serial),id,hp:(id==='body-minion'?minionDefinition:catalog[id]).hp,leader,attacked:false,rested:false,blocked:false,tempAtk:0,tempHp:0,tempStats:{},summonWindow:true,abilityUses:{},skills:[],equipment:[],modifiers:[],statuses:[]});
 export function validateDeck(deck,leader){
  if(!Array.isArray(deck)||deck.length!==39)return 'A deck must contain exactly 40 cards including the district: 39 selected cards (including your leader) plus 1 district.';
- const counts={};for(const id of deck){if(!Object.hasOwn(catalog,id)||catalog[id].type==='district')return 'Choose valid deck cards.';if(catalog[id].minion)return 'Minions are created by effects and cannot be added to a deck.';if((counts[id]=(counts[id]||0)+1)>2)return 'A card can have at most two copies.';}
+ const counts={};for(const id of deck){if(!Object.hasOwn(catalog,id)||catalog[id].type==='district')return 'Choose valid deck cards.';if(catalog[id].minion)return 'Constructs are created by effects and cannot be added to a deck.';if((counts[id]=(counts[id]||0)+1)>2)return 'A card can have at most two copies.';}
  if(catalog[leader]?.type!=='character'||!deck.includes(leader))return 'Your chosen leader must be a character in your deck.';
  return '';
 }
@@ -325,9 +325,9 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
   if(effect.type==='damage'&&effect.affinity&&!colors.includes(effect.affinity))throw Error('Choose a supported damage element.');
   if(effect.type==='reduce-damage'&&!g.pending)throw Error('No incoming attack to reduce.');
   if(effect.type==='summon-minions'){const error=constructError(effect);if(error)throw Error(error);}
-  if(effect.type==='summon-minions'&&(!Number.isInteger(effect.hp)||effect.hp<1||effect.hp>99||!Number.isInteger(effect.def)||effect.def<0||effect.def>99||!Number.isInteger(effect.atk)||effect.atk<0||effect.atk>99))throw Error('Choose 1–99 HP and 0–99 ATK / DEF for minions.');
+  if(effect.type==='summon-minions'&&(!Number.isInteger(effect.hp)||effect.hp<1||effect.hp>99||!Number.isInteger(effect.def)||effect.def<0||effect.def>99||!Number.isInteger(effect.atk)||effect.atk<0||effect.atk>99))throw Error('Choose 1–99 HP and 0–99 ATK / DEF for constructs.');
   if(['summon-minions','mill'].includes(effect.type)&&effect.amount>24)throw Error('Create or mill at most 24 cards per effect.');
-  if(effect.type==='summon-minions'&&p.characters.length+Math.min(effect.amount,p.deck.length)>24)throw Error('A player can have at most 24 characters, including minions.');
+  if(effect.type==='summon-minions'&&p.characters.length+Math.min(effect.amount,p.deck.length)>24)throw Error('A player can have at most 24 characters, including constructs.');
   if(effect.duration&&!['turn','next-turn','permanent'].includes(effect.duration)&&!(typeof effect.duration==='object'&&Number.isInteger(effect.duration.turns)&&effect.duration.turns>0))throw Error('Unsupported effect duration.');
  }
  if(payment!==null&&!pay(p.mana,ability.cost||{},false,payment))throw Error('Choose a valid mana payment.');
@@ -343,7 +343,7 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
   if(effect.type==='mana'){for(const [color,value]of Object.entries(effect.amounts))p.mana[color]=(p.mana[color]||0)+value;results.push('creates '+price(effect.amounts)+' mana');}
   if(effect.type==='summon-minions'){
    const count=Math.min(effect.amount,p.deck.length,24-p.characters.length);
-   for(let n=0;n<count;n++){const materialId=p.deck.shift(),body=unit('body-minion');body.materialId=materialId;body.minion={hp:effect.hp,def:effect.def,atk:effect.atk,...(effect.abilities?{abilities:structuredClone(effect.abilities)}:{}),...(effect.attacks?{attacks:structuredClone(effect.attacks)}:{})};body.hp=effect.hp;p.characters.push(body);}
+   for(let n=0;n<count;n++){const materialId=p.deck.shift(),body=unit('body-minion');body.materialId=materialId;body.minion={name:effect.name?.trim()||'Construct',hp:effect.hp,def:effect.def,atk:effect.atk,...(effect.abilities?{abilities:structuredClone(effect.abilities)}:{}),...(effect.attacks?{attacks:structuredClone(effect.attacks)}:{})};body.hp=effect.hp;p.characters.push(body);}
    results.push('creates '+count+' facedown Minions ('+effect.hp+' HP / '+effect.def+' DEF / '+effect.atk+' ATK)');
   }
   if(effect.type==='ready'){for(const c of affected){c.rested=false;c.attacked=false;c.blocked=false;}results.push('readies '+affected.map(cardName).join(', '));}

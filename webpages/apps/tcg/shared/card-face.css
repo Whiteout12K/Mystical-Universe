@@ -89,3 +89,6 @@
 .maker-shell.maker-direct::before,.maker-shell.maker-direct::after{display:none}
 .maker-direct>.tcg-direct-face{position:absolute;left:var(--direct-inset,-8px);top:var(--direct-inset,-8px);width:446px;height:618px;transform:scale(var(--direct-scale,1));transform-origin:0 0;pointer-events:none}
 .maker-direct>.tcg-direct-face>.maker-shell{position:absolute!important;left:8px!important;top:8px!important;width:430px!important;height:602px!important;transform:none!important;filter:none!important}
+
+/* Shared full card-back PNG, including hands, piles and named constructs. */
+.tcg-card-back-native{background:#18202d;box-shadow:0 2px 5px #0006}.tcg-card-back-native::after{display:none!important}.tcg-card-back-native>.tcg-card-back-art{display:block;position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:none;object-fit:fill;filter:none;pointer-events:none}

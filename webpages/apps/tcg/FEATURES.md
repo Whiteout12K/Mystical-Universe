@@ -219,7 +219,7 @@ Payments use the existing `paymentPlan` validator with bounded +/− controls, e
 
 All active status badges show actual remaining rounds or current-turn expiry. Charged says Until discharge; Infinity Beans says Permanent. Named stat/element modifiers also show their stored expiry.
 
-Dismissal guidance lives above CARD DETAILS in the details column, after Back, with its own padding. It does not occupy the space above the rendered image. The turn line under the pink player name keeps the original light yellow. `shared/card-back.js` uses the existing torch image as a native eager-loading image, avoiding CSS-mask compositing; all concealed hands, draw piles and facedown bodies share this node. Facedown bodies have explicit aspect-ratio sizing in Board State and inspection. A small visible emblem fallback is used only if the existing image fails to load.
+Dismissal guidance lives above CARD DETAILS in the details column, after Back, with its own padding. It does not occupy the space above the rendered image. The turn line under the pink player name keeps the original light yellow. `shared/card-back.js` uses the single `/images/ai_ML/tcg-card-back.png` as a native eager-loading image, avoiding CSS-mask compositing; all concealed hands, draw piles and constructs share this node. Facedown bodies have explicit aspect-ratio sizing in Board State and inspection. A small visible emblem fallback is used only if the existing image fails to load.
 
 See [ADVANCED-ELEMENTS.md](ADVANCED-ELEMENTS.md) for Overcharge, Element Resonance, lore-based sub-elements and character-restricted awakening Skills.
 

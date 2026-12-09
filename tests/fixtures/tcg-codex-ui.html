@@ -31,7 +31,7 @@ function launch(crit,dispel=false,mode=''){
  if(mode==='feedback'){const mage=p.spells.find(c=>c.id==='mage-scholars-horizon');activateAbility(g,mage.uid,'resolve');g.players[1].district.hp=1;attack(g,p.leaderUid,p.characters[0].skills[0].uid);defend(g,g.players[1].district.uid);}
  const session=createMatchSession();session.begin(deckPresets,{ai:false});session.capture(g,{force:true,persist:false});
  sessionStorage.setItem('tcg-codex-qa-save',JSON.stringify({key:matchStorageKey(),value:localStorage.getItem(matchStorageKey())}));
- sessionStorage.setItem('tcg-duel-launch:codex-qa',JSON.stringify({configs:deckPresets,options:{ai:false},resume:session.record,returnTo:location.origin+'/tests/fixtures/tcg-codex-ui.html'}));location.href='/webpages/apps/tcg/play.html?duel=codex-qa';
+ sessionStorage.setItem('tcg-duel-launch:codex-qa',JSON.stringify({configs:deckPresets,options:{ai:false},resume:session.record,returnTo:location.origin+'/tests/fixtures/tcg-codex-ui.html'}));location.href='/webpages/apps/tcg/play.html?duel=codex-qa&qa=construct-back-1';
 }
 document.querySelector('#attachments').onclick=()=>launch(false,false,'attachments');document.querySelector('#costs').onclick=()=>launch(false,false,'costs');document.querySelector('#awakening').onclick=()=>launch(false,false,'awakening');document.querySelector('#backs').onclick=()=>launch(false,false,'backs');document.querySelector('#payment').onclick=()=>launch(false,false,'payment');document.querySelector('#feedback').onclick=()=>launch(false,false,'feedback');
 document.querySelector('#dispel').onclick=()=>launch(false,true);
