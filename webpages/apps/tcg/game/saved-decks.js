@@ -36,7 +36,7 @@ export function savedDeckSection({storage,cardView,inspect,popup,releaseCardImag
   for(const template of deckPresets){
    const row=el('section','tcg-template-choice'),preview=el('div','tcg-template-preview'),copy=el('div','tcg-template-copy');
    preview.append(cardView(catalog[template.leader],null,null,{fit:false,onInspect:card=>inspect(card,{parent:dialog,back:closeTop})}));
-   copy.append(el('h3','',template.name),el('p','',template.description),button('Use '+template.name,()=>{dialog.close();edit(null,template);}));row.append(preview,copy);choices.append(row);
+   copy.append(el('h3','',template.name),el('p','',template.description),button('Choose',()=>{dialog.close();edit(null,template);}));row.append(preview,copy);choices.append(row);
   }
   content.append(choices);dialog=popup('Choose a Deck Template',content,{closeOnly:true});dialog.addEventListener('close',()=>clean(content),{once:true});
  }

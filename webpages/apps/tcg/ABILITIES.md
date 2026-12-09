@@ -191,3 +191,15 @@ Ability controls follow four compact steps: (1) trigger, requirements and use li
 Mage/Sage paragraphs combine their mode rule, on-play mechanics and shared aura into one generated section with one Mage/Sage heading. Preserve all `abilityIds` and `ruleTags` when editing these combined sections. Generic spell-mode changes create this same layout.
 
 An `enemy` target with `targetFilter.type` set to `skill` or `equipment` also includes attached cards and armory cards. Removal effects detach these instances before discarding, returning or exiling them; statless attached cards remain valid removal targets. Other enemy effects continue to target the ordinary public field. Dispel Convergence uses this shared path. Indestructible remains enforced by the engine without repeating that reminder on removal cards.
+
+Match counters are additive, optional state under `game.metrics`; `metricsComplete` is set only for new games. Draws count after the opening hand, healing counts only HP actually restored, and HP lost is capped at the target's pre-hit HP. Keep these updates in shared engine paths so local, AI and remote matches agree.
+
+See [ADVANCED-ELEMENTS.md](ADVANCED-ELEMENTS.md) for Overcharge, Element Resonance, lore-based sub-elements and character-restricted awakening Skills.
+
+## Species and affiliations
+
+Character metadata can store `identity: {species: ["Water Spirit"], affiliations: ["District 3"]}` beside `name` and `stats`. The editor offers separate existing-name dropdowns and Add Custom fields, with per-name removal. It keeps legacy subtype text synchronized for older consumers. `shared/identity-tags.js` reads older species spans and canonical character metadata without requiring a bulk data rewrite; exact gameplay filters distinguish species from affiliations. Registered identity names, and capitalized `District N`, are protected from ordinary term/stat/number formatting. Affiliations use a lavender label style; species retain their existing category styles. Filter controls also offer existing names or a custom value. Identity vocabulary patterns are cached and only rebuilt when a new name is registered.
+
+See [ADDITIONAL-COSTS.md](ADDITIONAL-COSTS.md) for HP/stat/rest/in-play discard costs, construct effects/attacks and awakening indicators.
+
+Attachment effects support `zone: "hand"`, `"armory"`, or `"hand-or-armory"` in the Attachment Source dropdown. The default is Hand. Choose a valid recipient character, then select an eligible item in the expanded ability. Awakening Skills always require their normal direct play. Equipment slots and Skill element identity are enforced before payment.

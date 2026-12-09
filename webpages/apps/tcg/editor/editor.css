@@ -145,3 +145,5 @@ body[data-editor-locked]>.editor-app{display:none}.editor-access-message{max-wid
 .editor-effect-panel>summary.editor-link-heading{display:list-item;cursor:pointer;padding-right:28px;color:var(--effect-tint)}.editor-effect-panel>summary h3{display:inline;font-size:13px;color:var(--effect-tint)}
 .editor-effect-panel>summary .editor-rule-preview{margin:5px 0 0;padding:0;border:0;font-size:12px;line-height:1.5;font-weight:400;color:#d0c9c6}
 .editor-effect-panel>.editor-inline-more{position:absolute;right:5px;top:4px}.editor-effect-panel>.editor-effect-summary{padding:5px 0;margin:5px 0 8px;background:none;border:0}.editor-effect-panel[open]{padding-bottom:10px}
+
+.editor-identity-fields{grid-column:1/-1}.editor-identity-row{padding:8px 0}.editor-identity-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.editor-identity-controls :is(input,select){min-width:0;width:100%}

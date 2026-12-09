@@ -1,3 +1,6 @@
+import {identityFor} from './identity-tags.js';
+import {compareCards} from './card-order.js';
+import {awakeningText} from './advanced-elements.js';
 import {skillIdentityText} from './mana-identity.js';
 import database from '../tcg-cards.json' with {type:'json'};
 import {abilityText,abilitySequenceText,triggerLabel,ruleHeading,manaCostParts,attackText} from './abilities.js';
@@ -10,6 +13,7 @@ export function normalizeCard(entry){
  const c={...entry.game,name:entry.name,rarity:entry.rarity,image:entry.game.artFallback||entry.art,flavor:entry.flavor,characterTags:entry.character_tags||[]};
  if(c.type==='character')Object.assign(c,{hp:entry.stats.hp,atk:entry.stats.attack,def:entry.stats.defense||0,int:entry.stats.intelligence||0});
  else if(['location','district'].includes(c.type))Object.assign(c,{hp:entry.stats.hp,def:entry.stats.defense||0,dp:entry.stats.dp||0});
+ if(c.type==='character')c.identity=identityFor({...entry,type:c.type});
  c.abilities??=[];c.rules=c.abilities.map(ability=>({tag:triggerLabel(ability.trigger),text:abilitySequenceText(ability),abilityId:ability.id}));
  const rule=(tag,text)=>c.rules.push({tag,text});
  if(c.summonRequirement)rule('Summon Requirement','To play this card, discard one of your characters with '+Object.entries(c.summonRequirement.filter.minStats).map(([stat,value])=>value+' or more '+stat.toUpperCase()).join(' and ')+'.');
@@ -36,7 +40,8 @@ export function normalizeCard(entry){
   rule(c.spellMode==='mage'?'Mage':'Sage',c.spellMode==='mage'?'Pay the printed cost, resolve one ability, then discard. Does not attach.':'Remains on your field. Affects both sides; cannot attack or block. Remove it with a spell-removal effect.');
   if(c.sageAura)rule('Shared Aura',(c.sageAura.affinity?(c.sageAura.amount>=0?'+':'')+c.sageAura.amount+' ['+c.sageAura.affinity+'] attack damage for both sides.':'')+Object.entries(c.sageAura.stats||{}).map(([k,v])=>(v>=0?'+':'')+v+' '+k.toUpperCase()+' for all characters.').join(' '));
  }else if(c.type==='skill'){
-  rule('Attach','Pay the printed cost to attach to one of your characters. '+skillIdentityText(c));rule('Attack','Use the attached character’s attack for the turn. '+attackText(c));
+  if(c.awakening)rule('Awakening',awakeningText(c));
+  if(!c.awakening)rule('Attach','Pay the printed cost to attach to one of your characters. '+skillIdentityText(c));rule('Attack','Use the attached character’s attack for the turn. '+attackText(c));
   if(c.pierceInt)rule('INT Check','With INT '+c.pierceInt+' or higher, ignore the recipient’s DEF.');if(c.attackHeal)rule('After Attack','Restore '+c.attackHeal+' HP to the attacking character.');
  }else if(c.type==='equipment'){
   const bonuses=Object.entries({ATK:c.atk,DEF:c.def,INT:c.int}).filter(([,v])=>v).map(([k,v])=>'+'+v+' '+k).join(', ');
@@ -50,13 +55,13 @@ export function normalizeCard(entry){
  }
  c.text=c.rules.map(r=>r.tag+': '+r.text).join('\n');
  c.print={...entry,additional:entry.additional?.map(row=>{
-  let text=row.text||'';
+  let text=row.text||'';if(c.awakening&&row.generated&&row.ruleTag==='Attach')row={...row,ruleTag:'Awakening',ruleTags:(row.ruleTags||[]).filter(tag=>tag!=='Awakening'&&tag!=='Attach')};
   if(row.generated){const ids=[row.abilityId,...(row.abilityIds||[])].filter(Boolean),rules=ids.length?ids.map(id=>c.rules.find(r=>r.abilityId===id)).filter(Boolean):c.rules.filter(r=>r.tag===row.ruleTag).slice(row.ruleIndex||0,(row.ruleIndex||0)+1);for(const rule of c.rules)if(row.ruleTags?.includes(rule.tag)&&!rules.includes(rule)&&!rule.abilityId)rules.push(rule);if(rules.length)text=(c.spellMode?[...rules].sort((a,b)=>Number(['Mage','Sage'].includes(b.tag))-Number(['Mage','Sage'].includes(a.tag))):rules).map((rule,index)=>ruleHeading(c.spellMode&&index===0?(c.spellMode==='mage'?'Mage':'Sage'):c.spellMode?'':rule.tag,rule.text)+rule.text).join(' ');}
-  return {...row,text:text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=valueAt(c,path);return value&&typeof value==='object'&&('of' in value||'stat' in value)?valueText(value):String(value??'');})};
+  return {...row,text:String(text).replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=valueAt(c,path);return value&&typeof value==='object'&&('of' in value||'stat' in value)?valueText(value):String(value??'');})};
  })};
  return c;
 }
-export const catalog=Object.fromEntries(Object.values(database.cards).filter(c=>c.game).map(entry=>{const c=normalizeCard(entry);return [c.id,c];}));
+export const catalog=Object.fromEntries(Object.values(database.cards).filter(c=>c.game).sort(compareCards).map(entry=>{const c=normalizeCard(entry);return [c.id,c];}));
 export const cards=Object.values(catalog).filter(c=>c.type!=='district');
 export const districts=Object.values(catalog).filter(c=>c.type==='district');
 export const deckPresets=database.decks;

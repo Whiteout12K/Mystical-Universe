@@ -7,7 +7,7 @@ import {inspectDeck} from '../webpages/apps/tcg/game/features/deck-insights.js';
 import {saveDeck, readDecks} from '../webpages/apps/tcg/game/deck-tools.js';
 import {validateOnlineDeck, exportDeckCode, importDeckCode} from '../webpages/apps/tcg/shared/deck-code.js';
 import {tcgDecksError} from '../data/tcg-decks.mjs';
-const unrelated = () => ({...structuredClone(deckPresets[0]), id: 'unrelated', name: 'No synergy required', deck: deckPresets[0].deck.map(id => id === 'skill-radiance' ? 'skill-shadow' : id)});
+const unrelated = () => ({...structuredClone(deckPresets[0]), id: 'unrelated', name: 'No synergy required', deck: deckPresets[0].deck.map(id => id === 'skill-dazzling-flare' ? 'skill-shadow' : id)});
 
 test('a 40-card deck is playable without compatible skills or matching mana sources', () => {
   const deck = unrelated(), report = inspectDeck(deck);

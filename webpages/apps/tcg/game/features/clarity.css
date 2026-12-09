@@ -1,0 +1,34 @@
+/* Mana has no decorative marker; only available elements are rendered. */
+.tcg-table .tcg-mana .tcg-mana-items span::before{content:none!important;display:none!important}
+.tcg-table .tcg-deck-pile{pointer-events:none;cursor:default}
+.tcg-table .tcg-toolbar>.tcg-turn-label{color:#f5c2dd}
+body.tcg-match>.tcg-status-box,.tcg-table>.tcg-status-box{background:rgba(43,32,50,.624);border-color:rgba(216,185,129,.326);box-shadow:0 4px 14px #0002}
+.tcg-zoom.tcg-card-inspection{width:min(900px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 28px);padding:16px}
+.tcg-card-inspection .tcg-modal-heading{justify-content:flex-start;margin-bottom:14px;padding:2px 0 8px}
+.tcg-dismiss-hint{margin:0;font:12px/1.45 Arial,sans-serif;color:#cbb9c5}
+.tcg-card-inspection .tcg-inspect-actions{padding-top:8px}
+.tcg-payment{display:grid;gap:10px;max-width:560px;margin:auto}.tcg-payment .tcg-payment-cost{margin:0;padding:12px 14px;border:1px solid #dfb9cb40;border-radius:10px;background:#ce9bb012;font-size:17px}.tcg-payment>.tcg-muted{margin:0;line-height:1.5}.tcg-payment .tcg-payment-row{display:grid;grid-template-columns:minmax(90px,1fr) auto;gap:3px 12px;align-items:center;margin:0;padding:10px 12px;border:1px solid #d4b7c52b;border-radius:9px;background:#ffffff04}
+.tcg-payment-row>.tcg-payment-adjust{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:4px}.tcg-payment-adjust input{width:48px;min-width:0;text-align:center;padding:5px;border:1px solid #c9a2bb55;border-radius:5px;background:#17131b;color:#fff;font-size:16px}.tcg-payment .tcg-mana-step{width:32px;min-height:34px;padding:0;font-size:20px}.tcg-payment-row>small{font-size:11px;color:#baaebb}.tcg-payment-row>[data-remaining]{grid-column:1/-1;color:#d6c0cf}.tcg-payment-shortcuts{display:flex;gap:6px}.tcg-payment>.tcg-primary{min-height:46px;border-radius:9px;background:#765063;color:#fff0df}
+.tcg-target-search{width:100%;min-height:42px;padding:9px 12px;border:1px solid #cba1b95c;border-radius:8px;background:#231c29;color:#fff;font-size:16px}.tcg-picker-option .tcg-target-context{margin:7px 0 0;font-size:12px;line-height:1.5;color:#c5b7c3}.tcg-picker-option.is-selected{border-color:#eac08c;box-shadow:0 0 0 1px #eac08c55}.tcg-picker-option[hidden]{display:none}
+.tcg-attack-preview .tcg-forecast-row{padding:12px;border:1px solid #c7a4ba3d;border-radius:9px;background:#ffffff04;margin:8px 0;display:grid;gap:5px}.tcg-forecast-row>strong{font-size:17px}.tcg-forecast-row>.tcg-forecast-defenses,.tcg-forecast-row>.tcg-forecast-statuses{margin:0;font-size:12px;line-height:1.5}.tcg-forecast-row>button{justify-self:start}
+.tcg-match-feedback{width:min(720px,100%);padding:14px;border:1px solid #d3a4bd45;border-radius:12px;background:#c58eaa0a;margin:16px 0;text-align:left}.tcg-match-feedback h3{margin:0 0 9px;font:20px Georgia,serif}.tcg-feedback-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tcg-feedback-player{padding:10px;border-radius:8px;background:#ffffff05}.tcg-feedback-player h4{margin:0 0 8px;color:#edc1da}.tcg-feedback-player dl{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:12px;margin:0}.tcg-feedback-player dd{margin:0;font-variant-numeric:tabular-nums;color:#f6dfbc}.tcg-match-feedback>p{font-size:12px;line-height:1.5}
+@media(max-width:600px){.tcg-zoom.tcg-card-inspection{padding:12px;max-height:calc(100dvh - 24px);width:calc(100vw - 24px);max-width:calc(100vw - 24px)}.tcg-payment .tcg-payment-row{padding:9px}.tcg-feedback-players{grid-template-columns:1fr}}
+.tcg-zoom.tcg-card-inspection{inset:12px!important;margin:auto!important;box-sizing:border-box}
+
+.tcg-card-inspection .tcg-modal-heading:empty{display:none}
+.tcg-card-inspection .tcg-inspect-actions>.tcg-dismiss-hint{margin:14px 0 8px;padding:4px 0 10px;border-bottom:1px solid #d3b3c42b}
+.tcg-table .tcg-turn-label>span{color:#f1d4aa}
+.tcg-card-back.tcg-card-back-native::after{display:none}
+.tcg-card-back .tcg-card-back-emblem{position:absolute;left:20%;top:23%;width:60%;height:54%;min-width:0;max-width:none;object-fit:contain;filter:brightness(0) invert(86%) sepia(36%) saturate(470%);pointer-events:none}
+.tcg-card-back .tcg-card-back-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#e3ca8b;font:700 24px Georgia,serif}.tcg-card-back .tcg-card-back-fallback[hidden]{display:none}
+.tcg-board-grid .tcg-card.tcg-facedown-unit{width:100%;height:auto!important;min-height:0;aspect-ratio:430/602;display:block;flex:none}
+.tcg-inspect-layout .tcg-card.tcg-facedown-unit{height:auto!important;aspect-ratio:430/602}
+
+.tcg-awakening-indicator{position:absolute;left:4px;top:4px;z-index:3;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#251c32d9;color:#dfb8ef;border:1px solid #c898d388;font-size:14px;line-height:1}.tcg-awakening-indicator.is-ready{color:#fff0a0;box-shadow:0 0 8px #f5d25a99}.tcg-awakening-indicator.is-awakened{background:#734a7b;color:#fff2b4}.tcg-awakening-indicator.is-spent{color:#9a8a9e;opacity:.65}.tcg-awakening-summary{display:inline-block;padding:5px 10px;border-radius:20px;border:1px solid #bd8fcd66;color:#ecc6f6;background:#472b4d55}.tcg-awakening-summary.is-ready{color:#ffe793}
+
+/* Prose dialogs size to their text instead of leaving a narrow column in a wide box. */
+.tcg-zoom.tcg-prose-dialog{width:min(640px,calc(100vw - 28px));max-width:calc(100vw - 28px)}
+.tcg-prose-dialog>:is(p,.tcg-rules),.tcg-prose-dialog .tcg-effect-description{width:100%;max-width:none;box-sizing:border-box;white-space:normal;text-align:left;margin-inline:auto}
+.tcg-prose-dialog .tcg-modal-heading h2{flex:1;text-align:left}.tcg-prose-dialog .tcg-rules{display:block;padding:0;border:0;background:none}.tcg-prose-dialog .tcg-rules p{width:100%;max-width:none;text-align:left}
+.tcg-awakening-area{margin:22px 0 12px;padding-top:8px}.tcg-inspect-actions .tcg-awakening-description{margin:0 0 7px;font-size:13px;color:#cbb4d2}.tcg-awakening-area .tcg-awakening-summary{margin:0}
+.tcg-field-status>.tcg-awakening-indicator{position:static;inset:auto;display:inline-grid;place-items:center;align-self:center;flex:0 0 22px;width:22px;height:22px;min-width:22px;padding:0;line-height:1;vertical-align:middle}

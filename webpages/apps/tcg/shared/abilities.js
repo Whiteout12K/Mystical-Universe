@@ -1,3 +1,5 @@
+import {additionalCostText} from './additional-costs.js';
+import {advancedAttackText} from './advanced-elements.js';
 export {manaCostParts} from './ability-costs.js';
 import {discardCostText,manaCostParts} from './ability-costs.js';
 import {effectText,durationText,statusText} from './effect-text.js';
@@ -17,10 +19,11 @@ export const cardAbilities=definition=>definition.abilities||[];
 export const attachmentAbility=ability=>(ability.effects||[]).some(effect=>effect.type==='attach');
 
 export function abilityText(ability){
- if(ability.text)return ability.text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=path.split('.').reduce((obj,key)=>obj&&Object.hasOwn(obj,key)?obj[key]:undefined,ability);return value&&typeof value==='object'?valueText(value):String(value??'');});
+ if(ability.text){const authored=ability.text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=path.split('.').reduce((obj,key)=>obj&&Object.hasOwn(obj,key)?obj[key]:undefined,ability);return value&&typeof value==='object'?valueText(value):String(value??'');});const cost=additionalCostText(ability);return cost&&!authored.includes(cost)?cost+'. '+authored:authored;}
  const lines=[];
  if(ability.condition)lines.push('Requires '+conditionText(ability.condition)+'.');
  if(manaCostParts(ability.cost).length)lines.push('Pay '+manaCostParts(ability.cost).join(' + ')+' mana.');
+ if(ability.additionalCosts?.length)lines.push(additionalCostText(ability)+'.');
  if(ability.discardCost)lines.push(discardCostText(ability)+'.');
  if(ability.exhaust)lines.push('Rest self instead of attacking.');
  for(const effect of ability.effects||[])lines.push(effectText(effect,ability.target));
@@ -40,7 +43,7 @@ export function attackText(attack){
  if(attack.pierceDefense)lines.push('Ignore '+attack.pierceDefense+' DEF.');
  for(const effect of attack.onHit||[])lines.push(effect.type==='status'?'After dealing damage'+(effect.requiresInt?' with at least '+effect.requiresInt+' INT':'')+', '+statusText(effect):effect.type==='leader-heal'?'After dealing damage, restore '+valueText(effect.amount)+' HP to your leader.':'');
  if(attack.attackMana)lines.push('On attack, create '+manaCostParts(attack.attackMana).join(' + ')+' mana.');
- return lines.filter(Boolean).join(' ');
+ lines.push(advancedAttackText(attack));return lines.filter(Boolean).join(' ');
 }
 
 // Keep one activation sequence together while leaving decimals intact.

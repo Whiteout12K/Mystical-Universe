@@ -8,8 +8,8 @@ export const elementModifier=(effect)=>({
 export const elementTakenBonus=(card,affinity)=>(card.modifiers||[])
  .filter(m=>m.kind==='element-defense'&&m.affinity===affinity)
  .reduce((sum,m)=>sum-m.amount,0);
-export const harmfulModifier=m=>m.kind==='stats'?Object.values(m.stats||{}).some(v=>v<0):
- ['element','element-defense'].includes(m.kind)&&m.amount<0;
+export const harmfulModifier=m=>!m.paidCost&&(m.kind==='stats'?Object.values(m.stats||{}).some(v=>v<0):
+ ['element','element-defense'].includes(m.kind)&&m.amount<0);
 export function elementModifierLabel(m){
  const name=m.kind==='element-defense'?(m.amount<0?'Vulnerable':'Resistance'):(m.amount<0?'Weakened':'Boost');
  return '['+m.affinity+' '+name+'] '+(m.amount<0&&m.kind==='element'||m.amount>0&&m.kind==='element-defense'?'−':'+')+Math.abs(m.amount);

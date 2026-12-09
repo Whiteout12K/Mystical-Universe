@@ -1,3 +1,5 @@
+import {identityFor,identityRanges} from './identity-tags.js';
+import {subElements} from './advanced-elements.js';
 import {statusIds,statusCodex,statusIdFromName} from './status-codex.js';
 /* Master card text formatter — shared by printed cards and Card Details.
  * Plain rules: {tag:'On Summon', text:'Gain +3 ATK and 1 [Light] mana.'}
@@ -7,12 +9,11 @@ import {statusIds,statusCodex,statusIdFromName} from './status-codex.js';
  * Change typography/colors once in formatter.css for every card surface.
  */
 import {triggerLabel,ruleHeading,cardAbilities} from './abilities.js';
-import {cardIdentities} from './card-identities.js';
 const affinities=new Set(['colorless','light','shadow','fire','water','wind','earth']);
 const statusNames=new Set(statusIds);
 const affinityClass=value=>affinities.has(value.toLowerCase())?'tcg-affinity-'+value.toLowerCase():statusNames.has(value.toLowerCase())?'tcg-status-'+value.toLowerCase():value;
 const statClasses={hp:'hp',health:'hp',atk:'atk',attack:'atk',def:'def',defense:'def',int:'int',intelligence:'int',dp:'dp','district points':'dp'};
-const number='(?:[+−±-]\\s*)?\\d+(?:\\.\\d+)?%?';
+const number='(?:[+−±–—-]\\s*)?\\d+(?:\\.\\d+)?%?';
 const stat='\\b(?:HP|ATK|DEF|INT|DP|Attack|Defense|Health|Intelligence|District Points)\\b';
 const bracket='\\[[^\\[\\]\\r\\n]+\\]';
 const affinity='\\b(?:Colorless|Light|Shadow|Fire|Water|Wind|Earth)(?:[ \\t]+Damage)?\\b';
@@ -39,19 +40,21 @@ export function formatTerms(parent){
  const collect=element=>{for(const child of element.childNodes){
   if(child.nodeType===Node.TEXT_NODE){nodes.push({node:child,start:text.length,end:text.length+child.textContent.length});text+=child.textContent;}
   else if(child.nodeType===Node.ELEMENT_NODE){
-   if(child.matches('.tcg-term,.tcg-number,.box1,.box2,.box3,.flavor,[class*="species-"],button,select,script,style')){text+='\n';continue;}
+   if(child.matches('.tcg-term,.tcg-number,.tcg-identity-species,.tcg-identity-affiliation,.box1,.box2,.box3,.flavor,[class*="species-"],button,select,script,style')){text+='\n';continue;}
    if(child.matches('br,p,div,li'))text+='\n';collect(child);if(child.matches('p,div,li'))text+='\n';
   }
  }};collect(parent);
- const matches=[];
+ const protectedRanges=identityRanges(text),matches=[...protectedRanges];
  for(const match of text.matchAll(terms)){
+  if(protectedRanges.some(r=>r.start<match.index+match[0].length&&r.end>match.index))continue;
   const value=match[0],bracketed=value.match(/\[([^\]]+)\]/),label=value.replace(valuePrefix,'').replace(valueSuffix,'').trim(),key=label.toLowerCase(),element=key.replace(/\s+damage$/,'');let cls='tcg-value';
-  if(bracketed){const name=bracketed[1].trim().toLowerCase(),statusId=statusIdFromName(name),slug=name.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');cls=affinities.has(name.split(' ')[0])?affinityClass(name.split(' ')[0]):statusId?affinityClass(statusId)+(!['burn','frozen','marked','charged','electrocute'].includes(statusId)?' tcg-status-'+(statusCodex[statusId].kind==='buff'?'beneficial':'harmful'):''):'tcg-effect'+(slug?' tcg-effect-'+slug:'');}
+  if(bracketed){const name=bracketed[1].trim().toLowerCase(),statusId=statusIdFromName(name),slug=name.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');cls=subElements[name.replace(/ /g,'-')]?'tcg-effect-'+name.replace(/ /g,'-'):affinities.has(name.split(' ')[0])?affinityClass(name.split(' ')[0]):statusId?affinityClass(statusId)+(!['burn','frozen','marked','charged','electrocute'].includes(statusId)?' tcg-status-'+(statusCodex[statusId].kind==='buff'?'beneficial':'harmful'):''):'tcg-effect'+(slug?' tcg-effect-'+slug:'');}
   else if(statClasses[key]){if(label.length>3&&!/\d/.test(value)&&label[0]!==label[0].toUpperCase())continue;cls='card-'+statClasses[key];}
   else if(affinities.has(element))cls=affinityClass(element);
   else if(statusNames.has(key)||key==='shield')cls=statusNames.has(key)?affinityClass(key):'tcg-effect tcg-effect-'+key;
   matches.push({start:match.index,end:match.index+value.length,cls});
  }
+ matches.sort((a,b)=>a.start-b.start);
  let first=0;
  for(const {node,start,end}of nodes){
   while(first<matches.length&&matches[first].end<=start)first++;
@@ -97,19 +100,16 @@ export function appendCardRules(parent,d){
 }
 export function appendIdentity(parent,d){
  parent.classList.add('tcg-formatted');
- const authored=authoredCard(d);
- if(authored?.subtype){rich(parent,authored.subtype,{numbers:false});return;}
- if(d.type!=='character'){parent.textContent=d.subtype||({location:'Location',district:'District',skill:'Skill'})[d.type]||'';return;}
- const person=cardIdentities[d.name]||cardIdentities[d.id==='river'?'River Grant':'']||{};
- const species=Array.isArray(person.species)?person.species:[],affiliations=Array.isArray(person.affiliation)?person.affiliation:[];
- for(const [index,name]of [...species,...affiliations].entries()){if(index)parent.append(document.createTextNode(' / '));if(index<species.length)parent.append(make('span','box species-'+name.toLowerCase().replace(/[^a-z0-9]+/g,''),name));else parent.append(document.createTextNode(name));}
+ if(d.type!=='character'){const authored=authoredCard(d);if(authored?.subtype)rich(parent,authored.subtype,{numbers:false});else parent.textContent=d.subtype||({location:'Location',district:'District',skill:'Skill'})[d.type]||'';return;}
+ const identity=identityFor(d);
+ for(const [kind,names]of [['species',identity.species],['affiliation',identity.affiliations]])for(const name of names){if(parent.childNodes.length)parent.append(document.createTextNode(' / '));parent.append(make('span',kind==='species'?'box tcg-identity-species species-'+name.toLowerCase().replace(/[^a-z0-9]+/g,''):'tcg-identity-affiliation',name));}
 }
 
 // Mark only the numeric portion, preserving semantic colors on HP/ATK/affinities.
 export function markNumbers(parent){
  const walker=document.createTreeWalker(parent,NodeFilter.SHOW_TEXT),nodes=[];
- while(walker.nextNode()){const n=walker.currentNode;if(!n.parentElement?.closest('.tcg-number'))nodes.push(n);}
- for(const n of nodes){const text=n.textContent,pattern=/[+−-]?\d+(?:\.\d+)?%?/g;let last=0,found=false;const fragment=document.createDocumentFragment();
+ while(walker.nextNode()){const n=walker.currentNode;if(!n.parentElement?.closest('.tcg-number,.tcg-identity-species,.tcg-identity-affiliation,[class*="species-"]'))nodes.push(n);}
+ for(const n of nodes){const text=n.textContent,pattern=/(?:[+−±–—-]\s*)?\d+(?:\.\d+)?%?/g;let last=0,found=false;const fragment=document.createDocumentFragment();
   for(const match of text.matchAll(pattern)){found=true;fragment.append(document.createTextNode(text.slice(last,match.index)),make('span','tcg-number',match[0]));last=match.index+match[0].length;}
   if(found){fragment.append(document.createTextNode(text.slice(last)));n.replaceWith(fragment);}
  }

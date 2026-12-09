@@ -1,4 +1,5 @@
-import {statusStats,statusCodex,hasStatus,statusAmount} from './status-codex.js';
+import {identityFor} from './identity-tags.js';
+import {statusStats,statusCodex,hasStatus,statusAmount,beanIds} from './status-codex.js';
 import {elementModifierLabel} from './element-effects.js';
 // Timed effects stay on their target; each records whose turn expires it.
 export const fieldCards=player=>[player.district,...player.characters,...player.locations,...(player.spells||[])].filter(c=>c.hp>0&&c.spellMode!=='mage');
@@ -23,18 +24,23 @@ export function addStatus(card,effect,source){
  else{if(effect.id==='charged')status.amount=Math.min(5,status.amount);card.statuses.push(status);}
  const hpGain=(statusStats(card).hp||0)-previousHp;if(hpGain>0)card.hp+=hpGain;
 }
-export function statusLabels(card,{includeShield=true,includeStats=true}={}){
- const labels=(card.statuses||[]).map(s=>s.id==='burn'?'Burn '+s.amount+' · '+s.turns+' Turn'+(s.turns===1?'':'s'):s.id==='frozen'?'Frozen':s.id==='marked'?'Marked +'+s.amount:s.id==='charged'?'Charged '+s.amount+'/5':s.id==='electrocute'?'Electrocute '+s.amount+' · '+s.turns+' Turns':statusCodex[s.id]?'['+statusCodex[s.id].name+']'+(s.amount?' '+s.amount:'')+(s.id==='infinity-beans'?' · Permanent':' · '+s.turns+' Turn(s)'):s.id);
+export const compactStatusLabel=label=>label.match(/\[[^\]]+\]/)?.[0]||label;
+export function statusLabels(card,{includeShield=true,includeStats=true,compact=false}={}){
+ const roundLabel=n=>n+' Round'+(n===1?'':'s');
+ const labels=(card.statuses||[]).map(s=>{const name=statusCodex[s.id]?.name||s.id,amount=s.id==='charged'?' '+s.amount+'/5':s.amount?' '+(s.id==='marked'?'+':'')+s.amount:'';return '['+name+']'+amount+' · '+(s.id==='charged'?'Until discharge':s.id==='infinity-beans'?'Permanent':beanIds.includes(s.id)&&hasStatus(card,'infinity-beans')?'While Infinity Beans':s.endsThisTurn?'This turn':roundLabel(s.turns||1));});
+ const expiry=m=>m.expires==='never'?'Permanent':m.remainingTurns?roundLabel(m.remainingTurns):m.expires==='start'?'Next turn':'This turn';
+
  const shield=shieldValue(card);if(includeShield&&shield)labels.push('Shield '+shield);
- for(const m of card.modifiers||[]){if(['element','element-defense'].includes(m.kind))labels.push(elementModifierLabel(m));else if(m.kind==='stats'&&includeStats)labels.push((m.label?'['+m.label+'] ':'')+Object.entries(m.stats).map(([k,v])=>(v>=0?'+':'−')+Math.abs(v)+' '+k.toUpperCase()).join(' / '));else if(m.kind==='stats'&&m.label)labels.push('['+m.label+']');}
- return labels;
+ for(const m of card.modifiers||[]){if(['element','element-defense'].includes(m.kind))labels.push(elementModifierLabel(m)+' · '+expiry(m));else if(m.kind==='stats'&&includeStats)labels.push((m.label?'['+m.label+'] ':'')+Object.entries(m.stats).map(([k,v])=>(v>=0?'+':'−')+Math.abs(v)+' '+k.toUpperCase()).join(' / ')+' · '+expiry(m));else if(m.kind==='stats'&&m.label)labels.push('['+m.label+'] · '+expiry(m));}
+ return compact?labels.map(compactStatusLabel):labels;
 }
 export function matchesCard(definition,filter={},live={}){
+ if(filter.construct!==undefined&&!!definition.minion!==!!filter.construct)return false;
  if(filter.type&&definition.type!==filter.type||filter.subtype&&definition.subtype!==filter.subtype||filter.id&&definition.id!==filter.id||filter.affinity&&definition.affinity!==filter.affinity)return false;
- if(filter.affiliation){const affiliations=(definition.print?.subtype||'').replace(/<[^>]*>/g,'').split('/').map(s=>s.trim().toLowerCase());if(!affiliations.includes(filter.affiliation.toLowerCase()))return false;}
+ if(filter.affiliation&&!identityFor(definition).affiliations.some(name=>name.toLowerCase()===filter.affiliation.toLowerCase()))return false;
  for(const [stat,min]of Object.entries(filter.minStats||{}))if((live[stat]??definition[stat]??0)<min)return false;
  for(const [stat,max]of Object.entries(filter.maxStats||{}))if((live[stat]??definition[stat]??0)>max)return false;
  if(filter.rarity&&definition.rarity!==filter.rarity)return false;
- if(filter.species&&!(definition.print?.subtype||'').replace(/<[^>]*>/g,'').split('/').some(s=>s.trim().toLowerCase()===filter.species.toLowerCase()))return false;
+ if(filter.species&&!identityFor(definition).species.some(name=>name.toLowerCase()===filter.species.toLowerCase()))return false;
  return true;
 }

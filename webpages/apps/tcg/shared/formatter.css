@@ -108,3 +108,42 @@
 
 .tcg-formatted :where(.tcg-status-beneficial){color:#b6e695}
 .tcg-formatted :where(.tcg-status-harmful){color:#ff9baf}
+
+/* ML Game effect hues from assets/css/mlg.css, lightened for readable card text. */
+.tcg-formatted .tcg-status-burn{color:#fb4e2f;color:color-mix(in srgb,#fb4e2f 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-frozen{color:#bcb1fc;color:color-mix(in srgb,#bcb1fc 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-marked{color:#df8c8c;color:color-mix(in srgb,#df8c8c 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-charged{color:#e69138;color:color-mix(in srgb,#e69138 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-electrocute{color:#8e7cc3;color:color-mix(in srgb,#8e7cc3 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-blind{color:#45818e;color:color-mix(in srgb,#45818e 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-midnight-frost{color:#45818e;color:color-mix(in srgb,#45818e 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-angel-touch{color:#ea9999;color:color-mix(in srgb,#ea9999 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-attack-up{color:#cc4125;color:color-mix(in srgb,#cc4125 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-attack-down{color:#cc4125;color:color-mix(in srgb,#cc4125 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-rapid-recovery{color:#b6d7a8;color:color-mix(in srgb,#b6d7a8 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-black-ice{color:#674ea7;color:color-mix(in srgb,#674ea7 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-invincibility{color:#f0ca69;color:color-mix(in srgb,#f0ca69 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-indestructible{color:#999999;color:color-mix(in srgb,#999999 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-life-drain{color:#9e55cf;color:color-mix(in srgb,#9e55cf 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-fatigue{color:#38761d;color:color-mix(in srgb,#38761d 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-enlightened{color:#ea9999;color:color-mix(in srgb,#ea9999 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-armor-weakness{color:#dc9479;color:color-mix(in srgb,#dc9479 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-rouge{color:#cc0000;color:color-mix(in srgb,#cc0000 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-jaune{color:#f1c232;color:color-mix(in srgb,#f1c232 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-vert{color:#6aa84f;color:color-mix(in srgb,#6aa84f 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-bleu{color:#3c78d8;color:color-mix(in srgb,#3c78d8 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-violet{color:#674ea7;color:color-mix(in srgb,#674ea7 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-blanc{color:#ead1dc;color:color-mix(in srgb,#ead1dc 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-noir{color:#134f5c;color:color-mix(in srgb,#134f5c 80%,white);font-weight:700}
+.tcg-formatted .tcg-status-infinity-beans{color:#f6b26b;color:color-mix(in srgb,#f6b26b 80%,white);font-weight:700}
+.tcg-formatted .tcg-effect-true-light{color:#ea9999;color:color-mix(in srgb,#ea9999 80%,white);font-weight:700}
+.tcg-formatted .tcg-effect-lightning{color:#9173eb;color:color-mix(in srgb,#9173eb 80%,white);font-weight:700}
+.tcg-formatted .tcg-effect-plant{color:#06560e;color:color-mix(in srgb,#06560e 80%,white);font-weight:700}
+.tcg-formatted .tcg-effect-ice{color:#6ea3ff;color:color-mix(in srgb,#6ea3ff 80%,white);font-weight:700}
+.tcg-effect-help{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}.tcg-effect-help:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+
+/* Signed stat values inherit the same hue on either side of the stat, including Safari. */
+.tcg-formatted :is(.card-hp,.card-atk,.card-def,.card-int,.card-dp) .tcg-number{color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:inherit}
+
+/* Character identity labels are metadata, never card-type terms or stat values. */
+.tcg-formatted .tcg-identity-affiliation{color:#c6afd9;font-weight:600;font-size:.94em;letter-spacing:.015em}.tcg-formatted .tcg-identity-affiliation .tcg-number{color:inherit}.tcg-formatted .tcg-identity-species{white-space:normal}

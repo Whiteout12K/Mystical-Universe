@@ -1,4 +1,5 @@
 @import url('../interface-controls.css');
+@import url('./clarity.css');
 /* Feature panels share the website's warm fantasy palette. No perpetual effects. */
 .tcg-feature-controls,
 .tcg-feature-settings,

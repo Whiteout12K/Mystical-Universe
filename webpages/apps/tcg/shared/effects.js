@@ -18,7 +18,7 @@ const definitions=[
  ['search','Search Deck','Cards & minions',{filter:{type:'character'},destination:'hand'}],
  ['recover','Recover from Discard','Cards & minions',{filter:{type:'skill'},destination:'hand'}],
  ['discard','Discard Cards','Cards & minions',{owner:'self',amount:1,random:false}],
- ['attach','Attach a Card','Mana & attachments',{cardTypes:['skill','artifact']}],
+ ['attach','Attach a Card','Mana & attachments',{cardTypes:['skill','artifact'],zone:'hand'}],
  ['summon-minions','Create Facedown Minions','Cards & minions',{amount:2,hp:3,def:1,atk:0}],
  ['ready','Ready a Character','Combat & protection',{}],
  ['mill','Mill Deck Cards','Cards & minions',{amount:2,owner:'opponent'}],

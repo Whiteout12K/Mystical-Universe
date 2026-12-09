@@ -1,26 +1,38 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>TCG codex editor checks</title>
 <link rel="stylesheet" href="/webpages/apps/tcg/editor/editor.css"><link rel="stylesheet" href="/webpages/apps/tcg/shared/formatter.css">
 <style>body{padding:24px}main{max-width:850px;margin:auto}button{margin:5px}#effect{padding:20px;border:1px solid #735d6b}#result{white-space:pre-wrap}</style>
-<main><h1>Effect codex and spell preview</h1><p>The selector below edits a disposable fixture, never the card database.</p><section id="effect"></section><section id="ability" class="editor-inspector"></section><pre id="result"></pre><button id="spells">Launch Mage &amp; Sage Preview</button><button id="dispel">Launch Dispel Preview</button><button id="crit">Launch Crit Preview</button><button id="restore">Restore Previous Local Save</button></main>
+<main><h1>Effect codex and spell preview</h1><p>The selector below edits a disposable fixture, never the card database.</p><section id="stat-format-check" class="tcg-inspect-actions"><div class="tcg-detail-rules"></div></section><section id="identity-editor"></section><section id="effect"></section><section id="construct-editor"></section><section id="ability" class="editor-inspector"></section><pre id="result"></pre><button id="spells">Launch Mage &amp; Sage Preview</button><button id="dispel">Launch Dispel Preview</button><button id="payment">Launch Payment Preview</button><button id="attachments">Launch Expanded Attachments Preview</button><button id="costs">Launch Resource Costs Preview</button><button id="awakening">Launch Awakening Preview</button><button id="backs">Launch Card Back Preview</button><button id="feedback">Launch Feedback Preview</button><button id="crit">Launch Crit Preview</button><button id="restore">Restore Previous Local Save</button></main>
 <script type="module">
+import {formatText,rich} from '/webpages/apps/tcg/shared/formatter.js';
+import {identityFields} from '/webpages/apps/tcg/editor/identity-fields.js';
 import {recordForm} from '/webpages/apps/tcg/editor/fields.js';
-import {createGame,play,attack} from '/webpages/apps/tcg/game/engine.js';
+import {createGame,play,attack,activateAbility,defend} from '/webpages/apps/tcg/game/engine.js';
 import {addStatus} from '/webpages/apps/tcg/shared/modifiers.js';
-import {deckPresets} from '/webpages/apps/tcg/shared/cards.js';
+import {deckPresets,catalog,cardDatabase} from '/webpages/apps/tcg/shared/cards.js';
 import {createMatchSession,matchStorageKey} from '/webpages/apps/tcg/game/features/match-session.js';
+const statHost=document.querySelector('#stat-format-check .tcg-detail-rules');for(const text of ['District 3 grants +1 DP','Water Spirit uses [Water]','+1 DP','ATK + 1','DEF - 2','−3 HP','INT − 2','DP +1','HP – 2','+ 2 ATK']){const line=document.createElement('p');formatText(line,text);statHost.append(line);}const richStat=document.createElement('p');rich(richStat,'<b>+1</b> DP / ATK <b>− 2</b>');statHost.append(richStat);
+const identityCard=structuredClone(cardDatabase.cards['001']);function renderIdentity(){const host=document.querySelector('#identity-editor');host.replaceChildren();identityFields(host,identityCard,Object.values(cardDatabase.cards),()=>{renderIdentity();document.querySelector('#result').textContent=JSON.stringify(identityCard.identity);});}renderIdentity();
 const effect={type:'status',id:'blind',amount:0,turns:1};
 function render(){const host=document.querySelector('#effect');host.replaceChildren();recordForm(host,effect,structural=>{document.querySelector('#result').textContent=JSON.stringify(effect,null,2);if(structural)render();},{kind:'effect'});document.querySelector('#result').textContent=JSON.stringify(effect,null,2);}render();
 const ability={id:'guided-preview',trigger:'activated',target:'self-or-ally',limit:'turn',effects:[{type:'heal',amount:2}]};
 function renderAbility(){const host=document.querySelector('#ability');host.replaceChildren();recordForm(host,ability,structural=>{if(structural)renderAbility();},{kind:'ability'});}renderAbility();
-function launch(crit,dispel=false){
+const constructEditor={type:'summon-minions',amount:1,hp:5,def:2,atk:1};function renderConstructEditor(){const host=document.querySelector('#construct-editor');host.replaceChildren();recordForm(host,constructEditor,structural=>{document.querySelector('#result').textContent=JSON.stringify(constructEditor);if(structural)renderConstructEditor();},{kind:'effect'});}renderConstructEditor();
+function launch(crit,dispel=false,mode=''){
  const g=createGame(deckPresets,()=>.4),p=g.players[0];p.mana={light:20,water:20,wind:20,shadow:20,colorless:20,fire:20,earth:20};
  p.hand=['skill-riptide-sigil','mage-scholars-horizon','skill-frost'];play(g,0);play(g,1,p.leaderUid);
  if(crit){p.hand=['skill-dawn-accord'];addStatus(p.characters[0],{id:'crit',amount:0,turns:1},p.characters[0]);attack(g,p.leaderUid,p.characters[0].skills[0].uid);}else play(g,0);
  if(dispel){g.active=1;g.players[1].mana={water:20,colorless:20};g.players[1].hand=['skill-frost','skill-riptide-sigil'];play(g,0,g.players[1].leaderUid);play(g,0);g.active=0;p.hand=['mage-dispel-convergence'];play(g,0);}
+ if(mode==='backs'){g.active=1;const enemy=g.players[1];enemy.mana={water:30,colorless:30,wind:30};const host=enemy.characters[0],ability=catalog[host.id].abilities.find(a=>a.effects.some(e=>e.type==='summon-minions'));activateAbility(g,host.uid,ability.id);g.active=0;}
+ if(mode==='attachments'){g.active=1;const q=g.players[1];q.mana={water:20,wind:20,shadow:20,colorless:20};q.hand=['artifact-aegis','weapon-staff'];play(g,0);play(g,0);q.hand=['skill-frost','awakening-ice-prince'];addStatus(q.characters[0],{id:'burn',amount:2,turns:2},q.characters[0]);}
+ if(mode==='costs'){const saved=catalog.avery.abilities;catalog.avery.abilities=[{"id":"spawn-cost-test","trigger":"activated","target":"self","effects":[{"type":"summon-minions","amount":2,"hp":5,"def":2,"atk":1,"attacks":[{"id":"spark","name":"Construct Strike","bonus":2,"affinity":"water"}],"abilities":[{"id":"collective-focus","trigger":"activated","target":"self","limit":"turn","cost":{"light":1},"additionalCosts":[{"type":"rest","who":"other","subjects":"constructs","amount":1},{"type":"hp","who":"self","subjects":"characters","amount":2}],"effects":[{"type":"draw","amount":1},{"type":"heal","amount":1}]}]}]}];try{activateAbility(g,p.leaderUid,'spawn-cost-test');}finally{catalog.avery.abilities=saved;}p.hand=['awakening-enlightened'];}
+ if(mode==='awakening'){p.hand=['awakening-enlightened'];play(g,0,p.leaderUid);p.hand=['skill-light-compression'];}
+ if(mode==='payment'){p.hand=['mage-astral-reversal'];p.mana.shadow=0;p.mana.fire=0;p.mana.earth=0;}
+ if(mode==='feedback'){const mage=p.spells.find(c=>c.id==='mage-scholars-horizon');activateAbility(g,mage.uid,'resolve');g.players[1].district.hp=1;attack(g,p.leaderUid,p.characters[0].skills[0].uid);defend(g,g.players[1].district.uid);}
  const session=createMatchSession();session.begin(deckPresets,{ai:false});session.capture(g,{force:true,persist:false});
  sessionStorage.setItem('tcg-codex-qa-save',JSON.stringify({key:matchStorageKey(),value:localStorage.getItem(matchStorageKey())}));
  sessionStorage.setItem('tcg-duel-launch:codex-qa',JSON.stringify({configs:deckPresets,options:{ai:false},resume:session.record,returnTo:location.origin+'/tests/fixtures/tcg-codex-ui.html'}));location.href='/webpages/apps/tcg/play.html?duel=codex-qa';
 }
+document.querySelector('#attachments').onclick=()=>launch(false,false,'attachments');document.querySelector('#costs').onclick=()=>launch(false,false,'costs');document.querySelector('#awakening').onclick=()=>launch(false,false,'awakening');document.querySelector('#backs').onclick=()=>launch(false,false,'backs');document.querySelector('#payment').onclick=()=>launch(false,false,'payment');document.querySelector('#feedback').onclick=()=>launch(false,false,'feedback');
 document.querySelector('#dispel').onclick=()=>launch(false,true);
 document.querySelector('#spells').onclick=()=>launch(false);document.querySelector('#crit').onclick=()=>launch(true);
 document.querySelector('#restore').onclick=()=>{const saved=JSON.parse(sessionStorage.getItem('tcg-codex-qa-save')||'null');if(saved){if(saved.value===null)localStorage.removeItem(saved.key);else localStorage.setItem(saved.key,saved.value);sessionStorage.removeItem('tcg-codex-qa-save');}document.querySelector('#result').textContent='Previous save restored.';};

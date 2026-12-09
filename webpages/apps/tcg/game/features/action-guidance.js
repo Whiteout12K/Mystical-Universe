@@ -1,5 +1,6 @@
 import {isAttackSkill} from '../../shared/spells.js';
 import {catalog} from '../../shared/cards.js';
+import {statusText} from '../../shared/effect-text.js';
 import {cardAbilities} from '../../shared/abilities.js';
 import {canAttachSkill} from '../../shared/mana-identity.js';
 import {paymentPlan, preferredPayment} from '../../shared/mana-payment.js';
@@ -11,6 +12,8 @@ import {
   legalTargets,
   damagePreview,
   reactionDetails,
+  stats,
+  statusLabels,
 } from '../online/engine-bridge.js';
 
 export function handAvailability(game, index, owner = game.active) {
@@ -38,6 +41,7 @@ export function handAvailability(game, index, owner = game.active) {
       enabled: false,
       reason: 'No character has the required element identity.',
     };
+  if(d.awakening&&(player.awakeningsUsed||[]).includes(d.awakening.characterId))return {enabled:false,reason:'This character has already awakened this match.'};
   if (d.summonRequirement && !summonCandidates(game, d.id).length)
     return {
       enabled: false,
@@ -89,9 +93,9 @@ export function suggestedPayment(player, cost, settings) {
     ? preferredPayment(player.mana, cost, reserve)
     : paymentPlan(player.mana, cost)?.payment;
 }
-export function attackForecast(game, uid, attackId, targetCount = 1) {
+export function attackForecast(game, uid, attackId, targetCount = 1, options = {}) {
   const copy = structuredClone(game);
-  attack(copy, uid, attackId, {targetCount});
+  attack(copy, uid, attackId, {...options,targetCount});
   const pending = copy.pending;
   if (!pending)
     return {
@@ -103,6 +107,9 @@ export function attackForecast(game, uid, attackId, targetCount = 1) {
     uid: c.uid,
     name: definition(c).name,
     hp: c.hp,
+    def:stats(copy.players.find(p=>[p.district,...p.characters,...p.locations].includes(c))||copy.players[1-copy.active],c).def,
+    shield:(c.modifiers||[]).filter(m=>m.kind==='shield').reduce((n,m)=>n+m.amount,0),
+    statuses:statusLabels(c,{includeShield:false,includeStats:false}),
     damage: damagePreview(copy, c),
     lethal: damagePreview(copy, c) >= c.hp,
     reaction:
@@ -113,6 +120,7 @@ export function attackForecast(game, uid, attackId, targetCount = 1) {
   }));
   return {
     power: pending.power,
+    onHit:(pending.onHit||[]).map(({effect})=>effect.type==='status'?statusText(effect):effect.type==='leader-heal'?'Restore '+effect.amount+' HP to your leader.':'').filter(Boolean),
     variable:pending.damageFormula?.of==='target',
     rows,
     notice: (pending.needsRoll?'Crit adds dice result after declaration. ':'')+(pending.pattern==='random-enemies'?'These are possible targets; distinct recipients are randomized on declaration. ':pending.areaTargets?'Every marked card is hit; no blockers are chosen. ':'' )+

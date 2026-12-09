@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 test('browser entry modules parse in explicit ESM mode',()=>{
- for(const file of ['game/play.js','game/interface-controls.js','game/effect-details.js','game/attachments.js','editor/app.js','editor/fields.js']){
+ for(const file of ['game/play.js','game/interface-controls.js','game/effect-details.js','game/attachments.js','game/features/match-feedback.js','public-gallery.js','shared/card-back.js','editor/app.js','editor/fields.js','editor/identity-fields.js','shared/identity-tags.js','shared/additional-costs.js','shared/constructs.js','shared/awakening-state.js','shared/attachment-options.js']){
   const source=readFileSync(new URL('../webpages/apps/tcg/'+file,import.meta.url),'utf8');
   const result=spawnSync(process.execPath,['--input-type=module','--check'],{input:source,encoding:'utf8'});
   assert.equal(result.status,0,file+': '+result.stderr);

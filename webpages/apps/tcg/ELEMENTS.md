@@ -78,3 +78,5 @@ Run `node scripts/tcg-balance-audit.mjs /tmp/tcg-elements-balance.json` for the 
 24-match regression sample. Latest sample: Radiant Vanguard 11 wins, Tempest
 Constructs 13; all completed, average 14.875 turns, no rejected actions. This is
 AI regression evidence; human play should guide further balance decisions.
+
+See [ADVANCED-ELEMENTS.md](ADVANCED-ELEMENTS.md) for Overcharge, Element Resonance, lore-based sub-elements and character-restricted awakening Skills.

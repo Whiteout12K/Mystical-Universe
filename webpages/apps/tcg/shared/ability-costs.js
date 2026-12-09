@@ -10,4 +10,4 @@ export function validateDiscardCost(player,ability,choices,catalog){
  if(new Set(indices).size!==indices.length||indices.some(i=>!Number.isInteger(i)||!eligible.has(i)))throw Error('Choose distinct eligible cards for the discard cost.');
  return indices.sort((a,b)=>b-a);
 }
-export const abilityIsPaid=ability=>!!ability.discardCost||Object.values(ability.cost||{}).some(amount=>amount>0);
+export const abilityIsPaid=ability=>!!ability.additionalCosts?.length||!!ability.discardCost||Object.values(ability.cost||{}).some(amount=>amount>0);

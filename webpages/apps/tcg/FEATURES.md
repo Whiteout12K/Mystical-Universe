@@ -206,3 +206,39 @@ Clear-infobox outline and shadow colors use half their original opacity (0.5 for
 The clear-infobox halo uses centred zero-offset shadows plus the thin glyph stroke, rather than eight directional shadow copies. Its native card-space dimensions scale together with the text, avoiding diagonal dark build-up between small previews and expanded cards. The half-opacity palette remains unchanged.
 
 The centred clear-infobox halo is 20% stronger than the half-opacity version: stroke/core alpha 0.6 and soft halo alpha 0.57. There are no mobile-specific reductions; the same native outline, zero-offset shadows and prefixed/unprefixed drop-shadow apply in portrait, landscape and expanded views.
+
+## Battlefield clarity, payment and match feedback
+
+`game/features/clarity.css` owns mana/payment, target-choice, preview and results presentation. Render mana only for positive pool amounts and suppress decorative markers on wrapped mana rows. Clear-infobox formatting remains in its shared stylesheet. Expanded cards keep Back and Escape/outside dismissal, with visible viewport gutters and a dismissal hint; ordinary menus and the library retain Close.
+
+Eligible target pickers reuse engine-provided options, add local search, owner/current stats and attached-card names, and retain Details inspection. Attack forecasts still clone and call the engine; rows additionally expose DEF, shields and current statuses, and list conditional on-hit effects. Damage estimates precede optional reactions and an unresolved Crit roll. No alternate damage formula exists in the UI.
+
+Payments use the existing `paymentPlan` validator with bounded +/− controls, editable values, remaining-pool labels, Suggested and Minimum shortcuts and Undo. Payment commits only when the chosen amounts satisfy the exact cost.
+
+`game/features/match-feedback.js` builds the final public report and JSON download. Engine counters record actual HP lost (excluding overkill), actual restored HP, absorbed shields, cards drawn after opening and declared attacks. Remaining mana is an end-state snapshot. Reports label incomplete older saves. Online projections expose the totals only after the match ends and never add private card identities.
+
+All active status badges show actual remaining rounds or current-turn expiry. Charged says Until discharge; Infinity Beans says Permanent. Named stat/element modifiers also show their stored expiry.
+
+Dismissal guidance lives above CARD DETAILS in the details column, after Back, with its own padding. It does not occupy the space above the rendered image. The turn line under the pink player name keeps the original light yellow. `shared/card-back.js` uses the existing torch image as a native eager-loading image, avoiding CSS-mask compositing; all concealed hands, draw piles and facedown bodies share this node. Facedown bodies have explicit aspect-ratio sizing in Board State and inspection. A small visible emblem fallback is used only if the existing image fails to load.
+
+See [ADVANCED-ELEMENTS.md](ADVANCED-ELEMENTS.md) for Overcharge, Element Resonance, lore-based sub-elements and character-restricted awakening Skills.
+
+## Gallery order and expanded cards
+
+`shared/card-order.js` supplies the category/printed-number order for the shared catalog, character galleries and editor library: characters, Skills, locations/districts, equipment. Printed `card_number` values run continuously in this order; archive keys and `game.id` remain stable to preserve saved decks, editor URLs and matches. Expanded cards show no C1/C2 association label or Back button. Keep association tags as metadata for filters and character-page links. Outside-click/tap gutters and Escape dismiss expanded cards; the parent Card Library retains its own Close control.
+
+## Effect explanations and wording
+
+`shared/effect-glossary.js` binds keyboard/tap explanations to formatted effect terms in expanded card details. Public galleries and active play share the same status codex and sub-element descriptions. The formatter palette reuses effect hues from `assets/css/mlg.css`, lightened for card readability without importing its page-wide styles. Attack-specific bonuses use `+X damage`; stat buffs retain `+X ATK`, with their duration stated by the source. Awakening Skills omit redundant Attach rules.
+
+See [ADDITIONAL-COSTS.md](ADDITIONAL-COSTS.md) for HP/stat/rest/in-play discard costs, construct effects/attacks and awakening indicators.
+
+## Expanded equipment actions and compact field labels
+
+Expanded field cards show their attaching abilities, with eligible Hand/Armory choices supplied by `shared/attachment-options.js`. Equipment also has a normal paid equip shortcut from the recipient’s view; inspecting an attached Skill or equipment retains its own actions. Attachment effects use `zone: hand | armory | hand-or-armory`; older effects default to Hand. Armory attachments preserve the item UID and on-equip triggers. Icy Defense follows its authored Rest-self cost and can choose Hand or Armory.
+
+Field effect labels show only their bracketed names; expanded views retain full stacks and duration. Awakening uses the shared pinned effect strip, with generic availability text and spacing after splash text. `tcg-prose-dialog` gives explanations and How to Play a natural-width, left-aligned text layout rather than a narrow column inside a wide dialog.
+
+### Field overlays and match results
+
+`game/overlay-layout.js` clamps effect strips to the viewport, allowing labels wider than their card. `status-hud.js` portals status strips and DP outside clipped fields. Layers are field cards, status strips (245), DP (500), damage feedback (600), narration (650), and controls (700). `table-motion.js` retains drag order within each isolated field. `features/field-polish.css` loads last on the play page and owns attack-preview columns, overlay alignment, and the match-result panel. Eligible surviving blockers can defend separate attacks repeatedly; distinct recipients within a single multi-target attack remain distinct.

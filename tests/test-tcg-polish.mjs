@@ -19,3 +19,10 @@ test('card editor is limited to Avery or offline use, including a denied direct 
 test('elemental damage feedback uses the attack source and records the actual HP loss',()=>{
  const g=createGame(deckPresets,()=>.4),p=g.players[0],target=g.players[1].district;p.mana={light:10,colorless:10};p.hand=['skill-radiance'];play(g,0,p.leaderUid);const before=fieldChanges(null,g.players);attack(g,p.leaderUid,p.characters[0].skills[0].uid);defend(g,target.uid);const changes=fieldChanges(before.current,g.players).changes,hit=changes.find(c=>c.uid===target.uid&&c.kind==='damage');assert.equal(hit.affinity,'light');assert.equal(target.lastDamage.affinity,'light');assert.equal(hit.amount,-target.lastDamage.amount);assert.equal(impactAffinity('unknown'),'colorless');assert.ok(impactColors.water);
 });
+
+test('gallery categories and printed numbers follow a single continuous order without changing deck references',()=>{
+ const rank={character:0,skill:1,location:2,district:2,equipment:3},ordered=Object.values(catalog);
+ assert.deepEqual(ordered.map(c=>Number(c.print.card_number.match(/^\d+/)[0])),ordered.map((_,i)=>i+1));
+ for(let i=1;i<ordered.length;i++)assert(rank[ordered[i-1].type]<=rank[ordered[i].type]);
+ for(const entry of Object.values(cardDatabase.cards))assert.equal(catalog[entry.game.id].print.id,entry.id);
+});

@@ -9,7 +9,7 @@ export function effectText(effect,defaultTarget='self'){
   if(effect.type==='mana')lines.push('Create '+Object.entries(effect.amounts||{}).map(([color,value])=>valueText(value)+' ['+color.charAt(0).toUpperCase()+color.slice(1)+']').join(' + ')+' mana.');
   if(effect.type==='buff')lines.push((effect.label?'['+effect.label+']: ':'')+'Give '+target+' '+Object.entries(effect.stats||{}).map(([stat,value])=>typeof value==='object'?'an increase to '+stat.toUpperCase()+' equal to '+valueText(value):(value<0?'−'+Math.abs(value):'+'+value)+' '+stat.toUpperCase()).join(' and ')+' '+durationText(effect.duration)+'.');
   if(effect.type==='heal')lines.push('Restore '+valueText(effect.amount)+' HP to '+target+'.');
-  if(effect.type==='summon-minions')lines.push('Place the top '+valueText(effect.amount)+(effect.amount===1?' card':' cards')+' of your deck facedown as Minions with '+effect.hp+' HP, '+effect.def+' DEF and '+effect.atk+' ATK. Their original effects are inactive. Reveal and discard the underlying card when defeated.');
+  if(effect.type==='summon-minions')lines.push('Place the top '+valueText(effect.amount)+(effect.amount===1?' card':' cards')+' of your deck facedown as Minions with '+effect.hp+' HP, '+effect.def+' DEF and '+effect.atk+' ATK. Their original effects are inactive. Reveal and discard the underlying card when defeated.'+(effect.abilities?.length?' These constructs have '+effect.abilities.length+' added effect(s); inspect them to see each trigger and ability.':'')+(effect.attacks?.length?' These constructs have '+effect.attacks.length+' printed attack(s).':''));
   if(effect.type==='ready')lines.push('Ready '+target+' to act again. This does not reset ability use limits or remove Frozen.');
   if(effect.type==='mill')lines.push('Put the top '+valueText(effect.amount)+' cards of '+(effect.owner==='self'?'your':'the opponent’s')+' deck into its discard pile.');
   if(effect.type==='mana-drain')lines.push('Remove up to '+manaCostParts(effect.amounts).join(' + ')+' mana from the opponent.');
@@ -31,7 +31,7 @@ export function effectText(effect,defaultTarget='self'){
   if(effect.type==='search')lines.push('Search your deck for '+(effect.filter?.affiliation?effect.filter.affiliation+' ':'')+(effect.filter?.affinity?'['+effect.filter.affinity.charAt(0).toUpperCase()+effect.filter.affinity.slice(1)+'] ':'')+(effect.filter?.subtype||effect.filter?.type||'a card')+' and put it '+(effect.destination==='field'?'into play':'into your hand')+', then shuffle.');
   if(effect.type==='recover')lines.push('Return a '+(effect.filter?.type||'card')+' from your discard pile to your hand.');
   if(effect.type==='discard')lines.push('Discard '+valueText(effect.amount)+' card'+(effect.amount===1?'':'s')+' '+(effect.owner==='opponent'?'at random from the opponent’s hand':'of your choice from your hand')+'.');
-  if(effect.type==='attach')lines.push('Attach one '+(effect.cardTypes||[]).map(type=>type.charAt(0).toUpperCase()+type.slice(1)).join(' or ')+' from hand to self for free.');
+  if(effect.type==='attach')lines.push('Attach one '+(effect.cardTypes||[]).map(type=>type.charAt(0).toUpperCase()+type.slice(1)).join(' or ')+' from '+(effect.zone==='hand-or-armory'?'hand or armory':effect.zone==='armory'?'armory':'hand')+' to self for free.');
  return lines.join(' ');
 }
 

@@ -29,7 +29,7 @@ export class OnlineClient{
   return new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{this.pending.delete(packet.id);if(type==='command')this.busy=false;this.onStatus('Confirmation timed out · Check the latest board');reject(Error('Confirmation timed out. Reconnect to check the latest board before trying again.'));},20000);this.pending.set(packet.id,{packet,resolve,reject,timeout});this.socket.send(JSON.stringify(packet));});
  }
  command(action){return this.request('command',action);}
- preview(uid,attackId,targetCount){return this.request('preview',{uid,attackId,targetCount});}
+ preview(uid,attackId,targetCount,options={}){return this.request('preview',{uid,attackId,targetCount,...options});}
  async frames(){return(await roomAPI('rooms/'+this.code+'/replay')).frames;}
  async log(){return(await roomAPI('rooms/'+this.code+'/log')).entries;}
  close(){this.closed=true;clearTimeout(this.timer);clearInterval(this.heartbeat);window.removeEventListener('online',this.reconnect);document.removeEventListener('visibilitychange',this.reconnect);window.removeEventListener('pagehide',this.pagehide);this.socket?.close(1000,'Leaving the room');for(const r of this.pending.values()){clearTimeout(r.timeout);r.reject(Error('Room connection closed.'));}this.pending.clear();this.busy=false;}

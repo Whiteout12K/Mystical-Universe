@@ -12,11 +12,11 @@ export function cardUtility(id,player){
  return value;
 }
 export function choiceVariants(descriptors,player,{limit=12}={}){
- let variants=[{}];
+ let variants=[{}];const exclusive=new Set(descriptors.filter(c=>c.exclusive).map(c=>c.key));
  for(const choice of descriptors){
   const discarding=choice.key.startsWith('discard:')||choice.label==='Discard From Hand';
-  const options=[...choice.options].sort(([a],[b])=>{const value=id=>cardUtility(discarding?player.hand[Number(id)]:id,player);return discarding?value(a)-value(b):value(b)-value(a);});
-  variants=variants.flatMap(values=>options.slice(0,6).filter(([value])=>!discarding||!Object.entries(values).some(([key,used])=>key.startsWith('discard:')&&used===value)).map(([value])=>({...values,[choice.key]:value}))).slice(0,limit);
+  const options=[...choice.options].sort(([a],[b])=>{const value=id=>cardUtility(discarding?player.hand[Number(id)]:choice.key==='attach'?(id.startsWith('hand:')?player.hand[Number(id.slice(5))]:player.armory.find(c=>c.uid===id.slice(7))?.id):id,player);return discarding?value(a)-value(b):value(b)-value(a);});
+  variants=variants.flatMap(values=>options.slice(0,6).filter(([value])=>!(discarding||choice.exclusive)||!Object.entries(values).some(([key,used])=>(key.startsWith('discard:')||exclusive.has(key))&&used===value)).map(([value])=>({...values,[choice.key]:value}))).slice(0,limit);
  }
  return variants;
 }

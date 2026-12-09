@@ -1,3 +1,4 @@
+import {advancedElementError} from './advanced-elements.js';
 export const attackPatterns=[
  ['single','Single target','The defending player chooses one legal blocker.'],
  ['cleave','Cleave','The defender chooses several distinct recipients.'],
@@ -9,6 +10,7 @@ export const attackPatterns=[
 export const damageSources=[['atk','Own ATK'],['def','Own DEF'],['int','Own INT'],['hp','Own current HP'],['target:atk','Target ATK'],['target:def','Target DEF'],['target:int','Target INT'],['target:hp','Target current HP'],['scaling','Escalating damage (starts at 1)']];
 
 export function attackDefinitionError(d){
+ const elementError=advancedElementError(d);if(elementError)return elementError;
  if(d.pattern&&!attackPatterns.some(([id])=>id===d.pattern))return 'Choose a supported attack pattern.';
  if(d.damageFormula&&d.scaling)return 'Choose a stat formula or escalating damage, not both.';
  if(d.damageFormula&&(!['self','target','leader','opponent-leader','district','opponent-district'].includes(d.damageFormula.of)||!['atk','def','int','hp'].includes(d.damageFormula.stat)))return 'Choose a character/card stat and its owner for damage.';

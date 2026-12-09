@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame,play,activateAbility,attack,defend} from '../webpages/apps/tcg/game/engine.js';
+import {deckPresets} from '../webpages/apps/tcg/shared/cards.js';
+import {statusLabels} from '../webpages/apps/tcg/shared/modifiers.js';
+import {matchFeedback} from '../webpages/apps/tcg/game/features/match-feedback.js';
+import {projectGame} from '../workers/tcg-rooms/src/game-room.js';
+const fresh=()=>{const g=createGame(deckPresets,()=>.4);g.players[0].mana={water:30,light:30,colorless:30};return g;};
+test('feedback records actual HP lost rather than overkill and counts draws and attacks',()=>{
+ const g=fresh(),p=g.players[0],host=p.characters[0];p.hand=['skill-frost','mage-astral-reversal'];play(g,0,host.uid);play(g,0);const mage=p.spells[0];host.hp-=2;activateAbility(g,mage.uid,'resolve',{targetUid:host.uid});assert.equal(g.metrics[0].drawn,2);
+ const target=g.players[1].district;target.hp=1;attack(g,host.uid,host.skills[0].uid);defend(g,target.uid);const feedback=matchFeedback(g);assert.equal(feedback.players[1].damageTaken,1);assert.equal(feedback.players[0].attacks,1);assert.equal(feedback.complete,true);assert(!('metrics' in projectGame({...g,winner:null},0)));assert(projectGame(g,0).metrics);
+});
+test('status badges distinguish durations from permanent and discharge effects',()=>{
+ const c={statuses:[{id:'frozen',amount:0,turns:2},{id:'marked',amount:1,turns:1},{id:'charged',amount:3,turns:1},{id:'infinity-beans',amount:1,turns:1},{id:'vert',amount:1,turns:2}]};const labels=statusLabels(c);assert(labels.some(s=>s.includes('[Frozen]')&&s.includes('2 Rounds')));assert(labels.some(s=>s.includes('[Marked]')&&s.includes('1 Round')));assert(labels.some(s=>s.includes('[Charged]')&&s.includes('Until discharge')));assert(labels.some(s=>s.includes('[Infinity Beans]')&&s.includes('Permanent')));assert(labels.some(s=>s.includes('[Vert Bean]')&&s.includes('While Infinity Beans')));
+});

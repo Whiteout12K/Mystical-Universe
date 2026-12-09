@@ -27,7 +27,7 @@ export function applyAIAction(game,action){
  else if(action.kind==='play')play(game,action.index,action.targetUid,{sacrificeUid:action.sacrificeUid,payment:action.payment});
  else if(action.kind==='equip')equip(game,action.uid,action.targetUid,{payment:action.payment});
  else if(action.kind==='ability')activateAbility(game,action.uid,action.abilityId,action.options);
- else if(action.kind==='attack')attack(game,action.uid,action.attackId,{targetCount:action.targetCount});
+ else if(action.kind==='attack')attack(game,action.uid,action.attackId,{targetCount:action.targetCount,overcharge:!!action.overcharge,payment:action.payment});
  else if(action.kind==='defend')defend(game,action.uid,{drawOnBlock:action.drawOnBlock});
  else if(action.kind==='opening')resolveOpening(game,action.indexes);
  else if(action.kind==='end')endTurn(game);
@@ -55,7 +55,7 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
  for(const item of p.armory)for(const target of p.characters){const d=definition(item);if(target.equipment.some(e=>definition(e).subtype===d.subtype)||!pay(p.mana,d.cost,false))continue;const readyAttack=!target.rested&&!target.attacked&&((definition(target).attacks||[]).length||target.skills.length);add({kind:'equip',uid:item.uid,targetUid:target.uid},50+stats(p,target).atk+(readyAttack?(d.atk||0)*5:0)+(target.leader&&target.hp<7?(d.def||0)*5:0),'equip:'+item.uid+':'+target.uid,d.cost);}
  const entries=[p.district,...p.characters,...p.locations,...(p.spells||[])].flatMap(host=>[{source:host,host:isSpell(definition(host))?p.characters[0]:host},...[...(host.skills||[]),...(host.equipment||[])].map(source=>({source,host}))]);
  for(const {source,host}of entries)for(const ability of cardAbilities(definition(source))){
-  if(attachmentAbility(ability)||!abilityState(game,source,ability).enabled)continue;
+  if(!abilityState(game,source,ability).enabled)continue;
   const effects=ability.effects||[],targets=abilityTargets(game,source.uid,ability);
   const healing=effects.some(e=>e.type==='heal'),enemy=(ability.target||'').startsWith('enemy');
   targets.sort((a,b)=>enemy?(Number(b.leader)-Number(a.leader)||a.hp-b.hp):healing?(definition(b).hp-b.hp)-(definition(a).hp-a.hp):stats(p,b).atk-stats(p,a).atk);
@@ -67,7 +67,7 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
  }
  for(const card of p.characters)if(!card.attacked&&!card.rested&&!(card.statuses||[]).some(s=>['frozen','blind'].includes(s.id))){
   const attacks=[...(definition(card).attacks||[]).map(d=>({id:'card:'+d.id,d})),...card.skills.map(s=>({id:s.uid,d:definition(s)}))];
-  for(const {id,d}of attacks)add({kind:'attack',uid:card.uid,attackId:id,targetCount:d.maxTargets||1},40+stats(p,card).atk+(d.bonus||0),'attack:'+card.uid);
+  for(const {id,d}of attacks)for(const overcharge of d.overcharge?[false,true]:[false])add({kind:'attack',uid:card.uid,attackId:id,targetCount:d.maxTargets||1,overcharge},40+stats(p,card).atk+(d.bonus||0)+(overcharge?d.overcharge.bonus:0),'attack:'+card.uid+':'+id+':'+overcharge,overcharge?d.overcharge.cost:{});
  }
  candidates.sort((a,b)=>b.score-a.score);
  const owner=game.active,baseline=boardValue(game,owner),ranked=[];
