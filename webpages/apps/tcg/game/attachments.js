@@ -3,7 +3,7 @@ import {definition,abilityState,reactionDetails} from './engine.js';
 import {cardAbilities} from '../shared/abilities.js';
 import {fitCard} from '../shared/card-face.js?v=card-numbers-1';
 import {appendCardRules,formatText} from '../shared/formatter.js';
-import {modifierStats,statusLabels,shieldValue,compactStatusLabel} from '../shared/modifiers.js';
+import {modifierStats,statusLabels,shieldValue,compactStatusLabel,expandedStatusLabel} from '../shared/modifiers.js';
 import {cardIcon,cardIconKind} from '../shared/card-icons.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 function mini(item){const face=el('span','tcg-mini-face');face.setAttribute('aria-hidden','true');face.append(cardImage(definition(item)));fitCard(face);return face;}
@@ -19,17 +19,16 @@ export function attachmentDetails(character,{inspectItem,back}){
  }
  return {element:section,slots};
 }
+// Attached Skills and Equipment peek out beneath the character; each peek opens that card.
+// (The old vertical icon strip beside the card was removed; peeks replace it.)
 export function mountAttachments(card,character,{inspectItem,inspectCharacter}){
- for(const [index,item]of character.equipment.entries()){
-  const d=definition(item),layer=el('span','tcg-equipment-underlay tcg-mini-face'),tab=el('span','tcg-equipment-tab');layer.style.setProperty('--equipment-offset',(index+1)*14+'px');layer.style.zIndex=String(-1-index);layer.dataset.equipmentUid=item.uid;tab.tabIndex=0;tab.setAttribute('role','button');tab.setAttribute('aria-label','View attached '+d.name);tab.title=d.name+' · '+d.subtype;
-  layer.append(cardImage(d),tab);fitCard(layer);tab.addEventListener('pointerdown',e=>e.stopPropagation());tab.addEventListener('click',e=>{e.stopPropagation();inspectItem(item,inspectCharacter);});tab.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();inspectItem(item,inspectCharacter);}});card.append(layer);
+ const items=[...character.equipment,...character.skills],shown=items.slice(0,5);
+ for(const [index,item]of shown.entries()){
+  const d=definition(item),layer=el('span','tcg-equipment-underlay tcg-mini-face'),tab=el('span','tcg-equipment-tab');layer.style.setProperty('--equipment-offset',(index+1)*14+'px');layer.style.zIndex=String(-1-index);layer.dataset.equipmentUid=item.uid;tab.tabIndex=0;tab.setAttribute('role','button');tab.setAttribute('aria-label','View attached '+d.name);tab.title=d.name+' · '+(d.subtype||d.type);
+  const open=()=>index===shown.length-1&&items.length>shown.length?inspectCharacter():inspectItem(item,inspectCharacter);
+  layer.append(cardImage(d),tab);fitCard(layer);tab.addEventListener('pointerdown',e=>e.stopPropagation());tab.addEventListener('click',e=>{e.stopPropagation();open();});tab.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();open();}});card.append(layer);
  }
- card.dataset.stackPeek=String(character.equipment.length*14);
- if(character.skills.length||character.equipment.length){
-  const strip=el('span','tcg-skill-strip');strip.setAttribute('aria-label','Attached Cards');
-  for(const item of [...character.skills.slice(0,3),...character.equipment]){const d=definition(item),button=el('button','tcg-attachment-kind-'+cardIconKind(d));button.append(cardIcon(d));button.type='button';button.setAttribute('aria-label','View attached '+d.name);button.title=d.name;button.addEventListener('pointerdown',e=>e.stopPropagation());button.onclick=e=>{e.stopPropagation();inspectItem(item,inspectCharacter);};strip.append(button);}
-  if(character.skills.length>3){const more=el('button','','+'+(character.skills.length-3));more.type='button';more.setAttribute('aria-label','View all attached skills');more.addEventListener('pointerdown',e=>e.stopPropagation());more.onclick=e=>{e.stopPropagation();inspectCharacter();};strip.append(more);}card.append(strip);
- }
+ card.dataset.stackPeek=String(shown.length*14);
 }
 export function mountStatus(card,character,game,interactive,onEffect=null){
  card.querySelector(':scope>.tcg-field-status')?.remove();
@@ -40,7 +39,7 @@ export function mountStatus(card,character,game,interactive,onEffect=null){
  for(const [stat,value]of Object.entries(buffs))if(value){const item=el('span','is-buffed');formatText(item,(value>0?'+':'')+value+' '+stat);status.append(item);}
  const shield=shieldValue(character);if(shield){const item=el('span','tcg-shield-badge','+'+shield);item.setAttribute('aria-label',shield+' Shield');status.append(item);}
  if(!onEffect&&card.dataset.awakeningState){const star=el('span','tcg-awakening-indicator is-'+card.dataset.awakeningState,'✦');star.setAttribute('aria-label','Awakening '+card.dataset.awakeningLabel);star.title=card.dataset.awakeningDescription;status.append(star);}
- for(const label of statusLabels(character,{includeShield:false,includeStats:false})){const item=el(onEffect?'button':'span','is-effect');formatText(item,onEffect?label:compactStatusLabel(label));item.title=label;if(onEffect){item.type='button';item.title='Explain '+label;item.addEventListener('pointerdown',e=>e.stopPropagation());item.onclick=e=>{e.stopPropagation();onEffect(label);};item.onkeydown=e=>e.stopPropagation();}status.append(item);}
+ for(const label of statusLabels(character,{includeShield:false,includeStats:false})){const item=el(onEffect?'button':'span','is-effect');formatText(item,onEffect?expandedStatusLabel(label):compactStatusLabel(label));item.title=label;if(onEffect){item.type='button';item.title='Explain '+label;item.addEventListener('pointerdown',e=>e.stopPropagation());item.onclick=e=>{e.stopPropagation();onEffect(label);};item.onkeydown=e=>e.stopPropagation();}status.append(item);}
  const attachments=[...(character.skills||[]),...(character.equipment||[])];if(attachments.length){const icons=el('span','tcg-overhead-attachments');icons.title=attachments.map(item=>definition(item).name).join(' · ');icons.setAttribute('aria-label',icons.title);for(const item of attachments.slice(0,4))icons.append(cardIcon(definition(item)));if(attachments.length>4)icons.append(document.createTextNode('+'+(attachments.length-4)));status.append(icons);}
  const reactions=(game.pendingReactions||[]).filter(r=>[character,...(character.skills||[]),...(character.equipment||[])].some(c=>c.uid===r.sourceUid)&&reactionDetails(game,r.id)?.state.enabled).length;if(reactions){const ready=el('span','is-ready','↳ '+reactions);ready.title='Optional paid reactions available';status.append(ready);}
  if(interactive){const available=[character,...(character.skills||[]),...(character.equipment||[])].flatMap(source=>cardAbilities(definition(source)).filter(a=>abilityState(game,source,a).enabled));const attacks=!character.attacked&&!character.rested&&!(character.statuses||[]).some(s=>s.id==='frozen')&&((character.skills||[]).length||(definition(character).attacks||[]).length);if(available.length||attacks){const ready=el('span','is-ready','◇ '+(available.length+(attacks?1:0)));ready.title=available.length+' available abilities'+(attacks?' · Attack available':'');ready.setAttribute('aria-label',ready.title);status.append(ready);}}

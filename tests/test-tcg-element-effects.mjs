@@ -27,7 +27,7 @@ test('element boost and weakening change only matching attacks and clamp at zero
  fixture([effect('element-buff'),effect('element-weaken','fire',20)],(g,p,c)=>{
   const water={affinity:'water',bonus:1},fire={affinity:'fire',bonus:1},light={affinity:'light',bonus:1},before=attackPower(p,c,water),unchanged=attackPower(p,c,light);
   activateAbility(g,c.uid,'fixture');assert.equal(attackPower(p,c,water),before+2);assert.equal(attackPower(p,c,fire),0);assert.equal(attackPower(p,c,light),unchanged);
-  assert(statusLabels(c).some(l=>/water Boost/.test(l)));assert(statusLabels(c).some(l=>/fire Weakened/.test(l)));
+  assert(statusLabels(c).some(l=>/Water Boost/.test(l)));assert(statusLabels(c).some(l=>/Fire Weakened/.test(l)));
  });
 });
 test('matching vulnerability affect both forecast and actual attack damage',()=>{

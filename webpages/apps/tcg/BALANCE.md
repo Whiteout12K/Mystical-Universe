@@ -119,3 +119,18 @@ The local 24-match audit finished 14–10 before and 12–12 after, with no unfi
 Both templates retain 40 cards including one leader and one district, with no more than two copies. Radiant Vanguard exchanges a second Marin for Josh and a second Fire location for Radiant Strike: 12 characters, 12 attack Skills, 3 Mage cards, 7 locations, 5 equipment, 1 district. Tempest exchanges a second Mana Conduit for Carla, a second Riptide Sigil for Shadow Severance, and a second Mirror Refuge for Gale Lance: 11 characters, 12 attack Skills, 3 Mage/Sage cards, 7 locations, 6 equipment, 1 district. The extra attack choices support early action without making every Skill a spell or requiring a weapon first.
 
 Named bodies remain facedown: Ice Echo, Light Avatar, Gale Sprite, Mirror Guard, Salvage Guard. Mirror Guard gains 1 Shield after blocking, once per turn; Salvage Guard has 4 HP and returns 1 Water on defeat. These are normal data-defined construct abilities, not special engine cases. Kaden and Kiara’s character stats/costs are unchanged. The 24-match local sample completed 12–12, mean 13.625 turns, no rejected actions. Human results remain the stronger guide to balance.
+
+## Card-fit and starter rebalance — December 9 (later)
+
+Rules text on every card now stays in the lower half of the card (see “Compact printed reminders” in ABILITIES.md). To fit, Tempest Cascade (074) and Storm Conductor (082) no longer carry the `combat-mastery` after-attack ATK growth; their other abilities are unchanged.
+
+Before this pass, the standard-AI audit (32 seeds, 64 games) favoured Radiant Vanguard 40–23 (one unfinished game). Vanguard mostly won by defeating Tempest’s district. Changes:
+
+| Deck / card | Change |
+| --- | --- |
+| Radiant Vanguard | −1 Pyrus, +1 Josh (now 2); −1 Dawnfire Oath, +1 Ember Mark |
+| Tempest Constructs | −2 Echo Capacitor, +1 Mana Conduit (now 2), +1 Ward Breaker; −1 Deflecting Edge, +1 Black Ice Seal; −1 Undertow Relay, +1 Shadow Severance (now 2) |
+| Tempest Aquia Bastion (district) | DEF 1 → 2 |
+| Kiara | Ability renamed “Electrostasis Pulse” (was mislabelled “Charged”); rules unchanged |
+
+Both lists remain 39 cards plus the district, with at most two copies. The same 64-game sample (`node scripts/tcg-balance-audit.mjs out.json standard 32`) now finishes 29–35 (Vanguard–Tempest), mean 14.9 turns, with no unfinished games or rejected actions; each deck wins from both seats. As before, this is AI regression evidence, not a human win-rate claim.

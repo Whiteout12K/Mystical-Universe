@@ -78,7 +78,7 @@ test('battle log groups newest turns first and retains action order and the defe
  const g=duel(),p=g.players[0],enemy=g.players[1];strike(g,p.characters[0].uid);defend(g,enemy.district.uid);endTurn(g);endTurn(g);
  const original=[...g.log],turns=logTurns(g.log);assert.deepEqual(turns.map(t=>t.turn),[3,2,1]);assert.deepEqual(g.log,original);
  for(const turn of turns)assert.deepEqual(turn.entries,original.filter(e=>e.turn===turn.turn));
- const damage=turns.at(-1).entries.find(e=>e.type==='Damage');assert.equal(damage.player,1);assert.equal(damage.active,0);assert.equal(damage.turn,1);assert.match(damage.message,/Two chooses IT Agency \(District\).*Gale Lance.*HP remaining/);
+ const damage=turns.at(-1).entries.find(e=>e.type==='Damage');assert.equal(damage.player,1);assert.equal(damage.active,0);assert.equal(damage.turn,1);assert.match(damage.message,/Two chooses IT Agency \(District\).*Gale Lance.*−\d+ damage/);
 });
 test('played cards log their type, equipment subtype, mana cost and attachment target',()=>{
  const g=duel(),p=g.players[0],leader=p.characters[0];p.mana={colorless:30,earth:3,water:3};p.hand=['ted','site-water','skill-frost','weapon-sword'];
@@ -145,7 +145,7 @@ test('equipped-item effects target their owner and keep their own activation lim
 
 test('ability descriptions and trigger labels use values from data',async()=>{
  const {abilityText,triggerLabel}=await import('../shared/abilities.js');assert.equal(triggerLabel('on_summon'),'On Summon');assert.equal(triggerLabel('on damage'),'On Damage');assert.equal(triggerLabel('guard'),'Passive Effect');
- assert.match(abilityText({target:'ally',effects:[{type:'buff',stats:{atk:7,def:2}}]}),/chosen ally \+7 ATK and \+2 DEF/);
+ assert.match(abilityText({target:'ally',effects:[{type:'buff',stats:{atk:7,def:2}}]}),/another ally \+7 ATK and \+2 DEF/);
  assert.match(abilityText({exhaust:true,effects:[{type:'mana',amounts:{water:4}}]}),/Rest self.*4 \[Water\]/);
 });
 

@@ -1,17 +1,21 @@
 import {statusCodex} from '../shared/status-codex.js';
+import {nameCase} from '../shared/name-case.js';
 import {statusLabels} from '../shared/modifiers.js';
+import {abilityText} from '../shared/abilities.js';
+import {triggerSentence,statusWording} from '../shared/ability-explain.js';
 
 // Describe actual instance data, including custom modifiers, without card-specific rules.
 export function effectDetails(unit,label){
  for(const status of unit.statuses||[]){
   if(statusLabels({statuses:[status,...(unit.statuses||[]).filter(s=>s.id==='infinity-beans'&&s!==status)]},{includeShield:false,includeStats:false})[0]!==label)continue;
   const definition=statusCodex[status.id];
-  return (definition?.description||'A custom status applied by a card effect.').replace(/\bX\b/g,String(status.amount??0))+' '+(status.id==='infinity-beans'?'Permanent.':status.turns+' affected turn(s) remaining.');
+  const extra=(definition?.abilities||[]).map(a=>triggerSentence(a,{status:true})+': '+statusWording(abilityText(a))).join(' ');
+  return (definition?.description||'A custom status applied by a card effect.').replace(/\bX\b/g,String(status.amount??0))+(extra?' '+extra:'')+' '+(status.id==='infinity-beans'?'Permanent.':status.turns+' affected turn(s) remaining.');
  }
  for(const modifier of unit.modifiers||[]){
   if(!statusLabels({modifiers:[modifier]},{includeShield:false,includeStats:false}).includes(label))continue;
   let text;
-  if(modifier.kind==='element')text='['+modifier.affinity+'] attacks deal '+Math.abs(modifier.amount)+' '+(modifier.amount<0?'less':'more')+' damage.';
+  if(modifier.kind==='element')text='['+nameCase(modifier.affinity)+'] attacks deal '+Math.abs(modifier.amount)+' '+(modifier.amount<0?'less':'more')+' damage.';
   else if(modifier.kind==='element-resistance')text='Incoming ['+modifier.affinity+'] damage is reduced by '+modifier.amount+'.';
   else if(modifier.kind==='element-defense')text='Incoming ['+modifier.affinity+'] attack damage is '+(modifier.amount<0?'increased':'reduced')+' by '+Math.abs(modifier.amount)+'.';
   else text=Object.entries(modifier.stats||{}).map(([stat,amount])=>(amount>=0?'+':'')+amount+' '+stat.toUpperCase()).join(', ')+'.';

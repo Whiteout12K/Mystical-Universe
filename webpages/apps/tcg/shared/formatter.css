@@ -156,3 +156,13 @@
 .tcg-formatted .tcg-effect-element-resistance{color:#9ed9ef}
 
 .tcg-effect-description,.tcg-effect-explanation p{white-space:pre-line}
+
+/* [Reaction Names] use their damage element's colour from mlg.css (lightened for dark panels). */
+.tcg-formatted .tcg-reaction-term{font-weight:700;cursor:pointer}
+.tcg-formatted .tcg-reaction-light{color:#ea9999;color:color-mix(in srgb,#ea9999 80%,white)}
+.tcg-formatted .tcg-reaction-shadow{color:#674ea7;color:color-mix(in srgb,#674ea7 70%,white)}
+.tcg-formatted .tcg-reaction-fire{color:#cc0000;color:color-mix(in srgb,#cc0000 75%,white)}
+.tcg-formatted .tcg-reaction-water{color:#6ea3ff;color:color-mix(in srgb,#6ea3ff 80%,white)}
+.tcg-formatted .tcg-reaction-wind{color:#d5a106;color:color-mix(in srgb,#d5a106 85%,white)}
+.tcg-formatted .tcg-reaction-earth{color:#6aa84f;color:color-mix(in srgb,#6aa84f 80%,white)}
+.tcg-formatted .tcg-reaction-colorless{color:#5d5d5d;color:color-mix(in srgb,#5d5d5d 60%,white)}

@@ -142,7 +142,7 @@ Damage events record the source element and actual HP loss on the recipient. `ga
 
 ## Compact printed reminders
 
-Locations follow Sky House: “While active, contributes N DP. Produces [mana] per turn until the end of the game.” Printed production persists after defeat; DP and other active effects still end. Do not add a separate generated Retained Source/On Defeat paragraph. Equipment combines its bonuses with “Return to armory on wearer’s defeat.” Its mana icons and expanded equip cost show payment; free armory placement and slot limits remain in How to Play rather than repeating on each card. The engine rules are unchanged. Generated legacy reminder rows migrate out of editor drafts/templates; authored custom wording stays intact.
+Printed rules must stay in the **lower half** of the 430 × 602 card (the rules box may not start above y = 301). Generated wording is deliberately short so this holds for every card: “+2 DP while active. Produces 1 [Fire] each turn, even after defeat.”, “Attach to a [Water] character.”, “Apply 1 [Burn] for 2 turns.”, “Pay 2 HP”, “Sacrifice 1 construct”, “Ready an ally; Give it +1 DEF…”. A named effect prints only its name and amount; tapping [Name] gives the full explanation. A second effect on the same chosen card reads “it/them”. Errors and in-game notes keep the fuller wording (for example `skillIdentityText`). The card editor shows a green/red fit bar under the preview and draws the midline when text rises too high; fix it by shortening wording, not by shrinking the type. Printed production persists after defeat; DP and other active effects still end. Do not add a separate generated Retained Source/On Defeat paragraph.
 
 For deployment builds, set `ML_PAGES_OUTPUT_DIR` to a temporary directory outside Google Drive, then remove that generated directory after deploying. Avoid leaving duplicate website uploads or installed tool dependencies inside this repository.
 
@@ -216,4 +216,25 @@ Named effects can be managed from **Effects & Abilities** in the sidebar. New na
 
 `element-resistance` reduces all incoming damage with its matching `affinity` by `amount` (minimum zero), including attacks and elemental ability damage. Choose amount, target and duration normally; the editor default is two turns. This is a new named effect, [Element Resistance]; the removed generic effect remains unsupported and is not restored to cards.
 
-Sub-element reactions are ordinary abilities with `trigger:"on-element-hit"` and an `elementReaction` configuration. See ADVANCED-ELEMENTS.md for the schema. They are configured independently of paragraphs and are never automatically printed. The configuration selects the opponent's pre-hit statuses (any/all), damage element and named reaction. Actual outcomes remain in the normal `effects` array, including multiple buffs/debuffs and mixed self/opponent outputs. `elementReaction.description` is optional explanatory prose; it never controls execution.
+Sub-element reactions are ordinary abilities with `trigger:"on-element-hit"` and an `elementReaction` configuration. See ADVANCED-ELEMENTS.md for the schema. In the card editor they are added from a section’s **+ Effect** control (choose a Reaction instead of a regular effect) and edited inside that section; the section records them in `reactionIds`. They are never automatically printed: a new reaction in an empty section writes “[Name]” as its custom wording so it is visible and tappable. The configuration selects the opponent's pre-hit statuses (any/all), damage element and named reaction. Actual outcomes remain in the normal `effects` array, including multiple buffs/debuffs and mixed self/opponent outputs. `elementReaction.description` is optional explanatory prose; it never controls execution.
+
+
+## Guided ability editor
+
+Every linked ability is edited as four plain questions, each restated in words:
+
+1. **When does it happen?** Trigger, plus **Who sets it off?** for automatic triggers (`triggerScope`: this card, any ally, any opponent, anyone). A sentence such as “When any ally (including this card) is healed” and “Started by: Any ally” always shows the result.
+2. **What does it cost?** Only non-zero mana is shown as chips; discard, rest and other costs are added with buttons. Free abilities say so.
+3. **Who does it affect?** Targets are grouped by side (Your side, Opponent’s side, Either side, From the trigger). Coloured tags: gold = self, green = your side, red = opponent, purple = both, blue = the card that set it off. Each effect step repeats its own tag, and card-flow effects (draw, mana, search…) show **You**.
+4. **What happens?** Effect steps in order; “Card reads” shows the final printed sentence.
+
+`shared/ability-explain.js` holds this vocabulary (`triggerSentence`, `initiatorText`, `targetInfo`, `effectTargetInfo`, `effectPurposes`). Keep labels there so the editor, effect manager and explanations agree.
+
+## Named effects and additional effects
+
+**Effects & Abilities → Named effects** edits each effect’s name, Buff/Debuff type, explanation, stat change per stack, and **additional effects while active**. Effects have no icons. In the expanded card view an effect reads “[Frozen]” or, while it has turns left, “[Frozen] - 1 Turn” (stack amounts such as “[Burn] 2” are kept).
+
+Additional effects are stored as `statusDefinitions[id].abilities` and use the same ability editor. They are free automatic abilities of the card carrying the effect (owner = that card’s controller, `self` = the affected card). Rules: automatic triggers only (no `activated`, `on-summon`, `on-play` or `on-element-hit`), no costs, `limit` is `none` (default) or `turn`, at most six per effect. Set `perStack: true` on an effect with a numeric `amount` to multiply it by the effect’s stacks. The engine adds these listeners in `statusListeners` inside `dispatch`; they also fire for a defeated card’s `on-defeat`. Explanations (glossary and in-game details) append each additional effect’s trigger sentence and outcome. Validation lives in `shared/effect-customization.js` (`statusAbilityError`).
+
+
+Editor text boxes for custom paragraph wording and reaction/effect descriptions use the card formatter while you type: bracketed names become Title Case ([Glass]), stat words become capitals (ATK, DEF, INT, HP, DP) and are coloured. `titleCaseBrackets` in `shared/formatter.js` applies the same rule wherever text is formatted.

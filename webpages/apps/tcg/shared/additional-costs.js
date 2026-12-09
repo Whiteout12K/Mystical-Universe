@@ -7,12 +7,13 @@ export function additionalCostError(ability){
  return '';
 }
 export function additionalCostText(ability){return (ability.additionalCosts||[]).map(c=>{
- const who=c.who==='self'?'self':c.who==='all-allies'?'each allied '+(c.subjects==='cards'?'field card':c.subjects==='constructs'?'construct':'character'):c.who==='other'?'another allied '+(c.subjects==='constructs'?'construct':c.subjects==='cards'?'card':'character'):'an allied '+(c.subjects==='constructs'?'construct':c.subjects==='cards'?'card':'character');
+ const noun=c.subjects==='constructs'?'construct':c.subjects==='cards'?'card':'ally',plural=n=>c.amount===1?n:n==='ally'?'allies':n+'s';
+ const who=c.who==='self'?'self':c.who==='all-allies'?'each '+(c.subjects==='cards'?'card':c.subjects==='constructs'?'construct':'ally'):c.who==='other'?'another '+noun:'an '+(noun==='ally'?'ally':'allied '+noun);
  if(c.type==='rest'&&c.who==='self')return 'Rest self';
- if(c.type==='rest')return 'Rest '+c.amount+' '+(c.who==='other'?'other ':'')+'active allied '+(c.subjects==='constructs'?'constructs':'characters');
- if(c.type==='hp')return 'Pay '+c.amount+' HP from '+who+' (must leave at least 1 HP)';
- if(c.type==='stat')return 'Permanently reduce '+who+'’s '+(c.stat==='hp'?'HP pool':c.stat.toUpperCase())+' by '+c.amount;
- return 'Sacrifice '+c.amount+' other allied '+(c.subjects==='constructs'?'construct'+(c.amount===1?'':'s'):'non-leader, non-district cards in play');
+ if(c.type==='rest')return 'Rest '+c.amount+' '+(c.who==='other'?'other ':'')+'active '+plural(c.subjects==='constructs'?'construct':'ally');
+ if(c.type==='hp')return 'Pay '+c.amount+' HP'+(c.who==='self'?'':' from '+who);
+ if(c.type==='stat')return (who.charAt(0).toUpperCase()+who.slice(1))+' permanently loses '+c.amount+' '+(c.stat==='hp'?'max HP':c.stat.toUpperCase());
+ return 'Sacrifice '+c.amount+' '+(c.subjects==='constructs'?plural('construct'):'other '+plural('card')+' in play');
  }).join('; ');}
 const cardsInPlay=p=>[p.district,...p.characters,...p.locations,...(p.spells||[])].flatMap(c=>[c,...(c.skills||[]),...(c.equipment||[])]);
 export function costCandidates(player,host,cost,definition,stats){

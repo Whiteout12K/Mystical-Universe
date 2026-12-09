@@ -1,3 +1,4 @@
+import {nameCase} from './name-case.js';
 // TCG adaptations of ML Game lore. Sub-elements keep their parent mana identity.
 export const subElements={'true-light':{name:'True Light',parent:'light'},lightning:{name:'Lightning',parent:'wind'},glass:{name:'Glass',parent:'water'},ice:{name:'Ice',parent:'water'},plant:{name:'Plant',parent:'earth',heal:1}};
 const colors=['colorless','light','water','fire','wind','shadow','earth'];
@@ -12,11 +13,11 @@ export function advancedElementError(d){
 export function resonanceBonus(player,d,turn){return d.resonance&&player.elementSequence?.turn===turn&&!player.elementSequence.resonated&&player.elementSequence.last===d.resonance.from?d.resonance.bonus:0;}
 export function advancedAttackText(d){const lines=[];
  if(d.subElement==='plant')lines.push('[Plant]: restore 1 HP to self on attack.');
- if(d.overcharge)lines.push('Overcharge: you may pay '+Object.entries(d.overcharge.cost).map(([k,v])=>v+' ['+k+']').join(' + ')+' extra mana for +'+d.overcharge.bonus+' damage.');
- if(d.resonance)lines.push('Element Resonance: if your previous attack this turn was ['+d.resonance.from+'], gain +'+d.resonance.bonus+' damage. One resonance per turn.');
+ if(d.overcharge)lines.push('Overcharge: pay '+Object.entries(d.overcharge.cost).map(([k,v])=>v+' ['+nameCase(k)+']').join(' + ')+' more for +'+d.overcharge.bonus+' damage.');
+ if(d.resonance)lines.push('Resonance: +'+d.resonance.bonus+' damage after a ['+nameCase(d.resonance.from)+'] attack this turn (once per turn).');
  return lines.join(' ');
 }
-export function awakeningText(d){const a=d.awakening;return 'Only '+a.characterName+' can awaken with this Skill. One awakening per character per match. '+Object.entries(a.stats||{}).map(([k,v])=>'+'+v+' '+k.toUpperCase()).join(', ')+'. Bonuses remain while attached; this Skill also provides its printed attack.';}
+export function awakeningText(d){const a=d.awakening;return 'Only '+a.characterName+' can awaken (once per match). '+Object.entries(a.stats||{}).map(([k,v])=>'+'+v+' '+k.toUpperCase()).join(', ')+' while attached.';}
 
 // Reaction outcomes are printed abilities, not automatic elemental damage bonuses.
 export const subElementDamage=()=>0;

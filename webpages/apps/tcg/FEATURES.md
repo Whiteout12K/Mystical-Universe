@@ -286,3 +286,5 @@ Reactions are configured independently of paragraphs in two sections: trigger/re
 Feedback chips share bounded content-box sizing, padding and line-height so their backgrounds enclose formatted text. Background alpha is 30% lower than the previous damage/heal chips. Damage/heal and activation labels use the master formatter.
 
 Announcements have one visual owner: the floating feedback label. Passive activation no longer mounts a separate card-sized overlay; legacy label backgrounds/borders and the extra box shadow were removed. The shared floating-feedback rule owns the fitted background.
+
+When a reaction has an authored description, its popup shows that paragraph alone, without a source prefix or generated implementation text. The reaction-title heading remains visible. Reaction mechanics remain in the editor. Regular effect popups retain their headings.

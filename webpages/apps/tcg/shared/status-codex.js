@@ -58,3 +58,5 @@ export function codexStatusText(effect){const d=statusCodex[effect.id];if(!d)ret
 const statusSlug=value=>String(value||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const statusAliases=Object.fromEntries(Object.values(statusCodex).flatMap(d=>[[statusSlug(d.id),d.id],[statusSlug(d.name),d.id]]));
 export const statusIdFromName=value=>Object.values(statusCodex).find(d=>statusSlug(d.name)===statusSlug(value)||d.id===statusSlug(value))?.id||statusAliases[statusSlug(value)]||'';
+// Readable lines for a named effect's additional abilities (used by explanations).
+export function statusAbilityLines(definition,describe){return (definition?.abilities||[]).map(a=>describe(a));}

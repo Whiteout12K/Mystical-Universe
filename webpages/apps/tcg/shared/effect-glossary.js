@@ -1,7 +1,10 @@
 import {reactionDescriptions} from './reaction-descriptions.js';
+import {findReaction,reactionSources} from './reaction-index.js';
 import database from '../tcg-cards.json' with {type:'json'};
 import {statusCodex,statusIdFromName} from './status-codex.js';
 import {subElements} from './advanced-elements.js';
+import {abilityText} from './abilities.js';
+import {triggerSentence,statusWording} from './ability-explain.js';
 const extra={
  'element resistance':['Element Resistance','Reduce incoming damage of the specified element by X, to a minimum of zero. Other elements are unaffected. The source card sets the element, amount and duration.'],
  'element boost':['Element Boost','Increases attack damage only for the element named by the source card. The source states the amount and duration.'],
@@ -19,7 +22,7 @@ export function glossaryEntry(text){
 }
 function baseEntry(text){
  const name=String(text).match(/\[([^\]]+)\]/)?.[1]||String(text),key=name.trim().toLowerCase(),id=statusIdFromName(key),status=statusCodex[id];
- if(status)return {name:status.name,description:status.description};
+ if(status)return {name:status.name,description:status.description+(status.abilities?.length?' '+status.abilities.map(a=>triggerSentence(a,{status:true})+': '+statusWording(abilityText(a))).join(' '):'')};
  const sub=subElements[key.replace(/ /g,'-')];if(sub)return {name:sub.name,description:sub.name+' is a sub-element of ['+sub.parent+']. It uses that element’s mana, attachment identity and attack modifiers. '+(sub.auraBonus?'Deal +1 damage to a target carrying Burn, Scorch, Charged, Electrocute, Frozen or Midnight Frost.':sub.heal?'Restore 1 HP to self when declaring this attack.':sub.selfShield?'After dealing damage, apply 1 [Marked] and gain 1 Shield until your next turn. Following a Wind attack can trigger its printed Element Resonance.':sub.status==='charged'?'After dealing damage, apply 1 [Charged], or 2 when this attack activates Water-to-Wind Element Resonance.':'After dealing damage, apply [Midnight Frost] for 2 turns.')};
  if(extra[key])return {name:extra[key][0],description:extra[key][1]};return null;
 }
@@ -28,10 +31,10 @@ export function setEffectContext(root,definitions){effectContexts.set(root,defin
 function effectContext(element){for(let node=element;node;node=node.parentElement)if(effectContexts.has(node))return effectContexts.get(node);return [];}
 export function bindEffectGlossary(root,open){
  for(const element of root.querySelectorAll('.tcg-term,[class*="tcg-status-"]')){
-  const bracket=element.textContent.match(/\[([^\]]+)\]/);if(!bracket||element.querySelector('.tcg-effect-help'))continue;const raw=bracket[1],text=bracket[0],context=effectContext(element),local=reactionDescriptions(raw,context),entry=local.length?{name:raw,description:glossaryEntry(raw)?.description||'A configured reaction. Its conditions and outcomes are listed below.'}:glossaryEntry(text);if(!entry||element.closest('button,[role="button"]')||element.closest('.maker-shell'))continue;
+  const bracket=element.textContent.match(/\[([^\]]+)\]/);if(!bracket||element.querySelector('.tcg-effect-help'))continue;const raw=bracket[1],text=bracket[0],context=effectContext(element),local=reactionDescriptions(raw,context),known=glossaryEntry(text),global=!local.length&&!known&&findReaction(raw)?reactionDescriptions(raw,reactionSources()):[],entry=local.length||global.length?{name:findReaction(raw)?.name||raw,description:known?.description||'A configured reaction. Its conditions and outcomes are listed below.'}:known;if(!entry||element.closest('button,[role="button"]')||element.closest('.maker-shell'))continue;
   const target=bracketTarget(element,bracket.index,bracket[0].length);
   target.tabIndex=0;target.setAttribute('role','button');target.classList.add('tcg-effect-help');target.title='Explain ['+entry.name+']';
-  const explain=e=>{e.preventDefault();e.stopPropagation();const reactions=reactionDescriptions(entry.name,effectContext(target));open('['+entry.name+']',(reactions.length?reactions:[entry.description]).join('\n\n'));};target.onclick=explain;target.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')explain(e);};
+  const explain=e=>{e.preventDefault();e.stopPropagation();let reactions=reactionDescriptions(entry.name,effectContext(target));if(!reactions.length&&!known)reactions=reactionDescriptions(entry.name,reactionSources());open('['+entry.name+']',(reactions.length?reactions:[entry.description]).join('\n\n'),{reaction:reactions.length>0});};target.onclick=explain;target.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')explain(e);};
  }
 }
 

@@ -16,14 +16,14 @@ test('contextual explanations use actual status stacks and elemental modifier am
  const unit={statuses:[{id:'attack-up',amount:3,turns:2}],modifiers:[{kind:'element',affinity:'water',amount:-2}]};
  const labels=statusLabels(unit,{includeShield:false,includeStats:false});
  assert.match(effectDetails(unit,labels[0]),/3/);assert.match(effectDetails(unit,labels[0]),/2 affected/);
- assert.match(effectDetails(unit,labels[1]),/water.*2 less/);
+ assert.match(effectDetails(unit,labels[1]),/Water.*2 less/);
 });
 
 import {abilitySequenceText} from '../webpages/apps/tcg/shared/abilities.js';
 import {effectSummary} from '../webpages/apps/tcg/shared/effect-summary.js';
 test('a triggered sequence keeps its cost and outcomes in one sentence without damaging decimals',()=>{
  const ability={trigger:'on-attack',triggerScope:'ally',cost:{light:1},effects:[{type:'draw',amount:1},{type:'heal',amount:2}]};
- const text=abilitySequenceText(ability);assert.equal((text.match(/\./g)||[]).length,1);assert.match(text,/Pay 1 \[Light\].*Draw 1 card.*Restore 2 HP/);
+ const text=abilitySequenceText(ability);assert.equal((text.match(/\./g)||[]).length,1);assert.match(text,/Pay 1 \[Light\].*Draw 1 card.*Heal self 2 HP/);
  assert.match(effectSummary(ability).text,/On attack.*ally events/i);
  assert.match(abilitySequenceText({text:'Gain 1.5 ATK. Draw 1 card.'}),/1\.5 ATK; Draw 1 card\.$/);
 });

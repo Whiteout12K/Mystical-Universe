@@ -1,7 +1,8 @@
+import {nameCase} from './name-case.js';
 export const manaCostParts=cost=>Object.entries(cost||{}).filter(([,amount])=>amount>0).map(([color,amount])=>amount+' ['+color.charAt(0).toUpperCase()+color.slice(1)+']');
 import {matchesCard} from './modifiers.js';
 export function eligibleDiscards(player,ability,catalog){return player.hand.flatMap((id,index)=>matchesCard(catalog[id],ability.discardCost?.filter||{})?[[String(index),catalog[id].name]]:[]);}
-export function discardCostText(ability){const c=ability.discardCost;if(!c)return '';return 'Discard '+c.amount+' '+(c.filter?.id?'specified':c.filter?.affinity?'['+c.filter.affinity+']':c.filter?.type||'any')+' card'+(c.amount===1?'':'s')+' from hand';}
+export function discardCostText(ability){const c=ability.discardCost;if(!c)return '';return 'Discard '+c.amount+' '+(c.filter?.id?'specified ':c.filter?.affinity?'['+nameCase(c.filter.affinity)+'] ':c.filter?.type?c.filter.type+' ':'')+'card'+(c.amount===1?'':'s');}
 export function discardCostChoices(player,ability,catalog){return Array.from({length:ability.discardCost?.amount||0},(_,i)=>({key:'discard:'+i,label:'Discard Cost · Card '+(i+1),options:eligibleDiscards(player,ability,catalog)}));}
 export function validateDiscardCost(player,ability,choices,catalog){
  const c=ability.discardCost;if(!c)return [];

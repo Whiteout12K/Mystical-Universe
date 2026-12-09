@@ -1,4 +1,5 @@
 import {identityFor} from './identity-tags.js';
+import {bracketCase} from './name-case.js';
 import {statusStats,statusCodex,hasStatus,statusAmount,beanIds} from './status-codex.js';
 import {elementModifierLabel} from './element-effects.js';
 // Timed effects stay on their target; each records whose turn expires it.
@@ -24,6 +25,8 @@ export function addStatus(card,effect,source){
  else{if(effect.id==='charged')status.amount=Math.min(5,status.amount);card.statuses.push(status);}
  const hpGain=(statusStats(card).hp||0)-previousHp;if(hpGain>0)card.hp+=hpGain;
 }
+// Expanded card view: “[Frozen]” or “[Frozen] - 1 Turn”, keeping any stack amount.
+export function expandedStatusLabel(label){const [head,duration]=String(label).split(' · ');return /^\d+ Turns?$/.test(duration||'')?head+' - '+duration:head;}
 export const compactStatusLabel=label=>label.match(/\[[^\]]+\]/)?.[0]||label;
 export function statusLabels(card,{includeShield=true,includeStats=true,compact=false}={}){
  const turnLabel=n=>n+' Turn'+(n===1?'':'s');
@@ -32,7 +35,8 @@ export function statusLabels(card,{includeShield=true,includeStats=true,compact=
 
  const shield=shieldValue(card);if(includeShield&&shield)labels.push('Shield '+shield);
  for(const m of card.modifiers||[]){if(m.kind==='element-defense'&&m.amount>=0)continue;if(['element','element-defense','element-resistance'].includes(m.kind))labels.push(elementModifierLabel(m)+' · '+expiry(m));else if(m.kind==='stats'&&includeStats)labels.push((m.label?'['+m.label+'] ':'')+Object.entries(m.stats).map(([k,v])=>(v>=0?'+':'−')+Math.abs(v)+' '+k.toUpperCase()).join(' / ')+' · '+expiry(m));else if(m.kind==='stats'&&m.label)labels.push('['+m.label+'] · '+expiry(m));}
- return compact?labels.map(compactStatusLabel):labels;
+ const cased=labels.map(bracketCase);
+ return compact?cased.map(compactStatusLabel):cased;
 }
 export function matchesCard(definition,filter={},live={}){
  if(filter.construct!==undefined&&!!definition.minion!==!!filter.construct)return false;

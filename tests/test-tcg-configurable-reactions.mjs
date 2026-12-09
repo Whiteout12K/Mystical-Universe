@@ -42,7 +42,7 @@ test('unsupported outcomes and empty status conditions are rejected',()=>{
 
 test('custom reaction descriptions change explanation only, preserving every outcome',async()=>{
  const {reactionDescriptions}=await import('../webpages/apps/tcg/shared/reaction-descriptions.js'),a=reactionAbility('glass');a.elementReaction.description='A ward of mirror glass surrounds the inflictor.';a.effects.push({type:'heal',amount:2});
- const text=reactionDescriptions('[Glass]',[{name:'Example',abilities:[a]}]).join('\n');assert.match(text,/mirror glass/);assert.doesNotMatch(text,/Trigger & effects|After you deal/);assert.match(text,/Shield/);assert.match(text,/Restore 2 HP/);assert.doesNotMatch(text,/Charged|Electrocute/);
+ const text=reactionDescriptions('[Glass]',[{name:'Example',abilities:[a]}]).join('\n');assert.match(text,/mirror glass/);assert.doesNotMatch(text,/Trigger & effects|After you deal/);assert.equal(text,a.elementReaction.description);assert.doesNotMatch(text,/Charged|Electrocute/);
  fixture([a],(g,c,b)=>{c.hp=5;b.statuses=[{id:'charged',amount:1,turns:2}];hit(g,c,b);assert.equal(c.hp,7);assert(c.statuses.some(s=>s.id==='glass'));},'water');
 });
 
@@ -57,7 +57,7 @@ test('a reaction never retargets a different opponent after the original recipie
 test('named reactions need no paragraph and stay off printed card faces',async()=>{
  const {normalizeCard}=await import('../webpages/apps/tcg/shared/cards.js'),{reactionDescriptions}=await import('../webpages/apps/tcg/shared/reaction-descriptions.js'),db=prepareDatabase(cardDatabase),entry=db.cards['106'],a=reactionAbility('custom');a.elementReaction.name='Frost Binding';a.name='Frost Binding';entry.game.abilities.push(a);
  assert(!entry.additional.some(row=>row.abilityId===a.id));assert.doesNotThrow(()=>validateDatabase(db));
- const d=normalizeCard(entry);assert(!d.print.additional.some(row=>row.abilityId===a.id||row.text.includes('Frost Binding')));assert.match(reactionDescriptions('[Frost Binding]',[d]).join(' '),/Restore 1 HP/);
+ const d=normalizeCard(entry);assert(!d.print.additional.some(row=>row.abilityId===a.id||row.text.includes('Frost Binding')));assert.match(reactionDescriptions('[Frost Binding]',[d]).join(' '),/Heal .*1 HP/);
  const saved=JSON.parse(compactDatabase(db));assert(saved.cards['106'].game.abilities.some(x=>x.id===a.id));assert(!saved.cards['106'].additional.some(row=>row.abilityId===a.id));
 });
 test('custom reaction names do not change configured behavior',()=>{

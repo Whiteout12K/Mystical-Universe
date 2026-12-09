@@ -26,11 +26,12 @@ export function abilityText(ability,{expandStatuses=false}={}){
  if(ability.text&&!ability.elementReaction){const authored=ability.text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=path.split('.').reduce((obj,key)=>obj&&Object.hasOwn(obj,key)?obj[key]:undefined,ability);return value&&typeof value==='object'?valueText(value):String(value??'');});const cost=additionalCostText(ability);return cost&&!authored.includes(cost)?cost+'. '+authored:authored;}
  const lines=[];if(ability.elementReaction)lines.push(reactionTriggerText(ability.elementReaction));
  const requirement=cardCondition(ability);if(requirement)lines.push('Requires '+conditionText(requirement)+'.');
- if(manaCostParts(ability.cost).length)lines.push('Pay '+manaCostParts(ability.cost).join(' + ')+' mana.');
+ if(manaCostParts(ability.cost).length)lines.push('Pay '+manaCostParts(ability.cost).join(' + ')+'.');
  if(ability.additionalCosts?.length)lines.push(additionalCostText(ability)+'.');
  if(ability.discardCost)lines.push(discardCostText(ability)+'.');
- if(ability.exhaust)lines.push('Rest self instead of attacking.');
- for(const effect of ability.effects||[])lines.push(ability.elementReaction&&effect.type==='status'&&!expandStatuses?'Apply '+(effect.amount||'')+' ['+(statusCodex[effect.id]?.name||effect.id)+'] to '+(effect.target==='leader'?'your leader':effect.target==='self'||ability.target==='self'?'self':'the damaged opponent')+' for '+(effect.turns||1)+' turns.':effectText(effect,ability.target));
+ if(ability.exhaust)lines.push('Rest self.');
+ const plural=['all-allies','all-enemies','all-locations','all-enemy-locations','all-field','self-and-ally'].includes(ability.target);
+ for(const [index,effect]of (ability.effects||[]).entries())lines.push(ability.elementReaction&&effect.type==='status'&&!expandStatuses?'Apply '+(effect.amount||'')+' ['+(statusCodex[effect.id]?.name||effect.id)+'] to '+(effect.target==='leader'?'your leader':effect.target==='self'||ability.target==='self'?'self':'the damaged opponent')+' for '+(effect.turns||1)+' turns.':effectText(effect,ability.target,index>0&&!effect.target&&(ability.target||'self')!=='self'?(plural?'them':'it'):''));
  if((ability.limit||'turn')==='turn'&&ability.trigger==='activated')lines.push('Once per turn.');
  const text=lines.join(' ');return ability.elementReaction?text.replace(/, (Apply|Give|Pay|Rest|Restore|Deal|Draw|Create|Remove|Ready)\b/g,(_,word)=>', '+word.toLowerCase()):text;
 }
@@ -45,7 +46,7 @@ export function attackText(attack){
  if(attack.condition)lines.unshift('Requires '+conditionText(attack.condition)+'.');
  if(attack.rest)lines.push('Then rest self.');
  if(attack.pierceDefense)lines.push('Ignore '+attack.pierceDefense+' DEF.');
- for(const effect of attack.onHit||[])lines.push(effect.type==='status'?'After dealing damage'+(effect.requiresInt?' with at least '+effect.requiresInt+' INT':'')+', '+statusText(effect):effect.type==='leader-heal'?'After dealing damage, restore '+valueText(effect.amount)+' HP to your leader.':'');
+ for(const effect of attack.onHit||[])lines.push(effect.type==='status'?'On hit'+(effect.requiresInt?' with '+effect.requiresInt+'+ INT':'')+', '+statusText(effect).replace(/^A/,'a'):effect.type==='leader-heal'?'On hit, restore '+valueText(effect.amount)+' HP to your leader.':'');
  if(attack.attackMana)lines.push('On attack, create '+manaCostParts(attack.attackMana).join(' + ')+' mana.');
  lines.push(advancedAttackText(attack));return lines.filter(Boolean).join(' ');
 }

@@ -10,7 +10,7 @@ import {newRoom,setParticipant,applyRoomCommand,previewFor,projectGame} from '..
 const rich=p=>p.mana={light:50,water:50,wind:50,shadow:50,earth:50,fire:50,colorless:50};
 function fixture(id='skill-light-compression',seat=0){const g=createGame(deckPresets,()=>.4);g.active=seat;const p=g.players[seat],c=p.characters[0];rich(p);p.hand=[id];play(g,0,c.uid);return {g,p,c,s:c.skills.at(-1)};}
 const finish=g=>defend(g,g.players[1-g.active].district.uid);
-test('all six cards serialize, generate descriptions and preserve legal 40-card presets',()=>{assert(validateDatabase(cardDatabase));for(const d of deckPresets)assert.equal(inspectDeck(d).error,'');for(const id of ['awakening-enlightened','awakening-ice-prince','awakening-lightning-god','skill-light-compression','skill-shadow-ice','skill-mistywood']){assert.equal(advancedElementError(catalog[id]),'');assert.match(catalog[id].text,/Overcharge/);assert.match(catalog[id].text,/Element Resonance/);assert.equal(normalizeCard(JSON.parse(JSON.stringify(catalog[id].print))).id,id);}});
+test('all six cards serialize, generate descriptions and preserve legal 40-card presets',()=>{assert(validateDatabase(cardDatabase));for(const d of deckPresets)assert.equal(inspectDeck(d).error,'');for(const id of ['awakening-enlightened','awakening-ice-prince','awakening-lightning-god','skill-light-compression','skill-shadow-ice','skill-mistywood']){assert.equal(advancedElementError(catalog[id]),'');assert.match(catalog[id].text,/Overcharge/);assert.match(catalog[id].text,/Resonance/);assert.equal(normalizeCard(JSON.parse(JSON.stringify(catalog[id].print))).id,id);}});
 test('awakening restriction checks exact character, including characters sharing elements',()=>{for(const [id,who]of [['awakening-enlightened','avery'],['awakening-ice-prince','kaden'],['awakening-lightning-god','kiara']])for(const name of ['avery','kaden','kiara','lux'])assert.equal(canAttachSkill(catalog[id],catalog[name]),name===who);});
 test('awakening stats apply once and a second copy fails before spending or leaving hand',()=>{const {g,p,c}=fixture('awakening-enlightened');assert.equal(stats(p,c).atk,catalog.avery.atk+1);assert.equal(stats(p,c).def,catalog.avery.def+1);p.hand=['awakening-enlightened'];const before=JSON.stringify(g);assert.throws(()=>play(g,0,c.uid),/already awakened/);assert.equal(JSON.stringify(g),before);});
 test('wrong-character awakening fails without changing the game',()=>{const g=createGame(deckPresets,()=>.4),p=g.players[0];rich(p);p.hand=['awakening-ice-prince'];const before=JSON.stringify(g);assert.throws(()=>play(g,0,p.characters[0].uid),/Only attaches/);assert.equal(JSON.stringify(g),before);});
@@ -41,7 +41,7 @@ test('every Overcharge card explicitly prints its extra cost and damage bonus',(
   const printed=d.print.additional.map(row=>row.text).join(' ');
   assert.match(printed,/Overcharge:/,d.name);
   assert(printed.includes('+'+d.overcharge.bonus+' damage'),d.name);
-  for(const [element,amount]of Object.entries(d.overcharge.cost))assert(printed.includes(amount+' ['+element+']'),d.name);
+  for(const [element,amount]of Object.entries(d.overcharge.cost))assert(printed.includes(amount+' ['+element[0].toUpperCase()+element.slice(1)+']'),d.name);
  }
 });
 test('online commands and previews reject Overcharge on a card without the printed mechanic',()=>{

@@ -3,6 +3,7 @@ import {effectReference,bracketEffectFragment,effectNameCase} from './effect-ref
 import {identityFor,identityRanges} from './identity-tags.js';
 import {subElements} from './advanced-elements.js';
 import {statusIds,statusCodex,statusIdFromName} from './status-codex.js';
+import {findReaction} from './reaction-index.js';
 /* Master card text formatter — shared by printed cards and Card Details.
  * Plain rules: {tag:'On Summon', text:'Gain +3 ATK and 1 [Light] mana.'}
  * Authored HTML: <b>bold</b>, <b class="box box1">On Summon</b>,
@@ -10,7 +11,7 @@ import {statusIds,statusCodex,statusIdFromName} from './status-codex.js';
  * Only explicitly authored trigger boxes are shown for archive text.
  * Change typography/colors once in formatter.css for every card surface.
  */
-import {triggerLabel,ruleHeading,cardAbilities} from './abilities.js';
+import {triggerLabel,ruleHeading,cardAbilities,abilityText} from './abilities.js';
 const affinities=new Set(['colorless','light','shadow','fire','water','wind','earth']);
 const statusNames={has:id=>statusIds.includes(id)};
 const affinityClass=value=>affinities.has(value.toLowerCase())?'tcg-affinity-'+value.toLowerCase():statusNames.has(value.toLowerCase())?'tcg-status-'+value.toLowerCase():value;
@@ -28,7 +29,8 @@ const valueSuffix=new RegExp('[ \\t]*(?::|=|of)?[ \\t]*'+number+'$','i');
 const terms=new RegExp('(?<![\\w.])'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?'+prefixUnit+'|'+suffixUnit+'[ \\t]*(?::|=|of)?[ \\t]*'+number+'|'+stat+'[ \\t]+(?::|=|of)?[ \\t]*'+number+'|'+unit+'|\\b(?:Skills?|Artifacts?|Weapons?|Leaders?|Characters?|Locations?|Districts?|Equipment|Rest|Resting)\\b','gi');
 const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 export const authoredCard=d=>d.print||null;
-export const titleCaseBrackets=text=>String(text).replace(/\[([^\[\]\r\n]+)\]/g,(_,value)=>'['+effectNameCase(value)+']');
+// [Effect Names] read in Title Case and stat words (atk, def, int, hp, dp) in capitals.
+export const titleCaseBrackets=text=>String(text).replace(/\[([^\[\]\r\n]+)\]/g,(_,value)=>'['+effectNameCase(value)+']').replace(/(?<![\w'’-])(atk|def|int|hp|dp)(?![\w'’-])/gi,word=>word.toUpperCase());
 export function formatText(parent,text){
  parent.classList.add('tcg-formatted');
  if(/<\/?(?:b|strong|i|em|span|br)\b/i.test(String(text))){rich(parent,String(text));return;}
@@ -50,11 +52,11 @@ export function formatTerms(parent){
  for(const match of text.matchAll(terms)){
   if(protectedRanges.some(r=>r.start<match.index+match[0].length&&r.end>match.index))continue;
   const value=match[0],reference=effectReference(value),bracketed=value.match(/\[([^\]]+)\]/),label=value.replace(valuePrefix,'').replace(valueSuffix,'').trim(),key=label.toLowerCase(),element=key.replace(/\s+damage$/,'');let cls='tcg-value';
-  if(bracketed){const name=bracketed[1].trim().toLowerCase(),statusId=statusIdFromName(name),slug=name.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');cls=subElements[name.replace(/ /g,'-')]?'tcg-effect-'+name.replace(/ /g,'-'):affinities.has(name.split(' ')[0])?affinityClass(name.split(' ')[0]):statusId?affinityClass(statusId)+(!['burn','frozen','marked','charged','electrocute'].includes(statusId)?' tcg-status-'+(statusCodex[statusId].kind==='buff'?'beneficial':'harmful'):''):'tcg-effect'+(slug?' tcg-effect-'+slug:'');}
+  if(bracketed){const name=bracketed[1].trim().toLowerCase(),statusId=statusIdFromName(name),slug=name.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');cls=subElements[name.replace(/ /g,'-')]?'tcg-effect-'+name.replace(/ /g,'-'):affinities.has(name.split(' ')[0])?affinityClass(name.split(' ')[0]):statusId?affinityClass(statusId)+(!['burn','frozen','marked','charged','electrocute'].includes(statusId)?' tcg-status-'+(statusCodex[statusId].kind==='buff'?'beneficial':'harmful'):''):findReaction(name)?'tcg-effect tcg-reaction-term tcg-reaction-'+findReaction(name).element:'tcg-effect'+(slug?' tcg-effect-'+slug:'');}
   else if(statClasses[key]){if(label.length>3&&!/\d/.test(value)&&label[0]!==label[0].toUpperCase())continue;cls='card-'+statClasses[key];}
   else if(affinities.has(element))cls=affinityClass(element);
   else if(statusNames.has(key)||key==='shield')cls=statusNames.has(key)?affinityClass(key):'tcg-effect tcg-effect-'+key;
-  matches.push({start:match.index,end:match.index+value.length,cls,effectName:reference?.entry.name||(bracketed?glossaryEntry(bracketed[1])?.name:null),effect:reference?{...reference,start:match.index+reference.start,end:match.index+reference.end}:null});
+  matches.push({start:match.index,end:match.index+value.length,cls,effectName:reference?.entry.name||(bracketed?glossaryEntry(bracketed[1])?.name||findReaction(bracketed[1])?.name:null),effect:reference?{...reference,start:match.index+reference.start,end:match.index+reference.end}:null});
  }
  matches.sort((a,b)=>a.start-b.start);
  let first=0;
@@ -121,4 +123,13 @@ export function markNumbers(parent){
 // Format help and interface prose without replacing links or interactive controls.
 export function formatParagraphs(root){
  for(const parent of root.querySelectorAll('p:not(.tcg-formatted)')){parent.classList.add('tcg-formatted');formatTerms(parent);markNumbers(parent);}
+}
+
+// Reactions never print on card faces; facedown constructs list them in their expanded view,
+// using the reaction's explanation when one is written, otherwise its generated rules.
+export function appendReactionRules(parent,d){
+ for(const a of (d.abilities||[]).filter(a=>a.elementReaction)){
+  const line=make('div','additional');line.append(make('b','box box1','Reaction'),document.createTextNode(' '));
+  const body=document.createElement('span');const description=a.elementReaction.description?.trim();formatText(body,description||abilityText(a));line.append(body);parent.append(line);
+ }
 }

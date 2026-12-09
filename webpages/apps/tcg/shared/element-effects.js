@@ -1,3 +1,4 @@
+import {nameCase} from './name-case.js';
 // Positive authored amounts; the type defines whether the modifier helps or harms.
 export const elementEffectTypes=['element-buff','element-weaken','element-vulnerable','element-resistance'];
 export const elementModifier=(effect)=>({
@@ -12,9 +13,9 @@ export const elementResistance=(card,affinity)=>(card.modifiers||[]).filter(m=>m
 export const harmfulModifier=m=>!m.paidCost&&(m.kind==='stats'?Object.values(m.stats||{}).some(v=>v<0):
  ['element','element-defense'].includes(m.kind)&&m.amount<0);
 export function elementModifierLabel(m){
- if(m.kind==='element-resistance')return '[Element Resistance] ['+m.affinity+'] −'+m.amount;
+ if(m.kind==='element-resistance')return '[Element Resistance] ['+nameCase(m.affinity)+'] −'+m.amount;
  const name=m.kind==='element-defense'?'Vulnerable':(m.amount<0?'Weakened':'Boost');
- return '['+m.affinity+' '+name+'] '+(m.amount<0&&m.kind==='element'||m.amount>0&&m.kind==='element-defense'?'−':'+')+Math.abs(m.amount);
+ return '['+nameCase(m.affinity)+' '+name+'] '+(m.amount<0&&m.kind==='element'||m.amount>0&&m.kind==='element-defense'?'−':'+')+Math.abs(m.amount);
 }
 
 export const modifierConditionNames=['element-resistance','element-boost','weakened','vulnerable','enlightened','grounded','regrowth','bastion'];
