@@ -2,7 +2,7 @@ import {statusCodex,statusIdFromName} from './status-codex.js';
 // Classification is display metadata: never change stored status IDs or bracket names.
 export function effectKind(text,unit=null){
  const raw=String(text).match(/\[([^\]]+)\]/)?.[1]||String(text),name=raw.replace(/^(?:Buff|Debuff)\s*-\s*/i,'').trim(),status=statusCodex[statusIdFromName(name)];
- if(status)return status.kind==='buff'?'Buff':'Debuff';
+ if(status)return status.kind==='buff'?'Buff':status.kind==='neutral'?'Marker':'Debuff';
  if(/^(?:(?:light|water|fire|wind|shadow|earth|colorless)\s+)?(?:element resistance|element boost|boost|grounded|regrowth|bastion|enlightened)$/i.test(name))return 'Buff';
  if(/^(?:(?:light|water|fire|wind|shadow|earth|colorless)\s+)?(?:weakened|vulnerable)$/i.test(name))return 'Debuff';
  const modifier=unit?.modifiers?.find(m=>m.label?.toLowerCase()===name.toLowerCase());

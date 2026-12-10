@@ -42,8 +42,9 @@ export function normalizeCard(entry){
   if(c.sageAura)rule('Shared Aura',(c.sageAura.affinity?(c.sageAura.amount>=0?'+':'')+c.sageAura.amount+' ['+c.sageAura.affinity+'] attack damage for both sides.':'')+Object.entries(c.sageAura.stats||{}).map(([k,v])=>(v>=0?'+':'')+v+' '+k.toUpperCase()+' for all characters.').join(' '));
  }else if(c.type==='skill'){
   if(c.awakening)rule('Awakening',awakeningText(c));
-  if(!c.awakening)rule('Attach',skillAttachText(c));rule('Attack',attackText(c));
+  if(!c.awakening)rule('Attach',skillAttachText(c));if(!c.noAttack)rule('Attack',attackText(c));
   if(c.pierceInt)rule('INT Check','With INT '+c.pierceInt+' or higher, ignore the recipient’s DEF.');if(c.attackHeal)rule('After Attack','Restore '+c.attackHeal+' HP to the attacking character.');
+  for(const attack of c.attacks||[])c.rules.push({tag:'Attack',text:attackText(attack),abilityId:'@printed-'+attack.id});
  }else if(c.type==='equipment'){
   const bonuses=Object.entries({ATK:c.atk,DEF:c.def,INT:c.int}).filter(([,v])=>v).map(([k,v])=>'+'+v+' '+k).join(', ');
   rule('Equipped',(bonuses?bonuses+'. ':'')+'Return to armory on wearer’s defeat.');
@@ -51,6 +52,7 @@ export function normalizeCard(entry){
   if(c.attackMana||c.onHit?.length)rule('On Attack',attackText({...c,bonus:0}).replace(/^Deal ATK \+ 0\. /,''));
   if(c.lowHpGuard)rule('Passive Effect','At '+c.lowHpGuard.hp+' HP or less, the wearer takes '+c.lowHpGuard.amount+' less damage.');
   if(c.onEquipHeal)rule('On Equip','Heal the wearer '+c.onEquipHeal+' HP.');
+  for(const attack of c.attacks||[])c.rules.push({tag:'Attack',text:attackText(attack),abilityId:'@printed-'+attack.id});
  }else if(c.type==='district'){
   rule('Governing Effect','Produces '+manaCostParts(c.production).join(' + ')+' mana per turn. Your characters gain '+Object.entries(c.governingStats||{}).map(([stat,value])=>'+'+value+' '+stat.toUpperCase()).join(', ')+'.');rule('Victory','You lose if this district or your leader is defeated, or if the opponent reaches 12 DP.');
  }

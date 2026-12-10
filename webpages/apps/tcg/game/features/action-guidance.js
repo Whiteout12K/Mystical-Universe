@@ -1,4 +1,5 @@
 import {isAttackSkill} from '../../shared/spells.js';
+import {statusPrevents} from '../../shared/status-codex.js';
 import {catalog} from '../../shared/cards.js';
 import {statusText} from '../../shared/effect-text.js';
 import {cardAbilities} from '../../shared/abilities.js';
@@ -9,6 +10,7 @@ import {
   abilityState,
   summonCandidates,
   attack,
+  characterAttacks,
   legalTargets,
   damagePreview,
   reactionDetails,
@@ -70,7 +72,7 @@ export function fieldAvailability(game, unit) {
       p.characters.includes(unit) &&
       !unit.rested &&
       !unit.attacked &&
-      !(unit.statuses || []).some((s) => ['frozen','blind'].includes(s.id)) &&
+      !statusPrevents(unit,'attack') &&
       ((definition(unit).attacks || []).length || (unit.skills || []).length);
   return {
     enabled: !!(

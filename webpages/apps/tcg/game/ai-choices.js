@@ -1,4 +1,4 @@
-import {definition,stats} from './engine.js';
+import {definition,stats,characterAttacks} from './engine.js';
 import {catalog} from '../shared/cards.js';
 import {canAttachSkill} from '../shared/mana-identity.js';
 // Only the deciding player's hand and public board inform card-choice ranking.
@@ -15,7 +15,7 @@ export function cardUtility(id,player){
 // Relative public investment; cost pickers spend expendable bodies before engines.
 export function publicUnitValue(player,card){
  const d=definition(card),s=stats(player,card),critical=card.leader||d.type==='district';
- const actions=(d.attacks||[]).length+(card.skills||[]).length,ready=!card.rested&&!card.attacked;
+ const actions=characterAttacks(card).length,ready=!card.rested&&!card.attacked;
  return (critical?1000+(card.hp<7?200:0):card.minion?2:8)+Math.max(0,card.hp)*.3+(s.atk||0)*.7+(s.def||0)*.5+(s.int||0)*.3+(card.equipment||[]).length*4+(card.skills||[]).length*3+Object.values(d.production||{}).reduce((n,v)=>n+v,0)*4+(d.dp||0)*(player.locations.length>=3?5:2)+(ready?actions*2:0);
 }
 export function choiceVariants(descriptors,player,{limit=12}={}){

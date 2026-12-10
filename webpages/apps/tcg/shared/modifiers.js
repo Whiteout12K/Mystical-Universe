@@ -1,12 +1,12 @@
 import {identityFor} from './identity-tags.js';
 import {bracketCase} from './name-case.js';
-import {statusStats,statusCodex,hasStatus,statusAmount,beanIds} from './status-codex.js';
+import {statusStats,statusCodex,statusRules,statusElementBoost,statusMaxStacks,statusDuration,statusPermanent,statusKeeper,statusPassives} from './status-codex.js';
 import {elementModifierLabel} from './element-effects.js';
 // Timed effects stay on their target; each records whose turn expires it.
 export const fieldCards=player=>[player.district,...player.characters,...player.locations,...(player.spells||[])].filter(c=>c.hp>0&&c.spellMode!=='mage');
 export const modifierStats=card=>{const result=statusStats(card);for(const m of card.modifiers||[])if(m.kind==='stats')for(const [key,value]of Object.entries(m.stats))result[key]=(result[key]||0)+value;return result;};
 export const shieldValue=card=>(card.modifiers||[]).filter(m=>m.kind==='shield').reduce((sum,m)=>sum+m.amount,0);
-export const elementBonus=(card,affinity)=>(card.modifiers||[]).filter(m=>m.kind==='element'&&m.affinity===affinity).reduce((sum,m)=>sum+m.amount,0)+(affinity==='water'?statusAmount(card,'black-ice'):0)+(affinity==='light'?statusAmount(card,'blanc'):0)+(affinity==='shadow'?statusAmount(card,'noir'):0);
+export const elementBonus=(card,affinity)=>(card.modifiers||[]).filter(m=>m.kind==='element'&&m.affinity===affinity).reduce((sum,m)=>sum+m.amount,0)+statusElementBoost(card,affinity);
 export function addModifier(card,modifier,owner,duration='turn'){
  const item={...modifier,owner,expires:duration==='permanent'?'never':duration==='next-turn'||typeof duration==='object'?'start':'end',...(typeof duration==='object'?{remainingTurns:duration.turns}:{})};card.modifiers||=[];card.modifiers.push(item);
  if(item.kind==='stats'&&item.stats.hp)card.hp+=item.stats.hp;
@@ -20,9 +20,10 @@ export function expireModifiers(players,owner,phase){
 }
 export function absorbShield(card,damage){for(const m of card.modifiers||[]){if(m.kind!=='shield')continue;const used=Math.min(damage,m.amount);damage-=used;m.amount-=used;if(!damage)break;}card.modifiers=(card.modifiers||[]).filter(m=>m.kind!=='shield'||m.amount>0);return damage;}
 export function addStatus(card,effect,source){
- const previousHp=statusStats(card).hp||0;card.statuses||=[];const old=card.statuses.find(s=>s.id===effect.id),status={id:effect.id,amount:effect.amount||0,turns:effect.turns||1,sourceId:source.id,sourceUid:source.uid};
- if(old){old.amount=effect.id==='charged'?Math.min(5,old.amount+status.amount):Math.max(old.amount,status.amount);old.turns=Math.max(old.turns,status.turns);old.sourceId=source.id;old.sourceUid=source.uid;delete old.endsThisTurn;}
- else{if(effect.id==='charged')status.amount=Math.min(5,status.amount);card.statuses.push(status);}
+ const previousHp=statusStats(card).hp||0;card.statuses||=[];const old=card.statuses.find(s=>s.id===effect.id),duration=statusDuration(effect.id),permanent=duration==='permanent',status={id:effect.id,amount:effect.amount||0,turns:permanent?0:effect.turns||duration,...(permanent?{permanent:true}:{}),sourceId:source.id,sourceUid:source.uid};
+ const max=statusMaxStacks(effect.id);
+ if(old){old.amount=max?Math.min(max,old.amount+status.amount):Math.max(old.amount,status.amount);old.turns=Math.max(old.turns,status.turns);if(permanent)old.permanent=true;old.sourceId=source.id;old.sourceUid=source.uid;delete old.endsThisTurn;}
+ else{if(max)status.amount=Math.min(max,status.amount);card.statuses.push(status);}
  const hpGain=(statusStats(card).hp||0)-previousHp;if(hpGain>0)card.hp+=hpGain;
 }
 // Expanded card view: “[Frozen]” or “[Frozen] - 1 Turn”, keeping any stack amount.
@@ -30,7 +31,8 @@ export function expandedStatusLabel(label){const [head,duration]=String(label).s
 export const compactStatusLabel=label=>label.match(/\[[^\]]+\]/)?.[0]||label;
 export function statusLabels(card,{includeShield=true,includeStats=true,compact=false}={}){
  const turnLabel=n=>n+' Turn'+(n===1?'':'s');
- const labels=(card.statuses||[]).map(s=>{const name=statusCodex[s.id]?.name||s.id,amount=s.id==='charged'?' '+s.amount+'/5':s.amount?' '+(s.id==='marked'?'+':'')+s.amount:'';return '['+name+']'+amount+' · '+(s.id==='charged'?'Until discharge':s.id==='infinity-beans'?'Permanent':beanIds.includes(s.id)&&hasStatus(card,'infinity-beans')?'While Infinity Beans':s.endsThisTurn?'This turn':turnLabel(s.turns||1));});
+ const keeper=s=>statusKeeper(card,s.id);
+ const labels=(card.statuses||[]).map(s=>{const name=statusCodex[s.id]?.name||s.id,r=statusRules(s.id),max=statusMaxStacks(s.id),amount=max?' '+s.amount+'/'+max:s.amount?' '+(statusPassives(s).some(e=>e.type==='attack-damage-taken'&&e.amount>0&&!e.removeAfter)?'+':'')+s.amount:'',kept=keeper(s);return '['+name+']'+amount+' · '+(statusPermanent(s)?(statusPassives(s).some(e=>e.removeAfter)?'Until discharge':'Permanent'):kept?'While '+(statusCodex[kept.id]?.name||kept.id):s.endsThisTurn?'This turn':turnLabel(s.turns||1));});
  const expiry=m=>m.expires==='never'?'Permanent':m.remainingTurns?turnLabel(m.remainingTurns):m.expires==='start'?'Next turn':'This turn';
 
  const shield=shieldValue(card);if(includeShield&&shield)labels.push('Shield '+shield);

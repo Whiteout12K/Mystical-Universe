@@ -1,4 +1,4 @@
-import {statusCodex} from './status-codex.js';
+import {statusCodex,statusRules} from './status-codex.js';
 // Canonical effect vocabulary: stored type, user-facing label, family and fields.
 // Rule execution and generated wording use these same stable type identifiers.
 const definitions=[
@@ -14,6 +14,7 @@ const definitions=[
  ['reduce-damage','Reduce Incoming Damage','Combat & protection',{amount:2}],
  ['damage','Deal Damage','Combat & protection',{amount:2,affinity:''}],
  ['cleanse','Remove Statuses','Statuses',{}],
+ ['remove-status','Remove Named Effects','Statuses',{mode:'random',category:'buff',amount:1}],
  ['status','Apply a Status','Statuses',{id:'burn',amount:3,turns:2}],
  ['search','Search Deck','Cards & constructs',{filter:{type:'character'},destination:'hand'}],
  ['recover','Recover from Discard','Cards & constructs',{filter:{type:'skill'},destination:'hand'}],
@@ -27,9 +28,23 @@ const definitions=[
  ['return-all-hand','Return Character & Attachments','Cards & constructs',{}],
  ['destroy','Defeat Non-Leader','Cards & constructs',{}],
  ['exile','Exile Non-Leader','Cards & constructs',{}],
- ['shield-break','Remove Shield','Combat & protection',{}]
+ ['shield-break','Remove Shield','Combat & protection',{}],
+ // Named-effect actions that stay on while the effect is active (trigger 'while-active').
+ ['prevent-actions','Prevent Actions','While active',{actions:['attack']}],
+ ['attack-damage-taken','Change Attack Damage Taken','While active',{amount:1,affinity:'',minStacks:0,removeAfter:false}],
+ ['ignore-defense','Attacks Ignore Its DEF','While active',{}],
+ ['prevent-damage','Prevent All Damage','While active',{}],
+ ['prevent-destroy','Cannot Be Destroyed','While active',{}],
+ ['crit-roll','Roll a Crit Die on Attacks','While active',{}],
+ ['attack-applies','Its Attacks Apply an Effect','While active',{affinity:'',id:'midnight-frost',turns:1}],
+ ['transform','Turn Into Another Effect When Hit','While active',{affinity:'water',id:'frozen',turns:1}],
+ ['grow','Grow Stronger Each Turn','While active',{amount:1,max:4}],
+ ['keep-effects','Keep Other Effects Active','While active',{ids:[]}]
 ];
+// Allowed only under 'While this effect is active' (element bonus works both ways).
+export const passiveEffectTypes=['prevent-actions','attack-damage-taken','ignore-defense','prevent-damage','prevent-destroy','crit-roll','attack-applies','transform','grow','keep-effects'];
+export const whileActiveEffectTypes=[...passiveEffectTypes,'element-buff'];
 export const effectDefinitions=Object.fromEntries(definitions.map(([type,label,group,defaults])=>[type,{type,label,group,defaults,fields:['type','target',...Object.keys(defaults)]}]));
 export const effectTypes=definitions.map(([type])=>type);
-export const effectGroups=['Cards & constructs','Combat & protection','Mana & attachments','Statuses'].map(name=>({name,items:definitions.filter(d=>d[2]===name).map(d=>d[0])}));
-export function effectTemplate(type){if(type.startsWith('status:')){const id=type.slice(7);if(!statusCodex[id])throw Error('Choose a supported codex effect.');return {type:'status',id,amount:['blind','frozen','crit','invincibility','indestructible','armor-weakness','midnight-frost'].includes(id)?0:id==='hp-increase'?3:1,turns:2};}if(!Object.hasOwn(effectDefinitions,type))throw Error('Choose a supported effect.');return{type,...structuredClone(effectDefinitions[type].defaults)};}
+export const effectGroups=['Cards & constructs','Combat & protection','Mana & attachments','Statuses','While active'].map(name=>({name,items:definitions.filter(d=>d[2]===name).map(d=>d[0])}));
+export function effectTemplate(type){if(type.startsWith('status:')){const id=type.slice(7);if(!statusCodex[id])throw Error('Choose a supported codex effect.');return {type:'status',id,amount:statusRules(id).noStacks?0:statusRules(id).defaultAmount||1};}if(!Object.hasOwn(effectDefinitions,type))throw Error('Choose a supported effect.');return{type,...structuredClone(effectDefinitions[type].defaults)};}

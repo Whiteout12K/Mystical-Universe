@@ -15,7 +15,7 @@ export function cardFace(d,{hydrate=true}={}){
  card.append(make('div','art-shade'),make('div','card-pattern'),make('div','inner-frame'),make('div','corner tl'),make('div','corner br'));
  if(original?.role){const role=make('img','card-role');role.src=original.role;role.alt='Role';card.append(role);}
  const stats=make('div','stats');
- const rows=d.spellMode?[]:d.type==='character'?[['hp','HP',d.hp],['attack','ATK',d.atk],['defense','DEF',d.def],['intelligence','INT',d.int]]:d.hp?[['hp','HP',d.hp],['defense','DEF',d.def],['intelligence','DP',d.dp||0]]:[['attack','BONUS',d.bonus||d.atk||d.def||d.int||0]];
+ const rows=d.spellMode||d.noAttack?[]:d.type==='character'?[['hp','HP',d.hp],['attack','ATK',d.atk],['defense','DEF',d.def],['intelligence','INT',d.int]]:d.hp?[['hp','HP',d.hp],['defense','DEF',d.def],['intelligence','DP',d.dp||0]]:[['attack','BONUS',d.bonus||d.atk||d.def||d.int||0]];
  for(const [kind,label,value]of rows){const stat=make('div','stat '+kind+(label==='DP'?' district-points':'')),text=make('div','stat-text');text.append(make('span','stat-label',label),make('span','stat-value',String(value||0)));stat.append(text);stats.append(stat);}
  const info=make('div','card-info');appendCardRules(info,d);
  const mana=make('div','maker-mana-cost');mana.setAttribute('aria-label',(d.type==='equipment'?'Equip cost: ':'Mana cost: ')+Object.entries(d.cost||{}).map(([color,count])=>count+' '+color).join(', '));

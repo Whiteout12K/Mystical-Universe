@@ -51,12 +51,12 @@ export function formatTerms(parent){
  const protectedRanges=identityRanges(text),matches=[...protectedRanges];
  for(const match of text.matchAll(terms)){
   if(protectedRanges.some(r=>r.start<match.index+match[0].length&&r.end>match.index))continue;
-  const value=match[0],reference=effectReference(value),bracketed=value.match(/\[([^\]]+)\]/),label=value.replace(valuePrefix,'').replace(valueSuffix,'').trim(),key=label.toLowerCase(),element=key.replace(/\s+damage$/,'');let cls='tcg-value';
-  if(bracketed){const name=bracketed[1].trim().toLowerCase(),statusId=statusIdFromName(name),slug=name.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');cls=subElements[name.replace(/ /g,'-')]?'tcg-effect-'+name.replace(/ /g,'-'):affinities.has(name.split(' ')[0])?affinityClass(name.split(' ')[0]):statusId?affinityClass(statusId)+(!['burn','frozen','marked','charged','electrocute'].includes(statusId)?' tcg-status-'+(statusCodex[statusId].kind==='buff'?'beneficial':'harmful'):''):findReaction(name)?'tcg-effect tcg-reaction-term tcg-reaction-'+findReaction(name).element:'tcg-effect'+(slug?' tcg-effect-'+slug:'');}
+  const value=match[0],reference=effectReference(value),bracketed=value.match(/\[([^\]]+)\]/),label=value.replace(valuePrefix,'').replace(valueSuffix,'').trim(),key=label.toLowerCase(),element=key.replace(/\s+damage$/,'');let cls='tcg-value',color='';
+  if(bracketed){const name=bracketed[1].trim().toLowerCase(),statusId=statusIdFromName(name),slug=name.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');color=statusId&&statusCodex[statusId]?.color||'';cls=subElements[name.replace(/ /g,'-')]?'tcg-effect-'+name.replace(/ /g,'-'):affinities.has(name.split(' ')[0])?affinityClass(name.split(' ')[0]):statusId?affinityClass(statusId)+(!['burn','frozen','marked','charged','electrocute'].includes(statusId)?' tcg-status-'+(statusCodex[statusId].kind==='buff'?'beneficial':statusCodex[statusId].kind==='neutral'?'marker':'harmful'):''):findReaction(name)?'tcg-effect tcg-reaction-term tcg-reaction-'+findReaction(name).element:'tcg-effect'+(slug?' tcg-effect-'+slug:'');}
   else if(statClasses[key]){if(label.length>3&&!/\d/.test(value)&&label[0]!==label[0].toUpperCase())continue;cls='card-'+statClasses[key];}
   else if(affinities.has(element))cls=affinityClass(element);
   else if(statusNames.has(key)||key==='shield')cls=statusNames.has(key)?affinityClass(key):'tcg-effect tcg-effect-'+key;
-  matches.push({start:match.index,end:match.index+value.length,cls,effectName:reference?.entry.name||(bracketed?glossaryEntry(bracketed[1])?.name||findReaction(bracketed[1])?.name:null),effect:reference?{...reference,start:match.index+reference.start,end:match.index+reference.end}:null});
+  matches.push({start:match.index,end:match.index+value.length,cls,color,effectName:reference?.entry.name||(bracketed?glossaryEntry(bracketed[1])?.name||findReaction(bracketed[1])?.name:null),effect:reference?{...reference,start:match.index+reference.start,end:match.index+reference.end}:null});
  }
  matches.sort((a,b)=>a.start-b.start);
  let first=0;
@@ -66,7 +66,7 @@ export function formatTerms(parent){
   const fragment=document.createDocumentFragment();let offset=0;
   for(let i=first;i<matches.length&&matches[i].start<end;i++){
    const match=matches[i],from=Math.max(start,match.start)-start,to=Math.min(end,match.end)-start;
-   const term=make('span','tcg-term '+match.cls,bracketEffectFragment(node.textContent.slice(from,to),start+from,match.effect));if(match.effectName)term.dataset.effectName=match.effectName;fragment.append(document.createTextNode(node.textContent.slice(offset,from)),term);offset=to;
+   const term=make('span','tcg-term '+match.cls,bracketEffectFragment(node.textContent.slice(from,to),start+from,match.effect));if(match.effectName)term.dataset.effectName=match.effectName;if(match.color){term.style.setProperty('color',match.color,'important');term.style.setProperty('-webkit-text-fill-color',match.color,'important');term.classList.add('tcg-custom-color');}fragment.append(document.createTextNode(node.textContent.slice(offset,from)),term);offset=to;
   }
   fragment.append(document.createTextNode(node.textContent.slice(offset)));node.replaceWith(fragment);
  }

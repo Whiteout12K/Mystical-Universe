@@ -1,4 +1,4 @@
-import {statusCodex} from '../shared/status-codex.js';
+import {statusCodex,statusPrevents} from '../shared/status-codex.js';
 import {isSpell,isAttackSkill} from '../shared/spells.js';
 import {aiLevels} from './features/settings.js';
 import {choiceVariants,cardUtility,publicUnitValue} from './ai-choices.js';
@@ -7,7 +7,7 @@ import {shieldValue} from '../shared/modifiers.js';
 import {catalog} from '../shared/cards.js';
 import {cardAbilities,attachmentAbility} from '../shared/abilities.js';
 import {canAttachSkill} from '../shared/mana-identity.js';
-import {definition,stats,attackPower,pay,dp,canBlock,play,equip,attack,defend,legalTargets,damagePreview,rollCritical,resolveAreaAttack,discardSpell,abilityState,abilityTargets,abilityChoices,attachmentChoices,activateAbility,summonCandidates,endTurn,resolveOpening,reactionDetails,activateReaction} from './engine.js';
+import {definition,stats,attackPower,pay,dp,canBlock,play,equip,attack,defend,legalTargets,damagePreview,rollCritical,resolveAreaAttack,discardSpell,abilityState,abilityTargets,abilityChoices,attachmentChoices,activateAbility,summonCandidates,endTurn,resolveOpening,reactionDetails,activateReaction,characterAttacks} from './engine.js';
 
 // A small local rules-based opponent. Decisions use its own cards and public fields.
 // Validate a bounded set of candidates on copies before committing one live action.
@@ -53,7 +53,7 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
   if(d.type==='equipment'||pay(p.mana,d.cost,false))for(const target of targets)for(const sacrifice of sacrifices.length?sacrifices.slice(0,4):[null])add({kind:'play',index,targetUid:target?.uid,sacrificeUid:sacrifice?.uid},d.type==='location'?90+(d.dp||0)*4:d.type==='character'?65+(d.atk||0):d.type==='skill'?55:20,'play:'+id+':'+p.hand.length,d.type==='equipment'?{}:d.cost);
   for(const {source,host,ability}of attachmentChoices(game,d))for(const choices of choiceVariants(abilityChoices(game,source.uid,ability),p))add({kind:'ability',uid:source.uid,abilityId:ability.id,options:{handIndex:index,choices}},85,'gift:'+source.uid+':'+ability.id+':'+JSON.stringify(choices),ability.cost);
  }
- for(const item of p.armory)for(const target of p.characters){const d=definition(item);if(target.equipment.some(e=>definition(e).subtype===d.subtype)||!pay(p.mana,d.cost,false))continue;const readyAttack=!target.rested&&!target.attacked&&((definition(target).attacks||[]).length||target.skills.length);add({kind:'equip',uid:item.uid,targetUid:target.uid},50+stats(p,target).atk+(readyAttack?(d.atk||0)*5:0)+(target.leader&&target.hp<7?(d.def||0)*5:0),'equip:'+item.uid+':'+target.uid,d.cost);}
+ for(const item of p.armory)for(const target of p.characters){const d=definition(item);if(target.equipment.some(e=>definition(e).subtype===d.subtype)||!pay(p.mana,d.cost,false))continue;const readyAttack=!target.rested&&!target.attacked&&characterAttacks(target).length;add({kind:'equip',uid:item.uid,targetUid:target.uid},50+stats(p,target).atk+(readyAttack?(d.atk||0)*5:0)+(target.leader&&target.hp<7?(d.def||0)*5:0),'equip:'+item.uid+':'+target.uid,d.cost);}
  const entries=[p.district,...p.characters,...p.locations,...(p.spells||[])].flatMap(host=>[{source:host,host:isSpell(definition(host))?p.characters[0]:host},...[...(host.skills||[]),...(host.equipment||[])].map(source=>({source,host}))]);
  for(const {source,host}of entries)for(const ability of cardAbilities(definition(source))){
   if(!abilityState(game,source,ability).enabled)continue;
@@ -62,12 +62,12 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
   targets.sort((a,b)=>enemy?(Number(b.leader)-Number(a.leader)||a.hp-b.hp):healing?(definition(b).hp-b.hp)-(definition(a).hp-a.hp):stats(p,b).atk-stats(p,a).atk);
   if(healing&&!effects.some(e=>e.type!=='heal')&&!(targets.length?targets:[host]).some(c=>c.hp<definition(c).hp))continue;
   const variants=choiceVariants(abilityChoices(game,source.uid,ability),p);
-  const canAttack=!host.attacked&&!host.rested&&((definition(host).attacks||[]).length||(host.skills||[]).length);
+  const canAttack=!host.attacked&&!host.rested&&characterAttacks(host).length;
   const score=effects.some(e=>e.type==='damage')?100:effects.some(e=>e.type==='mana')?(ability.exhaust&&canAttack?30:82):75;
   for(const target of targets.length?targets:[null])for(const choices of variants)add({kind:'ability',uid:source.uid,abilityId:ability.id,options:{targetUid:target?.uid||'',choices}},score,'ability:'+source.uid+':'+ability.id+':'+(target?.uid||'')+':'+JSON.stringify(choices),ability.cost);
  }
- for(const card of p.characters)if(!card.attacked&&!card.rested&&!(card.statuses||[]).some(s=>['frozen','blind'].includes(s.id))){
-  const attacks=[...(definition(card).attacks||[]).map(d=>({id:'card:'+d.id,d})),...card.skills.map(s=>({id:s.uid,d:definition(s)}))];
+ for(const card of p.characters)if(!card.attacked&&!card.rested&&!statusPrevents(card,'attack')){
+  const attacks=characterAttacks(card);
   for(const {id,d}of attacks)for(const overcharge of d.overcharge?[false,true]:[false])add({kind:'attack',uid:card.uid,attackId:id,targetCount:d.maxTargets||1,overcharge},40+stats(p,card).atk+(d.bonus||0)+(overcharge?d.overcharge.bonus:0),'attack:'+card.uid+':'+id+':'+overcharge,overcharge?d.overcharge.cost:{});
  }
  candidates.sort((a,b)=>b.score-a.score);
@@ -115,10 +115,10 @@ function boardValue(game,owner){
    result+=Object.values(d.production||{}).reduce((n,v)=>n+v,0)*4;
    result+=(card.equipment||[]).reduce((total,item)=>total+3+cardAbilities(definition(item)).length*.35+(definition(item).onHit||[]).length*.5,0);const copies=new Map();
    for(const skill of card.skills||[]){const attack=definition(skill),count=(copies.get(skill.id)||0)+1;copies.set(skill.id,count);result+=(4+Math.max(0,(attack.bonus||0))*.5+(attack.onHit||[]).length)/count;}
-   for(const status of card.statuses||[]){const info=statusCodex[status.id];if(info?.stats)continue;result+=info?.kind==='buff'?(status.id==='crit'?2:(status.amount||1)*.8):status.id==='charged'?-(status.amount||0)*.7:['frozen','blind'].includes(status.id)?-(4+live.atk*.3*threat):status.id==='midnight-frost'?-(2+live.def*.3):-(status.amount||1)*1.2;}
+   for(const status of card.statuses||[]){const info=statusCodex[status.id];if(info?.stats)continue;result+=info?.kind==='neutral'?0:info?.kind==='buff'?(status.id==='crit'?2:(status.amount||1)*.8):status.id==='charged'?-(status.amount||0)*.7:['frozen','blind'].includes(status.id)?-(4+live.atk*.3*threat):status.id==='midnight-frost'?-(2+live.def*.3):-(status.amount||1)*1.2;}
    if(d.type==='character'&&canBlock(card))result+=card.minion?.4:.25+live.def*.15;
    if(card.rested)result+=(d.restDP||0)*7;
-   if(!card.attacked&&!card.rested&&!(card.statuses||[]).some(s=>s.id==='frozen')&&((d.attacks||[]).length||(card.skills||[]).length))result+=Math.max(0,...[...(d.attacks||[]),...(card.skills||[]).map(definition)].map(a=>attackPower(player,card,a)))*.3;
+   if(!card.attacked&&!card.rested&&!statusPrevents(card,'attack')&&characterAttacks(card).length)result+=Math.max(0,...characterAttacks(card).map(a=>attackPower(player,card,a.d)))*.3;
   }
   const points=dp(player);result+=points>=8?(points-7)*(points-7)*1.8:0;
   // Moving useful equipment into the armory is a free preparation step, not a lost card.

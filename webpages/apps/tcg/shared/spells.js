@@ -1,5 +1,7 @@
 export const isSpell=card=>card?.type==='skill'&&['mage','sage'].includes(card.spellMode);
 export const isAttackSkill=card=>card?.type==='skill'&&!isSpell(card);
+// An attachable Skill can drop its own attack (noAttack) and keep only its other effects.
+export const skillHasAttack=card=>isAttackSkill(card)&&!card.noAttack;
 export function refreshSageAuras(game,catalog){
  const auras=game.players.flatMap(p=>(p.spells||[]).filter(s=>catalog[s.id]?.spellMode==='sage').map(s=>catalog[s.id].sageAura).filter(Boolean));
  for(const p of game.players)p.globalAuras=auras;

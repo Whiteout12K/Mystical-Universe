@@ -1,7 +1,7 @@
 import {reactionDescriptions} from './reaction-descriptions.js';
 import {findReaction,reactionSources} from './reaction-index.js';
 import database from '../tcg-cards.json' with {type:'json'};
-import {statusCodex,statusIdFromName} from './status-codex.js';
+import {statusCodex,statusIdFromName,addedStatusAbilities} from './status-codex.js';
 import {subElements} from './advanced-elements.js';
 import {abilityText} from './abilities.js';
 import {triggerSentence,statusWording} from './ability-explain.js';
@@ -22,7 +22,7 @@ export function glossaryEntry(text){
 }
 function baseEntry(text){
  const name=String(text).match(/\[([^\]]+)\]/)?.[1]||String(text),key=name.trim().toLowerCase(),id=statusIdFromName(key),status=statusCodex[id];
- if(status)return {name:status.name,description:status.description+(status.abilities?.length?' '+status.abilities.map(a=>triggerSentence(a,{status:true})+': '+statusWording(abilityText(a))).join(' '):'')};
+ if(status)return {name:status.name,description:status.description+(addedStatusAbilities(status.id).length?' '+addedStatusAbilities(status.id).map(a=>triggerSentence(a,{status:true})+': '+statusWording(abilityText(a))).join(' '):'')};
  const sub=subElements[key.replace(/ /g,'-')];if(sub)return {name:sub.name,description:sub.name+' is a sub-element of ['+sub.parent+']. It uses that element’s mana, attachment identity and attack modifiers. '+(sub.auraBonus?'Deal +1 damage to a target carrying Burn, Scorch, Charged, Electrocute, Frozen or Midnight Frost.':sub.heal?'Restore 1 HP to self when declaring this attack.':sub.selfShield?'After dealing damage, apply 1 [Marked] and gain 1 Shield until your next turn. Following a Wind attack can trigger its printed Element Resonance.':sub.status==='charged'?'After dealing damage, apply 1 [Charged], or 2 when this attack activates Water-to-Wind Element Resonance.':'After dealing damage, apply [Midnight Frost] for 2 turns.')};
  if(extra[key])return {name:extra[key][0],description:extra[key][1]};return null;
 }

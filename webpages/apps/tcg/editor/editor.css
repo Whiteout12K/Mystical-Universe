@@ -243,3 +243,30 @@ body[data-editor-locked]>.editor-app{display:none}.editor-access-message{max-wid
 .editor-construct-rules{font-size:13.5px;line-height:1.45}
 .editor-construct-rules .additional,.editor-construct-rules p{margin:0 0 6px}
 .editor-construct-back .tcg-card-back{position:absolute;inset:0}
+/* Optional rules / attack extras: one removable box each. */
+.editor-extra-rule{grid-column:1/-1;margin:6px 0 2px;padding:7px 9px 8px;border:1px solid #d0b87830;border-left:3px solid #d0b878;border-radius:7px;background:#d0b8780a}
+.editor-extra-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.editor-extra-head strong{font-size:12.5px;color:#f0dcb0}
+.editor-extra-head .editor-chip-remove{min-height:24px;padding:2px 8px;font-size:11px}
+.editor-extra-rule>.editor-note{margin:2px 0 5px;font-size:11px}
+.editor-extra-rule .editor-fields{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:5px 8px}
+.editor-effect-rules{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:6px 0}
+.editor-effect-prevents{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;padding:5px 8px;border:1px solid #90a4ac30;border-radius:7px}
+.editor-effect-prevents legend{font-size:11.5px;color:#d8c99f;padding:0 4px}
+.editor-effect-keeps{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;max-height:120px;overflow:auto;font-size:12px}
+.editor-effect-rule-list{margin:6px 0 0;padding-left:18px;font-size:12px;color:#d6cdb9}
+.editor-effect-rule-list li{margin:1px 0}
+.editor-status-abilities .editor-free-note{margin:8px 0}
+.editor-effect-prevents .editor-stack-toggle{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px}
+.editor-effect-prevents input[type=checkbox],.editor-effect-keeps input[type=checkbox]{width:15px;height:15px;min-height:0;margin:0;padding:0}
+.editor-effect-keeps .editor-stack-toggle{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.editor-effect-manager>.editor-status-abilities,.editor-effect-manager div>.editor-status-abilities{margin-top:14px}
+.editor-effect-rules-host>h3{margin-top:0}
+.editor-stack-toggle input[type=checkbox]{width:16px;height:16px;min-height:0!important;flex:0 0 16px;margin:0;padding:0}
+.editor-stack-toggle>span{flex:1 1 auto;text-align:left}
+.editor-effect-card[data-kind=neutral]{border-left:3px solid #9aa6b5}
+.editor-effect-colour .editor-colour-controls{display:flex;align-items:center;gap:10px}
+.editor-effect-colour input[type=color]{width:46px;height:30px;padding:2px;border-radius:6px;cursor:pointer;background:transparent}
+.editor-effect-colour .editor-note{margin:0}
+.editor-effect-card h3.tcg-formatted .tcg-term{font-weight:700}
+.editor-named-title{font-size:16px}

@@ -1,3 +1,4 @@
+import {damagePhrase,attackPhrase} from './trigger-filters.js';
 // Plain-language explanations of who starts an ability and who it affects.
 // Used by the card editor and the effect manager; no DOM and no game state.
 
@@ -9,6 +10,8 @@ export const scopeChoices=[
 ];
 
 // Activated and entry abilities are started by the player; the rest wait for an event.
+// 'While this effect is active' is offered only for named effects.
+export const statusTriggerGroup=['Named effect',[['while-active','While this effect is active (always on)']]];
 export const triggerGroups=[
  ['You choose',[['activated','During your turn (you activate it)'],['on-summon','When this character is summoned'],['on-play','When this card is played']]],
  ['Turn timing',[['turn-start','At the start of a turn'],['turn-end','At the end of a turn']]],
@@ -24,6 +27,7 @@ export const manualTriggers=new Set(['activated','on-summon','on-play']);
 export function initiatorText(ability,{status=false}={}){
  const trigger=ability.trigger||'activated',scope=ability.triggerScope||'self';
  if(trigger==='activated')return 'You, during your turn';
+ if(trigger==='while-active')return 'Always on while the effect lasts';
  if(trigger==='on-summon'||trigger==='on-play')return 'Entering play';
  if(trigger==='on-element-hit')return status?'The affected card’s hits':'This character’s hits';
  if(trigger==='on-incoming-attack')return 'An opposing attacker';
@@ -35,10 +39,11 @@ export function triggerSentence(ability,{status=false}={}){
  const trigger=ability.trigger||'activated',scope=ability.triggerScope||'self';
  const self=status?'the affected card':'this card';
  if(trigger==='activated')return 'You choose when to use it during your turn';
+ if(trigger==='while-active')return 'While this effect is active';
  if(trigger==='on-summon')return 'When this character is summoned';
  if(trigger==='on-play')return 'When this card is played';
  if(trigger==='on-element-hit')return 'When '+self+' hits an enemy and causes this reaction';
- if(trigger==='on-incoming-attack')return 'When an opposing attack targets your side';
+ if(trigger==='on-incoming-attack')return 'When an opposing '+(ability.triggerElement?attackPhrase(ability).replace(/^an? /,''):'attack')+' targets your side';
  if(trigger==='turn-start'||trigger==='turn-end'){
   const turn=status?{self:'its owner’s',ally:'its owner’s',opponent:'the other player’s',any:'each'}[scope]:{self:'your',ally:'your',opponent:'the opponent’s',any:'each'}[scope];
   return (trigger==='turn-start'?'At the start of ':'At the end of ')+turn+' turn';
@@ -48,7 +53,8 @@ export function triggerSentence(ability,{status=false}={}){
   return 'When '+who+' '+(trigger==='on-draw'?(scope==='self'||scope==='ally'?'draw':'draws')+' cards':(scope==='self'||scope==='ally'?'play':'plays')+' a card');
  }
  const subject={self,ally:'any ally (including '+self+')',opponent:'any opponent',any:'any card on either side'}[scope];
- return 'When '+subject+' '+(eventVerbs[trigger]||trigger.replace(/^on-/,'').replace(/-/g,' '));
+ const verb=trigger==='on-damage'?damagePhrase(ability):trigger==='on-attack'?'declares '+attackPhrase(ability):trigger==='after-attack'?'finishes '+attackPhrase(ability):eventVerbs[trigger]||trigger.replace(/^on-/,'').replace(/-/g,' ');
+ return 'When '+subject+' '+verb;
 }
 
 // Target vocabulary grouped by side. “Self” means the card, or the character it is attached to.
@@ -89,13 +95,12 @@ export const playerEffects=new Set(['mana','draw','search','recover','discard','
 // Per-effect overrides only support self and leader.
 export function effectTargetInfo(effect,ability,options={}){
  if(playerEffects.has(effect.type))return effect.type==='mana-drain'||effect.type==='mill'&&effect.owner!=='self'||effect.type==='discard'&&effect.owner==='opponent'?{side:'enemy',label:'Opponent',detail:'Affects the opposing player.'}:{side:'self',label:'You',detail:'Affects you as the player, not a chosen card.'};
- if(effect.target==='leader')return targetInfo('leader',options);
- if(effect.target==='self')return targetInfo('self',options);
+ if(effect.target)return targetInfo(effect.target,{...options,trigger:ability.trigger});
  return targetInfo(ability.target||'self',{...options,trigger:ability.trigger});
 }
 
 export const effectPurposes={
- mana:'Adds mana to your pool.',buff:'Raises or lowers ATK, DEF, INT or HP for a while.',heal:'Restores HP, up to the card’s maximum.',draw:'Draws cards from your deck.',shield:'Adds a Shield that absorbs damage first.','element-buff':'Adds damage to attacks of one element.','element-weaken':'Lowers the damage of attacks of one element.','element-resistance':'Reduces incoming damage of one element.','element-vulnerable':'Increases incoming attack damage of one element.','reduce-damage':'Reduces the damage of the attack being resolved.',damage:'Deals damage directly, ignoring DEF.',cleanse:'Removes harmful statuses and debuffs.',status:'Applies a named effect such as [Burn] or [Charged].',search:'Finds a matching card in your deck.',recover:'Returns a matching card from your discard.',discard:'Discards cards from a hand.',attach:'Attaches a Skill or Equipment for free.','summon-minions':'Creates facedown constructs from your deck.',ready:'Lets a rested character act again.',mill:'Moves cards from the top of a deck to its discard.','mana-drain':'Removes mana from the opponent’s pool.','return-hand':'Returns a card to its owner’s hand.','return-all-hand':'Returns a card and its attachments to hand.',destroy:'Defeats a non-leader card.',exile:'Removes a non-leader card from the match.','shield-break':'Removes all Shield from a card.'
+ mana:'Adds mana to your pool.','remove-status':'Removes named effects: one you choose, random ones, a specific one, or all of a kind (buffs, debuffs, markers). Works on permanent effects too.',buff:'Raises or lowers ATK, DEF, INT or HP for a while.',heal:'Restores HP, up to the card’s maximum.',draw:'Draws cards from your deck.',shield:'Adds a Shield that absorbs damage first.','element-buff':'Adds damage to attacks of one element.','element-weaken':'Lowers the damage of attacks of one element.','element-resistance':'Reduces incoming damage of one element.','element-vulnerable':'Increases incoming attack damage of one element.','reduce-damage':'Reduces the damage of the attack being resolved.',damage:'Deals damage directly, ignoring DEF.',cleanse:'Removes harmful statuses and debuffs.',status:'Applies a named effect such as [Burn] or [Charged].',search:'Finds a matching card in your deck.',recover:'Returns a matching card from your discard.',discard:'Discards cards from a hand.',attach:'Attaches a Skill or Equipment for free.','summon-minions':'Creates facedown constructs from your deck.',ready:'Lets a rested character act again.',mill:'Moves cards from the top of a deck to its discard.','mana-drain':'Removes mana from the opponent’s pool.','return-hand':'Returns a card to its owner’s hand.','return-all-hand':'Returns a card and its attachments to hand.',destroy:'Defeats a non-leader card.',exile:'Removes a non-leader card from the match.','shield-break':'Removes all Shield from a card.'
 };
 // In a named effect, “self” is the card carrying it.
 export const statusWording=text=>String(text).replace(/\bself\b/g,'the affected card');

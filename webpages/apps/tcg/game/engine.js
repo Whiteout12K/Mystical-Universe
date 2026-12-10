@@ -5,9 +5,11 @@ import {additionalCostChoices,additionalCostState,planAdditionalCosts,commitAddi
 import {constructError,constructDefinition} from '../shared/constructs.js';
 import {attackDefinitionError} from '../shared/attack-patterns.js';
 import {advancedElementError,resonanceBonus,subElements,subElementDamage} from '../shared/advanced-elements.js';
-import {isSpell,isAttackSkill,refreshSageAuras,sageAttackBonus,spellDefinitionError} from '../shared/spells.js';
-import {statusIds,statusCodex,hasStatus,statusAmount,beanIds} from '../shared/status-codex.js';
+import {isSpell,isAttackSkill,skillHasAttack,refreshSageAuras,sageAttackBonus,spellDefinitionError} from '../shared/spells.js';
+import {statusIds,statusCodex,hasStatus,statusAmount,statusRules,statusPrevents,statusPreventers,statusHas,statusAttackDamage,statusSpentByAttack,statusTransforms,statusAttackApplies,statusGrowth,statusKept,statusPermanent} from '../shared/status-codex.js';
 import {effectText} from '../shared/effect-text.js';
+import {removalError,removalMode,removable,removeStatuses} from '../shared/status-removal.js';
+import {triggerFilterPasses} from '../shared/trigger-filters.js';
 import {elementEffectTypes,elementModifier,elementTakenBonus,elementResistance,harmfulModifier} from '../shared/element-effects.js';
 import {discardCostChoices,eligibleDiscards,validateDiscardCost,discardCostText,abilityIsPaid} from '../shared/ability-costs.js';
 import {effectDefinitions} from '../shared/effects.js';
@@ -98,17 +100,16 @@ function checkWin(g){if(g.resolvingArea)return;if(g.winner!==null)return;for(let
 export function startTurn(g){if(g.winner!==null||g.phase==='opening')return;const p=g.players[g.active];g.turn++;p.mana={};expireModifiers(g.players,g.active,'start');recordLog(g,'Turn',p.name+' begins turn '+g.turn+'.');
  for(const c of fieldCards(p)){c.attacked=false;c.rested=false;}
  for(const c of [...fieldCards(p)])for(const status of [...(c.statuses||[])]){
+  // Each effect's own data decides what happens at the start of its turn.
+  if(c.hp<=0)break;if(!(c.statuses||[]).includes(status))continue;
+  const rules=statusRules(status.id),kept=statusKept(c,status.id);
+  runStatusAbilities(g,c,g.active,status,'turn-start');if(g.winner!==null)return;
   if(c.hp<=0)break;
-  const persistentBean=beanIds.includes(status.id)&&hasStatus(c,'infinity-beans');
-  if(status.id==='charged'||status.id==='infinity-beans')continue;
-  if(['rapid-recovery','vert'].includes(status.id))heal(c,status.amount,g);
-  if(status.id==='rouge')dealDamage(g,g.active,c,1,{label:'[Rouge]'});
-  if(status.id==='jaune')for(const enemy of [...g.players[1-g.active].characters])dealDamage(g,1-g.active,enemy,status.amount,{label:'[Jaune]'});
-  if(status.id==='life-drain'){const lost=Math.min(c.hp,status.amount);dealDamage(g,g.active,c,status.amount,{label:'[Life Drain]'});const source=g.players.flatMap(sourceEntries).find(e=>e.source.uid===status.sourceUid);if(source)heal(source.host,lost,g);}
-  if(c.hp<=0)break;
-  if(persistentBean)continue;
-  if(status.id==='burn'||status.id==='electrocute'||status.id==='scorch'){const entry=g.players.flatMap(sourceEntries).find(e=>e.source.uid===status.sourceUid);if(entry)passive(g,entry.source,'turn-start',entry.host,'['+(statusCodex[status.id]?.name||nameCase(status.id))+'] deals '+status.amount+' damage to '+cardName(c)+'.');dealDamage(g,g.active,c,status.amount,{sourceId:status.sourceId,sourceUid:status.sourceUid,label:'['+(statusCodex[status.id]?.name||nameCase(status.id))+']',affinity:status.id==='electrocute'?'wind':'fire'});if(status.id==='scorch')status.amount=Math.min(4,status.amount+1);status.turns--;if(status.turns<=0)c.statuses=c.statuses.filter(s=>s!==status);checkWin(g);if(g.winner!==null)return;}
-  else{status.turns--;if(status.turns<=0)status.endsThisTurn=true;}
+  if(kept||statusPermanent(status))continue;
+  const growth=statusGrowth(status);if(growth)status.amount=Math.min(growth.max||99,status.amount+(growth.amount||1));
+  status.turns--;
+  if(rules.expires==='start'){if(status.turns<=0)c.statuses=c.statuses.filter(s=>s!==status);}
+  else if(status.turns<=0)status.endsThisTurn=true;
  }
  for(const source of [p.district,...p.locations,...p.ruins]){if(source===p.district&&source.hp<=0)continue;const production=definition(source).production||{};for(const [k,v]of Object.entries(production))p.mana[k]=(p.mana[k]||0)+v;if(Object.values(production).some(v=>v>0))passive(g,source,'turn-start',p.ruins.includes(source)?p.district:source,'produces '+price(production)+' mana'+(p.ruins.includes(source)?' from its retained mana source':'')+'.');}
  for(const enemy of g.players[1-g.active].characters)enemy.blocked=false;
@@ -177,8 +178,8 @@ function protections(p,target){
  return result;
 }
 function damagePlan(p,target,amount,{attack=false,pierce=false,pierceDefense=0,affinity='',area=false}={}){
- if(isSpell(definition(target))||hasStatus(target,'invincibility')||hasStatus(target,'indestructible'))return {raw:0,guard:0,restBlock:0,protection:[],beforeShield:0,damage:0};
- const marked=attack?(target.statuses||[]).filter(s=>s.id==='marked').reduce((n,s)=>n+s.amount,0):0,raw=Math.max(0,amount-elementResistance(target,affinity)+(attack?elementTakenBonus(target,affinity):0)+marked+(attack&&affinity==='water'&&(target.statuses||[]).some(s=>s.id==='charged'&&s.amount>=5)?5:0)-(attack?statusAmount(target,'super-shield'):0)-(attack&&!pierce&&!hasStatus(target,'armor-weakness')?Math.max(0,stats(p,target).def-pierceDefense):0)),guard=attack&&!area?definition(target).guard||0:0,restBlock=attack&&!area&&target.rested&&!target.blocked?definition(target).restBlock||0:0,protection=protections(p,target),beforeShield=Math.max(0,raw-guard-restBlock-protection.reduce((n,s)=>n+s.amount,0));
+ if(isSpell(definition(target))||statusHas(target,'prevent-damage'))return {raw:0,guard:0,restBlock:0,protection:[],beforeShield:0,damage:0};
+ const marked=attack?statusAttackDamage(target,affinity):0,raw=Math.max(0,amount-elementResistance(target,affinity)+(attack?elementTakenBonus(target,affinity):0)+marked-(attack&&!pierce&&!statusHas(target,'ignore-defense')?Math.max(0,stats(p,target).def-pierceDefense):0)),guard=attack&&!area?definition(target).guard||0:0,restBlock=attack&&!area&&target.rested&&!target.blocked?definition(target).restBlock||0:0,protection=protections(p,target),beforeShield=Math.max(0,raw-guard-restBlock-protection.reduce((n,s)=>n+s.amount,0));
  return {raw,guard,restBlock,protection,beforeShield,damage:Math.max(0,beforeShield-shieldValue(target))};
 }
 export function damagePreview(g,target){return g.pending?damagePlan(g.players[ownerOf(g,target)],target,incomingPower(g,target),{attack:true,pierce:g.pending.pierce,pierceDefense:g.pending.pierceDefense,affinity:g.pending.affinity,area:!!g.pending.areaTargets}).damage:0;}
@@ -191,23 +192,29 @@ function dealDamage(g,owner,target,amount,options={}){
  metric(g,owner,'damageTaken',beforeHp-target.hp);metric(g,owner,'shield',beforeShield-shieldValue(target));
  if(beforeShield>shieldValue(target))recordLog(g,'Shield',cardName(target)+' absorbs '+(beforeShield-shieldValue(target))+' damage with its shield.',{player:owner});
  recordLog(g,'Damage',(options.attack?p.name+' chooses '+cardName(target)+' to receive ':cardName(target)+' receives ')+(options.label||'an effect')+': −'+hit+' damage'+(target.hp===0?' — defeated.':'.'),{...sourceDetails(target),player:owner});
- if(options.attack&&options.affinity==='water'){
-  const charged=(target.statuses||[]).find(s=>s.id==='charged'&&s.amount>=5);
-  if(charged){target.statuses=target.statuses.filter(s=>s!==charged);recordLog(g,'Reaction','[Charged] discharges for +5 attack damage.',{player:owner,reaction:true});}
-  const shock=(target.statuses||[]).find(s=>s.id==='electrocute');
-  if(hit&&target.hp>0&&shock){target.statuses=target.statuses.filter(s=>s!==shock);addStatus(target,{id:'frozen',turns:1}, {id:shock.sourceId,uid:shock.sourceUid});recordLog(g,'Reaction','[Water] converts [Electrocute] into [Frozen].',{player:owner,reaction:true});}
+ if(options.attack){
+  for(const {status,bonus}of statusSpentByAttack(target,options.affinity)){if(!(target.statuses||[]).includes(status))continue;target.statuses=target.statuses.filter(s=>s!==status);recordLog(g,'Reaction','['+(statusCodex[status.id]?.name||nameCase(status.id))+'] discharges for '+(bonus<0?bonus:'+'+bonus)+' attack damage.',{player:owner,reaction:true});}
+  if(hit&&target.hp>0)for(const {status,effect}of statusTransforms(target,options.affinity)){if(!(target.statuses||[]).includes(status))continue;target.statuses=target.statuses.filter(s=>s!==status);addStatus(target,{id:effect.id,amount:0,turns:effect.turns||1},{id:status.sourceId,uid:status.sourceUid});recordLog(g,'Reaction',(options.affinity?'['+nameCase(options.affinity)+'] converts ':'The hit converts ')+'['+(statusCodex[status.id]?.name||nameCase(status.id))+'] into ['+statusCodex[effect.id].name+'].',{player:owner,reaction:true});}
  }
- if(!target.hp)defeatCard(g,owner,target);if(hit)dispatch(g,'on-damage',{card:target,owner,amount:hit});if(hit&&inflictor?.hp>0&&definition(inflictor).type==='character'&&inflictorOwner!==owner&&!options.noElementReaction)dispatch(g,'on-element-hit',{card:inflictor,target,owner:inflictorOwner,affinity:options.affinity,targetStatuses,amount:hit,elementHit:true});return hit;
+ if(!target.hp)defeatCard(g,owner,target);if(hit)dispatch(g,'on-damage',{card:target,owner,amount:hit,affinity:options.affinity||'colorless',attack:!!options.attack,statuses:targetStatuses});if(hit&&inflictor?.hp>0&&definition(inflictor).type==='character'&&inflictorOwner!==owner&&!options.noElementReaction)dispatch(g,'on-element-hit',{card:inflictor,target,owner:inflictorOwner,affinity:options.affinity,targetStatuses,amount:hit,elementHit:true});return hit;
+}
+// Every attack a character can use: its printed attacks, attached attack Skills,
+// and attacks printed on its attached Skills and Equipment (using its own stats).
+export function characterAttacks(c){
+ if(!c)return [];const own=definition(c);
+ return [...(own.attacks||[]).map(d=>({id:'card:'+d.id,d,source:c,kind:'printed'})),
+  ...(c.skills||[]).filter(s=>skillHasAttack(definition(s))).map(s=>({id:s.uid,d:definition(s),source:s,kind:'skill'})),
+  ...[...(c.skills||[]),...(c.equipment||[])].flatMap(item=>(definition(item).attacks||[]).map(d=>({id:'item:'+item.uid+':'+d.id,d,source:item,kind:'item'})))];
 }
 export function attackPower(player,character,attackDefinition){
  const d=attackDefinition,formula=d.damageFormula;let base=stats(player,character).atk;if(d.scaling)base=Math.min(d.scaling.max,d.scaling.start+(character.attackUses?.[d.id]||0)*d.scaling.step);if(formula&&formula.of!=='target')base=ruleValue(formula,{game:{players:[player,player]},owner:0,host:character,definition,stats});return Math.max(0,base+(d.bonus||0)+elementBonus(character,d.affinity||definition(character).affinity)+sageAttackBonus(player,d.affinity||definition(character).affinity));
 }
 export function attack(g,uid,attackId='',{targetCount=2,overcharge=false,payment=null}={}){
  ready(g);const p=g.players[g.active],c=p.characters.find(c=>c.uid===uid);
- if(!c||c.attacked||c.rested||(c.statuses||[]).some(s=>['frozen','blind'].includes(s.id)))throw Error('That character cannot attack again this turn.');
- const skill=c.skills.find(s=>s.uid===attackId),printed=(definition(c).attacks||[]).find(a=>'card:'+a.id===attackId);
- if(!skill&&!printed)throw Error('An attached attack skill or an explicitly printed card attack is required.');
- const s=stats(p,c),d=skill?definition(skill):printed,maxTargets=Math.min(d.maxTargets||1,targetCount);
+ if(!c||c.attacked||c.rested||statusPrevents(c,'attack'))throw Error('That character cannot attack again this turn.');
+ const option=characterAttacks(c).find(o=>o.id===attackId),skill=option?.kind==='skill'?option.source:null,printed=option&&option.kind!=='skill'?option.d:null,attackSource=option?.kind==='printed'?c:option?.source;
+ if(!option)throw Error('An attached attack skill or an explicitly printed card attack is required.');
+ const s=stats(p,c),d=option.d,maxTargets=Math.min(d.maxTargets||1,targetCount);
  const attackError=attackDefinitionError(d);if(attackError)throw Error(attackError);
  if(!Number.isInteger(targetCount)||targetCount<1||targetCount>(d.maxTargets||1)&&d.maxTargets)throw Error('Choose a valid target count.');
  if(!conditionMet(d.condition,ruleContext(g,c)))throw Error('The attack conditions are not met.');
@@ -217,29 +224,28 @@ export function attack(g,uid,attackId='',{targetCount=2,overcharge=false,payment
  const resonant=resonanceBonus(p,d,g.turn),extra=(overcharge?d.overcharge.bonus:0)+resonant;
  if(overcharge&&!pay(p.mana,d.overcharge.cost,true,payment))throw Error('Not enough mana to Overcharge.');
  const power=attackPower(p,c,d)+extra;p.elementSequence={turn:g.turn,last:d.affinity||definition(c).affinity,resonated:!!resonant||(p.elementSequence?.turn===g.turn&&!!p.elementSequence.resonated)};c.attackUses??={};c.attackUses[d.id]=(c.attackUses[d.id]||0)+1;
- const wasRested=c.rested;c.attacked=true;c.rested=true;g.pending={id:(g.attackSerial=(g.attackSerial||0)+1),attacker:uid,sourceId:c.id,name:definition(c).name,skill:d.name,power,subElement:d.subElement,mixed:!!resonant,damageFormula:d.damageFormula,formulaBonus:extra+(d.bonus||0)+elementBonus(c,d.affinity||definition(c).affinity)+sageAttackBonus(p,d.affinity||definition(c).affinity),critBonus:0,damageReduction:0,pattern:d.pattern,needsRoll:hasStatus(c,'crit')||!!d.crit,attackerSnapshot:structuredClone(c),affinity:d.affinity||definition(c).affinity,pierce:!!d.ignoreDefense||!!d.pierceInt&&s.int>=d.pierceInt,pierceDefense:d.pierceDefense||0,remaining:maxTargets,usedTargets:[],restAfter:!!d.rest,onHit:[]};
- for(const {source,data} of [{source:c,data:definition(c)},...c.equipment.map(source=>({source,data:definition(source)})),...(skill?[{source:skill,data:definition(skill)}]:[{source:c,data:printed}])]){for(const effect of data.onHit||[])if(!effect.requiresInt||s.int>=effect.requiresInt)g.pending.onHit.push({effect:{...effect,...(typeof effect.amount==='object'?{amount:ruleValue(effect.amount,ruleContext(g,c))}:{})},sourceId:source.id,sourceUid:source.uid});if(data.attackMana){for(const [color,amount]of Object.entries(data.attackMana))p.mana[color]=(p.mana[color]||0)+amount;passive(g,source,'on-attack',c,'creates '+price(data.attackMana)+' mana.');}}
- const sub=subElements[d.subElement];if(sub?.status)g.pending.onHit.push({effect:{type:'status',id:sub.status,amount:sub.amount+(d.subElement==='lightning'&&resonant?1:0),turns:2},sourceId:skill?.id||c.id,sourceUid:skill?.uid||c.uid});if(sub?.heal)heal(c,sub.heal,g);
- if(overcharge)passive(g,skill||c,'overcharge',c,'spends '+price(d.overcharge.cost)+' mana for +'+d.overcharge.bonus+' damage.');if(resonant)passive(g,skill||c,'element-resonance',c,'['+nameCase(d.resonance.from)+'] → ['+nameCase(d.affinity)+']: +'+resonant+' damage.');
+ const wasRested=c.rested;c.attacked=true;c.rested=true;g.pending={id:(g.attackSerial=(g.attackSerial||0)+1),attacker:uid,sourceId:c.id,name:definition(c).name,skill:d.name,power,subElement:d.subElement,mixed:!!resonant,damageFormula:d.damageFormula,formulaBonus:extra+(d.bonus||0)+elementBonus(c,d.affinity||definition(c).affinity)+sageAttackBonus(p,d.affinity||definition(c).affinity),critBonus:0,damageReduction:0,pattern:d.pattern,needsRoll:statusHas(c,'crit-roll')||!!d.crit,attackerSnapshot:structuredClone(c),affinity:d.affinity||definition(c).affinity,pierce:!!d.ignoreDefense||!!d.pierceInt&&s.int>=d.pierceInt,pierceDefense:d.pierceDefense||0,remaining:maxTargets,usedTargets:[],restAfter:!!d.rest,onHit:[]};
+ for(const {source,data} of [{source:c,data:definition(c)},...c.equipment.map(source=>({source,data:definition(source)})),{source:attackSource,data:d}]){for(const effect of data.onHit||[])if(!effect.requiresInt||s.int>=effect.requiresInt)g.pending.onHit.push({effect:{...effect,...(typeof effect.amount==='object'?{amount:ruleValue(effect.amount,ruleContext(g,c))}:{})},sourceId:source.id,sourceUid:source.uid});if(data.attackMana){for(const [color,amount]of Object.entries(data.attackMana))p.mana[color]=(p.mana[color]||0)+amount;passive(g,source,'on-attack',c,'creates '+price(data.attackMana)+' mana.');}}
+ const sub=subElements[d.subElement];if(sub?.status)g.pending.onHit.push({effect:{type:'status',id:sub.status,amount:sub.amount+(d.subElement==='lightning'&&resonant?1:0),turns:2},sourceId:attackSource.id,sourceUid:attackSource.uid});if(sub?.heal)heal(c,sub.heal,g);
+ if(overcharge)passive(g,attackSource,'overcharge',c,'spends '+price(d.overcharge.cost)+' mana for +'+d.overcharge.bonus+' damage.');if(resonant)passive(g,attackSource,'element-resonance',c,'['+nameCase(d.resonance.from)+'] → ['+nameCase(d.affinity)+']: +'+resonant+' damage.');
  metric(g,g.active,'attacks',1);
- recordLog(g,'Attack',p.name+' attacks with '+cardName(c)+' using '+d.name+(skill?' (Skill)':' (Printed Attack)')+' — '+g.pending.power+' ATK'+(g.pending.pierce?', ignores DEF':'')+(maxTargets>1?', '+maxTargets+' distinct recipients':'')+'.',{...sourceDetails(c),attackId:skill?.id||printed.id});
- if(hasStatus(c,'angel-touch'))heal(c,statusAmount(c,'angel-touch'),g);
- if(hasStatus(c,'black-ice')&&(d.affinity||definition(c).affinity)==='water')g.pending.onHit.push({effect:{type:'status',id:'midnight-frost',amount:0,turns:1},sourceId:c.id,sourceUid:c.uid});
+ recordLog(g,'Attack',p.name+' attacks with '+cardName(c)+' using '+d.name+(option.kind==='skill'?' (Skill)':option.kind==='item'?' (from '+definition(option.source).name+')':' (Printed Attack)')+' — '+g.pending.power+' ATK'+(g.pending.pierce?', ignores DEF':'')+(maxTargets>1?', '+maxTargets+' distinct recipients':'')+'.',{...sourceDetails(c),attackId:skill?.id||d.id});
+ for(const applies of statusAttackApplies(c,d.affinity||definition(c).affinity))g.pending.onHit.push({effect:{type:'status',id:applies.id,amount:applies.amount||0,turns:applies.turns||1},sourceId:c.id,sourceUid:c.uid});
  if(d.pattern&&d.pattern!=='single'&&d.pattern!=='cleave'){let targets=d.pattern==='entire-board'?g.players.flatMap(fieldCards):d.pattern==='enemy-board'?fieldCards(g.players[1-g.active]):[...g.players[1-g.active].characters];if(d.pattern==='random-enemies'){const rng=randomSources.get(g)||Math.random;targets=shuffle(targets,rng).slice(0,d.maxTargets||2);}g.pending.areaTargets=targets.filter(c=>!isSpell(definition(c))).map(c=>c.uid);g.pending.remaining=g.pending.areaTargets.length;}
  if(definition(c).onAttackHeal){const before=c.hp;if(heal(c,definition(c).onAttackHeal,g))passive(g,c,'on-attack',c,'restores '+(c.hp-before)+' HP to self.');}
- dispatch(g,'on-attack',{card:c,owner:g.active});if(!wasRested)dispatch(g,'on-rest',{card:c,owner:g.active});if(g.pending&&g.winner===null)dispatch(g,'on-incoming-attack',{card:g.players[1-g.active].characters.find(c=>c.leader)||g.players[1-g.active].district,owner:1-g.active});if(g.winner!==null){g.pending=null;return;}
- if(d.attackHeal){const before=c.hp;if(heal(c,d.attackHeal,g))passive(g,skill||c,'after-attack',c,'restores '+(c.hp-before)+' HP to '+cardName(c)+'.');}
+ dispatch(g,'on-attack',{card:c,owner:g.active,affinity:d.affinity||definition(c).affinity});if(!wasRested)dispatch(g,'on-rest',{card:c,owner:g.active});if(g.pending&&g.winner===null)dispatch(g,'on-incoming-attack',{card:g.players[1-g.active].characters.find(c=>c.leader)||g.players[1-g.active].district,owner:1-g.active,affinity:g.pending?.affinity});if(g.winner!==null){g.pending=null;return;}
+ if(d.attackHeal){const before=c.hp;if(heal(c,d.attackHeal,g))passive(g,attackSource,'after-attack',c,'restores '+(c.hp-before)+' HP to '+cardName(c)+'.');}
 }
-export const canBlock=card=>card.hp>0&&!isSpell(definition(card))&&(definition(card).type!=='character'||!hasStatus(card,'midnight-frost')&&!hasStatus(card,'ice')&&(!card.rested||!!definition(card).canBlockResting));
+export const canBlock=card=>card.hp>0&&!isSpell(definition(card))&&(definition(card).type!=='character'||!statusPrevents(card,'block')&&(!card.rested||!!definition(card).canBlockResting));
 export function legalTargets(g){if(!g.pending||g.winner!==null)return [];if(g.pending.areaTargets)return g.players.flatMap(fieldCards).filter(c=>g.pending.areaTargets.includes(c.uid)&&!g.pending.usedTargets.includes(c.uid));const p=g.players[1-g.active];return fieldCards(p).filter(c=>canBlock(c)&&!(g.pending.usedTargets||[]).includes(c.uid));}
 export function defend(g,uid,{drawOnBlock=false,payment=null}={}){
  if(!g.pending||g.winner!==null)throw Error('No attack to defend.');if(g.pending.needsRoll)throw Error('Roll the critical die first.');if(g.pending.areaTargets&&!g.resolvingArea)throw Error('Resolve this area attack together.');const pending=g.pending,target=legalTargets(g).find(c=>c.uid===uid);if(!target)throw Error('Choose a legal defender.');const owner=ownerOf(g,target),p=g.players[owner];
  if(drawOnBlock&&payment!==null&&!pay(p.mana,{light:1},false,payment))throw Error('Choose a valid mana payment.');
  const listeners=p.characters.filter(c=>c.uid!==uid&&c.rested&&definition(c).allyBlockDraw),hit=dealDamage(g,owner,target,incomingPower(g,target),{attack:true,pierce:pending.pierce,pierceDefense:pending.pierceDefense,affinity:pending.affinity,area:!!pending.areaTargets,label:pending.name+'’s '+pending.skill});if(!pending.areaTargets)target.blocked=true;
  if(g.winner!==null){g.pending=null;return;}
- if(hit>0)for(const reaction of pending.onHit||[]){const source=sourceEntry(g,reaction.sourceUid)?.source||{id:reaction.sourceId,uid:reaction.sourceUid},effect=reaction.effect;if(effect.type==='status'&&target.hp>0){addStatus(target,effect,source);passive(g,source,'after-attack',g.players[g.active].characters.find(c=>c.uid===pending.attacker)||target,'applies ['+effect.id+'] to '+cardName(target)+'.');}if(effect.type==='leader-heal'){const leader=g.players[g.active].characters.find(c=>c.leader);if(leader&&heal(leader,effect.amount,g))passive(g,source,'after-attack',leader,'restores '+effect.amount+' HP to the leader.');}}
+ if(hit>0)for(const reaction of pending.onHit||[]){const source=sourceEntry(g,reaction.sourceUid)?.source||{id:reaction.sourceId,uid:reaction.sourceUid},effect=reaction.effect;if(effect.type==='status'&&target.hp>0){addStatus(target,effect,source);passive(g,source,'after-attack',g.players[g.active].characters.find(c=>c.uid===pending.attacker)||target,'applies ['+effect.id+'] to '+cardName(target)+'.');}if(effect.type==='remove-status'&&target.hp>0){const removed=removeStatuses(target,effect,{random:randomSources.get(g)||Math.random});if(removed.length)passive(g,source,'after-attack',g.players[g.active].characters.find(c=>c.uid===pending.attacker)||target,'removes '+removed.map(s=>'['+(statusCodex[s.id]?.name||nameCase(s.id))+']').join(', ')+' from '+cardName(target)+'.');}if(effect.type==='leader-heal'){const leader=g.players[g.active].characters.find(c=>c.leader);if(leader&&heal(leader,effect.amount,g))passive(g,source,'after-attack',leader,'restores '+effect.amount+' HP to the leader.');}}
  if(drawOnBlock&&definition(target).type==='character'&&listeners.length&&pay(p.mana,{light:1},true,payment)){const before=p.deck.length;draw(p,1,g);passive(g,listeners[0],'on-ally-block',listeners[0],p.name+' spends 1 [Light] mana to draw '+(p.deck.length<before?'1 card':'no cards (empty deck)')+' after '+cardName(target)+' blocks.');}
- if(!pending.areaTargets)dispatch(g,'on-block',{card:target,owner,amount:hit});if(!pending.areaTargets)dispatch(g,'after-attack',{card:g.players[g.active].characters.find(c=>c.uid===pending.attacker),target,owner:g.active,amount:hit});
+ if(!pending.areaTargets)dispatch(g,'on-block',{card:target,owner,amount:hit});if(!pending.areaTargets)dispatch(g,'after-attack',{card:g.players[g.active].characters.find(c=>c.uid===pending.attacker),target,owner:g.active,amount:hit,affinity:pending.affinity});
  pending.usedTargets||=[];pending.usedTargets.push(uid);pending.remaining=(pending.remaining||1)-1;checkWin(g);
  if(g.winner!==null||pending.remaining<=0||!legalTargets(g).length){const attacker=g.players[g.active].characters.find(c=>c.uid===pending.attacker);if(attacker&&pending.restAfter)attacker.rested=true;g.pending=null;}
 }
@@ -268,13 +274,20 @@ function effectChoices(g,effect){
  const ids=effect.type==='search'?p.deck:p.discard;
  return [...new Set(ids)].filter(id=>matchesCard(catalog[id],effect.filter)&&!(effect.destination==='field'&&(!['character','location'].includes(catalog[id].type)||catalog[id].summonRequirement))).map(id=>[id,catalog[id].name]);
 }
-export function abilityChoices(g,uid,ability){return [...(attachmentAbility(ability)?[{key:'attach',label:'Choose Skill or Equipment',options:attachmentOptions(g.players[g.active],sourceEntry(g,uid)?.host,ability,catalog,definition).map(o=>[o.value,o.label])}]:[]),...additionalCostChoices(g.players[g.active],sourceEntry(g,uid)?.host,ability,definition,stats),...discardCostChoices(g.players[g.active],ability,catalog),...(ability.effects||[]).flatMap((effect,index)=>['search','recover'].includes(effect.type)||effect.type==='discard'&&effect.owner!=='opponent'&&!effect.random?[{key:String(index),label:effect.type==='search'?'Choose From Deck':effect.type==='recover'?'Choose From Discard':'Discard From Hand',options:effectChoices(g,effect)}]:[])];}
+const targetNamesList=['character','self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'];
+const pickedTargets=['character','ally','enemy-character','enemy','self-or-ally','self-and-ally','event-target'];
+function targetGroup(g,p,host,target,chosen){return target==='self'?[host]:target==='self-and-ally'?[host,...(chosen?[chosen]:[])]:target==='all-allies'?p.characters:target==='all-enemies'?g.players[1-g.active].characters:target==='all-locations'?p.locations:target==='all-enemy-locations'?g.players[1-g.active].locations:target==='all-field'?g.players.flatMap(fieldCards):target==='leader'?p.characters.filter(c=>c.leader):target==='district'?[p.district]:chosen?[chosen]:null;}
+// Steps that pick their own card get their own “Step N affects” choice.
+function stepTargetChoices(g,uid,ability){return (ability.effects||[]).flatMap((effect,index)=>effect.target&&effect.target!==(ability.target||'self')&&pickedTargets.includes(effect.target)&&effect.target!=='event-target'?[{key:'target:'+index,label:'Step '+(index+1)+' affects',options:abilityTargets(g,uid,{...ability,target:effect.target,targetFilter:undefined}).map(c=>[c.uid,cardName(c)])}]:[]);}
+export function abilityChoices(g,uid,ability){return [...(attachmentAbility(ability)?[{key:'attach',label:'Choose Skill or Equipment',options:attachmentOptions(g.players[g.active],sourceEntry(g,uid)?.host,ability,catalog,definition).map(o=>[o.value,o.label])}]:[]),...additionalCostChoices(g.players[g.active],sourceEntry(g,uid)?.host,ability,definition,stats),...discardCostChoices(g.players[g.active],ability,catalog),...(ability.effects||[]).flatMap((effect,index)=>['search','recover'].includes(effect.type)||effect.type==='discard'&&effect.owner!=='opponent'&&!effect.random?[{key:String(index),label:effect.type==='search'?'Choose From Deck':effect.type==='recover'?'Choose From Discard':'Discard From Hand',options:effectChoices(g,effect)}]:effect.type==='remove-status'&&removalMode(effect)==='choose'?[{key:String(index),label:'Choose an Effect to Remove',options:removalChoices(g,uid,ability,effect)}]:[]),...stepTargetChoices(g,uid,ability)];}
+// “One you choose”: every matching effect on the cards this ability can affect.
+function removalChoices(g,uid,ability,effect){const host=sourceEntry(g,uid)?.host,cards=effect.target==='self'||(ability.target||'self')==='self'?[host]:abilityTargets(g,uid,ability);const options=[...new Set(cards.filter(Boolean))].flatMap(c=>removable(c,effect).map(s=>[c.uid+'|'+s.id,'['+(statusCodex[s.id]?.name||nameCase(s.id))+'] on '+cardName(c)]));return [...options,['none','Nothing to remove']];}
 export function abilityState(g,source,ability,automatic=null){
  const p=g.players[g.active],entry=automatic?.entry||sourceEntries(p).find(e=>e.source===source),auto=automatic?.token===automaticToken;let reason='';
  if(g.winner!==null||!auto&&g.pending||g.phase==='opening')reason='Finish the current action first.';
  else if(!entry||source.hp===0&&!(auto&&ability.trigger==='on-defeat'))reason='This card is not active on your field.';
  else if(!auto&&!['activated','on-summon','on-play'].includes(ability.trigger))reason='This is an automatic effect.';
- else if((!auto||abilityIsPaid(ability))&&(entry.host.statuses||[]).some(s=>s.id==='frozen'))reason='This character is Frozen.';
+ else if((!auto||abilityIsPaid(ability))&&statusPrevents(entry.host,'abilities'))reason='['+(statusCodex[statusPreventers(entry.host,'abilities')[0]?.id]?.name||'Frozen')+'] stops this character’s abilities.';
  else if((abilityLimit(ability)==='summon'||['on-summon','on-play'].includes(ability.trigger))&&!source.summonWindow)reason='This effect is no longer available.';
  else if(ability.exhaust&&entry.host.attacked)reason='That character cannot act again this turn.';
  else if(abilityLimit(ability)!=='none'&&source.abilityUses?.[ability.id]===(abilityLimit(ability)==='turn'?g.turn:true))reason='This effect has already been used.';
@@ -295,9 +308,13 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
  const candidates=abilityTargets(g,uid,ability),chosen=candidates.find(c=>c.uid===targetUid),target=ability.target||'self';
  if(targetUid&&!chosen)throw Error('Choose an eligible allied or opposing target.');
  if(['character','ally','enemy-character','enemy','self-or-ally','event-target'].includes(target)&&!chosen)throw Error('Choose an eligible allied or opposing target.');
- let targets=target==='self'?[host]:target==='self-and-ally'?[host,...(chosen?[chosen]:[])]:target==='all-allies'?p.characters:target==='all-enemies'?g.players[1-g.active].characters:target==='all-locations'?p.locations:target==='all-enemy-locations'?g.players[1-g.active].locations:target==='all-field'?g.players.flatMap(fieldCards):target==='leader'?p.characters.filter(c=>c.leader):target==='district'?[p.district]:chosen?[chosen]:null;
+ let targets=targetGroup(g,p,host,target,chosen);
  if(!targets)throw Error('Unsupported effect target.');
  if(ability.targetFilter)targets=targets.filter(c=>matchesCard(definition(c),ability.targetFilter,{...stats(g.players.find(p=>fieldCards(p).includes(c))||p,c),hp:c.hp,shield:shieldValue(c)}));
+ // A step can affect someone other than the ability's main target; picked steps use their own choice.
+ const stepTargets=index=>{const e=effects[index],t=e?.target;if(!t||t===target)return targets;if(!pickedTargets.includes(t))return targetGroup(g,p,host,t,null)||[];
+  const pool=abilityTargets(g,uid,{...ability,target:t,targetFilter:undefined}),wanted=choices['target:'+index],pick=pool.find(c=>c.uid===wanted)||(auto?pool.find(c=>c===automatic.event?.target||c===automatic.event?.card)||pool[0]:null);
+  if(!pick&&!auto)throw Error('Choose who step '+(index+1)+' affects.');return pick?targetGroup(g,p,host,t,pick):[];};
  if(!conditionMet(ability.condition,ruleContext(g,host,chosen,automatic?.event)))throw Error('The effect conditions are not met.');
  if((ability.effects||[]).some(effect=>!Object.hasOwn(effectDefinitions,effect.type)))throw Error('Choose a supported effect.');
  const effects=(ability.effects||[]).map(effect=>{const result={...effect},context=ruleContext(g,host,chosen,automatic?.event);if(typeof effect.amount==='object')result.amount=ruleValue(effect.amount,context);for(const key of ['stats','amounts'])if(effect[key])result[key]=Object.fromEntries(Object.entries(effect[key]).map(([k,v])=>[k,typeof v==='object'?ruleValue(v,context):v]));return result;}),colors=['colorless','light','shadow','fire','water','wind','earth'],values=(obj,allowed)=>obj&&Object.keys(obj).length&&Object.entries(obj).every(([key,value])=>allowed.includes(key)&&Number.isFinite(value)&&value>=0);
@@ -313,15 +330,16 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
  for(const [index,effect]of effects.entries()){const selected=effect.type==='attach'&&attachedChoice?.zone==='hand'?handIndex:effect.type==='discard'&&effect.owner!=='opponent'?Number(choices[String(index)]):-1;if(selected>=0&&discardIndices.includes(selected))throw Error('A discarded cost card cannot also be attached or discarded by the effect.');}
  if(handRemovals>1)throw Error('Choose only one hand removal per activation.');
  // Validate the whole operation before spending mana, consuming a use, or moving cards.
- for(const effect of effects){
+ for(const [index,effect]of effects.entries()){
   if(effect.label!==undefined&&(typeof effect.label!=='string'||effect.label.length>40))throw Error('Use a short effect label.');
-  if(effect.target&&!['self','leader'].includes(effect.target))throw Error('Unsupported individual effect target.');
+  if(effect.target&&!targetNamesList.includes(effect.target))throw Error('Unsupported individual effect target.');
   if(['mana','mana-drain'].includes(effect.type)){if(!values(effect.amounts,colors))throw Error('Invalid mana effect.');}
-  else if(['ready','shield-break','return-all-hand','destroy','exile'].includes(effect.type)){if(['return-all-hand','destroy','exile'].includes(effect.type)&&(effect.target==='self'?[host]:effect.target==='leader'?p.characters.filter(c=>c.leader):targets||[]).some(c=>c.leader||definition(c).type==='district'))throw Error('Leaders and districts cannot be removed by this effect.');}
-  else if(effect.type==='return-hand'){if((effect.target==='self'?[host]:effect.target==='leader'?p.characters.filter(c=>c.leader):targets).some(c=>c.leader||definition(c).type==='district'))throw Error('Leaders and districts cannot be returned to hand.');}
+  else if(['ready','shield-break','return-all-hand','destroy','exile'].includes(effect.type)){if(['return-all-hand','destroy','exile'].includes(effect.type)&&(stepTargets(index)||[]).some(c=>c.leader||definition(c).type==='district'))throw Error('Leaders and districts cannot be removed by this effect.');}
+  else if(effect.type==='return-hand'){if(stepTargets(index).some(c=>c.leader||definition(c).type==='district'))throw Error('Leaders and districts cannot be returned to hand.');}
   else if(effect.type==='buff'){if(!effect.stats||!Object.keys(effect.stats).length||!Object.entries(effect.stats).every(([stat,value])=>['atk','def','int','hp'].includes(stat)&&Number.isFinite(value)&&(stat!=='hp'||value>=0)))throw Error('Invalid stat effect.');}
   else if(['heal','draw','damage','shield',...elementEffectTypes,'discard','mill','summon-minions','reduce-damage'].includes(effect.type)){if(!Number.isInteger(effect.amount)||effect.amount<0)throw Error('Invalid effect amount.');if(elementEffectTypes.includes(effect.type)&&!colors.includes(effect.affinity))throw Error('Invalid damage affinity.');if(effect.type==='discard'&&effect.owner!=='opponent'&&(effect.amount!==1||effect.random))throw Error('Choose one card for your discard.');if(effect.type==='discard'&&effect.owner==='opponent'&&!effect.random)throw Error('Opponent discards must be random.');}
-  else if(effect.type==='status'){if(!statusIds.includes(effect.id)||!Number.isInteger(effect.turns)||effect.turns<1||!Number.isFinite(effect.amount||0)||(effect.amount||0)<0)throw Error('Invalid status effect.');}
+  else if(effect.type==='remove-status'){const error=removalError(effect);if(error)throw Error(error);}
+  else if(effect.type==='status'){if(!statusIds.includes(effect.id)||effect.turns!==undefined&&(!Number.isInteger(effect.turns)||effect.turns<1)||!Number.isFinite(effect.amount||0)||(effect.amount||0)<0)throw Error('Invalid status effect.');}
   else if(effect.type==='reduce-damage'){if(!g.pending)throw Error('No incoming attack to reduce.');}
   else if(['cleanse','search','recover'].includes(effect.type)){if(effect.destination&&!['hand','field'].includes(effect.destination))throw Error('Unsupported card destination.');}
   else if(effect.type==='attach'){if(effects.filter(e=>e.type==='attach').length>1||!attachedChoice)throw Error('Choose an eligible Skill or Equipment from hand or armory.');}
@@ -343,7 +361,7 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
  if(discardIndices.length){const ids=discardIndices.map(index=>takeHand(p,index));p.discard.push(...ids);results.push(discardCostText(ability)+' ('+ids.map(id=>catalog[id].name).join(', ')+')');const remainingIndex=index=>index-discardIndices.filter(n=>n<index).length;handIndex=remainingIndex(handIndex);choices={...choices};for(const [index,effect]of effects.entries())if(effect.type==='discard'&&effect.owner!=='opponent'&&!effect.random)choices[String(index)]=String(remainingIndex(Number(choices[String(index)])));}
  for(const [index,effect]of effects.entries()){
   if(g.winner!==null)break;
-  const affected=(effect.target==='self'?[host]:effect.target==='leader'?p.characters.filter(c=>c.leader):targets).filter(c=>c.hp>0||['return-hand','return-all-hand','destroy','exile'].includes(effect.type)&&['skill','equipment'].includes(definition(c).type)&&ownerOf(g,c)>=0&&!c.discarded),duration=effect.duration||'turn',until=durationText(duration);
+  const affected=stepTargets(index).filter(c=>c.hp>0||['return-hand','return-all-hand','destroy','exile'].includes(effect.type)&&['skill','equipment'].includes(definition(c).type)&&ownerOf(g,c)>=0&&!c.discarded),duration=effect.duration||'turn',until=durationText(duration);
   if(effect.type==='mana'){for(const [color,value]of Object.entries(effect.amounts))p.mana[color]=(p.mana[color]||0)+value;results.push('creates '+price(effect.amounts)+' mana');}
   if(effect.type==='summon-minions'){
    const count=Math.min(effect.amount,p.deck.length,24-p.characters.length);
@@ -360,17 +378,18 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
   if(effect.type==='buff'){for(const c of affected)addModifier(c,{kind:'stats',stats:{...effect.stats},...(effect.label?{label:effect.label}:{})},g.active,duration);results.push(affected.map(cardName).join(', ')+': '+effectText(effect,ability.target));}
   if(elementEffectTypes.includes(effect.type)){for(const c of affected)addModifier(c,elementModifier(effect),g.active,duration);results.push(affected.map(cardName).join(', ')+': '+effectText(effect,ability.target));}
   if(effect.type==='shield'){for(const c of affected)addModifier(c,{kind:'shield',amount:effect.amount},g.active,effect.duration||'next-turn');results.push('shields '+affected.map(cardName).join(', ')+' for '+effect.amount+' damage');}
-  if(effect.type==='cleanse'){for(const c of affected){c.statuses=(c.statuses||[]).filter(s=>statusCodex[s.id]?.kind==='buff');c.modifiers=(c.modifiers||[]).filter(m=>!harmfulModifier(m));}results.push('cleanses '+affected.map(cardName).join(', '));}
+  if(effect.type==='cleanse'){for(const c of affected){c.statuses=(c.statuses||[]).filter(s=>['buff','neutral'].includes(statusCodex[s.id]?.kind));c.modifiers=(c.modifiers||[]).filter(m=>!harmfulModifier(m));}results.push('cleanses '+affected.map(cardName).join(', '));}
+  if(effect.type==='remove-status'){const picked=String(choices[String(index)]||'');for(const c of affected){const [uid,id]=picked.split('|'),removed=removeStatuses(c,effect,{random:randomSources.get(g)||Math.random,choice:uid===c.uid?id:''});results.push(removed.length?'removes '+removed.map(s=>'['+(statusCodex[s.id]?.name||nameCase(s.id))+']').join(', ')+' from '+cardName(c):'finds nothing to remove from '+cardName(c));}}
   if(effect.type==='status'){for(const c of affected)addStatus(c,effect,source);results.push('applies ['+effect.id+'] to '+affected.map(cardName).join(', '));}
   if(effect.type==='reduce-damage'){g.pending.damageReduction=(g.pending.damageReduction||0)+effect.amount;g.pending.power=Math.max(0,g.pending.power-effect.amount);results.push('reduces incoming damage by '+effect.amount);}
-  if(effect.type==='damage')for(const c of affected)if(c.hp>0)dealDamage(g,ownerOf(g,c),c,effect.amount,{label:definition(source).name+' — '+triggerLabel(ability.trigger),affinity:effect.affinity||definition(source).affinity,sourceUid:source.uid,noElementReaction:!!automatic?.event?.elementHit});
+  if(effect.type==='damage'){const status=auto?automatic.entry?.status:null;for(const c of affected)if(c.hp>0){const before=c.hp;dealDamage(g,ownerOf(g,c),c,effect.amount,status?{label:'['+(statusCodex[status.id]?.name||nameCase(status.id))+']',affinity:effect.affinity||undefined,sourceId:status.sourceId,sourceUid:status.sourceUid}:{label:definition(source).name+' — '+triggerLabel(ability.trigger),affinity:effect.affinity||definition(source).affinity,sourceUid:source.uid,noElementReaction:!!automatic?.event?.elementHit});if(status&&effect.drain){const drained=g.players.flatMap(sourceEntries).find(e=>e.source.uid===status.sourceUid);if(drained&&before>c.hp)heal(drained.host,before-c.hp,g);}}}
   if(effect.type==='search'||effect.type==='recover'){
    const pile=effect.type==='search'?p.deck:p.discard,id=choices[String(index)],position=pile.indexOf(id);pile.splice(position,1);
-   if(effect.destination==='field'){const card=unit(id);(definition(card).type==='character'?p.characters:p.locations).push(card);if(d.awakening){p.awakeningsUsed??=[];p.awakeningsUsed.push(target.id);passive(g,card,'awakening',target,d.awakening.characterName+' awakens.');}
+   if(effect.destination==='field'){const card=unit(id),d=definition(card);(d.type==='character'?p.characters:p.locations).push(card);if(d.awakening){p.awakeningsUsed??=[];p.awakeningsUsed.push(d.awakening.characterId);passive(g,card,'awakening',target,d.awakening.characterName+' awakens.');}
  playedTriggers(g,p,card);}else p.hand.push(id);
    if(effect.type==='search')p.deck=shuffle(p.deck,randomSources.get(g)||Math.random);results.push((effect.type==='search'?'searches for ':'recovers ')+catalog[id].name+' into '+(effect.destination==='field'?'play':'hand'));
   }
-  if(['return-all-hand','destroy','exile'].includes(effect.type))for(const c of affected){const owner=ownerOf(g,c),other=g.players[owner];if(!other)continue;if(c.leader||definition(c).type==='district')throw Error('Leaders and districts cannot be removed.');if(effect.type==='destroy'){if(!hasStatus(c,'indestructible'))defeatCard(g,owner,c);}else{const cards=[c,...(c.skills||[]),...(c.equipment||[])];detachCard(other,c);other.characters=other.characters.filter(x=>x!==c);other.locations=other.locations.filter(x=>x!==c);other.spells=(other.spells||[]).filter(x=>x!==c);const ids=cards.map(x=>x.materialId||x.id);if(effect.type==='exile'){other.exile??=[];other.exile.push(...ids);}else other.hand.push(...ids);refreshSageAuras(g,catalog);}results.push(effect.type+' '+cardName(c));}
+  if(['return-all-hand','destroy','exile'].includes(effect.type))for(const c of affected){const owner=ownerOf(g,c),other=g.players[owner];if(!other)continue;if(c.leader||definition(c).type==='district')throw Error('Leaders and districts cannot be removed.');if(effect.type==='destroy'){if(!statusHas(c,'prevent-destroy'))defeatCard(g,owner,c);}else{const cards=[c,...(c.skills||[]),...(c.equipment||[])];detachCard(other,c);other.characters=other.characters.filter(x=>x!==c);other.locations=other.locations.filter(x=>x!==c);other.spells=(other.spells||[]).filter(x=>x!==c);const ids=cards.map(x=>x.materialId||x.id);if(effect.type==='exile'){other.exile??=[];other.exile.push(...ids);}else other.hand.push(...ids);refreshSageAuras(g,catalog);}results.push(effect.type+' '+cardName(c));}
   if(effect.type==='discard'){
    const owner=effect.owner==='opponent'?1-g.active:g.active,other=g.players[owner],count=Math.min(effect.amount,other.hand.length),ids=[];
    for(let i=0;i<count;i++){const at=effect.random?Math.floor((randomSources.get(g)||Math.random)()*other.hand.length):Number(choices[String(index)]);ids.push(takeHand(other,at));}
@@ -403,11 +422,34 @@ export function activateReaction(g,id,options={}){
 // Choice-based reactions use the event card where eligible, otherwise the first matching card.
 // Named effects can carry free automatic abilities. They run as the affected card,
 // for that card's owner, and scale amounts marked perStack by the effect's stacks.
+function statusPair(card,owner,status,a){const stacks=Math.max(1,Number(status.amount)||1),{cost,discardCost,additionalCosts,exhaust,...rest}=a,label='['+(statusCodex[status.id]?.name||status.id)+']';return {entry:{source:card,host:card,owner,status},ability:{...rest,name:a.name?label+' '+a.name:label,id:'status:'+status.id+':'+a.id,limit:a.limit||'none',effects:(a.effects||[]).map(({perStack,...e})=>perStack&&typeof e.amount==='number'?{...e,amount:e.amount*stacks}:e)}};}
+// A card's own turn-start ticks run inside the status timer so damage-over-time
+// keeps its order (tick, then count down); every other trigger uses dispatch.
+const ownTick=a=>a.trigger==='turn-start'&&(a.triggerScope||'self')==='self';
 function statusListeners(g,trigger,event){
- const result=[],add=(card,owner)=>{for(const status of card.statuses||[])for(const a of statusCodex[status.id]?.abilities||[]){if(a.trigger!==trigger)continue;const stacks=Math.max(1,Number(status.amount)||1),{cost,discardCost,additionalCosts,exhaust,...rest}=a;const label='['+(statusCodex[status.id]?.name||status.id)+']';result.push({entry:{source:card,host:card,owner,status},ability:{...rest,name:a.name?label+' '+a.name:label,id:'status:'+status.id+':'+a.id,limit:a.limit||'none',effects:(a.effects||[]).map(({perStack,...e})=>perStack&&typeof e.amount==='number'?{...e,amount:e.amount*stacks}:e)}});}};
+ const result=[],add=(card,owner)=>{for(const status of card.statuses||[])for(const a of statusCodex[status.id]?.abilities||[]){if(a.trigger!==trigger||ownTick(a))continue;result.push(statusPair(card,owner,status,a));}};
  g.players.forEach((p,owner)=>{for(const card of fieldCards(p))add(card,owner);});
  if(trigger==='on-defeat'&&event.card&&!event.card.hp)add(event.card,event.owner);
  return result;
+}
+function runStatusAbilities(g,card,owner,status,trigger){
+ for(const a of statusCodex[status.id]?.abilities||[]){if(!ownTick(a)||trigger!=='turn-start'||card.hp<=0||g.winner!==null)continue;const {entry,ability}=statusPair(card,owner,status,a);runListener(g,trigger,{card,owner},entry,ability);}
+ checkWin(g);
+}
+function runListener(g,trigger,event,entry,ability){
+   const active=g.active,previous=g.ruleEvent;g.active=entry.owner;g.ruleEvent=event;
+   try{
+    const automatic={token:automaticToken,entry,event,...(entry.status?{ability}:{})},state=abilityState(g,entry.source,ability,automatic);
+    const paid=!entry.status&&abilityIsPaid(ability);
+    if(paid){if(!state.enabled&&state.reason!=='Not enough mana.')return;g.pendingReactions||=[];g.pendingReactions.push({id:'reaction-'+(g.reactionSerial=(g.reactionSerial||0)+1),owner:entry.owner,sourceUid:entry.source.uid,abilityId:ability.id,turn:g.turn,attackId:trigger==='on-incoming-attack'||ability.effects.some(e=>e.type==='reduce-damage')?g.pending?.id||null:null,event});return;}
+    if(!state.enabled)return;
+    if(trigger==='on-element-hit'&&ability.target==='enemy'&&!abilityTargets(g,entry.source.uid,ability).includes(event.target))return;
+    const targets=abilityTargets(g,entry.source.uid,ability),chosen=targets.find(c=>c===event.target)||targets.find(c=>c===event.card)||targets[0],choices={},pools={search:[...g.players[entry.owner].deck],recover:[...g.players[entry.owner].discard]};
+    for(const descriptor of abilityChoices(g,entry.source.uid,ability)){const pool=pools[ability.effects[Number(descriptor.key)]?.type],id=descriptor.options.find(([id])=>!pool||pool.includes(id))?.[0];choices[descriptor.key]=id;if(pool&&id)pool.splice(pool.indexOf(id),1);}
+    const handIndex=choices.attach?.startsWith('armory:')?-1:entry.host.hp>0?g.players[entry.owner].hand.findIndex(id=>!catalog[id].awakening&&(ability.effects||[]).filter(e=>e.type==='attach').every(e=>(e.cardTypes||[]).includes(catalog[id].type==='equipment'?catalog[id].subtype:catalog[id].type)&&(catalog[id].type!=='skill'||canAttachSkill(catalog[id],definition(entry.host)))&&(catalog[id].type!=='equipment'||!entry.host.equipment.some(item=>definition(item).subtype===catalog[id].subtype)))):-1;
+    activateAbility(g,entry.source.uid,ability.id,{targetUid:chosen?.uid||'',choices,handIndex,automatic});if(trigger==='on-element-hit')notifyElementReaction(g,entry,ability,event);passive(g,entry.source,trigger,entry.host,entry.status?abilityText(ability).replace(/\bself\b/g,cardName(entry.host)):abilityText(ability),ability.name||ability.effects.map(e=>effectDefinitions[e.type].label).join(' + '));
+   }catch(error){recordLog(g,'Rule',definition(entry.source).name+' — '+triggerLabel(trigger)+' could not resolve: '+error.message,{player:entry.owner});}
+   finally{g.active=active;g.ruleEvent=previous;}
 }
 function dispatch(g,trigger,event){
  if(!event.card||g.winner!==null)return;
@@ -422,20 +464,9 @@ function dispatch(g,trigger,event){
    if(trigger==='on-element-hit'&&!reactionMatches(ability.elementReaction,event))continue;
    const scope=trigger==='on-element-hit'?'self':ability.triggerScope||'self',own=event.owner===entry.owner;
    if(trigger==='on-incoming-attack'&&!own)continue;
+   if(!triggerFilterPasses(ability,trigger,event))continue;
    if(scope==='self'&&(trigger==='on-incoming-attack'?false:trigger.startsWith('turn-')?!own:event.card!==entry.host&&event.card!==entry.source&&event.host!==entry.host)||scope==='ally'&&!own||scope==='opponent'&&own)continue;
-   const active=g.active,previous=g.ruleEvent;g.active=entry.owner;g.ruleEvent=event;
-   try{
-    const automatic={token:automaticToken,entry,event,...(entry.status?{ability}:{})},state=abilityState(g,entry.source,ability,automatic);
-    const paid=!entry.status&&abilityIsPaid(ability);
-    if(paid){if(!state.enabled&&state.reason!=='Not enough mana.')continue;g.pendingReactions||=[];g.pendingReactions.push({id:'reaction-'+(g.reactionSerial=(g.reactionSerial||0)+1),owner:entry.owner,sourceUid:entry.source.uid,abilityId:ability.id,turn:g.turn,attackId:trigger==='on-incoming-attack'||ability.effects.some(e=>e.type==='reduce-damage')?g.pending?.id||null:null,event});continue;}
-    if(!state.enabled)continue;
-    if(trigger==='on-element-hit'&&ability.target==='enemy'&&!abilityTargets(g,entry.source.uid,ability).includes(event.target))continue;
-    const targets=abilityTargets(g,entry.source.uid,ability),chosen=targets.find(c=>c===event.target)||targets.find(c=>c===event.card)||targets[0],choices={},pools={search:[...g.players[entry.owner].deck],recover:[...g.players[entry.owner].discard]};
-    for(const descriptor of abilityChoices(g,entry.source.uid,ability)){const pool=pools[ability.effects[Number(descriptor.key)]?.type],id=descriptor.options.find(([id])=>!pool||pool.includes(id))?.[0];choices[descriptor.key]=id;if(pool&&id)pool.splice(pool.indexOf(id),1);}
-    const handIndex=choices.attach?.startsWith('armory:')?-1:entry.host.hp>0?g.players[entry.owner].hand.findIndex(id=>!catalog[id].awakening&&(ability.effects||[]).filter(e=>e.type==='attach').every(e=>(e.cardTypes||[]).includes(catalog[id].type==='equipment'?catalog[id].subtype:catalog[id].type)&&(catalog[id].type!=='skill'||canAttachSkill(catalog[id],definition(entry.host)))&&(catalog[id].type!=='equipment'||!entry.host.equipment.some(item=>definition(item).subtype===catalog[id].subtype)))):-1;
-    activateAbility(g,entry.source.uid,ability.id,{targetUid:chosen?.uid||'',choices,handIndex,automatic});if(trigger==='on-element-hit')notifyElementReaction(g,entry,ability,event);passive(g,entry.source,trigger,entry.host,entry.status?abilityText(ability).replace(/\bself\b/g,cardName(entry.host)):abilityText(ability),ability.name||ability.effects.map(e=>effectDefinitions[e.type].label).join(' + '));
-   }catch(error){recordLog(g,'Rule',definition(entry.source).name+' — '+triggerLabel(trigger)+' could not resolve: '+error.message,{player:entry.owner});}
-   finally{g.active=active;g.ruleEvent=previous;}
+   runListener(g,trigger,event,entry,ability);
   }
  }}finally{if(state.events.length&&g.winner===null)recordLog(g,'Rule','Reaction chain stopped at the 128-event limit.');state.events.length=0;state.running=false;}
 }
@@ -451,6 +482,6 @@ export function resolveAreaAttack(g){
  const pending=g.pending;g.resolvingArea=true;
  try{for(const uid of pending.areaTargets){if(!g.pending)break;if(legalTargets(g).some(c=>c.uid===uid))defend(g,uid);}}
  finally{g.resolvingArea=false;g.pending=null;}
- dispatch(g,'after-attack',{card:g.players[g.active].characters.find(c=>c.uid===pending.attacker)||pending.attackerSnapshot,owner:g.active});checkWin(g);
+ dispatch(g,'after-attack',{card:g.players[g.active].characters.find(c=>c.uid===pending.attacker)||pending.attackerSnapshot,owner:g.active,affinity:pending.affinity});checkWin(g);
 }
 export function discardSpell(g,uid){ready(g);const p=g.players[g.active],spell=(p.spells||[]).find(c=>c.uid===uid&&definition(c).spellMode==='mage');if(!spell)throw Error('Choose an unresolved Mage spell.');p.spells=p.spells.filter(c=>c!==spell);p.discard.push(spell.id);recordLog(g,'Spell',p.name+' discards unresolved '+cardName(spell)+'.');}

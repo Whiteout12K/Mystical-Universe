@@ -108,6 +108,7 @@
 
 .tcg-formatted :where(.tcg-status-beneficial){color:#b6e695}
 .tcg-formatted :where(.tcg-status-harmful){color:#ff9baf}
+.tcg-formatted :where(.tcg-status-marker){color:#c6cfdb}
 
 /* ML Game effect hues from assets/css/mlg.css, lightened for readable card text. */
 .tcg-formatted .tcg-status-burn{color:#fb4e2f;color:color-mix(in srgb,#fb4e2f 80%,white);font-weight:700}

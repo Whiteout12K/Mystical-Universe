@@ -61,69 +61,69 @@
         ]
       }
     },
-    "106":{"id":"106","card_number":"063 S1","name":"Enlightened Mode","rarity":"UR","category":"Skill","art":"/images/ai_ML/avery1.jpeg","stats":{},"character_tags":["C1"],"design":{"full_art_rules":true},
+    "106":{"id":"106","card_number":"063 S1","name":"Enlightened Mode","rarity":"SSR","category":"Skill","art":"/images/ai_ML/skill/enlightened_mode1.jpg","stats":{},"character_tags":["C1"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"Only Avery Obtainia can awaken this Skill. One awakening per character/match: +2 ATK, +1 DEF, +1 INT. Any element ally/self deals to opponents lingers for 1 turn as an aura.","generated":false,"ruleTag":"Awakening","ruleTags":[],"cardFields":["awakening"]},
-        {"text":"[True Light Reaction]:&nbsp;Activates when [Light] attack hits target with element aura. [Fire] adds +1 ATK to all allies. [Water] heals/increases +1 HP for all allies. [Wind] clears debuffs/unrests target ally. [Earth] adds +2 Shield to all allies.","style":{"paddingTop":5},"reactionIds":["reaction-custom-mxgp0o5x"],"generated":false}
+        {"text":"<b class=\"box box1\">Awakening</b> Only Avery Obtainia can use&nbsp;skill&nbsp;(once per match/character): +2 ATK, +1 DEF, +1 INT. Any element ally/self deals to opponents lingers for 1 turn as an aura.","generated":false,"ruleTag":"Awakening","cardFields":["awakening"],"abilityIds":["ability-mxgus7fr","ability-mxgvbexg","ability-mxgvdrz4","ability-mxgvewvo","ability-mxgvgmf7","ability-mxgvhmmt"]},
+        {"text":"<b class=\"box box1\">Attack</b> Deal ATK -1 to up to 3 recipients.","style":{"paddingTop":5},"generated":false,"abilityId":"@printed-attack-mxgzuz0m"},
+        {"text":"[True Light Reaction]: When [Light] attacks hits targets with an aura:&nbsp;[Fire] adds +1 ATK to all allies. [Water] heals/increases +1 HP for all allies. [Wind] clears debuffs/unrests target ally. [Earth] adds +2 Shield to all allies.","style":{"paddingTop":5},"reactionIds":["reaction-custom-mxgp0o5x"],"generated":false,"abilityIds":["ability-mxgwye2r","ability-mxgx2qum","ability-mxgx5ekr","ability-mxgx8b5r"]}
       ],
-      "game":{"id":"awakening-enlightened","type":"skill","affinity":"light","cost":{"colorless":2,"light":2},"bonus":0,"useAuthoredRules":true,"overcharge":{"cost":{"light":1,"colorless":1},"bonus":2},"resonance":{"from":"water","bonus":2},"awakening":{"characterId":"avery","characterName":"Avery Obtainia","stats":{"atk":2,"def":1,"int":1}},"onHit":[],"pattern":"single","damageFormula":{"of":"self","stat":"hp","multiplier":1,"min":0,"max":30},
+      "game":{"id":"awakening-enlightened","type":"skill","affinity":"light","cost":{"colorless":2,"light":2},"noAttack":true,"useAuthoredRules":true,"awakening":{"characterId":"avery","characterName":"Avery Obtainia","stats":{"atk":2,"def":1,"int":1}},
         "abilities":[
-          {"id":"reaction-true-light","name":"True Light","trigger":"on-element-hit","limit":"none","target":"self","elementReaction":{"kind":"true-light","element":"light","statuses":["burn","scorch"],"match":"any"},"effects":[{"type":"status","id":"true-light","amount":1,"turns":2}]},
-          {"id":"reaction-custom-mxgp0o5x","name":"True Light Reaction","trigger":"on-element-hit","limit":"none","target":"self","elementReaction":{"kind":"custom","name":"True Light Reaction","element":"light","statuses":["burn","marked"],"match":"any","description":"Activates when a [Light] attack hits a target with element aura. "},"effects":[{"type":"heal","amount":1}]}
+          {"id":"reaction-custom-mxgp0o5x","name":"True Light Reaction","trigger":"on-element-hit","limit":"none","target":"self","elementReaction":{"kind":"custom","name":"True Light Reaction","element":"light","statuses":["water-aura","wind-aura","fire-aura","earth-aura"],"match":"any","description":"Activates when an inflictor's [Light] attack hits a target with an element aura. When any of these trigger, [True Light] is applied to the inflictor.\n> [Fire] adds +1 ATK to all allies. \n> [Water] heals/increases +1 HP for all allies. \n> [Wind] clears debuffs/unrests any one ally. \n> [Earth] adds +2 Shield to all allies."},"effects":[{"type":"buff","stats":{"atk":0},"duration":"turn","label":""}]},
+          {"id":"ability-mxgus7fr","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"status","id":"light-aura","amount":1,"target":""}],"name":"Enlightened - Light","triggerScope":"opponent","targetFilter":{"affinity":"light"},"condition":{"all":[]},"triggerElement":"light"},
+          {"id":"ability-mxgvbexg","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"status","id":"shadow-aura","amount":1}],"name":"Enlightened - Shadow","triggerScope":"opponent","triggerElement":"shadow"},
+          {"id":"ability-mxgvdrz4","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"status","id":"fire-aura","amount":1}],"name":"Enlightened - Fire","triggerScope":"opponent","triggerElement":"fire"},
+          {"id":"ability-mxgvewvo","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"status","id":"water-aura","amount":1}],"name":"Enlightened - Water","triggerScope":"opponent","triggerElement":"water"},
+          {"id":"ability-mxgvgmf7","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"status","id":"wind-aura","amount":1}],"name":"Enlightened - Wind","triggerElement":"wind","triggerScope":"opponent"},
+          {"id":"ability-mxgvhmmt","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"status","id":"earth-aura","amount":1}],"name":"Enlightened - Earth","triggerScope":"opponent","triggerElement":"earth"},
+          {"id":"ability-mxgwye2r","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"remove-status","mode":"specific","id":"fire-aura"},{"type":"buff","stats":{"atk":1},"duration":"permanent","label":"","target":"all-allies"}],"name":"True Fire","triggerScope":"opponent","triggerElement":"light","triggerStatus":"fire-aura"},
+          {"id":"ability-mxgx2qum","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"remove-status","mode":"specific","id":"water-aura"},{"type":"heal","amount":1,"target":"all-allies"},{"type":"buff","stats":{"hp":1},"duration":"permanent","label":"","target":"all-allies"}],"name":"True Water","triggerScope":"opponent","triggerElement":"light","triggerStatus":"water-aura"},
+          {"id":"ability-mxgx5ekr","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"remove-status","mode":"specific","id":"wind-aura"},{"type":"cleanse","target":"self-or-ally"},{"type":"ready","target":"self-or-ally"}],"name":"True Wind","triggerScope":"opponent","triggerElement":"light","triggerStatus":"wind-aura"},
+          {"id":"ability-mxgx8b5r","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"remove-status","mode":"specific","id":"earth-aura"},{"type":"shield","amount":2,"duration":"permanent","target":"all-allies"}],"name":"True Earth","triggerScope":"opponent","triggerElement":"earth","triggerStatus":"earth-aura"}
+        ],
+        "attacks":[
+          {"id":"attack-mxgzuz0m","name":"Limitless Light Beam","affinity":"light","bonus":-1,"maxTargets":3,"pattern":"single"}
         ]
       }
     },
     "107":{"id":"107","card_number":"064 S1","name":"Ice Prince","rarity":"UR","category":"Skill","art":"/images/ai_ML/kaden1.jpeg","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Awakening","ruleTags":[],"cardFields":["awakening"]},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]}
+        {"text":"<b class=\"box box1\">Awakening</b> Only Kaden Icelander can use skill (once per match/character): +1 ATK, +2 DEF, +1 INT while attached.","generated":false,"ruleTag":"Awakening","ruleTags":[],"cardFields":["awakening"]},
+        {"text":"<b class=\"box box1\">Attack</b> Deal ATK + 1 to up to 2 distinct recipients. Overcharge: pay 2 [Water] + 1 [Colorless] for +2 damage. Resonance: +2 damage after a [Wind] attack this turn (once per turn).","generated":false,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]}
       ],
-      "game":{"id":"awakening-ice-prince","type":"skill","affinity":"water","cost":{"colorless":2,"water":2},"bonus":1,"useAuthoredRules":true,"overcharge":{"cost":{"water":1,"colorless":1},"bonus":2},"resonance":{"from":"wind","bonus":2},"awakening":{"characterId":"kaden","characterName":"Kaden Icelander","stats":{"atk":1,"def":2,"int":1}},
-        "abilities":[
-          {"id":"reaction-ice","name":"Ice","trigger":"on-element-hit","limit":"none","target":"enemy","elementReaction":{"kind":"ice","element":"water","statuses":["charged","electrocute"],"match":"any"},"effects":[{"type":"status","id":"ice","amount":1,"turns":2}]}
-        ]
-      }
+      "game":{"id":"awakening-ice-prince","type":"skill","affinity":"water","cost":{"colorless":2,"water":2},"bonus":1,"useAuthoredRules":true,"overcharge":{"cost":{"water":2,"colorless":1},"bonus":2},"resonance":{"from":"wind","bonus":2},"awakening":{"characterId":"kaden","characterName":"Kaden Icelander","stats":{"atk":1,"def":2,"int":1}},"abilities":[],"maxTargets":2}
     },
     "108":{"id":"108","card_number":"065 S1","name":"Lightning God Mode","rarity":"UR","category":"Skill","art":"/images/ai_ML/kiara1.jpeg","stats":{},"character_tags":["C10"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Awakening","ruleTags":[],"cardFields":["awakening"]},
+        {"text":"<b class=\"box box1\">Awakening</b> Only Kiara Katzol can use skill (once per match/character). +2 ATK, +1 DEF, +1 INT while attached.","generated":false,"ruleTag":"Awakening","ruleTags":[],"cardFields":["awakening"]},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]}
       ],
-      "game":{"id":"awakening-lightning-god","type":"skill","affinity":"wind","cost":{"colorless":2,"wind":1,"shadow":1},"bonus":2,"useAuthoredRules":true,"overcharge":{"cost":{"wind":1,"colorless":1},"bonus":2},"resonance":{"from":"water","bonus":2},"awakening":{"characterId":"kiara","characterName":"Kiara Katzol","stats":{"atk":2,"def":1,"int":1}},
-        "abilities":[
-          {"id":"reaction-lightning","name":"Lightning","trigger":"on-element-hit","limit":"none","target":"enemy","elementReaction":{"kind":"lightning","element":"wind","statuses":["frozen","midnight-frost"],"match":"any"},"effects":[{"type":"status","id":"lightning","amount":1,"turns":2},{"type":"status","id":"charged","amount":1,"turns":2}]}
-        ]
-      }
+      "game":{"id":"awakening-lightning-god","type":"skill","affinity":"wind","cost":{"colorless":2,"wind":1,"shadow":1},"bonus":2,"useAuthoredRules":true,"overcharge":{"cost":{"wind":1,"colorless":1},"bonus":2},"resonance":{"from":"water","bonus":2},"awakening":{"characterId":"kiara","characterName":"Kiara Katzol","stats":{"atk":2,"def":1,"int":1}},"abilities":[]}
     },
     "109":{"id":"109","card_number":"066 S1","name":"Light Compression","rarity":"SR","category":"Skill","art":"/images/ai_ML/avery1.jpeg","stats":{},"character_tags":["C1"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach","ruleTags":[]},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]},
         {"text":"","generated":true,"abilityId":"avatar-coronation"}
       ],
       "game":{"id":"skill-light-compression","type":"skill","affinity":"light","cost":{"light":1,"colorless":1},"bonus":1,"useAuthoredRules":true,"overcharge":{"cost":{"light":1,"colorless":1},"bonus":2},"resonance":{"from":"fire","bonus":1},
         "abilities":[
-          {"id":"avatar-coronation","name":"Avatar Coronation","trigger":"activated","limit":"turn","target":"all-allies","effects":[{"type":"buff","stats":{"atk":2,"hp":2,"def":1},"duration":{"turns":2}}],"cost":{"light":2,"fire":1},"targetFilter":{"construct":true},"discardCost":{"amount":1,"filter":{}},"condition":{"left":{"of":"allies","filter":{"construct":true}},"operator":"gte","right":1},"text":"Pay {{cost.light}} [Light] + {{cost.fire}} [Fire] and discard {{discardCost.amount}} card: your constructs gain +{{effects.0.stats.atk}} ATK, +{{effects.0.stats.hp}} HP and +{{effects.0.stats.def}} DEF for 2 turns. Once per turn."},
-          {"id":"reaction-true-light","name":"True Light","trigger":"on-element-hit","limit":"none","target":"self","elementReaction":{"kind":"true-light","element":"light","statuses":["burn","scorch"],"match":"any"},"effects":[{"type":"status","id":"true-light","amount":1,"turns":2}]}
+          {"id":"avatar-coronation","name":"Avatar Coronation","trigger":"activated","limit":"turn","target":"all-allies","effects":[{"type":"buff","stats":{"atk":2,"hp":2,"def":1},"duration":{"turns":2}}],"cost":{"light":2,"fire":1},"targetFilter":{"construct":true},"discardCost":{"amount":1,"filter":{}},"condition":{"left":{"of":"allies","filter":{"construct":true}},"operator":"gte","right":1},"text":"Pay {{cost.light}} [Light] + {{cost.fire}} [Fire] and discard {{discardCost.amount}} card: your constructs gain +{{effects.0.stats.atk}} ATK, +{{effects.0.stats.hp}} HP and +{{effects.0.stats.def}} DEF for 2 turns. Once per turn."}
         ]
       }
     },
     "110":{"id":"110","card_number":"067 S1","name":"Shadow Miasma Lance","rarity":"SR","category":"Skill","art":"/images/ai_ML/kaden1.jpeg","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach","ruleTags":[]},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]},
         {"text":"","generated":true,"abilityId":"ice-reclamation"}
       ],
       "game":{"id":"skill-shadow-ice","type":"skill","affinity":"water","cost":{"water":1,"colorless":1},"bonus":1,"useAuthoredRules":true,"overcharge":{"cost":{"water":1,"colorless":1},"bonus":2},"resonance":{"from":"shadow","bonus":1},
         "abilities":[
-          {"id":"ice-reclamation","name":"Ice Reclamation","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"recover","filter":{"type":"skill"},"destination":"hand"},{"type":"buff","stats":{"int":1},"duration":{"turns":2}}],"cost":{"shadow":1},"additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}]},
-          {"id":"reaction-ice","name":"Ice","trigger":"on-element-hit","limit":"none","target":"enemy","elementReaction":{"kind":"ice","element":"water","statuses":["charged","electrocute"],"match":"any"},"effects":[{"type":"status","id":"ice","amount":1,"turns":2}]}
+          {"id":"ice-reclamation","name":"Ice Reclamation","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"recover","filter":{"type":"skill"},"destination":"hand"},{"type":"buff","stats":{"int":1},"duration":{"turns":2}}],"cost":{"shadow":1},"additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}]}
         ]
       }
     },
     "111":{"id":"111","card_number":"068 S1","name":"Mistywood Vines","rarity":"SR","category":"Skill","art":"/images/ai_ML/jane1.jpg","stats":{},"character_tags":["C12"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach","ruleTags":[]},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["subElement","overcharge","resonance","bonus"]}
       ],
       "game":{"id":"skill-mistywood","type":"skill","affinity":"earth","cost":{"earth":1,"colorless":1},"bonus":1,"useAuthoredRules":true,"abilities":[],"overcharge":{"cost":{"earth":1,"colorless":1},"bonus":2},"resonance":{"from":"water","bonus":1},"subElement":"plant"}
@@ -150,26 +150,23 @@
       ],
       "game":{"id":"kiara","type":"character","affinity":"wind","cost":{"colorless":1,"water":0,"wind":1,"shadow":1},"artFallback":"/images/character_art/kiara_katzol_cultivator.png","useAuthoredRules":true,
         "abilities":[
-          {"id":"electrostasis-pulse","name":"Electrostasis Pulse","trigger":"activated","limit":"turn","cost":{"wind":0,"shadow":1},"effects":[{"type":"damage","amount":{"of":"self","stat":"int","multiplier":1,"add":-1,"min":1,"max":3}},{"type":"status","id":"charged","amount":2,"turns":1}],"target":"all-enemies","exhaust":true,"text":"Pay {{cost.wind}} [Wind] + {{cost.shadow}} [Shadow] and rest self: deal (½ INT −1) damage to all enemies (min {{effects.0.amount.min}}, max {{effects.0.amount.max}}). Give each {{effects.1.amount}} [Charged]. At 5 stacks, the next [Water] attack deals +5 damage and clears them. Once per turn."},
-          {"id":"soul-corridor","name":"Soul Reap","trigger":"activated","limit":"none","cost":{"shadow":0,"water":0,"wind":0},"effects":[{"type":"recover","filter":{"type":"skill"},"destination":"hand"},{"type":"attach","cardTypes":["skill"]}],"discardCost":{"amount":1,"filter":{}}},
-          {"id":"lightning-feedback","name":"Lightning Element","trigger":"on-element-reaction","limit":"turn","target":"event-target","effects":[{"type":"buff","stats":{"int":1,"def":1},"duration":{"turns":2}}],"triggerScope":"ally","condition":{"reaction":"lightning"}}
+          {"id":"electrostasis-pulse","name":"Electrostasis Pulse","trigger":"activated","limit":"turn","cost":{"wind":0,"shadow":1},"effects":[{"type":"damage","amount":{"of":"self","stat":"int","multiplier":1,"add":-1,"min":1,"max":3}},{"type":"status","id":"charged","amount":2}],"target":"all-enemies","exhaust":true,"text":"Pay {{cost.wind}} [Wind] + {{cost.shadow}} [Shadow] and rest self: deal (½ INT −1) damage to all enemies (min {{effects.0.amount.min}}, max {{effects.0.amount.max}}). Give each {{effects.1.amount}} [Charged]. At 5 stacks, the next [Water] attack deals +5 damage and clears them. Once per turn."},
+          {"id":"soul-corridor","name":"Soul Reap","trigger":"activated","limit":"none","cost":{"shadow":0,"water":0,"wind":0},"effects":[{"type":"recover","filter":{"type":"skill"},"destination":"hand"},{"type":"attach","cardTypes":["skill"]}],"discardCost":{"amount":1,"filter":{}}}
         ]
       }
     },
     "003":{"id":"003","card_number":"003 S1","sample":false,"name":"Pyrus Bourn","rarity":"SSR","art":"/images/character_art/Sketches/pyrus.png","role":"/images/mlg-assets/Characters/c-roles/c7_role.svg","category":"Character","stats":{"hp":10,"attack":4,"intelligence":7,"defense":1},"labels":{"hp":"HP","attack":"ATK","intelligence":"INT"},"subtype":"<span class=\"box;species-larvan\">Larvan</span> / <span class=\"box;species-none\">Non-Mystical</span> / Villain / District 3","design":{"art_position":"center 30%","full_art_rules":true},"character_tags":["C7"],
       "additional":[
         {"text":"<b class=\"box box1\">On Summon</b> May search your deck for a District 3&nbsp;character and put into play, then shuffle.","abilityId":"district-recruit","generated":false},
-        {"text":"<b class=\"box box1\">Attack</b> Deal ATK +1 to up to 2 distinct recipients. Then rest self. After dealing damage, [Burn]: deal 1 damage at the start of each of the target’s next 2 turns.","abilityId":"@printed-inferno-raine","generated":false},
+        {"text":"<b class=\"box box1\">Attack</b> Deal ATK +1 to up to 2&nbsp;recipients. Then rest self. After dealing damage, [Burn]: deal 1 damage at the start of each of the target’s next 2 turns.","abilityId":"@printed-inferno-raine","generated":false},
         {"text":"<span class=\"flavor\">\"The World shall be mine for the taking!\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"pyrus","type":"character","affinity":"fire","cost":{"colorless":2,"fire":2},"artFallback":"/images/character_art/pyrus_bourn_full.png","useAuthoredRules":true,
         "abilities":[
-          {"id":"district-recruit","name":"Subordinate Summon","trigger":"on-summon","limit":"summon","effects":[{"type":"search","filter":{"affiliation":"District 3"},"destination":"field"}]},
-          {"id":"ember-drive","name":"Ember Drive","trigger":"activated","limit":"turn","target":"self","cost":{"fire":1},"effects":[{"type":"element-buff","affinity":"fire","amount":2,"duration":"turn"}],"text":"Pay {{cost.fire}} [Fire]: gain [Element Boost], +{{effects.0.amount}} [Fire] attack damage this turn. Once per turn."}
+          {"id":"district-recruit","name":"Subordinate Summon","trigger":"on-summon","limit":"summon","effects":[{"type":"search","filter":{"affiliation":"District 3"},"destination":"field"}]}
         ],
         "attacks":[
-          {"id":"inferno-raine","name":"Inferno Raine","affinity":"fire","bonus":1,"maxTargets":2,"rest":true,"onHit":[{"type":"status","id":"burn","amount":1,"turns":2}],"pattern":"single"},
-          {"id":"rising-inferno","name":"Rising Inferno","affinity":"fire","bonus":0,"scaling":{"start":1,"step":1,"max":6},"pattern":"single"}
+          {"id":"inferno-raine","name":"Inferno Raine","affinity":"fire","bonus":1,"maxTargets":2,"rest":true,"onHit":[{"type":"status","id":"burn","amount":1,"turns":2}],"pattern":"single"}
         ]
       }
     },
@@ -197,8 +194,7 @@
       "game":{"id":"ted","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"passive":"","summonDraw":1,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"channel","trigger":"activated","exhaust":true,"effects":[{"type":"mana","amounts":{"earth":1}}],"text":"Rest self: create {{effects.0.amounts.earth}} [Earth] mana. Once per turn."},
-          {"id":"workshop-search","trigger":"activated","cost":{"earth":1},"effects":[{"type":"search","filter":{"type":"equipment"},"destination":"hand"}]},
-          {"id":"grounding-array","name":"Grounding Array","trigger":"activated","limit":"turn","target":"self-or-ally","cost":{"earth":1},"effects":[{"type":"buff","label":"Grounded","stats":{"def":1},"duration":"next-turn"}]}
+          {"id":"workshop-search","trigger":"activated","cost":{"earth":1},"effects":[{"type":"search","filter":{"type":"equipment"},"destination":"hand"}]}
         ]
       }
     },
@@ -209,7 +205,6 @@
       ],
       "game":{"id":"river","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"passive":"","summonDraw":0,"onAttackHeal":1,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"channel","name":"Channel","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"water":1}}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.water}} [Water] mana. Once per turn."},
           {"id":"purifying-flow","name":"Spiritual Flow","trigger":"activated","limit":"none","cost":{"water":1,"light":0},"effects":[{"type":"cleanse"},{"type":"heal","amount":2}],"target":"self-or-ally"},
           {"id":"renewing-current","name":"Renewing Current","trigger":"on-heal","limit":"none","target":"event-target","cost":{},"effects":[{"type":"element-buff","affinity":"water","amount":1,"duration":"next-turn"},{"type":"shield","amount":1,"duration":"next-turn"}],"triggerScope":"ally","text":"When any ally is healed, give them +{{effects.0.amount}} [Water] attack damage and {{effects.1.amount}} Shield until your next turn (stackable)."}
         ]
@@ -403,8 +398,7 @@
       "game":{"id":"lucy","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"summonDraw":0,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"channel","name":"Channel","trigger":"activated","limit":"none","cost":{},"effects":[{"type":"mana","amounts":{"wind":1}},{"type":"buff","stats":{"atk":1},"duration":{"turns":1},"label":""}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.wind}} [Wind] mana. Once per turn.","target":"all-allies"},
-          {"id":"covert-exchange","name":"Flash Gain","trigger":"activated","limit":"turn","cost":{"wind":1},"effects":[{"type":"search","filter":{"type":"skill"},"destination":"hand"}],"exhaust":false,"text":"Pay {{cost.wind}} [Wind] and rest self: add a Skill from your deck to hand, then shuffle. Once per turn."},
-          {"id":"tailwind","name":"Tailwind","trigger":"activated","limit":"turn","target":"self-or-ally","cost":{"wind":1},"effects":[{"type":"element-buff","affinity":"wind","amount":2,"duration":"turn"},{"type":"shield","amount":1,"duration":"next-turn"}],"text":"Pay {{cost.wind}} [Wind]: one ally gains [Element Boost], +{{effects.0.amount}} [Wind] attack damage this turn, and {{effects.1.amount}} Shield until your next turn. Once per turn."}
+          {"id":"covert-exchange","name":"Flash Gain","trigger":"activated","limit":"turn","cost":{"wind":1},"effects":[{"type":"search","filter":{"type":"skill"},"destination":"hand"}],"exhaust":false,"text":"Pay {{cost.wind}} [Wind] and rest self: add a Skill from your deck to hand, then shuffle. Once per turn."}
         ]
       }
     },
@@ -415,9 +409,7 @@
       ],
       "game":{"id":"atlas","type":"character","affinity":"water","cost":{"colorless":3,"water":1},"summonDraw":0,"onAttackHeal":0,"guard":1,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"channel","trigger":"activated","exhaust":true,"effects":[{"type":"mana","amounts":{"water":1}}],"text":"Rest self: create {{effects.0.amounts.water}} [Water] mana. Once per turn."},
           {"id":"aquia-barrier","trigger":"activated","target":"self-or-ally","cost":{"water":2},"effects":[{"type":"shield","amount":5,"duration":"next-turn"}],"limit":"none","name":"Water Barrier"},
-          {"id":"tideguard","name":"Tideguard","trigger":"on-block","limit":"turn","target":"self","cost":{},"effects":[{"type":"shield","amount":1,"duration":"next-turn"},{"type":"mana","amounts":{"water":1}}],"text":"After self blocks, gain {{effects.0.amount}} Shield and create {{effects.1.amounts.water}} [Water] mana. Once per turn."},
           {"id":"ability-mxgobm5b","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"draw","amount":1},{"type":"buff","stats":{"def":1},"duration":"permanent","label":""}],"triggerScope":"ally","name":"Bolster Ranks"}
         ]
       }
@@ -430,7 +422,6 @@
       ],
       "game":{"id":"charlotte","type":"character","affinity":"shadow","cost":{"colorless":2,"shadow":1},"summonDraw":0,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"channel","name":"Channel","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"shadow":1}}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.shadow}} [Shadow] mana. Once per turn."},
           {"id":"forbidden-memory","name":"Forbidden Memory","trigger":"activated","limit":"turn","cost":{"shadow":1,"colorless":1},"effects":[{"type":"draw","amount":3}],"discardCost":{"amount":1,"filter":{}},"text":"Pay {{cost.shadow}} [Shadow] + {{cost.colorless}} [Colorless] and discard {{discardCost.amount}} card: draw {{effects.0.amount}} cards. Once per turn."},
           {"id":"soul-fray","name":"Soul Fray","trigger":"activated","limit":"turn","target":"enemy-character","cost":{"shadow":1},"effects":[{"type":"element-weaken","affinity":"water","amount":2,"duration":"next-turn"},{"type":"element-vulnerable","affinity":"shadow","amount":1,"duration":"next-turn"}],"text":"Pay {{cost.shadow}} [Shadow]: one enemy gains [Weakened], dealing {{effects.0.amount}} less [Water] attack damage, and [Vulnerable], taking +{{effects.1.amount}} [Shadow] attack damage, until your next turn. Once per turn."}
         ]
@@ -443,7 +434,6 @@
       ],
       "game":{"id":"amos","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"summonDraw":0,"onAttackHeal":0,"guard":1,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"channel","trigger":"activated","exhaust":true,"effects":[{"type":"mana","amounts":{"earth":1}}],"text":"Rest self: create {{effects.0.amounts.earth}} [Earth] mana. Once per turn."},
           {"id":"district-watch","trigger":"activated","target":"district","cost":{"earth":2},"effects":[{"type":"heal","amount":3},{"type":"shield","amount":2,"duration":"next-turn"}]},
           {"id":"suppressing-order","name":"Suppressing Order","trigger":"activated","limit":"turn","target":"enemy-character","cost":{"earth":0},"effects":[{"type":"buff","label":"Weakened","stats":{"atk":-2},"duration":"next-turn"}],"text":"Pay {{cost.earth}} [Earth]: give one enemy [Weakened], {{effects.0.stats.atk}} ATK until your next turn. Once per turn.","exhaust":true}
         ]
@@ -517,13 +507,10 @@
         {"text":"Rest&nbsp;self and pay 2 [Wind],&nbsp;place the top 1&nbsp;card from deck facedown as a&nbsp;wind current (5 HP / 0 DEF / 1 ATK) with an AoE attack. Max 3&nbsp;constructs and once per turn.","abilityId":"gale-scouts","generated":false},
         {"text":"Pay 1 [Wind],&nbsp;one enemy gains [Vulnerable]:&nbsp;taking +2 [Wind] attack damage for 1&nbsp;turn; Once per turn.","generated":false,"abilityId":"pressure-front"}
       ],
-      "game":{"id":"carla","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,
+      "game":{"id":"carla","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,"attacks":[],
         "abilities":[
           {"id":"gale-scouts","name":"Wind Gust","trigger":"activated","limit":"turn","cost":{"wind":2,"shadow":0},"effects":[{"type":"summon-minions","amount":1,"hp":5,"def":0,"atk":1,"attacks":[{"id":"construct-strike","name":"Wind Burst","affinity":"wind","bonus":0,"pattern":"enemy-characters"}],"name":"Gale Sprite"}],"condition":{"left":{"of":"allies","filter":{"id":"body-minion"}},"operator":"lt","right":3},"text":"Pay {{cost.wind}} [Wind] + {{cost.shadow}} [Shadow]: create a facedown {{effects.0.name}} construct ({{effects.0.hp}} HP / {{effects.0.def}} DEF / {{effects.0.atk}} ATK). Max {{condition.right}} facedown constructs. Once per turn.","exhaust":true},
           {"id":"pressure-front","name":"Pressure Front","trigger":"activated","limit":"turn","target":"enemy-character","cost":{"wind":1},"effects":[{"type":"element-vulnerable","affinity":"wind","amount":2,"duration":"next-turn"}],"text":"Pay {{cost.wind}} [Wind]: one enemy gains [Vulnerable], taking +{{effects.0.amount}} [Wind] attack damage until your next turn. Once per turn."}
-        ],
-        "attacks":[
-          {"id":"strike","name":"Strike","bonus":1,"affinity":"wind"}
         ]
       }
     },
@@ -531,12 +518,9 @@
       "additional":[
         {"text":"","abilityId":"cultivate","generated":true}
       ],
-      "game":{"id":"jane","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"useAuthoredRules":true,
+      "game":{"id":"jane","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"useAuthoredRules":true,"attacks":[],
         "abilities":[
           {"id":"cultivate","name":"Cultivate","trigger":"activated","target":"self-or-ally","limit":"none","effects":[{"type":"heal","amount":2},{"type":"buff","stats":{"def":1},"duration":"next-turn","label":"Regrowth"}],"cost":{"earth":1}}
-        ],
-        "attacks":[
-          {"id":"strike","name":"Strike","bonus":1,"affinity":"earth"}
         ]
       }
     },
@@ -559,14 +543,10 @@
         {"text":"<b class=\"box box1\">On Incoming Attack</b> When an attack is declared on you, you may pay 1 [Water], grant ally&nbsp;2 Shield and +2 [Fire] resistance for 1 turn.","generated":false,"abilityId":"thermal-guard"},
         {"text":"Rest self, pay 1 [Water] and 1 [Wind]: place the top 1 card from deck facedown as a mirror shard (3 HP / 2 DEF / 1 ATK, max 3) with a basic attack and on defeat, deal 1 [Water] damage and apply 1 [Charged] to all enemies, once per turn.","generated":false,"abilityId":"glassworks"}
       ],
-      "game":{"id":"raymond","type":"character","affinity":"water","cost":{"colorless":2,"water":2},"useAuthoredRules":true,
+      "game":{"id":"raymond","type":"character","affinity":"water","cost":{"colorless":2,"water":2},"useAuthoredRules":true,"attacks":[],
         "abilities":[
-          {"id":"rescue","name":"Rescue","trigger":"activated","limit":"turn","cost":{"water":1},"effects":[{"type":"shield","amount":2,"duration":"next-turn"}],"target":"ally"},
           {"id":"thermal-guard","name":"Thermal Guard","trigger":"on-incoming-attack","limit":"none","target":"self-or-ally","cost":{"water":1},"effects":[{"type":"shield","amount":2,"duration":"next-turn"},{"type":"element-resistance","affinity":"fire","amount":2,"duration":"next-turn"}],"triggerScope":"ally"},
-          {"id":"glassworks","name":"Glass Reflect","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"summon-minions","name":"Glass Shard","amount":1,"hp":3,"def":2,"atk":1,"attacks":[{"id":"construct-attack-1","name":"Shard Attack","affinity":"water","bonus":1,"pattern":"single"}],"abilities":[{"id":"shatter","name":"Shatter","trigger":"on-defeat","limit":"none","target":"all-enemies","effects":[{"type":"damage","amount":1,"affinity":"water"},{"type":"status","id":"charged","amount":1,"turns":2}]}]}],"cost":{"water":1,"wind":1},"exhaust":true,"condition":{"left":{"of":"allies","filter":{"construct":true}},"operator":"lt","right":3},"text":"Rest self and pay {{cost.water}} [Water] + {{cost.wind}} [Wind]: create a {{effects.0.name}} ({{effects.0.hp}} HP / {{effects.0.def}} DEF / {{effects.0.atk}} ATK) with a [Glass] attack. On defeat, deal 1 [Water] damage and apply 1 [Charged] to all enemies. Max {{condition.right}} constructs. Once per turn."}
-        ],
-        "attacks":[
-          {"id":"strike","name":"Glass Lance","affinity":"water","bonus":1,"resonance":{"from":"wind","bonus":1}}
+          {"id":"glassworks","name":"Glass Reflect","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"summon-minions","name":"Glass Shard","amount":1,"hp":3,"def":2,"atk":1,"attacks":[{"id":"construct-attack-1","name":"Shard Attack","affinity":"water","bonus":1,"pattern":"single"}],"abilities":[{"id":"shatter","name":"Shatter","trigger":"on-defeat","limit":"none","target":"all-enemies","effects":[{"type":"damage","amount":1,"affinity":"water"},{"type":"status","id":"charged","amount":1}]}]}],"cost":{"water":1,"wind":1},"exhaust":true,"condition":{"left":{"of":"allies","filter":{"construct":true}},"operator":"lt","right":3},"text":"Rest self and pay {{cost.water}} [Water] + {{cost.wind}} [Wind]: create a {{effects.0.name}} ({{effects.0.hp}} HP / {{effects.0.def}} DEF / {{effects.0.atk}} ATK) with a [Glass] attack. On defeat, deal 1 [Water] damage and apply 1 [Charged] to all enemies. Max {{condition.right}} constructs. Once per turn."}
         ]
       }
     },
@@ -575,14 +555,10 @@
         {"text":"Pay 2 [Water] mana and rest self. Return the chosen opposing character to its owner’s hand. Leaders and districts cannot be returned. Attached skills are discarded and equipment returns to its owner’s armory. Once per turn.","abilityId":"tidal-recall","generated":false},
         {"text":"Rest self for&nbsp;1 [Water] mana and permanent +1 HP on an ally or self.","style":{"paddingTop":5},"abilityIds":["effect-channel-mxfon8yq-1jfm"],"generated":false}
       ],
-      "game":{"id":"alteria","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,
+      "game":{"id":"alteria","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"attacks":[],
         "abilities":[
           {"id":"tidal-recall","name":"Tidal Recall","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"return-hand"}],"cost":{"water":2},"exhaust":true},
-          {"id":"tidal-exposure","name":"Tidal Exposure","trigger":"on-summon","limit":"summon","target":"all-enemies","cost":{},"effects":[{"type":"element-vulnerable","affinity":"water","amount":1,"duration":"next-turn"}]},
           {"name":"Aqua Adapt","trigger":"activated","target":"self-or-ally","exhaust":true,"effects":[{"type":"mana","amounts":{"water":1}},{"type":"buff","stats":{"hp":1},"duration":"permanent","label":""}],"id":"effect-channel-mxfon8yq-1jfm","limit":"none"}
-        ],
-        "attacks":[
-          {"id":"strike","name":"Strike","bonus":1,"affinity":"water"}
         ]
       }
     },
@@ -592,14 +568,10 @@
         {"text":"<b class=\"box box1\">On Heal</b> Any ally healed gets&nbsp;[Enlightened]:&nbsp;+1 ATK and +1 DEF until next turn. Once per turn.","generated":false,"abilityId":"enlightenment"},
         {"text":"<span class=\"flavor\">\"Our little secret.\"</span>","style":{"paddingTop":5},"generated":false}
       ],
-      "game":{"id":"lux","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,
+      "game":{"id":"lux","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"attacks":[],
         "abilities":[
           {"id":"afterimage","name":"Light Dilation","trigger":"activated","limit":"turn","cost":{"colorless":1,"light":2},"effects":[{"type":"summon-minions","amount":2,"hp":2,"def":0,"atk":3,"attacks":[{"id":"construct-strike","name":"Light Strike","affinity":"light","bonus":0,"pattern":"single"}],"name":"Light Avatar"}]},
-          {"id":"enlightenment","name":"Enlightenment","trigger":"on-heal","limit":"turn","target":"event-target","cost":{},"effects":[{"type":"buff","label":"Enlightened","stats":{"atk":1,"def":1},"duration":"next-turn"}],"text":"When any ally is healed, give them [Enlightened], +{{effects.0.stats.atk}} ATK and +{{effects.0.stats.def}} DEF until your next turn. Once per turn.","exhaust":false,"triggerScope":"ally"},
-          {"id":"avatar-flare","name":"Avatar Flare","trigger":"activated","limit":"turn","target":"all-enemies","effects":[{"type":"damage","amount":{"of":"allies","filter":{"construct":true},"multiplier":0.5,"min":1,"max":2},"affinity":"light"}],"cost":{"light":1},"additionalCosts":[{"type":"hp","who":"self","subjects":"characters","amount":2}]}
-        ],
-        "attacks":[
-          {"id":"strike","name":"Light Bolt","affinity":"light","bonus":1}
+          {"id":"enlightenment","name":"Enlightenment","trigger":"on-heal","limit":"turn","target":"event-target","cost":{},"effects":[{"type":"buff","label":"Enlightened","stats":{"atk":1,"def":1},"duration":"next-turn"}],"text":"When any ally is healed, give them [Enlightened], +{{effects.0.stats.atk}} ATK and +{{effects.0.stats.def}} DEF until your next turn. Once per turn.","exhaust":false,"triggerScope":"ally"}
         ]
       }
     },
@@ -607,12 +579,9 @@
       "additional":[
         {"text":"Pay 1 [Water]; Give an ally 2 Shield until for 1&nbsp;turn.","abilityId":"hold-line","generated":false}
       ],
-      "game":{"id":"josh","type":"character","affinity":"water","cost":{"colorless":2,"earth":0,"water":1},"useAuthoredRules":true,
+      "game":{"id":"josh","type":"character","affinity":"water","cost":{"colorless":2,"earth":0,"water":1},"useAuthoredRules":true,"attacks":[],
         "abilities":[
           {"id":"hold-line","name":"Hold the Line","trigger":"activated","target":"self-or-ally","limit":"none","effects":[{"type":"shield","amount":2,"duration":"next-turn"}],"cost":{"earth":0,"water":1}}
-        ],
-        "attacks":[
-          {"id":"strike","name":"Strike","bonus":1,"affinity":"earth"}
         ]
       }
     },
@@ -851,7 +820,6 @@
       ],
       "game":{"id":"site-training","type":"location","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"dp":2,"production":{"light":1},
         "abilities":[
-          {"id":"drills","name":"Drills","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"recover","filter":{"type":"equipment"},"destination":"hand"},{"type":"draw","amount":1}],"cost":{"light":1,"colorless":1},"discardCost":{"amount":1,"filter":{}}},
           {"id":"rally-drill","name":"Generous Ascent","trigger":"activated","limit":"turn","target":"self-or-ally","effects":[{"type":"ready"},{"type":"draw","amount":2}],"cost":{"light":1},"condition":{"left":{"of":"target","stat":"rested"},"operator":"eq","right":1},"discardCost":{"amount":1,"filter":{}}}
         ]
       }
@@ -1226,5 +1194,6 @@
       }
     }
   },
-  "decks":[{"id":"starter","name":"Radiant Vanguard","description":"Light / Water / Fire with a small Wind splash · Heal and purify allies, tutor equipment, and turn coordinated attacks into card draw.","leader":"avery","district":"regnum","deck":["avery","lux","lux","josh","pyrus","river","river","raymond","marin","ceresara","ceresara","site-light","site-water","site-fire","skill-radiance","site-training","site-training","site-purification","site-purification","skill-dazzling-flare","awakening-enlightened","skill-frost","skill-ascending-flame","skill-inferno","mage-scholars-horizon","skill-ember-mark","skill-dawnfire","skill-undertow-relay","skill-purifying-gale","skill-world-ripple","weapon-sword","josh","artifact-aegis","mage-angel-benediction","artifact-scroll","skill-light-compression","weapon-lucis","mage-dispel-convergence","artifact-dawn-lens"]},{"id":"frozen-watch","name":"Tempest Constructs","description":"Water / Wind / Shadow · Maintain a bounded construct screen, recycle surplus equipment, and convert Charged setups into repeated attacks.","leader":"kaden","district":"agency","deck":["kaden","kiara","kiara","lucy","lucy","charlotte","raymond","atlas","atlas","mage-soul-sever","alteria","site-water","site-wind","site-wind","site-shadow","site-shadow","site-mirror","skill-gale","site-reclamation","skill-black-ice-seal","skill-frost","awakening-ice-prince","skill-riptide-sigil","skill-shadow","skill-shadow-ice","skill-tempest-cascade","skill-storm-conductor","skill-storm-conductor","skill-undertow-relay","weapon-staff","carla","skill-shadow","mage-complete-recall","awakening-lightning-god","artifact-seal-ring","weapon-storm-rod","weapon-storm-rod","weapon-staff","weapon-breaker"]}]
+  "decks":[{"id":"starter","name":"Radiant Vanguard","description":"Light / Water / Fire with a small Wind splash · Heal and purify allies, tutor equipment, and turn coordinated attacks into card draw.","leader":"avery","district":"regnum","deck":["avery","lux","lux","josh","pyrus","river","river","raymond","marin","ceresara","ceresara","site-light","site-water","site-fire","skill-radiance","site-training","site-training","site-purification","site-purification","skill-dazzling-flare","awakening-enlightened","skill-frost","skill-ascending-flame","skill-inferno","mage-scholars-horizon","skill-ember-mark","skill-dawnfire","skill-undertow-relay","skill-purifying-gale","skill-world-ripple","weapon-sword","josh","artifact-aegis","mage-angel-benediction","artifact-scroll","skill-light-compression","weapon-lucis","mage-dispel-convergence","artifact-dawn-lens"]},{"id":"frozen-watch","name":"Tempest Constructs","description":"Water / Wind / Shadow · Maintain a bounded construct screen, recycle surplus equipment, and convert Charged setups into repeated attacks.","leader":"kaden","district":"agency","deck":["kaden","kiara","kiara","lucy","lucy","charlotte","raymond","atlas","atlas","mage-soul-sever","alteria","site-water","site-wind","site-wind","site-shadow","site-shadow","site-mirror","skill-gale","site-reclamation","skill-black-ice-seal","skill-frost","awakening-ice-prince","skill-riptide-sigil","skill-shadow","skill-shadow-ice","skill-tempest-cascade","skill-storm-conductor","skill-storm-conductor","skill-undertow-relay","weapon-staff","carla","skill-shadow","mage-complete-recall","awakening-lightning-god","artifact-seal-ring","weapon-storm-rod","weapon-storm-rod","weapon-staff","weapon-breaker"]}],
+  "statusDefinitions":{"charged":{"description":"Stacks to five; the next [Water] attack discharges for +5 damage.","rules":{"maxStacks":5,"duration":"permanent"}},"light-aura":{"name":"Light Aura","description":"A lingering aura from a previous [Light] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"water-aura":{"name":"Water Aura","description":"A lingering aura from a previous [Water] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"wind-aura":{"name":"Wind Aura","description":"A lingering aura from a previous [Wind] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"earth-aura":{"name":"Earth Aura","description":"A lingering aura from a previous [Earth] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"fire-aura":{"name":"Fire Aura","description":"A lingering aura from a previous [Fire] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"shadow-aura":{"name":"Shadow Aura","description":"A lingering aura from a previous [Shadow] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}}}
 }

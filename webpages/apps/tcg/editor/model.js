@@ -8,6 +8,8 @@ import {attackDefinitionError} from '../shared/attack-patterns.js';
 import {spellDefinitionError} from '../shared/spells.js';
 import {statusIds,statusCodex,hasStatus,statusAmount,beanIds} from '../shared/status-codex.js';
 import {elementEffectTypes} from '../shared/element-effects.js';
+import {removalError} from '../shared/status-removal.js';
+import {triggerFilterError} from '../shared/trigger-filters.js';
 import {effectDiagnostics} from './validation.js';
 import {ruleHeading} from '../shared/abilities.js';
 import {manaElements} from '../shared/mana-identity.js';
@@ -80,7 +82,7 @@ export function validateDatabase(db){
   for(const value of Object.values(c.stats))if(!Number.isInteger(value)||value<0)throw Error(c.name+': printed stats must be nonnegative whole numbers.');
   const advancedError=advancedElementError(c.game);if(advancedError)throw Error(c.name+': '+advancedError);if(c.game.awakening&&!Object.values(db.cards).some(e=>e.game?.id===c.game.awakening.characterId&&e.game.type==='character'))throw Error(c.name+': awakening character does not exist.');const spellError=spellDefinitionError(c.game);if(spellError)throw Error(c.name+': '+spellError);if(c.game.type==='skill'&&!c.game.spellMode){const error=attackDefinitionError(c.game);if(error)throw Error(c.name+': '+error);}
   const issue=effectDiagnostics(c).find(i=>i.level==='error');if(issue)throw Error(c.name+': '+issue.message);
-  const ids=new Set();for(const a of c.game.abilities||[]){const reactionIssue=reactionError(a);if(reactionIssue)throw Error(c.name+': '+reactionIssue);const costError=additionalCostError(a);if(costError)throw Error(c.name+': '+costError);if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(a.discardCost&&(!Number.isInteger(a.discardCost.amount)||a.discardCost.amount<1||a.discardCost.amount>5))throw Error(c.name+': discard costs require one to five cards.');if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');for(const e of a.effects)validateEffect(e,c.name);}
+  const ids=new Set();for(const a of c.game.abilities||[]){const reactionIssue=reactionError(a);if(reactionIssue)throw Error(c.name+': '+reactionIssue);const costError=additionalCostError(a);if(costError)throw Error(c.name+': '+costError);const filterError=triggerFilterError(a);if(filterError)throw Error(c.name+': '+filterError);if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(a.discardCost&&(!Number.isInteger(a.discardCost.amount)||a.discardCost.amount<1||a.discardCost.amount>5))throw Error(c.name+': discard costs require one to five cards.');if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');for(const e of a.effects)validateEffect(e,c.name);}
   for(const a of c.game.attacks||[]){const error=attackDefinitionError(a);if(error)throw Error(c.name+': '+error);if(!a.id||ids.has('@printed-'+a.id))throw Error(c.name+': attack IDs must be unique.');ids.add('@printed-'+a.id);}
   for(const row of c.additional)for(const id of links(row))if(!ids.has(id))throw Error(c.name+': a paragraph references a missing mechanic ('+id+').');
   if((c.game.type==='skill'||c.game.type==='equipment')&&!c.game.cost)c.game.cost={};
@@ -92,12 +94,13 @@ function validateEffect(e,name){
  const invalid=message=>{throw Error(name+': '+message);},amount=e.amount;
  if(e.label!==undefined&&(typeof e.label!=='string'||e.label.length>40))invalid('use a short effect label.');
  if(e.type==='damage'&&e.affinity&&!manaElements.includes(e.affinity))invalid('choose a supported damage element.');
- if(e.target&&!['self','leader'].includes(e.target))invalid('individual effects can override their target with self or leader.');
+ if(e.target&&!['character','self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'].includes(e.target))invalid('choose a supported target for this step.');
  if(['heal','draw','shield',...elementEffectTypes,'damage','discard','mill','summon-minions','reduce-damage'].includes(e.type)&&!(typeof amount==='object'&&amount||Number.isInteger(amount)&&amount>=0))invalid('choose a nonnegative whole amount or formula.');
  if(e.type==='buff'&&(!e.stats||!Object.keys(e.stats).length))invalid('a stat buff needs at least one stat.');
  if(e.type==='buff'&&typeof e.stats.hp==='number'&&e.stats.hp<0)invalid('temporary HP additions cannot be negative.');
  if(e.type==='mana'&&(!e.amounts||!Object.keys(e.amounts).length))invalid('choose at least one mana amount.');
- if(e.type==='status'&&(!statusIds.includes(e.id)||!Number.isInteger(e.turns)||e.turns<1))invalid('choose a supported status and a positive turn duration.');
+ if(e.type==='status'&&(!statusIds.includes(e.id)||e.turns!==undefined&&(!Number.isInteger(e.turns)||e.turns<1)))invalid('choose a supported status and a positive turn duration.');
+ if(e.type==='remove-status'&&removalError(e))invalid(removalError(e).replace(/^./,c=>c.toLowerCase()));
  if(elementEffectTypes.includes(e.type)&&!['light','shadow','fire','water','wind','earth','colorless'].includes(e.affinity))invalid('choose an element for the damage bonus.');
  if(e.type==='attach'&&e.zone&&!['hand','armory','hand-or-armory'].includes(e.zone))invalid('choose Hand, Armory or Hand or Armory for attachments.');
  if(e.type==='attach'&&(!e.cardTypes?.length||e.cardTypes.some(type=>!['skill','weapon','artifact'].includes(type))))invalid('choose eligible attachment types.');
@@ -121,7 +124,7 @@ export function compactDatabase(db){
   else{lines.push('      "game":'+JSON.stringify(base).slice(0,-1)+',');arrays.forEach(([key,list],n)=>{lines.push('        '+JSON.stringify(key)+':[',...list.map((item,z)=>'          '+JSON.stringify(item)+(z<list.length-1?',':'')),'        ]'+(n<arrays.length-1?',':''));});lines.push('      }');}
   lines.push('    }'+(i<entries.length-1?',':''));
  });
- const other=Object.entries(db).filter(([key])=>!['cards','default_card'].includes(key));lines.push('  }'+(other.length?',':''));other.forEach(([key,value],i)=>lines.push('  '+JSON.stringify(key)+':'+JSON.stringify(value)+(i<other.length-1?',':'')));lines.push('}');return lines.join('\n')+'\n';
+ const other=Object.entries(db).filter(([key,value])=>!['cards','default_card'].includes(key)&&value!==undefined);lines.push('  }'+(other.length?',':''));other.forEach(([key,value],i)=>lines.push('  '+JSON.stringify(key)+':'+JSON.stringify(value)+(i<other.length-1?',':'')));lines.push('}');return lines.join('\n')+'\n';
 }
 export {effectTemplate} from '../shared/effects.js';
 

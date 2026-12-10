@@ -9,8 +9,8 @@ import {createCardBack as cardBack} from '../shared/card-back.js?v=png-back-1';
 import {feedbackView} from './features/match-feedback.js';
 import {effectDetails,bindEffectGlossary} from './effect-details.js';
 import {mountMatchControls,controlIcon} from './interface-controls.js';
-import {isSpell,isAttackSkill} from '../shared/spells.js';
-import {hasStatus} from '../shared/status-codex.js';
+import {isSpell,isAttackSkill,skillHasAttack} from '../shared/spells.js';
+import {hasStatus,statusPrevents} from '../shared/status-codex.js';
 import {attackPhaseText} from './battle-feedback.js';
 import {setOnlineEngine} from './online/engine-bridge.js';
 import {OnlineClient,roomAPI,rememberRoom,rememberedRoom} from './online/client.js';
@@ -57,7 +57,7 @@ import {cardFilters} from './deck-menu.js?v=deck-roles-1';
 import {matchingCards,availableDecks} from './deck-tools.js?v=deck-menu-1';
 import {releaseStatusHUD,pinStatus,pinPoints,scheduleStatusHUD} from './status-hud.js';
 import {mountAttachments,mountStatus,attachmentDetails} from './attachments.js?v=move-flow-2';
-import {createGame,restoreGame,validateDeck,definition,dp,stats,attackPower,pay,reactionDetails,activateReaction,play,equip,attack,defend,rollCritical,resolveAreaAttack,discardSpell,legalTargets,endTurn,activateAbility,abilityState,attachmentChoices,resolveOpening,abilityTargets,abilityChoices,summonCandidates,damagePreview,statusLabels} from './online/engine-bridge.js';
+import {characterAttacks,createGame,restoreGame,validateDeck,definition,dp,stats,attackPower,pay,reactionDetails,activateReaction,play,equip,attack,defend,rollCritical,resolveAreaAttack,discardSpell,legalTargets,endTurn,activateAbility,abilityState,attachmentChoices,resolveOpening,abilityTargets,abilityChoices,summonCandidates,damagePreview,statusLabels} from './online/engine-bridge.js';
 const app=document.querySelector('#tcg-app'),root=document.querySelector('#tcg-root'),embeddedLobby=!!document.querySelector('[data-tcg-play]');let duelToken='',duelReturnTo=lobbyPath;let game=null,view='play',error='';
 const actionFactories=new WeakMap(),cardInstances=new WeakMap(),cardDefinitions=new WeakMap();
 // Keep the mobile arrow attached to the tray controls as their height changes.
@@ -77,7 +77,7 @@ async function previewAttack(uid,attackId,count=1,overcharge=false){
  try{const forecast=online?await online.preview(uid,attackId,count,{overcharge}):attackForecast(game,uid,attackId,count,{overcharge}),content=node('div','tcg-attack-preview');content.append(formattedNode('h3','','Incoming attack · '+(forecast.variable?'Target-based damage':forecast.power+' ATK')),node('p','tcg-muted',forecast.notice));if(forecast.onHit?.length)content.append(formattedNode('p','tcg-forecast-on-hit','After dealing damage: '+forecast.onHit.join(' ')));
  const targets=node('div','tcg-forecast-targets');content.append(targets);
  for(const row of forecast.rows){const line=node('section','tcg-forecast-row');line.append(formattedNode('strong','',row.name+' · '+row.damage+' damage'),node('span','',row.lethal?'Would be defeated':Math.max(0,row.hp-row.damage)+' HP remaining'));if(row.def!==undefined)line.append(formattedNode('p','tcg-forecast-defenses',row.def+' DEF · '+(row.shield||0)+' Shield · '+row.hp+' current HP'));if(row.statuses?.length)line.append(formattedNode('p','tcg-forecast-statuses',row.statuses.join(' · ')));line.append(button('View '+row.name,()=>{const unit=findUnit(row.uid);if(unit)inspect(cardView(definition(unit.card),unit.card,unit.player),{parent:dialog});},'tcg-small-action'));if(row.reaction)line.append(formattedNode('p','',row.reaction));targets.append(line);}
- const host=game.players[game.active].characters.find(c=>c.uid===uid),attackData=attackId.startsWith('card:')?(definition(host).attacks||[]).find(a=>'card:'+a.id===attackId):definition(host.skills.find(s=>s.uid===attackId));
+ const host=game.players[game.active].characters.find(c=>c.uid===uid),attackData=characterAttacks(host).find(o=>o.id===attackId)?.d;
  if(attackData.overcharge){const toggle=button(overcharge?'Overcharge: On · Tap to disable':'Overcharge: Off · Tap to enable',()=>{dialog.close();previewAttack(uid,attackId,count,!overcharge);});toggle.disabled=!overcharge&&!pay(game.players[game.active].mana,attackData.overcharge.cost,false);content.prepend(actionSection('Overcharge',formattedNode('p','',manaCostParts(attackData.overcharge.cost).join(' + ')+' extra mana · +'+attackData.overcharge.bonus+' damage'),toggle));}
  const commit=payment=>{dialog.close();try{attack(game,uid,attackId,{targetCount:count,overcharge,payment});handoff(game.pending?.needsRoll?game.active:1-game.active,game.pending?.needsRoll?'Roll the critical die.':'Respond to the attack.',game.pending?.needsRoll?'play':'defend');}catch(e){error=e.message;render();}};const confirm=button('Declare Attack',()=>overcharge?choosePayment(attackData.overcharge.cost,commit,game.active,{label:'Overcharge'}):commit(null),'tcg-primary');const footer=node('div','tcg-attack-preview-actions');footer.append(button('← Back',()=>dialog.close()),confirm);content.append(footer);const dialog=popup('Attack Preview',content,{parent:zoomDialog,closeOnly:true});
  }catch(e){error=e.message;render();}
@@ -224,7 +224,7 @@ function inspect(card,{back=null,parent=null,extraActions=null}={}){
 }
 function inspectAttachment(item,back){
  const found=findUnit(item.uid),player=found?.player,host=player&&[player.district,...player.characters,...player.locations,...(player.spells||[])].find(c=>[...(c.skills||[]),...(c.equipment||[])].some(s=>s.uid===item.uid)),face=cardView(definition(item),item,player);
- if(host&&player===game.players[revealedOwner])actionFactories.set(face,()=>{const actions=node('div','tcg-card-actions');appendAbilities(actions,player,item,host);if(isAttackSkill(definition(item))&&game.active===game.players.indexOf(player)&&!game.pending){const hit=button(attackButtonLabel(player,host,definition(item)),()=>previewAttack(host.uid,item.uid,definition(item).maxTargets||1));hit.disabled=host.attacked||host.rested||(host.statuses||[]).some(s=>['frozen','blind'].includes(s.id));const section=actionSection('Attack',hit);section.dataset.sourceUid=item.uid;section.dataset.abilityId='@attack';actions.append(section);}return actions;});
+ if(host&&player===game.players[revealedOwner])actionFactories.set(face,()=>{const actions=node('div','tcg-card-actions');appendAbilities(actions,player,item,host);if(skillHasAttack(definition(item))&&game.active===game.players.indexOf(player)&&!game.pending){const hit=button(attackButtonLabel(player,host,definition(item)),()=>previewAttack(host.uid,item.uid,definition(item).maxTargets||1));hit.disabled=host.attacked||host.rested||(host.statuses||[]).some(s=>['frozen','blind'].includes(s.id));const section=actionSection('Attack',hit);section.dataset.sourceUid=item.uid;section.dataset.abilityId='@attack';actions.append(section);}return actions;});
  inspect(face,{back,parent:zoomDialog});
 }
 function cardView(d,instance=null,player=null,{onInspect=null,fit=true}={}){
@@ -488,12 +488,15 @@ function board(player,interactive,{own=interactive,ownIndex=game.players.indexOf
   if(c.rested)card.classList.add('tcg-resting');mountStatus(card,c,game,interactive);mountAttachments(card,c,{inspectItem:inspectAttachment,inspectCharacter:()=>inspect(card)});
   if(interactive)actionFactories.set(card,()=>{const actions=node('div','tcg-card-actions');for(const printed of d.attacks||[]){
     const count=printed.maxTargets>1?select(Array.from({length:printed.maxTargets},(_,i)=>[String(i+1),String(i+1)]),'Number of recipients'):null;if(count)count.value=String(printed.maxTargets);
-    const hit=button(attackButtonLabel(player,c,printed),()=>previewAttack(c.uid,'card:'+printed.id,Number(count?.value||1)));hit.disabled=c.attacked||c.rested||(c.statuses||[]).some(s=>['frozen','blind'].includes(s.id));
+    const hit=button(attackButtonLabel(player,c,printed),()=>previewAttack(c.uid,'card:'+printed.id,Number(count?.value||1)));hit.disabled=c.attacked||c.rested||statusPrevents(c,'attack');
     const section=actionSection('Attack',node('p','tcg-ability-source',printed.name),...(count?[actionField('Recipients',count)]:[]),hit);hit.classList.add('tcg-attack-button');section.dataset.sourceUid=c.uid;section.dataset.abilityId='@printed-'+printed.id;actions.append(section);
    }
    appendAbilities(actions,player,c);appendArmoryEquip(actions,player,c);
    for(const item of [...c.skills,...c.equipment])appendAbilities(actions,player,item,c);
-   for(const s of c.skills){const count=definition(s).maxTargets>1?select(Array.from({length:definition(s).maxTargets},(_,i)=>[String(i+1),String(i+1)]),'Number of skill recipients'):null;if(count)count.value=String(definition(s).maxTargets);const hit=button(attackButtonLabel(player,c,definition(s)),()=>previewAttack(c.uid,s.uid,Number(count?.value||1)));hit.disabled=c.attacked||c.rested||(c.statuses||[]).some(s=>['frozen','blind'].includes(s.id));const section=actionSection('Attack',node('p','tcg-ability-source',definition(s).name),...(count?[actionField('Recipients',count)]:[]),hit);hit.classList.add('tcg-attack-button');section.dataset.sourceUid=s.uid;section.dataset.abilityId='@attack';actions.append(section);}return actions;
+   for(const s of c.skills.filter(s=>skillHasAttack(definition(s)))){const count=definition(s).maxTargets>1?select(Array.from({length:definition(s).maxTargets},(_,i)=>[String(i+1),String(i+1)]),'Number of skill recipients'):null;if(count)count.value=String(definition(s).maxTargets);const hit=button(attackButtonLabel(player,c,definition(s)),()=>previewAttack(c.uid,s.uid,Number(count?.value||1)));hit.disabled=c.attacked||c.rested||statusPrevents(c,'attack');const section=actionSection('Attack',node('p','tcg-ability-source',definition(s).name),...(count?[actionField('Recipients',count)]:[]),hit);hit.classList.add('tcg-attack-button');section.dataset.sourceUid=s.uid;section.dataset.abilityId='@attack';actions.append(section);}
+   // Attacks printed on attached Skills and Equipment use this character's stats.
+   for(const {id,d:printed,source}of characterAttacks(c).filter(o=>o.kind==='item')){const count=printed.maxTargets>1?select(Array.from({length:printed.maxTargets},(_,i)=>[String(i+1),String(i+1)]),'Number of recipients'):null;if(count)count.value=String(printed.maxTargets);const hit=button(attackButtonLabel(player,c,printed),()=>previewAttack(c.uid,id,Number(count?.value||1)));hit.disabled=c.attacked||c.rested||statusPrevents(c,'attack');const section=actionSection('Attack',node('p','tcg-ability-source',printed.name+' · '+definition(source).name),...(count?[actionField('Recipients',count)]:[]),hit);hit.classList.add('tcg-attack-button');section.dataset.sourceUid=source.uid;section.dataset.abilityId='@printed-'+printed.id;actions.append(section);}
+   return actions;
   });card.dataset.cardUid=c.uid;return card;
  }));
  const field=node('div','tcg-free-field');field.setAttribute('aria-label',player.name+' battlefield');

@@ -230,11 +230,38 @@ Every linked ability is edited as four plain questions, each restated in words:
 
 `shared/ability-explain.js` holds this vocabulary (`triggerSentence`, `initiatorText`, `targetInfo`, `effectTargetInfo`, `effectPurposes`). Keep labels there so the editor, effect manager and explanations agree.
 
+## Attacks on Skills and Equipment
+
+Skills (attack mode) and Equipment can carry printed `attacks` like characters (**+ Effect → Attack (uses the equipped character’s stats)**). The equipped character uses them with its own ATK and modifiers; the attack id is `item:<attached card uid>:<attack id>`. `characterAttacks(card)` in `game/engine.js` lists every attack a character can use (printed, attached attack Skills, and attacks on attached Skills/Equipment); the game buttons, AI, hints and cues all read it.
+
+## Tag boxes in custom wording
+
+Highlight words in a card paragraph and press **▣ Tag Box** in the toolbar to wrap them in the dark heading box (`<b class="box box1">…</b>`, like “Attack” or “On Summon”). With the cursor inside a box, the same button removes it.
+
+## Per-step targets
+
+Each step in **What happens?** can override **Affects** (Advanced) with any choice from **Who does it affect?**. Group targets (self, leader, district, all allies, all enemy characters, locations, every card, the card that set it off) resolve directly. A step that picks one card (another ally, one enemy, any character…) different from the ability’s main target gets its own choice, `choices['target:<step index>']`, shown as “Step N affects”; automatic uses take the triggering card if eligible, otherwise the first eligible card. The ability’s “Only affect cards that match” filter applies to the main target only.
+
+## Trigger filters
+
+“When … takes damage” can be narrowed with `triggerElement` (one element), `damageSource` (`attack` or `effect`) and `minDamage` (1–99). “When … declares an attack”, “After … finishes an attack” and “When an attack targets your side” take `triggerElement` (the attack’s element). Leaving them out means any. The events carry `affinity` (and `attack` for damage); `shared/trigger-filters.js` checks them in `dispatch` and writes the editor sentence (“takes 3+ [Fire] damage from an attack”) and the printed prefix (“From 3+ [Fire] attack damage:”, “With a [Water] attack:”). Named-effect abilities support the same filters.
+
 ## Named effects and additional effects
 
 **Effects & Abilities → Named effects** edits each effect’s name, Buff/Debuff type, explanation, stat change per stack, and **additional effects while active**. Effects have no icons. In the expanded card view an effect reads “[Frozen]” or, while it has turns left, “[Frozen] - 1 Turn” (stack amounts such as “[Burn] 2” are kept).
 
 Additional effects are stored as `statusDefinitions[id].abilities` and use the same ability editor. They are free automatic abilities of the card carrying the effect (owner = that card’s controller, `self` = the affected card). Rules: automatic triggers only (no `activated`, `on-summon`, `on-play` or `on-element-hit`), no costs, `limit` is `none` (default) or `turn`, at most six per effect. Set `perStack: true` on an effect with a numeric `amount` to multiply it by the effect’s stacks. The engine adds these listeners in `statusListeners` inside `dispatch`; they also fire for a defeated card’s `on-defeat`. Explanations (glossary and in-game details) append each additional effect’s trigger sentence and outcome. Validation lives in `shared/effect-customization.js` (`statusAbilityError`).
+
+**Everything a named effect does is an ability.** Built-in behaviour lives in `shared/status-codex.js` (`behaviour`) and is edited with the same ability editor as cards:
+- Things that happen use normal triggers: turn-start ticks (Burn, Electrocute, Scorch, Rapid Recovery, Vert, Rouge, Jaune, Life Drain) and `on-attack` (Angel’s Touch). A card’s own turn-start ticks run inside the status timer (`runStatusAbilities`) before it counts down; their damage is credited to whoever applied the effect. A damage step with `drain:true` heals that card by the HP lost.
+- Always-on rules use the trigger `while-active` (named effects only) with these actions (`passiveEffectTypes` in `shared/effects.js`): `prevent-actions {actions:[attack|block|abilities]}`, `attack-damage-taken {amount (± per stack with perStack), affinity, minStacks, removeAfter}` (Marked, Super Shield, Charged’s discharge), `ignore-defense`, `prevent-damage`, `prevent-destroy`, `crit-roll`, `attack-applies {affinity,id,turns}`, `transform {affinity,id,turns}` (Electrocute → Frozen), `grow {amount,max}` (Scorch), `keep-effects {ids}` (Infinity Beans), plus `element-buff` without a duration (Black Ice, Blanc, Noir). The engine reads them through helpers such as `statusPrevents`, `statusAttackDamage` and `statusTransforms`.
+- `rules` holds only basics: `noStacks`, `defaultAmount`, `maxStacks`, `duration` (1–20 turns or `'permanent'` = until another effect removes it) and `expires` (`end` default, or `start` = count down at turn start after its ticks). A status action on a card uses the effect’s duration unless it sets its own `turns`; permanent effects ignore card turns.
+- `color` (optional, `#rrggbb`) recolours [Name] everywhere it is printed; without it the built-in colour is used. The effect page shows each name in its colour and has a colour picker with “Use default”.
+- `kind` is `buff`, `debuff` or `neutral` (**Marker**: does nothing by itself; other cards check for it in conditions and reactions). Markers need no stats or abilities, and Cleanse keeps them.
+- **Remove Named Effects** (`remove-status`, `shared/status-removal.js`): `mode` `choose` (player picks from matching effects on the cards it can affect; automatic uses pick the strongest), `random` (`amount`), `specific` (`id`) or `all`, with `category` `buff`/`debuff`/`neutral`/`any`. Usable in abilities (for example After an attack → the card that set it off) and in an attack’s After dealing damage list. Works on permanent effects.
+- `statusDefinitions[id]` stores only what differs from the built-in version; `{removed:true}` deletes a built-in effect (only when nothing uses it; restorable from the list). Older rule switches are converted to abilities on load (`migrateStatusDefinition`).
+
+**Attacks** (printed character attacks, construct attacks and an attack Skill’s own attack) use one panel with the same step layout as abilities: what it does (name, element, damage source, bonus), who it hits (pattern, recipients), what it needs (rest, condition), and optional extras that can be added or removed (Overcharge, Element resonance, Sub-element, Crit roll, Ignore DEF, Ignore some DEF, INT check, After dealing damage, Heal after attacking, Mana when attacking). An attack Skill’s fields stay on `game` (kind `skill-attack` in `editor/fields.js`); its section shows one **Attack** panel instead of separate card-rule panels, and **+ Effect → Attack · [card]** links it back into a section if it was unlinked.
 
 
 Editor text boxes for custom paragraph wording and reaction/effect descriptions use the card formatter while you type: bracketed names become Title Case ([Glass]), stat words become capitals (ATK, DEF, INT, HP, DP) and are coloured. `titleCaseBrackets` in `shared/formatter.js` applies the same rule wherever text is formatted.

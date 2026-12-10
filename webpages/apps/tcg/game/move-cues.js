@@ -1,5 +1,5 @@
 import {catalog} from '../shared/cards.js';
-import {definition,attackPower,damagePreview,reactionDetails} from './engine.js';
+import {definition,attackPower,damagePreview,reactionDetails,characterAttacks} from './engine.js';
 import {cardAbilities,triggerLabel} from '../shared/abilities.js';
 import {effectDefinitions} from '../shared/effects.js';
 export const moveHoldMs=2700;
@@ -14,7 +14,7 @@ export function describeMove(game,action,owner){
  if(action.kind==='play'){const card=catalog[player.hand[action.index]];text=player.name+(card.spellMode?' casts ':card.type==='skill'?' attaches ':' plays ')+card.name+(target?' → '+name(target):'')+cost;}
  if(action.kind==='equip')text=player.name+' equips '+name(source)+' → '+name(target)+cost;
  if(action.kind==='ability'){const ability=cardAbilities(definition(source)).find(a=>a.id===action.abilityId),label=ability.name||(ability.effects||[]).map(e=>effectDefinitions[e.type]?.label||triggerLabel(ability.trigger)).join(' + '),gift=Number.isInteger(action.options?.handIndex)?catalog[player.hand[action.options.handIndex]]:null;text=name(source)+' · '+label+(gift?' → '+gift.name:target?' → '+name(target):'')+cost;}
- if(action.kind==='attack'){const unit=player.characters.find(c=>c.uid===action.uid),skill=unit.skills.find(s=>s.uid===action.attackId),attack=skill?definition(skill):(definition(unit).attacks||[]).find(a=>'card:'+a.id===action.attackId);text=name(unit)+' attacks with '+attack.name+' · '+attackPower(player,unit,attack)+' damage before DEF';}
+ if(action.kind==='attack'){const unit=player.characters.find(c=>c.uid===action.uid),attack=characterAttacks(unit).find(o=>o.id===action.attackId)?.d;text=name(unit)+' attacks with '+attack.name+' · '+attackPower(player,unit,attack)+' damage before DEF';}
  if(action.kind==='defend')text=player.name+' blocks with '+name(source)+' · '+damagePreview(game,source)+' damage';
  if(action.kind==='reaction'){const d=reactionDetails(game,action.reactionId);text=name(source)+' · '+(d?.ability.name||'Paid reaction')+cost;}
  if(action.kind==='skip-reactions')text=player.name+' passes optional reactions';
