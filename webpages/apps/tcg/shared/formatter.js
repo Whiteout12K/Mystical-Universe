@@ -4,6 +4,7 @@ import {identityFor,identityRanges} from './identity-tags.js';
 import {subElements} from './advanced-elements.js';
 import {statusIds,statusCodex,statusIdFromName} from './status-codex.js';
 import {findReaction} from './reaction-index.js';
+import {elements} from './elements.js';
 /* Master card text formatter — shared by printed cards and Card Details.
  * Plain rules: {tag:'On Summon', text:'Gain +3 ATK and 1 [Light] mana.'}
  * Authored HTML: <b>bold</b>, <b class="box box1">On Summon</b>,
@@ -12,7 +13,7 @@ import {findReaction} from './reaction-index.js';
  * Change typography/colors once in formatter.css for every card surface.
  */
 import {triggerLabel,ruleHeading,cardAbilities,abilityText} from './abilities.js';
-const affinities=new Set(['colorless','light','shadow','fire','water','wind','earth']);
+const affinities=new Set(elements);
 const statusNames={has:id=>statusIds.includes(id)};
 const affinityClass=value=>affinities.has(value.toLowerCase())?'tcg-affinity-'+value.toLowerCase():statusNames.has(value.toLowerCase())?'tcg-status-'+value.toLowerCase():value;
 const statClasses={hp:'hp',health:'hp',atk:'atk',attack:'atk',def:'def',defense:'def',int:'int',intelligence:'int',dp:'dp','district points':'dp'};

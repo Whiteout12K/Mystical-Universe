@@ -52,8 +52,8 @@ export function featurePanels({
       ],
       [
         'keyboardCards',
-        'Arrow-key card navigation',
-        'Left/Right: cards · Up/Down: field and hand · Enter: inspect · Home/End: first/last.',
+        'Keyboard shortcuts',
+        'Left/Right: cards · Up/Down: field and hand · Enter: inspect · Home/End: first/last · E twice: end turn.',
       ],
       [
         'autosave',

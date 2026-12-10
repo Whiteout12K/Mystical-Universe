@@ -2,6 +2,7 @@ import {authoredCard,appendCardRules,appendIdentity} from './formatter.js';
 import {hydrateCardArt} from './card-art.js';
 import {cardIcon} from './card-icons.js';
 // Static printed card face; live game state is rendered separately by the table.
+import {elements} from './elements.js';
 const faces=new WeakMap();
 const palette={light:['#c3a84f','#3e3827'],shadow:['#8367a8','#2d213a'],water:['#4f95be','#1b3548'],fire:['#c57453','#452620'],earth:['#8c9a53','#303623'],wind:['#5aa99c','#1b3a37']};
 const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -19,7 +20,7 @@ export function cardFace(d,{hydrate=true}={}){
  for(const [kind,label,value]of rows){const stat=make('div','stat '+kind+(label==='DP'?' district-points':'')),text=make('div','stat-text');text.append(make('span','stat-label',label),make('span','stat-value',String(value||0)));stat.append(text);stats.append(stat);}
  const info=make('div','card-info');appendCardRules(info,d);
  const mana=make('div','maker-mana-cost');mana.setAttribute('aria-label',(d.type==='equipment'?'Equip cost: ':'Mana cost: ')+Object.entries(d.cost||{}).map(([color,count])=>count+' '+color).join(', '));
- for(const color of ['colorless','light','shadow','fire','water','wind','earth'])for(let i=0;i<(d.cost?.[color]||0);i++){const dot=make('span','maker-mana-dot mana-dot-'+color);dot.title=color+' mana';mana.append(dot);}card.append(mana);
+ for(const color of elements)for(let i=0;i<(d.cost?.[color]||0);i++){const dot=make('span','maker-mana-dot mana-dot-'+color);dot.title=color+' mana';mana.append(dot);}card.append(mana);
  const subtype=make('div','card-subtype');appendIdentity(subtype,d);subtype.title=subtype.textContent;
  card.append(stats,info,make('div','card-category',d.type.toUpperCase()),make('div','card-name',d.name),subtype,make('div','card-id',original?.card_number||''),make('div','card-rarity '+rarity,d.rarity||original?.rarity||'C'),make('div','card-legal','Mystical Legends © · All Rights Reserved'));
  const streaks=make('span','card-type-streaks');streaks.setAttribute('aria-hidden','true');shell.append(streaks,card);faces.set(d,shell.cloneNode(true));if(hydrate)hydrateCardArt(shell);return shell;

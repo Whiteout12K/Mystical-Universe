@@ -11,6 +11,7 @@ import {
   summonCandidates,
   attack,
   characterAttacks,
+  simulationCopy,
   legalTargets,
   damagePreview,
   reactionDetails,
@@ -96,7 +97,7 @@ export function suggestedPayment(player, cost, settings) {
     : paymentPlan(player.mana, cost)?.payment;
 }
 export function attackForecast(game, uid, attackId, targetCount = 1, options = {}) {
-  const copy = structuredClone(game);
+  const copy = simulationCopy(game);
   attack(copy, uid, attackId, {...options,targetCount});
   const pending = copy.pending;
   if (!pending)

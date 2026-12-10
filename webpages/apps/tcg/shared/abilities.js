@@ -9,7 +9,7 @@ import {effectText,durationText,statusText} from './effect-text.js';
 import {removalText} from './status-removal.js';
 import {triggerFilterText} from './trigger-filters.js';
 export {effectText,durationText,statusText} from './effect-text.js';
-import {conditionText,valueText} from './rules.js?v=resting-editor-1';
+import {conditionText,valueText} from './rules.js';
 // Shared card vocabulary and data-driven ability descriptions. No DOM or card IDs.
 const labels={'while-active':'While Active','on-element-hit':'Reaction','on-element-reaction':'Element Reaction',activated:'Activated Effect','on-summon':'On Summon','on-play':'On Play','on-equip':'On Equip',channel:'Activated Effect',guard:'Passive Effect',aura:'Passive Effect',territory:'Passive Effect','while-resting':'While Resting',equipped:'Equipped Effect','governing-effect':'Passive Effect','retained-source':'On Defeat','int-check':'Condition',armory:'Equip',victory:'Objective'};
 export const triggerLabel=value=>{const key=String(value||'activated').trim().toLowerCase().replace(/[\s_]+/g,'-');return labels[key]||key.split('-').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ');};

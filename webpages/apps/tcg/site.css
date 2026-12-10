@@ -21,3 +21,7 @@
 .tcg-effect-explanation[open]{display:block;width:min(480px,calc(100vw - 28px));padding:24px}.tcg-effect-explanation .tcg-link{margin-top:12px}
 
 .tcg-effect-explanation{text-align:left}.tcg-effect-explanation>p{width:100%;max-width:none;text-align:left;box-sizing:border-box}
+/* Gallery filtering hides cards instead of rebuilding them; the empty note shares the grid. */
+.tcg-public-card[hidden],.tcg-public-empty[hidden]{display:none!important}.tcg-public-empty{grid-column:1/-1;color:#bcb8b0}
+/* On phones the search box takes its own row so the two menus stay readable. */
+@media(max-width:560px){.tcg-public-controls input{flex-basis:100%}.tcg-public-controls select{flex:1 1 0}}

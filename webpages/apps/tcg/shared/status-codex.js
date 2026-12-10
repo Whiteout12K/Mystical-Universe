@@ -110,15 +110,10 @@ export function configureStatuses(definitions={}){
 configureStatuses(database.statusDefinitions);
 export const hasStatus=(card,id)=>(card?.statuses||[]).some(s=>s.id===id);
 export const statusAmount=(card,id)=>(card?.statuses||[]).find(s=>s.id===id)?.amount||0;
-export const beanIds=['rouge','jaune','vert','bleu','violet','blanc','noir'];
 export function statusStats(card){const stats={};for(const s of card.statuses||[])for(const [key,ratio]of Object.entries(statusCodex[s.id]?.stats||{}))stats[key]=(stats[key]||0)+ratio*s.amount;return stats;}
-export function codexStatusText(effect){const d=statusCodex[effect.id];if(!d)return '';return '['+d.name+']: '+d.description.replace(/\bX\b/g,String(effect.amount??1))+(statusRules(effect.id).expires==='never'?'':' Lasts '+(effect.turns||1)+' affected turn(s).');}
 const statusSlug=value=>String(value||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const statusAliases=Object.fromEntries(Object.values(statusCodex).flatMap(d=>[[statusSlug(d.id),d.id],[statusSlug(d.name),d.id]]));
 export const statusIdFromName=value=>Object.values(statusCodex).find(d=>statusSlug(d.name)===statusSlug(value)||d.id===statusSlug(value))?.id||statusAliases[statusSlug(value)]||'';
-// Readable lines for a named effect's additional abilities (used by explanations).
-export function statusAbilityLines(definition,describe){return (definition?.abilities||[]).map(a=>describe(a));}
-
 // Basic settings (strength, duration) live in rules; behaviour lives in abilities.
 export const statusRules=id=>statusCodex[id]?.rules||{};
 const stacksOf=s=>Number(s?.amount)||0;
@@ -141,8 +136,6 @@ export const statusElementBoost=(card,affinity)=>{let n=0;each(card,(e,s)=>{if(e
 export const statusKeptIds=id=>statusPassives({id}).filter(e=>e.type==='keep-effects').flatMap(e=>e.ids||[]);
 export const statusKeeper=(card,id)=>(card?.statuses||[]).find(s=>s.id!==id&&statusKeptIds(s.id).includes(id))||null;
 export const statusKept=(card,id)=>!!statusKeeper(card,id);
-export const statusHasStacks=id=>!statusRules(id).noStacks;
-export const statusExpires=id=>statusRules(id).expires||'end';
 // How long an effect lasts when a card applies it: a number of turns, or 'permanent'
 // (stays until another effect removes it). Cards may set their own turns for timed effects.
 export function statusDuration(id){const r=statusRules(id);if(r.duration==='permanent'||r.expires==='never')return 'permanent';return Number.isInteger(r.duration)&&r.duration>0?r.duration:2;}

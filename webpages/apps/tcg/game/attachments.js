@@ -1,12 +1,13 @@
-import {cardImage} from '../shared/card-image.js?v=move-flow-2';
+import {cardImage} from '../shared/card-image.js';
 import {definition,abilityState,reactionDetails,characterAttacks} from './engine.js';
 import {cardAbilities} from '../shared/abilities.js';
-import {fitCard} from '../shared/card-face.js?v=card-numbers-1';
+import {fitCard} from '../shared/card-face.js';
 import {appendCardRules,formatText} from '../shared/formatter.js';
 import {modifierStats,statusLabels,shieldValue,compactStatusLabel,expandedStatusLabel} from '../shared/modifiers.js';
 import {cardIcon,cardIconKind} from '../shared/card-icons.js';
 import {statusPrevents} from '../shared/status-codex.js';
-const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+import {el} from '../shared/dom.js';
+
 function mini(item){const face=el('span','tcg-mini-face');face.setAttribute('aria-hidden','true');face.append(cardImage(definition(item)));fitCard(face);return face;}
 export function attachmentDetails(character,{inspectItem,back}){
  const section=el('section','tcg-attachment-details'),slots=new Map();

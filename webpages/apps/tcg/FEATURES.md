@@ -1,5 +1,7 @@
 # Mystical Legends Card Game: quality-of-life features
 
+New to this code? Start with [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [RECIPES.md](RECIPES.md).
+
 Read this guide before modifying play, recovery, AI, deck guidance, or preferences. `ABILITIES.md` describes the rules engine and card schema. `tcg-cards.json` remains the card source of truth. Work on `main` according to the repository's root `AGENTS.md`.
 
 See [BALANCE.md](BALANCE.md) for the two starter decks, capped damage growth, new cards, and reproducible match checks.
@@ -41,7 +43,7 @@ Settings are available from the main website mode menu only. Defaults are centra
 | `smartMana` | on | Suggest a payment preserving elements needed by the hand. |
 | `preserveMana` | none | Additional element preservation preference; mandatory colored costs still apply. |
 | `handLock` | on | Keep the scrubbed hand card raised after inspection; the next touch changes the selection. |
-| `keyboardCards` | on | Left/Right cycle cards; Up/Down switch own field/hand or visible armory; Home/End jump. Works inside an expanded card too. Enter/Space inspect using the existing card handler. Form inputs and choice/settings dialogs keep their normal keys. |
+| `keyboardCards` | on | Shown as "Keyboard shortcuts". Left/Right cycle cards; Up/Down switch own field/hand or visible armory; Home/End jump. Works inside an expanded card too. Enter/Space inspect using the existing card handler. E arms End Turn and a second E within five seconds ends it (not while a dialog is open). Form inputs and choice/settings dialogs keep their normal keys. |
 | `autosave` | on | Persist the current match locally after state changes and on page hide. |
 | `aiDifficulty` | standard | Practice uses fewer evaluations and a weaker positive candidate; Standard searches follow-ups; Tactician evaluates a broader set and more follow-ups. All run the same legal engine. |
 | `explainAI` | off | Add a brief rationale to move announcements. |
@@ -85,7 +87,7 @@ Keep the direct card-data/original-artwork renderer. Small artwork previews are 
 
 Keep defaults/limits in their module. Avoid permanent animation loops, unbounded histories, full replay logs inside every checkpoint, or new per-card keyboard listeners. Use shared formatters for mana, damage and effect text. Keep mobile panel controls above the hand's stacking context.
 
-HTML entry points use import maps with historical query aliases. If changing a versioned module, update bare imports and historical query aliases together so browser caches cannot load two engine instances or an old editor panel. The current feature integration uses `qol-2`.
+Pages load their modules with plain relative imports: no import maps and no `?v=` query tags. `_headers` turns off caching, so browsers always revalidate. Importing one module through two different URLs would load two engine instances, so never add query tags. A `modulepreload` list was measured on HTTP/2 and gave no gain, because download size, not the import chain, is the limit.
 
 ## Verification
 
@@ -97,11 +99,11 @@ node --test tests/test-tcg-quality-of-life.mjs tests/test-tcg-ai.mjs tests/test-
 
 Browser checks: desktop and a 390×844 viewport; Settings persistence; create a template deck and inspect diagnostics/suggestions; practice an attack and cancel its preview; undo a mana change and confirm a play; navigate field/hand and expanded cards with arrows; refresh the duel; resume from menu; inspect an effect; step replay backward/forward. Check the editor diagnostics and the pink title on the main site. Real touch gestures still need device testing when changing the hand input handler.
 
-`tests/test-tcg-editor.mjs` currently has five pre-existing failures against the current presets/printed wording; they were reproduced from unchanged HEAD during this implementation. Do not hide them by weakening validation or claim the full legacy suite is green. New feature tests must pass independently.
+Several older suites (`test-tcg.mjs`, `test-tcg-complex.mjs`, `test-tcg-editor.mjs` and others) assert card wording the owner has since changed and have known failures. Do not hide them by weakening validation or claim the full legacy suite is green. The core regression set in [AGENTS.md](AGENTS.md#checking-your-work) passes in full; new feature tests must pass independently.
 
 ## Online multiplayer
 
-See [the room service guide](../../../../workers/tcg-rooms/README.md) for file responsibilities, identity/cookie behavior, deployment, limits, and verification. The shared engine remains authoritative: `game/online/engine-bridge.js` forwards online mutations and reads server-provided legal-action metadata. Never send hidden opponent hands or ordered decks to the browser. Guest preferences and the last room use cookies; the match itself persists in Durable Object SQLite. Both seats away for 10 minutes closes the room.
+See [the room service guide](../../../workers/tcg-rooms/README.md) for file responsibilities, identity/cookie behavior, deployment, limits, and verification. The shared engine remains authoritative: `game/online/engine-bridge.js` forwards online mutations and reads server-provided legal-action metadata. Never send hidden opponent hands or ordered decks to the browser. Guest preferences and the last room use cookies; the match itself persists in Durable Object SQLite. Both seats away for 10 minutes closes the room.
 
 Replay is a direct field control with a public two-sided battlefield, timeline, card inspection, and attached-card inspection. Settings belong in the main website resource menu, never the duel pause menu. Available hand and field actions use the same stronger card-shaped aura. Exit buttons are dark red; Battle Log buttons are pink. AI explanations appear in their own formatted paragraph with proper sentence punctuation.
 
@@ -224,6 +226,8 @@ Dismissal guidance lives above CARD DETAILS in the details column, after Back, w
 See [ADVANCED-ELEMENTS.md](ADVANCED-ELEMENTS.md) for Overcharge, Element Resonance, lore-based sub-elements and character-restricted awakening Skills.
 
 ## Gallery order and expanded cards
+
+The public gallery builds every card once and filters by hiding cards, so typing never rebuilds artwork. Search covers name, rules text, type, element, rarity, species, affiliations and character tags. The search text, character and type filters, and the open card are kept in the URL (`?q=`, `?character=`, `?type=`, `?card=`), so links and Back restore the same view; `/` focuses the search box. On phones the search box takes its own row.
 
 `shared/card-order.js` supplies the category/printed-number order for the shared catalog, character galleries and editor library: characters, Skills, locations/districts, equipment. Printed `card_number` values run continuously in this order; archive keys and `game.id` remain stable to preserve saved decks, editor URLs and matches. Expanded cards show no C1/C2 association label or Back button. Keep association tags as metadata for filters and character-page links. Outside-click/tap gutters and Escape dismiss expanded cards; the parent Card Library retains its own Close control.
 

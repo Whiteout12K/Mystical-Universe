@@ -1,12 +1,13 @@
 import {inspectDeck,deckSuggestions} from './features/deck-insights.js';
 import {cards,catalog,districts,deckPresets} from '../shared/cards.js';
-import {readDecks,saveDeck,deleteDeck} from './deck-tools.js?v=deck-menu-1';
+import {readDecks,saveDeck,deleteDeck} from './deck-tools.js';
 import {deckSections,drawCopies,deckCompletionError,setDeckRole,deckFromTemplate} from './deck-selection.js';
-import {cardFilters} from './deck-menu.js?v=deck-roles-1';
-import {matchingCards} from './deck-tools.js?v=deck-menu-1';
-import {confirmTurn} from './turn-confirm.js?v=deck-menu-1';
-const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-const button=(text,fn)=>{const b=el('button','',text);b.type='button';b.onclick=fn;return b;};
+import {cardFilters} from './deck-menu.js';
+import {matchingCards} from './deck-tools.js';
+import {confirmTurn} from './turn-confirm.js';
+import {el,button} from '../shared/dom.js';
+
+
 const closeTop=()=>[...document.querySelectorAll('dialog[open]')].at(-1)?.close();
 export function savedDeckSection({storage,cardView,inspect,popup,releaseCardImages,unfitCard}){
  const section=el('section','tcg-saved-decks'),heading=el('div','tcg-saved-heading'),list=el('div','tcg-saved-list'),notice=el('p','tcg-muted');notice.setAttribute('role','status');

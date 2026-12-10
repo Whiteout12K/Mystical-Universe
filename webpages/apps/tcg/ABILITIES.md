@@ -1,5 +1,7 @@
 # Card abilities
 
+New to this code? Start with [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [RECIPES.md](RECIPES.md).
+
 For play quality-of-life features, settings, recovery, replay, AI levels and deck insights, see [FEATURES.md](FEATURES.md).
 
 Open `card_maker.html` to edit the shared card library visually. Its supporting code lives in `editor/`: `app.js` handles the document and preview, `fields.js` builds mechanic controls, `model.js` manages templates and compact serialization, and `storage.js` remembers the approved Mystical-Universe root folder. The root holds the two page entry points and the shared JSON. `game/` holds the duel engine, interface, animation and game styles. Rendering lives in `shared/card-face.js` and `shared/formatter.js`; conditions and formulas live in `shared/rules.js`.

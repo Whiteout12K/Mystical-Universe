@@ -1,5 +1,6 @@
 // Element counts pay the cost; element membership determines attachment identity.
-export const manaElements=['colorless','light','shadow','fire','water','wind','earth'];
+import {elements} from './elements.js';
+export const manaElements=elements;
 const colored=manaElements.filter(element=>element!=='colorless');
 const data=card=>card?.game||card||{};
 export const manaIdentity=card=>{const d=data(card);return colored.filter(element=>(d.cost?.[element]||0)>0);};

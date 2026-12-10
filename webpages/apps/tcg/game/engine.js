@@ -14,6 +14,7 @@ import {elementEffectTypes,elementModifier,elementTakenBonus,elementResistance,h
 import {discardCostChoices,eligibleDiscards,validateDiscardCost,discardCostText,abilityIsPaid} from '../shared/ability-costs.js';
 import {effectDefinitions} from '../shared/effects.js';
 import {paymentPlan} from '../shared/mana-payment.js';
+import {elements} from '../shared/elements.js';
 import {canAttachSkill,skillIdentityText} from '../shared/mana-identity.js';
 import {catalog,defaultDeck,minionDefinition} from '../shared/cards.js';
 import {abilityText,cardAbilities,attachmentAbility,triggerLabel,manaCostParts,durationText} from '../shared/abilities.js';
@@ -26,9 +27,12 @@ const ruleContext=(g,host,target=null,event=null)=>({game:g,owner:g.active,host,
 let serial=0;
 const randomSources=new WeakMap();
 const minionFaces=new Map();
+// Construct faces are cached by object first (cheap), then by content so copies share one face.
+const minionByObject=new WeakMap();
 export function definition(card){
  if(!card.minion)return card.id==='body-minion'?minionDefinition:catalog[card.id];
- const key=JSON.stringify(card.minion);if(!minionFaces.has(key)){if(minionFaces.size>=64)minionFaces.delete(minionFaces.keys().next().value);minionFaces.set(key,constructDefinition(minionDefinition,card.minion));}return minionFaces.get(key);
+ const cached=minionByObject.get(card.minion);if(cached)return cached;
+ const key=JSON.stringify(card.minion);if(!minionFaces.has(key)){if(minionFaces.size>=64)minionFaces.delete(minionFaces.keys().next().value);minionFaces.set(key,constructDefinition(minionDefinition,card.minion));}const face=minionFaces.get(key);minionByObject.set(card.minion,face);return face;
 }
 const cardType=d=>d.spellMode?d.spellMode.charAt(0).toUpperCase()+d.spellMode.slice(1):d.type.charAt(0).toUpperCase()+d.type.slice(1)+(d.subtype?' · '+d.subtype.charAt(0).toUpperCase()+d.subtype.slice(1):'');
 const cardName=c=>definition(c).name+' ('+cardType(definition(c))+(c.leader?', Leader':'')+')';
@@ -254,7 +258,11 @@ export function endTurn(g){ready(g);if((g.players[g.active].spells||[]).some(c=>
 // Activated effects share one interpreter. Cards supply their trigger, targets and values.
 const sourceEntries=p=>[p.district,...p.characters,...p.locations,...(p.spells||[])].flatMap(host=>[{source:host,host:isSpell(definition(host))?p.characters.find(c=>c.leader)||host:host},...[...(host.skills||[]),...(host.equipment||[])].map(source=>({source,host}))]);
 const abilityLimit=a=>a.limit||(['on-summon','on-play'].includes(a.trigger)?'summon':'turn');
-function sourceEntry(g,uid){return sourceEntries(g.players[g.active]).find(e=>e.source.uid===uid);}
+// Same result as searching sourceEntries, without building the whole list.
+function sourceEntry(g,uid){const p=g.players[g.active];for(const host of [p.district,...p.characters,...p.locations,...(p.spells||[])]){if(host.uid===uid)return {source:host,host:isSpell(definition(host))?p.characters.find(c=>c.leader)||host:host};for(const source of host.skills||[])if(source.uid===uid)return {source,host};for(const source of host.equipment||[])if(source.uid===uid)return {source,host};}}
+// A copy of the game for trying moves out: the long history is trimmed, the board is complete.
+// The computer player reads only the last 20 log entries and never the animation events.
+export function simulationCopy(g){return structuredClone({...g,log:(g.log||[]).slice(-20),triggerEvents:[]});}
 function unfilteredTargets(g,uid,ability){
  const host=sourceEntry(g,uid)?.host,p=g.players[g.active],enemy=g.players[1-g.active];
  if(ability.elementReaction&&ability.target==='enemy')return fieldCards(enemy).filter(c=>c.uid===g.ruleEvent?.target?.uid&&c.hp>0);
@@ -317,7 +325,7 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
   if(!pick&&!auto)throw Error('Choose who step '+(index+1)+' affects.');return pick?targetGroup(g,p,host,t,pick):[];};
  if(!conditionMet(ability.condition,ruleContext(g,host,chosen,automatic?.event)))throw Error('The effect conditions are not met.');
  if((ability.effects||[]).some(effect=>!Object.hasOwn(effectDefinitions,effect.type)))throw Error('Choose a supported effect.');
- const effects=(ability.effects||[]).map(effect=>{const result={...effect},context=ruleContext(g,host,chosen,automatic?.event);if(typeof effect.amount==='object')result.amount=ruleValue(effect.amount,context);for(const key of ['stats','amounts'])if(effect[key])result[key]=Object.fromEntries(Object.entries(effect[key]).map(([k,v])=>[k,typeof v==='object'?ruleValue(v,context):v]));return result;}),colors=['colorless','light','shadow','fire','water','wind','earth'],values=(obj,allowed)=>obj&&Object.keys(obj).length&&Object.entries(obj).every(([key,value])=>allowed.includes(key)&&Number.isFinite(value)&&value>=0);
+ const effects=(ability.effects||[]).map(effect=>{const result={...effect},context=ruleContext(g,host,chosen,automatic?.event);if(typeof effect.amount==='object')result.amount=ruleValue(effect.amount,context);for(const key of ['stats','amounts'])if(effect[key])result[key]=Object.fromEntries(Object.entries(effect[key]).map(([k,v])=>[k,typeof v==='object'?ruleValue(v,context):v]));return result;}),colors=elements,values=(obj,allowed)=>obj&&Object.keys(obj).length&&Object.entries(obj).every(([key,value])=>allowed.includes(key)&&Number.isFinite(value)&&value>=0);
  if(!effects.length)throw Error('This effect has no actions.');if(ability.cost&&Object.keys(ability.cost).length&&!values(ability.cost,colors))throw Error('Invalid effect cost.');
  for(const descriptor of abilityChoices(g,uid,ability))if(!descriptor.options.some(([value])=>value===String(choices[descriptor.key])))throw Error(descriptor.label+': choose an eligible card.');
  const discardIndices=validateDiscardCost(p,ability,choices,catalog),extraPlan=planAdditionalCosts(p,host,ability,choices,definition,stats,{exhaust:ability.exhaust});
@@ -456,9 +464,11 @@ function dispatch(g,trigger,event){
  const state=g.ruleQueue||(g.ruleQueue={events:[],running:false});state.events.push({trigger,event});if(state.running)return;
  state.running=true;let processed=0;
  try{while(state.events.length&&g.winner===null&&processed++<128){
-  const {trigger,event}=state.events.shift(),listeners=g.players.flatMap((p,owner)=>sourceEntries(p).map(entry=>({...entry,owner})));
+  const {trigger,event}=state.events.shift();if(!automaticTriggers.includes(trigger))continue;
+  const listeners=g.players.flatMap((p,owner)=>sourceEntries(p).map(entry=>({...entry,owner})));
   if(trigger==='on-defeat'){if(!listeners.some(e=>e.source===event.card))listeners.push({source:event.card,host:event.card,owner:event.owner});for(const source of event.sources||[])listeners.push({source,host:event.card,owner:event.owner});}
-  const pairs=[...listeners.flatMap(entry=>cardAbilities(definition(entry.source)).map(ability=>({entry,ability}))),...statusListeners(g,trigger,event)];
+  // Only abilities with this trigger, in board order (same order as before).
+  const pairs=[...listeners.flatMap(entry=>cardAbilities(definition(entry.source)).filter(ability=>ability.trigger===trigger).map(ability=>({entry,ability}))),...statusListeners(g,trigger,event)];
   for(const {entry,ability} of pairs){
    if(ability.trigger!==trigger||!automaticTriggers.includes(trigger))continue;
    if(trigger==='on-element-hit'&&!reactionMatches(ability.elementReaction,event))continue;

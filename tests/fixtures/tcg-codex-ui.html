@@ -1,12 +1,11 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>TCG codex editor checks</title>
-<link rel="stylesheet" href="/webpages/apps/tcg/editor/editor.css"><link rel="stylesheet" href="/webpages/apps/tcg/shared/formatter.css?v=effect-description-1">
+<link rel="stylesheet" href="/webpages/apps/tcg/editor/editor.css"><link rel="stylesheet" href="/webpages/apps/tcg/shared/formatter.css">
 <style>body{padding:24px}main{max-width:850px;margin:auto}button{margin:5px}#effect{padding:20px;border:1px solid #735d6b}#result{white-space:pre-wrap}</style>
 <main><h1>Effect codex and spell preview</h1><p>The selector below edits a disposable fixture, never the card database.</p><section id="stat-format-check" class="tcg-inspect-actions"><div class="tcg-detail-rules"></div></section><section id="identity-editor"></section><section id="effect"></section><section id="construct-editor"></section><section id="ability" class="editor-inspector"></section><pre id="result"></pre><button id="spells">Launch Mage &amp; Sage Preview</button><button id="dispel">Launch Dispel Preview</button><button id="payment">Launch Payment Preview</button><button id="labels">Launch Effect Labels Preview</button><button id="attachments">Launch Expanded Attachments Preview</button><button id="synergy">Launch Deck Synergy Preview</button><button id="costs">Launch Resource Costs Preview</button><button id="awakening">Launch Awakening Preview</button><button id="backs">Launch Card Back Preview</button><button id="feedback">Launch Feedback Preview</button><button id="crit">Launch Crit Preview</button><button id="restore">Restore Previous Local Save</button></main>
-<script type="importmap">{"imports":{"/webpages/apps/tcg/shared/status-codex.js":"/webpages/apps/tcg/shared/status-codex.js?v=reactions-1"}}</script>
 <script type="module">
-import {formatText,rich} from '/webpages/apps/tcg/shared/formatter.js?v=effect-brackets-1';
+import {formatText,rich} from '/webpages/apps/tcg/shared/formatter.js';
 import {identityFields} from '/webpages/apps/tcg/editor/identity-fields.js';
-import {recordForm} from '/webpages/apps/tcg/editor/fields.js?v=resting-editor-2';
+import {recordForm} from '/webpages/apps/tcg/editor/fields.js';
 import {createGame,play,attack,activateAbility,defend} from '/webpages/apps/tcg/game/engine.js';
 import {recordLog} from '/webpages/apps/tcg/game/battle-log.js';
 import {addStatus} from '/webpages/apps/tcg/shared/modifiers.js';

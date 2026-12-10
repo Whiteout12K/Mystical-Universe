@@ -1,4 +1,5 @@
 import {cardIdentities} from './card-identities.js';
+import {escapeRegExp as escape} from './name-case.js';
 const unique=values=>[...new Set(values.map(v=>String(v).trim()).filter(Boolean))];
 const species=new Set(Object.values(cardIdentities).flatMap(c=>c.species||[])),affiliations=new Set(Object.values(cardIdentities).flatMap(c=>c.affiliation||[]));
 const plain=value=>String(value||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').trim();
@@ -15,7 +16,7 @@ export function identityFor(card){
  const fallback=cardIdentities[card.name]||{};return {species:[...(fallback.species||[])],affiliations:[...(fallback.affiliation||[])]};
 }
 export function identityVocabulary(cards=[]){for(const c of cards)if((c.game?.type||c.type)==='character')registerIdentity(identityFor(c));return {species:[...species].sort(),affiliations:[...affiliations].sort()};}
-const escape=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
 export function identityRanges(text){
  const candidates=[];
  patterns??=[...species].map(name=>({name,kind:'species'})).concat([...affiliations].map(name=>({name,kind:'affiliation'}))).map(({name,kind})=>({pattern:new RegExp('(?<![\\p{L}\\p{N}])'+escape(name)+'(?![\\p{L}\\p{N}])','gu'),kind}));

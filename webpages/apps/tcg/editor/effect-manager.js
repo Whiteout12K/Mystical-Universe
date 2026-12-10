@@ -8,9 +8,10 @@ import {effectDefinitions} from '../shared/effects.js';
 import {effectPurposes,triggerSentence,statusWording} from '../shared/ability-explain.js';
 // One place to manage named effects: name, stats, every rule the game applies,
 // its automatic additional effects, plus card abilities and the action vocabulary.
+import {elementsColorlessLast} from '../shared/elements.js';
 const explanation=text=>{const p=el('p','editor-note');formatText(p,text);return p;};
 const extras=['Element Resistance','Element Boost','Weakened','Vulnerable','Grounded','Regrowth','Bastion','True Light','Lightning','Glass','Ice','Plant'];
-const elements=['light','shadow','fire','water','wind','earth','colorless'];
+const elements=elementsColorlessLast;
 const title=value=>value[0].toUpperCase()+value.slice(1);
 const field=(host,label,value,multi=false)=>{const wrap=el('label','editor-field'),control=el(multi?'textarea':'input');wrap.append(el('span','',label),control);control.value=value??'';if(multi)control.rows=4;host.append(wrap);return control;};
 const numberField=(host,label,value,change,{min=0,max=99}={})=>{const input=field(host,label,value);input.type='number';input.min=String(min);input.max=String(max);input.step='1';input.oninput=()=>change(Math.max(min,Math.min(max,Math.trunc(Number(input.value)||0))));return input;};

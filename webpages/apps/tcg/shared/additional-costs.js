@@ -1,4 +1,5 @@
 import {matchesCard,addModifier} from './modifiers.js';
+import {statusPrevents} from './status-codex.js';
 export const additionalCostTypes=['rest','hp','stat','discard-in-play'];
 export function additionalCostError(ability){
  if(ability.additionalCosts===undefined)return '';
@@ -24,7 +25,7 @@ export function costCandidates(player,host,cost,definition,stats){
   if(cost.type==='discard-in-play'&&(c===host||c.leader||d.type==='district'))return false;
   if((cost.subjects||'characters')==='characters'&&d.type!=='character'||cost.subjects==='constructs'&&!c.minion)return false;
   if(cost.filter&&!matchesCard(d,cost.filter,{...stats(player,c),hp:c.hp}))return false;
-  if(cost.type==='rest'&&(d.type!=='character'||c.rested||c.attacked||(c.statuses||[]).some(s=>s.id==='frozen')))return false;
+  if(cost.type==='rest'&&(d.type!=='character'||c.rested||c.attacked||statusPrevents(c,'abilities')))return false;
   if(cost.type==='hp'&&(!Number.isFinite(c.hp)||c.hp<=cost.amount))return false;
   if(cost.type==='stat'&&d.type!=='character')return false;
   if(cost.type==='stat'&&(cost.stat==='hp'?c.hp<=cost.amount:(stats(player,c)[cost.stat]||0)<cost.amount))return false;

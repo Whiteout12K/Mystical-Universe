@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reaction formatting preview</title>
-<link rel="stylesheet" href="/webpages/apps/tcg/game/game.css"><link rel="stylesheet" href="/webpages/apps/tcg/game/battle.css"><link rel="stylesheet" href="/webpages/apps/tcg/shared/formatter.css?v=manual-reaction-3">
+<link rel="stylesheet" href="/webpages/apps/tcg/game/game.css"><link rel="stylesheet" href="/webpages/apps/tcg/game/battle.css"><link rel="stylesheet" href="/webpages/apps/tcg/shared/formatter.css">
 <style>body{padding:20px}dialog{background:#241c28;color:#fff;max-width:calc(100vw - 40px)}.tcg-feedback-layer{height:340px;position:relative}.tcg-feedback-layer .tcg-floating-feedback{left:0;position:absolute}.tcg-reaction-links{display:none}</style>
 <h1>Reaction formatting preview</h1><section id="sample" class="tcg-inspect-actions"></section><div class="tcg-feedback-layer" id="feedback"></div>
 <script type="module">
-import {formatText} from '/webpages/apps/tcg/shared/formatter.js?v=manual-reaction-3';
-import {bindEffectGlossary,setEffectContext} from '/webpages/apps/tcg/shared/effect-glossary.js?v=manual-reaction-3';
-import {renderEffectDescription} from '/webpages/apps/tcg/shared/effect-description.js?v=manual-reaction-3';
-import {reactionAbility} from '/webpages/apps/tcg/shared/element-reactions.js?v=manual-reaction-3';
+import {formatText} from '/webpages/apps/tcg/shared/formatter.js';
+import {bindEffectGlossary,setEffectContext} from '/webpages/apps/tcg/shared/effect-glossary.js';
+import {renderEffectDescription} from '/webpages/apps/tcg/shared/effect-description.js';
+import {reactionAbility} from '/webpages/apps/tcg/shared/element-reactions.js';
 const root=document.getElementById('sample'),p=document.createElement('p');formatText(p,'lightning, glass and true light stay plain. [Lightning], 1 [Glass] and [Frost Binding] are explicit links.');root.append(p);
 const custom=reactionAbility('custom');custom.elementReaction.name='Frost Binding';custom.elementReaction.description='A frozen promise gives +2 ATK.';custom.effects=[{type:'buff',stats:{atk:2},duration:{turns:2}}];setEffectContext(root,[{name:'Example',abilities:[reactionAbility('glass'),custom]}]);bindEffectGlossary(root,(name,text)=>{const d=document.createElement('dialog'),h=document.createElement('h2'),p=document.createElement('p'),close=document.createElement('button');h.textContent=name;renderEffectDescription(p,name,text);close.textContent='Close';close.onclick=()=>d.close();d.append(h,p,close);document.body.append(d);d.showModal();d.onclose=()=>d.remove();});
 for(const [i,text]of ['−12 HP damage','+3 HP healed','Effect activated: give +2 ATK and restore 3 HP to the chosen ally, then draw 2 cards.'].entries()){const label=document.createElement('span');label.className='tcg-floating-feedback '+(i<2?'tcg-field-delta is-'+(i?'heal':'damage'):'tcg-passive-label');label.style.top=(i*90)+'px';formatText(label,text);document.getElementById('feedback').append(label);}

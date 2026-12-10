@@ -2,8 +2,9 @@
 // where damage came from (an attack or an effect) and a minimum amount.
 import {nameCase} from './name-case.js';
 import {statusCodex,statusIds} from './status-codex.js';
+import {elementsColorlessLast} from './elements.js';
 const effectName=id=>'['+nameCase(statusCodex[id]?.name||id)+']';
-export const filterElements=['light','shadow','fire','water','wind','earth','colorless'];
+export const filterElements=elementsColorlessLast;
 export const elementTriggers=['on-damage','on-attack','after-attack','on-incoming-attack'];
 export const damageSources=[['','Any damage'],['attack','From attacks'],['effect','From effects (Burn, abilities…)']];
 const el=a=>'['+nameCase(a)+']';

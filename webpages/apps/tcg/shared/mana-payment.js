@@ -1,4 +1,6 @@
-export const manaColors=['colorless','light','shadow','fire','water','wind','earth'];
+import {elements} from './elements.js';
+// Every mana color, colorless first.
+export const manaColors=elements;
 const validMap=value=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.entries(value).every(([key,n])=>manaColors.includes(key)&&Number.isInteger(n)&&n>=0);
 export function paymentPlan(pool,cost={},chosen=null){
  if(!validMap(pool)||!validMap(cost))return null;

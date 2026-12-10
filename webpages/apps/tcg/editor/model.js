@@ -6,7 +6,7 @@ import {constructError} from '../shared/constructs.js';
 import {advancedElementError} from '../shared/advanced-elements.js';
 import {attackDefinitionError} from '../shared/attack-patterns.js';
 import {spellDefinitionError} from '../shared/spells.js';
-import {statusIds,statusCodex,hasStatus,statusAmount,beanIds} from '../shared/status-codex.js';
+import {statusIds} from '../shared/status-codex.js';
 import {elementEffectTypes} from '../shared/element-effects.js';
 import {removalError} from '../shared/status-removal.js';
 import {triggerFilterError} from '../shared/trigger-filters.js';
@@ -15,6 +15,7 @@ import {ruleHeading} from '../shared/abilities.js';
 import {manaElements} from '../shared/mana-identity.js';
 import {normalizeCard} from '../shared/cards.js';
 import {effectOptions,triggerOptions} from '../shared/rules.js';
+import {elements} from '../shared/elements.js';
 export const types=['character','district','location','skill','equipment'];
 export const cardRuleTags={awakening:'Awakening',subElement:'Attack',overcharge:'Attack',resonance:'Attack',canBlockResting:'While Resting',production:'Territory',governingStats:'Governing Effect',restBlock:'While Resting',restDP:'While Resting',allyBlockDraw:'While Resting',summonRequirement:'Summon Requirement',protections:'Passive Effect',lowHpGuard:'Passive Effect',guard:'Guard',affinityAttack:'Territory',intAura:'Aura',guardAura:'Aura',matchAttack:'Aura',onEquipHeal:'On Equip',onEquipShield:'On Equip',onAttackHeal:'On Attack',attackMana:'On Attack',onHit:'On Attack',turnMana:'Turn Start',turnHeal:'Turn Start',passive:'Turn Start',summonDraw:'On Summon',atk:'Equipped',def:'Equipped',int:'Equipped',bonus:'Attack',maxTargets:'Attack',pierceDefense:'Attack',pierceInt:'INT Check',attackHeal:'After Attack'};
 export const ruleTagFor=(entry,key)=>key==='production'&&entry.game.type==='district'?'Governing Effect':key==='summonDraw'&&entry.game.type==='location'?'On Play':key==='onHit'&&entry.game.type==='skill'?'Attack':cardRuleTags[key];
@@ -36,21 +37,6 @@ export function compactRestSections(entry){
  const tags=[...new Set(rest.flatMap(row=>[...(row.ruleTags||[]),...(row.ruleTag?[row.ruleTag]:[])]))].filter(tag=>tag==='While Resting');if(tags.length)merged.ruleTags=tags;
  const fields=[...new Set(rest.flatMap(row=>row.cardFields||[]))];if(fields.length)merged.cardFields=fields;
  const remaining=rows.filter(row=>!rest.includes(row)),flavor=remaining.findIndex(row=>/class=["']flavor/.test(row.text||''));remaining.splice(flavor<0?remaining.length:flavor,0,merged);entry.additional=remaining;return entry;
-}
-export function compactAttackSections(entry){
- const attackIds=new Set((entry.game.abilities||[]).filter(a=>a.trigger==='on-attack').map(a=>a.id));
- const rows=entry.additional||[];
- for(const row of [...rows]){
-  const ids=links(row);if(!row.generated||!(row.ruleTag==='On Attack'||ids.length&&ids.every(id=>attackIds.has(id))))continue;
-  const index=rows.indexOf(row),next=rows[index+1],previous=rows[index-1];
-  const target=next?.generated?next:previous?.generated?previous:null;if(!target)continue;
-  const ordered=index<rows.indexOf(target)?[row,target]:[target,row],allIds=[...new Set(ordered.flatMap(links))];setLinks(target,allIds);
-  const tags=[...new Set([...(target.ruleTags||[]),...(row.ruleTags||[]),...(row.ruleTag?[row.ruleTag]:[])])].filter(tag=>tag!==target.ruleTag);
-  if(tags.length)target.ruleTags=tags;
-  const fields=[...new Set(ordered.flatMap(r=>r.cardFields||[]))];if(fields.length)target.cardFields=fields;
-  rows.splice(index,1);
- }
- return entry;
 }
 export function prepareDatabase(source){
  const db=structuredClone(source);
@@ -101,14 +87,14 @@ function validateEffect(e,name){
  if(e.type==='mana'&&(!e.amounts||!Object.keys(e.amounts).length))invalid('choose at least one mana amount.');
  if(e.type==='status'&&(!statusIds.includes(e.id)||e.turns!==undefined&&(!Number.isInteger(e.turns)||e.turns<1)))invalid('choose a supported status and a positive turn duration.');
  if(e.type==='remove-status'&&removalError(e))invalid(removalError(e).replace(/^./,c=>c.toLowerCase()));
- if(elementEffectTypes.includes(e.type)&&!['light','shadow','fire','water','wind','earth','colorless'].includes(e.affinity))invalid('choose an element for the damage bonus.');
+ if(elementEffectTypes.includes(e.type)&&!elements.includes(e.affinity))invalid('choose an element for the damage bonus.');
  if(e.type==='attach'&&e.zone&&!['hand','armory','hand-or-armory'].includes(e.zone))invalid('choose Hand, Armory or Hand or Armory for attachments.');
  if(e.type==='attach'&&(!e.cardTypes?.length||e.cardTypes.some(type=>!['skill','weapon','artifact'].includes(type))))invalid('choose eligible attachment types.');
  if(e.type==='discard'&&e.owner!=='opponent'&&(e.amount!==1||e.random))invalid('your chosen discard must be one card.');
  if(e.type==='discard'&&e.owner==='opponent'&&!e.random)invalid('opponent discards must be random.');
  if(e.type==='summon-minions'){const error=constructError(e);if(error)invalid(error);for(const ability of e.abilities||[])for(const nested of ability.effects||[])validateEffect(nested,name);}
  if(e.type==='summon-minions'&&(!Number.isInteger(e.hp)||e.hp<1||e.hp>99||!Number.isInteger(e.def)||e.def<0||e.def>99||!Number.isInteger(e.atk)||e.atk<0||e.atk>99))invalid('minions need 1–99 HP and 0–99 ATK / DEF.');
- if(e.type==='mana-drain'&&(!e.amounts||!Object.entries(e.amounts).length||Object.entries(e.amounts).some(([color,n])=>!['colorless','light','shadow','fire','water','wind','earth'].includes(color)||!Number.isFinite(n)||n<0)))invalid('choose nonnegative mana amounts.');
+ if(e.type==='mana-drain'&&(!e.amounts||!Object.entries(e.amounts).length||Object.entries(e.amounts).some(([color,n])=>!elements.includes(color)||!Number.isFinite(n)||n<0)))invalid('choose nonnegative mana amounts.');
  if(e.duration&&!['turn','next-turn','permanent'].includes(e.duration)&&!(typeof e.duration==='object'&&Number.isInteger(e.duration.turns)&&e.duration.turns>0))invalid('choose a valid effect duration.');
 }
 // One paragraph / ability / attack per line; scalar maps stay inline.

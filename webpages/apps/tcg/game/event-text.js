@@ -2,8 +2,9 @@ import {catalog,minionDefinition} from '../shared/cards.js';
 import {constructDefinition} from '../shared/constructs.js';
 import {formatText} from '../shared/formatter.js';
 // Damage amounts in announcements are always red and never mention HP.
+import {escapeRegExp as escape} from '../shared/name-case.js';
 export const damagePattern=/[−-]?\d+ damage\b/g;
-const escape=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
 const typeColors={character:'#f0abb1',district:'#e8cd82',location:'#acd7a3',skill:'#a8c6ff',equipment:'#d0b1f1'};
 export function eventText(parent,text,{players=[],onCard=null}={}){
  parent.replaceChildren();const names=new Map();for(const card of Object.values(catalog))names.set(card.name,{card});for(const player of players){for(const unit of player.characters||[])if(unit.minion){const card=constructDefinition(minionDefinition,unit.minion);if(!names.has(card.name))names.set(card.name,{card});}names.set(player.name,{player});}

@@ -4,7 +4,7 @@ import {migrateStatusDefinition} from './status-codex.js';
 import {triggerFilterError} from './trigger-filters.js';
 // Only declarative data is accepted; custom wording never executes as code.
 // Additional effects on a named effect are free automatic abilities of the affected card.
-const elements=['colorless','light','shadow','fire','water','wind','earth'];
+import {elements} from './elements.js';
 const whole=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
 // Settings of the always-on actions; ids must name existing effects.
 function passiveError(e,known){

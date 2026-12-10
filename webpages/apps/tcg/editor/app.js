@@ -7,6 +7,7 @@ import {configureEffectDescriptions} from '../shared/effect-glossary.js';
 import {identityFields} from './identity-fields.js';
 import {effectDiagnostics} from './validation.js';
 import {editorAccess} from '../shared/editor-access.js';
+import {elements} from '../shared/elements.js';
 if(!await editorAccess())throw Error('Card editing is restricted to Avery and offline mode.');
 import {effectSummary} from '../shared/effect-summary.js';
 import {libraryIndex} from './library.js';
@@ -14,7 +15,7 @@ import {manaIdentity,skillIdentity,skillIdentityText} from '../shared/mana-ident
 import {recipes,addRecipe} from './effect-library.js';
 import {hydrateCardArt} from '../shared/card-art.js';
 import {cardDatabase,normalizeCard} from '../shared/cards.js';
-import {cardFace} from '../shared/card-face.js?v=card-numbers-1';
+import {cardFace} from '../shared/card-face.js';
 import {rich,formatText} from '../shared/formatter.js';
 import {abilityText,attackText,triggerLabel,abilitySequenceText} from '../shared/abilities.js';
 import {triggerSentence} from '../shared/ability-explain.js';
@@ -109,7 +110,7 @@ function renderInspector(){const host=$('card-properties'),c=card(),propertiesOp
  if(c.game.type==='character')identityFields(details,c,Object.values(db.cards),commit);
  labeled(grid,'Character Tags (C1, C2…)',input((c.character_tags||[]).join(', '),'Character Tags',value=>{c.character_tags=[...new Set(value.toUpperCase().split(/[ ,]+/).filter(tag=>/^C[1-9]\d*$/.test(tag)))];commit(false,{typing:true});}));
  labeled(grid,'Card Type',select(types,c.game.type,'Card Type',v=>{if(v!=='skill'&&c.game.spellMode){setSkillMode(c,'');delete c.game.bonus;c.additional=c.additional.filter(p=>!(p.generated&&p.ruleTag==='Attack'));}c.game.type=v;c.category=title(v);commit(true);}));labeled(grid,'Game ID',input(c.game.id,'Game ID',v=>{const old=c.game.id;c.game.id=v;for(const deck of db.decks||[]){if(deck.leader===old)deck.leader=v;if(deck.district===old)deck.district=v;deck.deck=deck.deck.map(id=>id===old?v:id);}commit(false,{typing:true});}));
- labeled(grid,'Affinity',select(['colorless','light','shadow','fire','water','wind','earth'],c.game.affinity,'Card Affinity',v=>{c.game.affinity=v;commit(false);}));labeled(grid,'Sample',input(c.sample,'Sample Card',v=>{c.sample=v;commit(false);},'checkbox'));
+ labeled(grid,'Affinity',select(elements,c.game.affinity,'Card Affinity',v=>{c.game.affinity=v;commit(false);}));labeled(grid,'Sample',input(c.sample,'Sample Card',v=>{c.sample=v;commit(false);},'checkbox'));
  if(c.game.type==='skill')labeled(grid,'Skill Mode',select([['','Attack · Attach to Character'],['mage','Mage · Cast Once'],['sage','Sage · Shared Field Spell']],c.game.spellMode||'','Skill Mode',value=>{setSkillMode(c,value);paragraph=Math.min(paragraph,c.additional.length-1);commit(true);}));
  if(c.game.type==='equipment')labeled(grid,'Equipment Type',select(['weapon','artifact'],c.game.subtype||'weapon','Equipment Type',v=>{c.game.subtype=v;commit(false);}));
  labeled(grid,'Full-art rules (text only)',input(!!c.design?.full_art_rules,'Full-art rules (text only)',v=>{c.design??={};c.design.full_art_rules=v;commit(false);},'checkbox'));

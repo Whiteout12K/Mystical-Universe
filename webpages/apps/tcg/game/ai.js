@@ -7,7 +7,7 @@ import {shieldValue} from '../shared/modifiers.js';
 import {catalog} from '../shared/cards.js';
 import {cardAbilities,attachmentAbility} from '../shared/abilities.js';
 import {canAttachSkill} from '../shared/mana-identity.js';
-import {definition,stats,attackPower,pay,dp,canBlock,play,equip,attack,defend,legalTargets,damagePreview,rollCritical,resolveAreaAttack,discardSpell,abilityState,abilityTargets,abilityChoices,attachmentChoices,activateAbility,summonCandidates,endTurn,resolveOpening,reactionDetails,activateReaction,characterAttacks} from './engine.js';
+import {definition,stats,attackPower,pay,dp,canBlock,play,equip,attack,defend,legalTargets,damagePreview,rollCritical,resolveAreaAttack,discardSpell,abilityState,abilityTargets,abilityChoices,attachmentChoices,activateAbility,summonCandidates,endTurn,resolveOpening,reactionDetails,activateReaction,characterAttacks,simulationCopy} from './engine.js';
 
 // A small local rules-based opponent. Decisions use its own cards and public fields.
 // Validate a bounded set of candidates on copies before committing one live action.
@@ -75,7 +75,7 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
  const groups=new Map();for(const candidate of candidates){if(!groups.has(candidate.kind))groups.set(candidate.kind,[]);groups.get(candidate.kind).push(candidate);}const evaluations=[];while(evaluations.length<160&&[...groups.values()].some(group=>group.length))for(const group of groups.values())if(group.length)evaluations.push(group.shift());
  for(const candidate of evaluations.slice(0,160)){
   try{
-   const copy=structuredClone({...game,log:game.log.slice(-32),triggerEvents:game.triggerEvents.slice(-16)});applyAIAction(copy,candidate);settleAttack(copy);
+   const copy=simulationCopy(game);applyAIAction(copy,candidate);settleAttack(copy);
    if(copy.winner!==null&&copy.winner!==owner)continue;
    const gain=boardValue(copy,owner)-baseline;
    if(gain>0.01||lookahead&&gain<0&&gain>=-6)ranked.push({candidate,copy,gain,value:gain,score:gain+candidate.score*.005});
@@ -137,7 +137,7 @@ function chooseReaction(game,owner){
   const targets=d.targets.length?d.targets.slice(0,6):[null],variants=choiceVariants(d.choices,player,{limit:6});
   for(const target of targets)for(const choices of variants){
    const options={targetUid:target?.uid||'',choices,payment:preferredPayment(player.mana,d.ability.cost||{})},action={kind:'reaction',uid:ticket.sourceUid,reactionId:ticket.id,options};
-   try{const copy=structuredClone(game);applyAIAction(copy,action);const gain=boardValue(copy,owner)-baseline+risk-incomingRisk(copy,owner);if(gain>bestGain){best=action;bestGain=gain;}}catch{}
+   try{const copy=simulationCopy(game);applyAIAction(copy,action);const gain=boardValue(copy,owner)-baseline+risk-incomingRisk(copy,owner);if(gain>bestGain){best=action;bestGain=gain;}}catch{}
   }
  }
  return best;

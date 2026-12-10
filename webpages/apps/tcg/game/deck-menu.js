@@ -1,4 +1,5 @@
-const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+import {el} from '../shared/dom.js';
+
 export function cardFilters(onChange,initial={}){
  const bar=el('div','tcg-library-filters'),search=el('input',''),controls={query:search};search.type='search';search.placeholder='Name or rules…';search.setAttribute('aria-label','Search cards');search.value=initial.query||'';
  bar.append(search);
