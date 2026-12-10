@@ -11,6 +11,7 @@ import {
   summonCandidates,
   attack,
   characterAttacks,
+  targetedAttackTargets,
   simulationCopy,
   legalTargets,
   damagePreview,
@@ -98,7 +99,11 @@ export function suggestedPayment(player, cost, settings) {
 }
 export function attackForecast(game, uid, attackId, targetCount = 1, options = {}) {
   const copy = simulationCopy(game);
-  attack(copy, uid, attackId, {...options,targetCount});
+  // Targeted attacks: forecast every card the attacker may pick (any one works for the preview).
+  const own = copy.players[copy.active], unit = own.characters.find((c) => c.uid === uid) || own.locations.find((c) => c.uid === uid);
+  const targeted = !!characterAttacks(unit).find((o) => o.id === attackId)?.d.targeted;
+  const choices = targeted ? targetedAttackTargets(copy) : [];
+  attack(copy, uid, attackId, {...options,targetCount,...(targeted?{targetUid:options.targetUid||choices[0]?.uid||''}:{})});
   const pending = copy.pending;
   if (!pending)
     return {
@@ -106,7 +111,7 @@ export function attackForecast(game, uid, attackId, targetCount = 1, options = {
       rows: [],
       notice: 'An attack trigger ends the battle before blocking.',
     };
-  const rows = (pending.pattern==='random-enemies'?copy.players[1-copy.active].characters:legalTargets(copy)).map((c) => ({
+  const rows = (targeted?choices:pending.pattern==='random-enemies'?copy.players[1-copy.active].characters:legalTargets(copy)).map((c) => ({
     uid: c.uid,
     name: definition(c).name,
     hp: c.hp,
@@ -123,11 +128,12 @@ export function attackForecast(game, uid, attackId, targetCount = 1, options = {
   }));
   return {
     power: pending.power,
+    targeted,
     onHit:(pending.onHit||[]).map(({effect})=>effect.type==='status'?statusText(effect):effect.type==='leader-heal'?'Restore '+effect.amount+' HP to your leader.':'').filter(Boolean),
     variable:pending.damageFormula?.of==='target',
     rows,
     notice: (pending.needsRoll?'Crit adds dice result after declaration. ':'')+(pending.pattern==='random-enemies'?'These are possible targets; distinct recipients are randomized on declaration. ':pending.areaTargets?'Every marked card is hit; no blockers are chosen. ':'' )+
-      (pending.areaTargets?'The area pattern determines recipients.':'The defender chooses '+pending.remaining+' distinct recipient'+(pending.remaining===1?'':'s')) +
+      (targeted?'You choose a non-leader recipient; it cannot be redirected':pending.areaTargets?'The area pattern determines recipients.':'The defender chooses '+pending.remaining+' distinct recipient'+(pending.remaining===1?'':'s')) +
       '. Attacking rests this character; it cannot block unless its rules allow it. Optional reactions may change these estimates.',
   };
 }

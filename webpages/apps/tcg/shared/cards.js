@@ -15,7 +15,7 @@ export function normalizeCard(entry){
  if(c.type==='character')Object.assign(c,{hp:entry.stats.hp,atk:entry.stats.attack,def:entry.stats.defense||0,int:entry.stats.intelligence||0});
  else if(['location','district'].includes(c.type))Object.assign(c,{hp:entry.stats.hp,def:entry.stats.defense||0,dp:entry.stats.dp||0});
  if(c.type==='character')c.identity=identityFor({...entry,type:c.type});
- c.abilities??=[];c.rules=c.abilities.map(ability=>({tag:triggerLabel(ability.trigger),text:abilitySequenceText(ability),abilityId:ability.id}));
+ c.abilities??=[];c.rules=c.abilities.map(ability=>({tag:ability.trigger==='while-active'?'Aura':triggerLabel(ability.trigger),text:abilitySequenceText(ability),abilityId:ability.id}));
  const rule=(tag,text)=>c.rules.push({tag,text});
  if(c.summonRequirement)rule('Summon Requirement','To play this card, discard one of your characters with '+Object.entries(c.summonRequirement.filter.minStats).map(([stat,value])=>value+' or more '+stat.toUpperCase()).join(' and ')+'.');
  if(c.type==='character'){
@@ -37,6 +37,7 @@ export function normalizeCard(entry){
   if(c.summonDraw)rule('On Play','Draw '+c.summonDraw+' card'+(c.summonDraw===1?'':'s')+'.');
   if(c.turnMana)rule('Turn Start','While active, produce '+c.turnMana+' additional [Colorless] mana.');
   if(c.guardAura)rule('Aura','Your characters gain +'+c.guardAura+' DEF.');
+  for(const attack of c.attacks||[])c.rules.push({tag:'Attack',text:attackText(attack),abilityId:'@printed-'+attack.id});
  }else if(c.type==='skill'&&c.spellMode){
   rule(c.spellMode==='mage'?'Mage':'Sage',c.spellMode==='mage'?'Cast once, then discard.':'Stays in play and affects both sides. Cannot attack or block.');
   if(c.sageAura)rule('Shared Aura',(c.sageAura.affinity?(c.sageAura.amount>=0?'+':'')+c.sageAura.amount+' ['+c.sageAura.affinity+'] attack damage for both sides.':'')+Object.entries(c.sageAura.stats||{}).map(([k,v])=>(v>=0?'+':'')+v+' '+k.toUpperCase()+' for all characters.').join(' '));

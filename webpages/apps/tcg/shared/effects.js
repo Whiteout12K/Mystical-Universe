@@ -39,11 +39,15 @@ const definitions=[
  ['attack-applies','Its Attacks Apply an Effect','While active',{affinity:'',id:'midnight-frost',turns:1}],
  ['transform','Turn Into Another Effect When Hit','While active',{affinity:'water',id:'frozen',turns:1}],
  ['grow','Grow Stronger Each Turn','While active',{amount:1,max:4}],
- ['keep-effects','Keep Other Effects Active','While active',{ids:[]}]
+ ['keep-effects','Keep Other Effects Active','While active',{ids:[]}],
+ // Card abilities 'While this card is in play': always-on stat changes for matching cards.
+ ['stat-aura','Stat Aura (always on)','While active',{stats:{atk:1},filter:{minStats:{int:5}}}]
 ];
 // Allowed only under 'While this effect is active' (element bonus works both ways).
-export const passiveEffectTypes=['prevent-actions','attack-damage-taken','ignore-defense','prevent-damage','prevent-destroy','crit-roll','attack-applies','transform','grow','keep-effects'];
-export const whileActiveEffectTypes=[...passiveEffectTypes,'element-buff'];
+export const passiveEffectTypes=['prevent-actions','attack-damage-taken','ignore-defense','prevent-damage','prevent-destroy','crit-roll','attack-applies','transform','grow','keep-effects','stat-aura'];
+// Allowed on a card's own 'While this card is in play' abilities.
+export const cardWhileActiveEffectTypes=['stat-aura'];
+export const whileActiveEffectTypes=[...passiveEffectTypes.filter(t=>t!=='stat-aura'),'element-buff'];
 export const effectDefinitions=Object.fromEntries(definitions.map(([type,label,group,defaults])=>[type,{type,label,group,defaults,fields:['type','target',...Object.keys(defaults)]}]));
 export const effectTypes=definitions.map(([type])=>type);
 export const effectGroups=['Cards & constructs','Combat & protection','Mana & attachments','Statuses','While active'].map(name=>({name,items:definitions.filter(d=>d[2]===name).map(d=>d[0])}));

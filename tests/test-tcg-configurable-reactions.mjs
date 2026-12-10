@@ -12,8 +12,8 @@ const hit=(g,a,b)=>{attack(g,a.uid,'card:qa-hit');defend(g,b.uid);};
 test('Light + Burn triggers True Light on the inflictor, never an unconfigured character',()=>{
  for(const enabled of [false,true])fixture(enabled?[reactionAbility('true-light')]:[],(g,a,b)=>{b.statuses=[{id:'burn',amount:1,turns:2}];hit(g,a,b);assert.equal(a.statuses.some(s=>s.id==='true-light'),enabled);assert(!b.statuses.some(s=>s.id==='true-light'));});
 });
-test('Frozen + Wind triggers Lightning on the exact damaged opponent',()=>{
- fixture([reactionAbility('lightning')],(g,a,b)=>{b.statuses=[{id:'frozen',turns:2}];const before=stats(g.players[1],b);hit(g,a,b);assert(b.statuses.some(s=>s.id==='lightning'));assert.equal(stats(g.players[1],b).def,before.def-1);assert(!a.statuses.some(s=>s.id==='lightning'));},'wind');
+test('Wind on [Charged] triggers Lightning on the exact damaged opponent and spends a stack',()=>{
+ fixture([reactionAbility('lightning')],(g,a,b)=>{b.statuses=[{id:'charged',amount:3}];const before=stats(g.players[1],b);hit(g,a,b);assert(b.statuses.some(s=>s.id==='lightning'));assert.equal(stats(g.players[1],b).def,before.def-1);assert(!a.statuses.some(s=>s.id==='lightning'));},'wind');
 });
 test('any/all status lists, damage element and recipient can be customized',()=>{
  for(const match of ['any','all'])for(const complete of [false,true]){const a=reactionAbility('glass');a.elementReaction={kind:'glass',element:'fire',statuses:['burn','marked'],match};a.target='enemy';a.effects=[{type:'buff',stats:{def:-2},duration:{turns:2}},{type:'shield',amount:3,target:'self',duration:{turns:2}}];fixture([a],(g,c,b)=>{b.statuses=[{id:'burn',amount:1,turns:2},...(complete?[{id:'marked',amount:1,turns:2}]:[])];hit(g,c,b);const triggered=complete||match==='any';assert.equal(b.modifiers.some(m=>m.stats?.def===-2),triggered);assert.equal(c.modifiers.some(m=>m.kind==='shield'&&m.amount===3),triggered);},'fire');}
@@ -43,7 +43,7 @@ test('unsupported outcomes and empty status conditions are rejected',()=>{
 test('custom reaction descriptions change explanation only, preserving every outcome',async()=>{
  const {reactionDescriptions}=await import('../webpages/apps/tcg/shared/reaction-descriptions.js'),a=reactionAbility('glass');a.elementReaction.description='A ward of mirror glass surrounds the inflictor.';a.effects.push({type:'heal',amount:2});
  const text=reactionDescriptions('[Glass]',[{name:'Example',abilities:[a]}]).join('\n');assert.match(text,/mirror glass/);assert.doesNotMatch(text,/Trigger & effects|After you deal/);assert.equal(text,a.elementReaction.description);assert.doesNotMatch(text,/Charged|Electrocute/);
- fixture([a],(g,c,b)=>{c.hp=5;b.statuses=[{id:'charged',amount:1,turns:2}];hit(g,c,b);assert.equal(c.hp,7);assert(c.statuses.some(s=>s.id==='glass'));},'water');
+ fixture([a],(g,c,b)=>{c.hp=5;b.statuses=[{id:'water-aura',amount:1,turns:1}];hit(g,c,b);assert.equal(c.hp,7);assert(c.statuses.some(s=>s.id==='glass'));},'wind');
 });
 
 test('paid reaction outcomes and their listeners run only after choosing to pay',async()=>{
@@ -51,7 +51,7 @@ test('paid reaction outcomes and their listeners run only after choosing to pay'
  fixture([a,{id:'qa-response',trigger:'on-element-reaction',target:'self',limit:'none',effects:[{type:'shield',amount:2,duration:{turns:2}}]}],(g,c,b)=>{b.statuses=[{id:'burn',amount:1,turns:2}];hit(g,c,b);assert(!c.statuses.some(s=>s.id==='true-light'));const ticket=g.pendingReactions.find(r=>r.abilityId===a.id);assert(ticket);activateReaction(g,ticket.id);assert(c.statuses.some(s=>s.id==='true-light'));assert(c.modifiers.some(m=>m.kind==='shield'&&m.amount===2));});
 });
 test('a reaction never retargets a different opponent after the original recipient is defeated',()=>{
- const a=reactionAbility('lightning');fixture([a],(g,c,b)=>{const district=g.players[1].district;b.leader=false;b.hp=1;b.statuses=[{id:'frozen',turns:2}];hit(g,c,b);assert(!district.statuses.some(s=>s.id==='lightning'));},'wind');
+ const a=reactionAbility('lightning');fixture([a],(g,c,b)=>{const district=g.players[1].district;b.leader=false;b.hp=1;b.statuses=[{id:'charged',amount:2}];hit(g,c,b);assert(!district.statuses.some(s=>s.id==='lightning'));},'wind');
 });
 
 test('named reactions need no paragraph and stay off printed card faces',async()=>{

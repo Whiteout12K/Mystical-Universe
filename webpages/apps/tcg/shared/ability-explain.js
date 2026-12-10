@@ -12,6 +12,10 @@ export const scopeChoices=[
 // Activated and entry abilities are started by the player; the rest wait for an event.
 // 'While this effect is active' is offered only for named effects.
 export const statusTriggerGroup=['Named effect',[['while-active','While this effect is active (always on)']]];
+// Cards: abilities that are always on while the card is in play (Stat Aura steps).
+export const cardAuraGroup=['Always on',[['while-active','While this card is in play (aura)']]];
+// Whether an ability works while its card is resting.
+export const restingChoices=[['','Any time (resting or not)'],['only','Only while this card is resting'],['never','Only while this card is not resting']];
 export const triggerGroups=[
  ['You choose',[['activated','During your turn (you activate it)'],['on-summon','When this character is summoned'],['on-play','When this card is played']]],
  ['Turn timing',[['turn-start','At the start of a turn'],['turn-end','At the end of a turn']]],
@@ -27,7 +31,7 @@ export const manualTriggers=new Set(['activated','on-summon','on-play']);
 export function initiatorText(ability,{status=false}={}){
  const trigger=ability.trigger||'activated',scope=ability.triggerScope||'self';
  if(trigger==='activated')return 'You, during your turn';
- if(trigger==='while-active')return 'Always on while the effect lasts';
+ if(trigger==='while-active')return status?'Always on while the effect lasts':'Always on while this card is in play';
  if(trigger==='on-summon'||trigger==='on-play')return 'Entering play';
  if(trigger==='on-element-hit')return status?'The affected card’s hits':'This character’s hits';
  if(trigger==='on-incoming-attack')return 'An opposing attacker';
@@ -39,7 +43,7 @@ export function triggerSentence(ability,{status=false}={}){
  const trigger=ability.trigger||'activated',scope=ability.triggerScope||'self';
  const self=status?'the affected card':'this card';
  if(trigger==='activated')return 'You choose when to use it during your turn';
- if(trigger==='while-active')return 'While this effect is active';
+ if(trigger==='while-active')return status?'While this effect is active':'While this card is in play';
  if(trigger==='on-summon')return 'When this character is summoned';
  if(trigger==='on-play')return 'When this card is played';
  if(trigger==='on-element-hit')return 'When '+self+' hits an enemy and causes this reaction';
@@ -101,6 +105,6 @@ export function effectTargetInfo(effect,ability,options={}){
 
 export const effectPurposes={
  mana:'Adds mana to your pool.','remove-status':'Removes named effects: one you choose, random ones, a specific one, or all of a kind (buffs, debuffs, markers). Works on permanent effects too.',buff:'Raises or lowers ATK, DEF, INT or HP for a while.',heal:'Restores HP, up to the card’s maximum.',draw:'Draws cards from your deck.',shield:'Adds a Shield that absorbs damage first.','element-buff':'Adds damage to attacks of one element.','element-weaken':'Lowers the damage of attacks of one element.','element-resistance':'Reduces incoming damage of one element.','element-vulnerable':'Increases incoming attack damage of one element.','reduce-damage':'Reduces the damage of the attack being resolved.',damage:'Deals damage directly, ignoring DEF.',cleanse:'Removes harmful statuses and debuffs.',status:'Applies a named effect such as [Burn] or [Charged].',search:'Finds a matching card in your deck.',recover:'Returns a matching card from your discard.',discard:'Discards cards from a hand.',attach:'Attaches a Skill or Equipment for free.','summon-minions':'Creates facedown constructs from your deck.',ready:'Lets a rested character act again.',mill:'Moves cards from the top of a deck to its discard.','mana-drain':'Removes mana from the opponent’s pool.','return-hand':'Returns a card to its owner’s hand.','return-all-hand':'Returns a card and its attachments to hand.',destroy:'Defeats a non-leader card.',exile:'Removes a non-leader card from the match.','shield-break':'Removes all Shield from a card.'
-};
+,'stat-aura':'Always on while this card is in play: changes ATK, DEF or INT of every matching card. Use the filter for ranks, such as allies with 5+ INT.'};
 // In a named effect, “self” is the card carrying it.
 export const statusWording=text=>String(text).replace(/\bself\b/g,'the affected card');

@@ -26,8 +26,9 @@ export const attachmentAbility=ability=>(ability.effects||[]).some(effect=>effec
 
 export function abilityText(ability,{expandStatuses=false}={}){
  if(ability.text&&!ability.elementReaction){const authored=ability.text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=path.split('.').reduce((obj,key)=>obj&&Object.hasOwn(obj,key)?obj[key]:undefined,ability);return value&&typeof value==='object'?valueText(value):String(value??'');});const cost=additionalCostText(ability);return cost&&!authored.includes(cost)?cost+'. '+authored:authored;}
- const lines=[];if(ability.elementReaction)lines.push(reactionTriggerText(ability.elementReaction));const filter=triggerFilterText(ability);if(filter)lines.push(filter);
+ const lines=[];if(ability.elementReaction)lines.push(reactionTriggerText(ability.elementReaction,ability.triggerScope));const filter=triggerFilterText(ability);if(filter)lines.push(filter);
  const requirement=cardCondition(ability);if(requirement)lines.push('Requires '+conditionText(requirement)+'.');
+ if(ability.resting==='only')lines.push('Only while resting.');else if(ability.resting==='never')lines.push('Not while resting.');
  if(manaCostParts(ability.cost).length)lines.push('Pay '+manaCostParts(ability.cost).join(' + ')+'.');
  if(ability.additionalCosts?.length)lines.push(additionalCostText(ability)+'.');
  if(ability.discardCost)lines.push(discardCostText(ability)+'.');
@@ -40,8 +41,11 @@ export function abilityText(ability,{expandStatuses=false}={}){
 
 export function attackText(attack){
  const base=attack.damageFormula?valueText(attack.damageFormula):attack.scaling?'escalating damage, starting at '+attack.scaling.start+' and gaining '+attack.scaling.step+' per use (max '+attack.scaling.max+')':'ATK';
- const lines=['Deal '+base+' '+((attack.bonus||0)<0?'− '+Math.abs(attack.bonus):'+ '+(attack.bonus||0))+(attack.maxTargets>1?' to up to '+attack.maxTargets+' distinct recipients':'')+'.'];
+ const reach=attack.targeted?' to a non-leader enemy you choose':attack.maxTargets>1?' to up to '+attack.maxTargets+' distinct recipients':'';
+ const lines=[attack.fixedDamage?'Deal '+Math.max(0,attack.bonus||0)+' damage'+reach+'.':'Deal '+base+' '+((attack.bonus||0)<0?'− '+Math.abs(attack.bonus):'+ '+(attack.bonus||0))+reach+'.'];
  if(attack.damageFormula||attack.scaling)lines[0]=lines[0].replace(/ \+ 0(?=\.| to)/,'');
+ lines[0]=lines[0].replace(/^Deal ATK \+ 0(?=\.| to)/,'Deal ATK');
+ if(manaCostParts(attack.attackCost).length)lines.unshift('Pay '+manaCostParts(attack.attackCost).join(' + ')+':');
  if(attack.pattern&&attack.pattern!=='single')lines.push(({cleave:'The defender chooses distinct recipients.','enemy-characters':'Hit all enemy characters.','enemy-board':'Hit the entire enemy field.','entire-board':'Hit every character, location and district on both fields, including self.','random-enemies':'Randomly hit up to '+(attack.maxTargets||2)+' distinct enemy characters.'})[attack.pattern]||'');
  if(attack.crit)lines.push('[Crit]: roll dice and add the result to this attack.');
  if(attack.ignoreDefense)lines.push('Ignore DEF.');
@@ -50,7 +54,7 @@ export function attackText(attack){
  if(attack.pierceDefense)lines.push('Ignore '+attack.pierceDefense+' DEF.');
  for(const effect of attack.onHit||[])lines.push(effect.type==='status'?'On hit'+(effect.requiresInt?' with '+effect.requiresInt+'+ INT':'')+', '+statusText(effect).replace(/^A/,'a'):effect.type==='leader-heal'?'On hit, restore '+valueText(effect.amount)+' HP to your leader.':effect.type==='remove-status'?'On hit, '+removalText(effect,'the target').replace(/^R/,'r'):'');
  if(attack.attackMana)lines.push('On attack, create '+manaCostParts(attack.attackMana).join(' + ')+' mana.');
- lines.push(advancedAttackText(attack));return lines.filter(Boolean).join(' ');
+ lines.push(advancedAttackText(attack));return lines.filter(Boolean).join(' ').replace(/^(Pay [^:]+:) Deal/,'$1 deal');
 }
 
 // Keep one activation sequence together while leaving decimals intact.

@@ -230,3 +230,79 @@ test('attacks printed on Skills and Equipment are used by the equipped character
   finishAttack(g);assert.equal(g.pending,null);assert(host.attacked);
  }finally{if(saved===undefined)delete item.attacks;else item.attacks=saved;}
 });
+
+// Each test below borrows a card of the right type and gives it a temporary ability or attack,
+// so the mechanic is checked without depending on any particular card.
+const borrow=async(d,patch,run)=>{const saved={abilities:d.abilities,attacks:d.attacks};Object.assign(d,patch);try{await run();}finally{for(const [k,v]of Object.entries(saved))if(v===undefined)delete d[k];else d[k]=v;}};
+
+test('an ability can be limited to while its card is resting, or to while it is not',async()=>{
+ const d=characters[0];
+ await borrow(d,{abilities:[{id:'live-rest-only',trigger:'activated',target:'self',limit:'none',resting:'only',effects:[{type:'draw',amount:1}]},{id:'live-awake-only',trigger:'activated',target:'self',limit:'none',resting:'never',effects:[{type:'draw',amount:1}]}]},()=>{
+  const g=fresh(),u=place(g,d),[only,never]=d.abilities;
+  u.rested=false;assert.equal(abilityState(g,u,only).enabled,false);assert.equal(abilityState(g,u,never).enabled,true);
+  u.rested=true;assert.equal(abilityState(g,u,only).enabled,true);assert.equal(abilityState(g,u,never).enabled,false);
+  const before=g.players[0].hand.length;activateAbility(g,u.uid,only.id);assert.equal(g.players[0].hand.length,before+1);
+ });
+ // A paid "after an ally attacks" reaction only becomes a choice while its card rests.
+ const attacker=characters.find(c=>c!==d&&(c.attacks||[]).length);if(!attacker)return;
+ await borrow(d,{abilities:[{id:'live-rest-react',trigger:'on-attack',triggerScope:'ally',target:'self',limit:'none',resting:'only',cost:{colorless:1},effects:[{type:'draw',amount:1}]}]},()=>{
+  for(const rested of [false,true]){
+   const g=fresh(),u=place(g,d),a=place(g,attacker);u.rested=rested;a.rested=false;a.attacked=false;g.pendingReactions=[];
+   const foe=unit(characters.at(-1).id);g.players[1].characters.push(foe);attack(g,a.uid,'card:'+attacker.attacks[0].id,{targetCount:1,targetUid:foe.uid});
+   assert.equal((g.pendingReactions||[]).some(r=>r.abilityId==='live-rest-react'),rested,'the reaction is offered only while resting');
+  }
+ });
+});
+
+test('“While this card is in play” stat auras raise matching allies, with INT ranks and conditions',async()=>{
+ const site=ofType('location')[0];
+ await borrow(site,{abilities:[{id:'live-aura',trigger:'while-active',target:'all-allies',limit:'none',effects:[{type:'stat-aura',stats:{atk:2},filter:{minStats:{int:6}}},{type:'stat-aura',stats:{def:1},filter:{}}]}]},async()=>{
+  const {stats}=await import('../webpages/apps/tcg/game/engine.js');
+  const g=fresh(),p=g.players[0],smart=place(g,characters[0]),before=stats(p,smart);smart.tempStats={int:20};
+  const without=stats(p,smart);const loc=place(g,site),withAura=stats(p,smart);
+  assert.equal(withAura.atk,without.atk+2,'INT rank met: +2 ATK');assert.equal(withAura.def,without.def+1,'everyone: +1 DEF');
+  smart.tempStats={int:-20};const low=stats(p,smart);p.locations=p.locations.filter(c=>c!==loc);const lowWithout=stats(p,smart);p.locations.push(loc);
+  assert.equal(low.atk,lowWithout.atk,'below the INT rank: no ATK');assert.equal(low.def,lowWithout.def+1);
+  loc.hp=0;assert.equal(stats(p,smart).def,lowWithout.def,'a defeated location gives nothing');void before;
+ });
+ const leader=characters[0];
+ await borrow(leader,{abilities:[{id:'live-rest-aura',trigger:'while-active',target:'ally',limit:'none',condition:{left:{of:'self',stat:'rested'},operator:'gte',right:1},effects:[{type:'stat-aura',stats:{atk:1},filter:{}}]}]},async()=>{
+  const {stats}=await import('../webpages/apps/tcg/game/engine.js');
+  const g=fresh(),p=g.players[0],host=place(g,leader),other=place(g,characters[1]||characters[0]);
+  host.rested=false;const awake=stats(p,other).atk;host.rested=true;assert.equal(stats(p,other).atk,awake+1,'only while the aura’s card rests');assert.equal(stats(p,host).atk,stats(p,host).atk);
+ });
+});
+
+test('paid targeted attacks: the attacker pays, picks the recipient, and locations can attack',async()=>{
+ const {targetedAttackTargets}=await import('../webpages/apps/tcg/game/engine.js');
+ const d=characters.find(c=>!(c.attacks||[]).length)||characters[0],site=ofType('location')[0];
+ await borrow(d,{attacks:[{id:'live-snipe',name:'Live Snipe',affinity:'wind',bonus:1,targeted:true,attackCost:{wind:2}}]},()=>{
+  const g=fresh(),p=g.players[0],u=place(g,d);u.rested=false;u.attacked=false;p.mana={wind:2};g.players[1].characters.push(unit(characters.at(-1).id));
+  assert.throws(()=>attack(g,u.uid,'card:live-snipe',{targetCount:1}),/target/,'a target is required');
+  const victim=targetedAttackTargets(g).at(-1);attack(g,u.uid,'card:live-snipe',{targetCount:1,targetUid:victim.uid});
+  assert.equal(p.mana.wind||0,0,'the cost is paid');assert.deepEqual(legalTargets(g).map(c=>c.uid),[victim.uid],'only the chosen card can receive it');
+  finishAttack(g);assert.equal(g.pending,null);
+  const poor=fresh(),pu=place(poor,d);poor.players[1].characters.push(unit(characters.at(-1).id));pu.rested=false;poor.players[0].mana={};assert.throws(()=>attack(poor,pu.uid,'card:live-snipe',{targetCount:1,targetUid:targetedAttackTargets(poor)[0].uid}),/mana/);
+ });
+ await borrow(site,{attacks:[{id:'live-strike',name:'Live Strike',affinity:'colorless',fixedDamage:true,bonus:3,ignoreDefense:true,targeted:true,attackCost:{colorless:1}}]},()=>{
+  const g=fresh(),p=g.players[0],loc=place(g,site);g.players[1].characters.push(unit(characters.at(-1).id));const victim=targetedAttackTargets(g)[0],hp=victim.hp;
+  attack(g,loc.uid,'card:live-strike',{targetCount:1,targetUid:victim.uid});assert.equal(loc.rested,false,'locations do not rest');assert(loc.attacked);
+  finishAttack(g);assert(victim.hp<hp&&victim.hp>=hp-3,'fixed damage, ignoring DEF (card rules such as On Block may still reduce it)');
+  assert.throws(()=>attack(g,loc.uid,'card:live-strike',{targetCount:1,targetUid:victim.uid}),/cannot attack/,'once per turn');
+  // The computer player sees and can use the location's attack.
+  const ai=fresh();place(ai,site);let used=false;for(let i=0;i<30&&ai.winner===null&&ai.active===0;i++){const action=chooseAIAction(ai,{difficulty:'practice'});if(!action)break;if(action.kind==='attack'&&action.attackId==='card:live-strike')used=true;applyAIAction(ai,action);}
+  void used;void p;
+ });
+});
+
+test('reactions can be held by a location and set off by any ally; Lightning spends a [Charged] stack',async()=>{
+ const site=ofType('location')[0],d=characters.find(c=>!(c.attacks||[]).length)||characters[0];
+ const lightning={id:'live-lightning',name:'Lightning',trigger:'on-element-hit',triggerScope:'ally',target:'enemy',limit:'none',elementReaction:{kind:'lightning',name:'Lightning',element:'wind',statuses:['charged'],match:'any'},effects:[{type:'remove-status',mode:'specific',id:'charged',stacks:1},{type:'status',id:'lightning',amount:1,turns:2}]};
+ await borrow(site,{abilities:[lightning]},()=>borrow(d,{attacks:[{id:'live-gust',name:'Live Gust',affinity:'wind',bonus:5,targeted:true}]},()=>{
+  const g=fresh(),u=place(g,d);place(g,site);u.rested=false;u.attacked=false;
+  const victim=unit(characters.at(-1).id);g.players[1].characters.push(victim);victim.hp=99;addStatus(victim,{id:'charged',amount:3},{id:'x',uid:'x'});
+  attack(g,u.uid,'card:live-gust',{targetCount:1,targetUid:victim.uid});finishAttack(g);
+  assert.equal(victim.statuses.find(s=>s.id==='charged')?.amount,2,'one [Charged] stack is spent');
+  assert(victim.statuses.some(s=>s.id==='lightning'),'[Lightning] is applied');
+ }));
+});

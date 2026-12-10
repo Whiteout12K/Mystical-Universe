@@ -1,14 +1,16 @@
 import {statusCodex,statusIds} from './status-codex.js';
 export const reactionName=rule=>(typeof rule.name==='string'?rule.name.trim():'')||reactionElements[rule.kind]||'Reaction';
 export const reactionElements={'true-light':'True Light',lightning:'Lightning',glass:'Glass',ice:'Ice'};
-export const reactionOutcomeTypes=['status','buff','shield','heal','damage','mana','draw','ready','cleanse','element-buff','element-weaken','element-vulnerable','element-resistance'];
+export const reactionOutcomeTypes=['status','remove-status','buff','shield','heal','damage','mana','draw','ready','cleanse','element-buff','element-weaken','element-vulnerable','element-resistance','summon-minions'];
 const elements=['light','water','wind','fire','shadow','earth','colorless'];
 export function reactionAbility(kind){
  const presets={
   custom:{name:'New Reaction',element:'light',statuses:['burn'],target:'self',effects:[{type:'heal',amount:1}]},
   'true-light':{element:'light',statuses:['burn','scorch'],target:'self',effects:[{type:'status',id:'true-light',amount:1,turns:2}]},
-  lightning:{element:'wind',statuses:['frozen','midnight-frost'],target:'enemy',effects:[{type:'status',id:'lightning',amount:1,turns:2},{type:'status',id:'charged',amount:1,turns:2}]},
-  glass:{element:'water',statuses:['charged','electrocute'],target:'self',effects:[{type:'status',id:'glass',amount:1,turns:2},{type:'shield',amount:1,duration:{turns:2}}]},
+  // [Wind] damage on a [Charged] enemy spends one stack and leaves it [Lightning]-struck.
+  lightning:{element:'wind',statuses:['charged'],target:'enemy',effects:[{type:'remove-status',mode:'specific',id:'charged',stacks:1},{type:'status',id:'lightning',amount:1,turns:2}]},
+  // [Wind] damage on an enemy with [Water Aura] shatters it into [Glass] armour for the attacker.
+  glass:{element:'wind',statuses:['water-aura'],target:'self',effects:[{type:'status',id:'glass',amount:1,turns:2}]},
   ice:{element:'water',statuses:['charged','electrocute'],target:'enemy',effects:[{type:'status',id:'ice',amount:1,turns:2}]}
  };
  if(!presets[kind])throw Error('Choose a supported sub-element.');const p=structuredClone(presets[kind]);
@@ -23,13 +25,14 @@ export function reactionError(a){
  if(typeof reactionName(r)!=='string'||!reactionName(r).trim()||reactionName(r).length>64||/[<>\[\]]/.test(reactionName(r)))return 'Use a reaction name of 1–64 plain characters without brackets.';
  if(a.trigger!=='on-element-hit'||!['custom',...Object.keys(reactionElements)].includes(r.kind)||!elements.includes(r.element))return 'Choose a reaction template and triggering damage element.';
  if(!['any','all'].includes(r.match)||!Array.isArray(r.statuses)||!r.statuses.length||r.statuses.some(id=>!statusIds.includes(id)))return 'Choose one or more supported opponent statuses and any/all matching.';
- if(a.triggerScope&&a.triggerScope!=='self'||!['self','enemy'].includes(a.target))return 'A reaction belongs to its inflictor; choose the attacker or damaged opponent as recipient.';
- if((a.effects||[]).some(e=>!reactionOutcomeTypes.includes(e.type)))return 'Choose an automatic reaction outcome: statuses, stats, shield, heal, damage, mana, draw, ready, cleanse or elemental modifiers.';
+ if(a.triggerScope&&!['self','ally'].includes(a.triggerScope))return 'A reaction is set off by this card or by any ally.';
+ if(!['self','enemy','self-or-ally','all-allies','leader'].includes(a.target))return 'Choose who the reaction affects: this card, the hitting ally, all allies, your leader or the damaged opponent.';
+ if((a.effects||[]).some(e=>!reactionOutcomeTypes.includes(e.type)))return 'Choose an automatic reaction outcome: statuses, removing effects, stats, shield, heal, damage, mana, draw, ready, cleanse, constructs or elemental modifiers.';
  return '';
 }
-export function reactionTriggerText(rule){
+export function reactionTriggerText(rule,scope='self'){
  const names=rule.statuses.map(id=>'['+(statusCodex[id]?.name||id)+']').join(rule.match==='all'?' and ':' or ');
- return '['+reactionName(rule)+'] After you deal ['+rule.element+'] damage to an opponent with '+names+',';
+ return '['+reactionName(rule)+'] After '+(scope==='ally'?'any ally deals':'you deal')+' ['+rule.element+'] damage to an opponent with '+names+',';
 }
 
 // Reaction configuration belongs to its dedicated editor, never a card paragraph.

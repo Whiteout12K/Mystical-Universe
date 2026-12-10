@@ -48,7 +48,7 @@ export function applyRoomCommand(room,seat,message,now=Date.now()){
    if(game.responseOwner!==null&&!['reaction','skip-reactions'].includes(a.kind))throw Error('Resolve or skip your optional reactions first.');
    if(a.kind==='play')play(game,a.index,a.targetUid,{sacrificeUid:a.sacrificeUid,payment:a.payment});
    else if(a.kind==='equip')equip(game,a.uid,a.targetUid,{payment:a.payment});
-   else if(a.kind==='attack')attack(game,a.uid,a.attackId,{targetCount:a.targetCount||1,overcharge:a.overcharge??false,payment:a.payment});
+   else if(a.kind==='attack')attack(game,a.uid,a.attackId,{targetCount:a.targetCount||1,overcharge:a.overcharge??false,payment:a.payment,targetUid:typeof a.targetUid==='string'?a.targetUid:''});
    else if(a.kind==='roll-crit')rollCritical(game);
    else if(a.kind==='resolve-area')resolveAreaAttack(game);
    else if(a.kind==='discard-spell')discardSpell(game,a.uid);
@@ -89,4 +89,4 @@ export function projectGame(source,seat){
 export function roomView(room,seat,connections=[false,false]){
  return {version:protocolVersion,code:room.code,revision:room.revision,status:room.status,seat,players:room.players.map((p,i)=>p?{name:p.name,ready:p.ready,configured:!!p.config,deckName:p.config?.name||'',connected:connections[i],...(i===seat?{config:p.config}:{})}:null),bothAwayAt:room.bothAwayAt,abandonMs:onlineLimits.abandonMs,endedReason:room.endedReason||'',game:room.game?projectGame(room.game,seat):null};
 }
-export function previewFor(room,seat,a){if(!room.game||room.status!=='playing'||room.game.active!==seat||decisionOwner(room.game)!==seat)throw Error('Wait for your attack window.');return attackForecast(room.game,a.uid,a.attackId,a.targetCount||1,{overcharge:a.overcharge??false,payment:a.payment});}
+export function previewFor(room,seat,a){if(!room.game||room.status!=='playing'||room.game.active!==seat||decisionOwner(room.game)!==seat)throw Error('Wait for your attack window.');return attackForecast(room.game,a.uid,a.attackId,a.targetCount||1,{overcharge:a.overcharge??false,payment:a.payment,targetUid:typeof a.targetUid==='string'?a.targetUid:''});}

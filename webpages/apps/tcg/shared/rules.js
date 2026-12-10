@@ -5,7 +5,7 @@ import {hasCardEffect} from './element-effects.js';
 // No JavaScript expressions or eval: conditions compose with all / any / not.
 import {fieldCards,matchesCard,shieldValue} from './modifiers.js';
 export const automaticTriggers=['on-element-hit','on-element-reaction','on-incoming-attack','turn-start','turn-end','on-attack','after-attack','on-block','on-damage','on-heal','on-rest','on-equip','on-defeat','on-card-play','on-draw'];
-export const triggerOptions=['activated','on-summon','on-play',...automaticTriggers];
+export const triggerOptions=['activated','on-summon','on-play','while-active',...automaticTriggers];
 export const targetOptions=['character','self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'];
 export {effectTypes as effectOptions} from './effects.js';
 export const subjects=['self','target','event','leader','district','opponent-leader','opponent-district','allies','enemies','locations','enemy-locations','hand','deck','discard','enemy-hand','enemy-deck','enemy-discard'];

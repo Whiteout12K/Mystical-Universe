@@ -7,7 +7,7 @@ import {shieldValue} from '../shared/modifiers.js';
 import {catalog} from '../shared/cards.js';
 import {cardAbilities,attachmentAbility} from '../shared/abilities.js';
 import {canAttachSkill} from '../shared/mana-identity.js';
-import {definition,stats,attackPower,pay,dp,canBlock,play,equip,attack,defend,legalTargets,damagePreview,rollCritical,resolveAreaAttack,discardSpell,abilityState,abilityTargets,abilityChoices,attachmentChoices,activateAbility,summonCandidates,endTurn,resolveOpening,reactionDetails,activateReaction,characterAttacks,simulationCopy} from './engine.js';
+import {definition,stats,attackPower,pay,dp,canBlock,play,equip,attack,defend,legalTargets,damagePreview,rollCritical,resolveAreaAttack,discardSpell,abilityState,abilityTargets,abilityChoices,attachmentChoices,activateAbility,summonCandidates,endTurn,resolveOpening,reactionDetails,activateReaction,characterAttacks,simulationCopy,targetedAttackTargets} from './engine.js';
 
 // A small local rules-based opponent. Decisions use its own cards and public fields.
 // Validate a bounded set of candidates on copies before committing one live action.
@@ -28,7 +28,7 @@ export function applyAIAction(game,action){
  else if(action.kind==='play')play(game,action.index,action.targetUid,{sacrificeUid:action.sacrificeUid,payment:action.payment});
  else if(action.kind==='equip')equip(game,action.uid,action.targetUid,{payment:action.payment});
  else if(action.kind==='ability')activateAbility(game,action.uid,action.abilityId,action.options);
- else if(action.kind==='attack')attack(game,action.uid,action.attackId,{targetCount:action.targetCount,overcharge:!!action.overcharge,payment:action.payment});
+ else if(action.kind==='attack')attack(game,action.uid,action.attackId,{targetCount:action.targetCount,overcharge:!!action.overcharge,payment:action.payment,targetUid:action.targetUid||''});
  else if(action.kind==='defend')defend(game,action.uid,{drawOnBlock:action.drawOnBlock});
  else if(action.kind==='opening')resolveOpening(game,action.indexes);
  else if(action.kind==='end')endTurn(game);
@@ -66,9 +66,17 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
   const score=effects.some(e=>e.type==='damage')?100:effects.some(e=>e.type==='mana')?(ability.exhaust&&canAttack?30:82):75;
   for(const target of targets.length?targets:[null])for(const choices of variants)add({kind:'ability',uid:source.uid,abilityId:ability.id,options:{targetUid:target?.uid||'',choices}},score,'ability:'+source.uid+':'+ability.id+':'+(target?.uid||'')+':'+JSON.stringify(choices),ability.cost);
  }
- for(const card of p.characters)if(!card.attacked&&!card.rested&&!statusPrevents(card,'attack')){
+ // Characters and locations with their own attacks. Targeted attacks get one candidate per enemy,
+ // favouring hits that defeat the card; paid attacks include their mana cost.
+ const foes=targetedAttackTargets(game);
+ for(const card of [...p.characters,...p.locations.filter(l=>l.hp>0&&(definition(l).attacks||[]).length)])if(!card.attacked&&!card.rested&&!statusPrevents(card,'attack')){
   const attacks=characterAttacks(card);
-  for(const {id,d}of attacks)for(const overcharge of d.overcharge?[false,true]:[false])add({kind:'attack',uid:card.uid,attackId:id,targetCount:d.maxTargets||1,overcharge},40+stats(p,card).atk+(d.bonus||0)+(overcharge?d.overcharge.bonus:0),'attack:'+card.uid+':'+id+':'+overcharge,overcharge?d.overcharge.cost:{});
+  for(const {id,d}of attacks)for(const overcharge of d.overcharge?[false,true]:[false]){
+   const cost={...(d.attackCost||{})};if(overcharge)for(const [k,v]of Object.entries(d.overcharge.cost))cost[k]=(cost[k]||0)+v;
+   const power=attackPower(p,card,d)+(overcharge?d.overcharge.bonus:0),base=40+power;
+   if(d.targeted)for(const foe of foes)add({kind:'attack',uid:card.uid,attackId:id,targetCount:1,overcharge,targetUid:foe.uid},base+(power>=foe.hp?30:0)+(foe.leader?6:0)-foe.hp*.4,'attack:'+card.uid+':'+id+':'+overcharge+':'+foe.uid,cost);
+   else add({kind:'attack',uid:card.uid,attackId:id,targetCount:d.maxTargets||1,overcharge},base,'attack:'+card.uid+':'+id+':'+overcharge,cost);
+  }
  }
  candidates.sort((a,b)=>b.score-a.score);
  const owner=game.active,baseline=boardValue(game,owner),ranked=[];

@@ -34,6 +34,14 @@ export function effectText(effect,defaultTarget='self',repeated=''){
   if(effect.type==='crit-roll')lines.push('Its attacks roll a Crit die and add the result.');
   if(effect.type==='attack-applies')lines.push('Its '+element(effect.affinity)+'attacks apply '+effectName(effect.id)+' for '+turnsText(effect.turns)+'.');
   if(effect.type==='transform')lines.push('When '+(effect.affinity?'a '+element(effect.affinity).trim():'an')+' attack damages it, this becomes '+effectName(effect.id)+' for '+turnsText(effect.turns)+'.');
+  if(effect.type==='stat-aura'){
+   const who={'all-allies':'allies',ally:'other allies','all-locations':'your locations',leader:'your leader',self:'this card',district:'your district','all-field':'your cards'}[effect.target||defaultTarget||'self']||'allies',f=effect.filter||{};
+   const traits=[...Object.entries(f.minStats||{}).map(([k,v])=>v+'+ '+k.toUpperCase()),...Object.entries(f.maxStats||{}).map(([k,v])=>'at most '+v+' '+k.toUpperCase())];
+   const kind=(f.affinity?'['+nameCase(f.affinity)+'] ':'')+(f.construct?'construct ':'');
+   const subject=(f.construct&&who==='allies'?'your '+(f.affinity?'['+nameCase(f.affinity)+'] ':'')+'constructs':kind&&who==='allies'?kind+'allies':who)+(traits.length?' with '+traits.join(' and '):'');
+   const change=Object.entries(effect.stats||{}).filter(([,v])=>v).map(([k,v])=>(v<0?'−'+Math.abs(v):'+'+v)+' '+k.toUpperCase()).join(' and ');
+   lines.push(subject.charAt(0).toUpperCase()+subject.slice(1)+' get '+(change||'no change')+'.');
+  }
   if(effect.type==='grow')lines.push('Its strength grows by '+(effect.amount||1)+' each turn (max '+(effect.max||99)+').');
   if(effect.type==='keep-effects')lines.push((effect.ids||[]).length?(effect.ids.map(effectName).join(', ')+' do not wear off while this is active.'):'Choose effects to keep active.');
   if(effect.type==='element-weaken')lines.push('[Weakened]: '+target+' deals '+valueText(effect.amount)+' less ['+effect.affinity+'] attack damage '+durationText(effect.duration)+'.');

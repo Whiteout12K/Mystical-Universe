@@ -131,14 +131,15 @@
     "001":{"id":"001","card_number":"001 S1","sample":false,"name":"Avery Obtainia","rarity":"LR","art":"/images/ai_ML/avery1.jpeg","role":"/images/mlg-assets/Characters/c-roles/c1_role.svg","category":"Character","stats":{"hp":14,"attack":2,"defense":2,"intelligence":5},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-angelor\">Angelor</span> / <span class=\"box;species-waterspirit\">Water Spirit</span> / Mystical Legends / Tempest Aquia","design":{"art_position":"center 50%","full_art_rules":true},"flavor":"“The heaven’s will, made mine.”","character_tags":["C1"],
       "additional":[
         {"text":"<b class=\"box box1\">On Summon</b>&nbsp;You may search deck for an&nbsp;equipment and put your hand, then shuffle.","style":{"paddingTop":5},"generated":false,"abilityId":"summon-attachment"},
-        {"text":"While resting, after an ally attacks, you may pay 1 [Light] to draw 1 card. Rest self: create 2 [Light] mana, restore 2 HP to self and one ally. Can block while resting: -1&nbsp;damage taken once per turn,&nbsp;+1 DP&nbsp;while blocking.","generated":false,"ruleTags":["While Resting"],"cardFields":["restBlock","restDP","allyBlockDraw"],"abilityIds":["rallying-faith","channel"]},
+        {"text":"Rest self: create 2 [Light] mana, restore 2 HP to self and one ally. While resting: other allies get +1 ATK and +1 DEF; after an ally attacks, you may pay 1 [Light] to draw 1 card. Can block while resting: −1 damage once per turn, +1 DP while blocking.","generated":false,"ruleTags":["While Resting"],"cardFields":["restBlock","restDP","allyBlockDraw"],"abilityIds":["channel","heavens-mandate","rallying-faith"]},
         {"text":"<span class=\"flavor\">“Heaven’s will, made mine.”</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"avery","type":"character","affinity":"light","cost":{"colorless":2,"water":1,"light":1},"passive":"","useAuthoredRules":true,"restBlock":1,"restDP":1,"allyBlockDraw":false,"artFallback":"/images/character_art/avery_obtainia_winged.png","canBlockResting":true,
         "abilities":[
           {"id":"summon-attachment","name":"Lux Conjure","trigger":"on-summon","limit":"summon","effects":[{"type":"search","filter":{"type":"equipment"},"destination":"hand"}]},
           {"id":"channel","name":"Mythical Heal","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"light":2}},{"type":"heal","amount":2}],"exhaust":true,"target":"self-and-ally","text":"Rest self: create {{effects.0.amounts.light}} [Light] mana and restore {{effects.1.amount}} HP to self and up to one other ally."},
-          {"id":"rallying-faith","name":"Rallying Light","trigger":"on-attack","triggerScope":"ally","target":"self","limit":"none","condition":{"all":[{"left":{"of":"self","stat":"rested"},"operator":"gte","right":1},{"not":{"subject":"event","filter":{"id":"avery"}}}]},"cost":{"light":1},"effects":[{"type":"draw","amount":1}],"text":"While self is resting, after another ally attacks, you may pay {{cost.light}} [Light] to draw {{effects.0.amount}} card."}
+          {"id":"rallying-faith","name":"Rallying Light","trigger":"on-attack","triggerScope":"ally","target":"self","limit":"none","condition":{"not":{"subject":"event","filter":{"id":"avery"}}},"cost":{"light":1},"effects":[{"type":"draw","amount":1}],"text":"After another ally attacks, you may pay {{cost.light}} [Light] to draw {{effects.0.amount}} card.","resting":"only"},
+          {"id":"heavens-mandate","name":"Heaven’s Mandate","trigger":"while-active","target":"ally","limit":"none","condition":{"left":{"of":"self","stat":"rested"},"operator":"gte","right":1},"effects":[{"type":"stat-aura","stats":{"atk":1,"def":1},"filter":{}}]}
         ]
       }
     },
@@ -212,62 +213,76 @@
     },
     "site-light":{"id":"site-light","card_number":"069 S1","sample":true,"name":"Luminous Sanctuary","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C1","C20"],
       "additional":[
-        {"text":"","abilityId":"sanctuary-prayer","generated":true},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
-        {"text":"","generated":true,"abilityId":"radiant-response"}
+        {"text":"","generated":true,"abilityId":"sanctuary-prayer"},
+        {"text":"","generated":true,"abilityId":"@printed-dawnbreak-ray"},
+        {"text":"[True Light] Once per turn, when an ally’s [Light] damage hits a [Burn] or [Scorch] enemy, it gains 1 [True Light] for 2 turns.","generated":false,"reactionIds":["sanctuary-true-light"]},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
       "game":{"id":"site-light","type":"location","affinity":"light","cost":{"colorless":3},"dp":2,"production":{"light":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"sanctuary-prayer","name":"Sanctuary Prayer","trigger":"activated","limit":"turn","target":"self-or-ally","effects":[{"type":"heal","amount":2},{"type":"shield","amount":1,"duration":"next-turn"}],"cost":{"light":1}},
-          {"id":"radiant-response","name":"Radiant Response","trigger":"on-element-reaction","limit":"turn","target":"event-target","effects":[{"type":"buff","stats":{"hp":1,"def":1},"duration":{"turns":2}}],"triggerScope":"ally","condition":{"reaction":"true-light"}}
+          {"id":"sanctuary-prayer","name":"Sanctuary Prayer","trigger":"activated","limit":"turn","target":"self-or-ally","cost":{"light":1},"effects":[{"type":"heal","amount":3},{"type":"status","id":"hp-increase","amount":2,"turns":2}],"text":"Pay {{cost.light}} [Light]: heal an ally {{effects.0.amount}} HP and give it {{effects.1.amount}} [HP Increase] for {{effects.1.turns}} turns. Once per turn."},
+          {"id":"sanctuary-true-light","name":"True Light","trigger":"on-element-hit","triggerScope":"ally","target":"self-or-ally","limit":"turn","elementReaction":{"kind":"true-light","name":"True Light","element":"light","statuses":["burn","scorch"],"match":"any"},"effects":[{"type":"status","id":"true-light","amount":1,"turns":2}]}
+        ],
+        "attacks":[
+          {"id":"dawnbreak-ray","name":"Dawnbreak Ray","affinity":"light","fixedDamage":true,"bonus":2,"targeted":true,"attackCost":{"light":1,"colorless":1}}
         ]
       }
     },
     "site-shadow":{"id":"site-shadow","card_number":"070 S1","sample":true,"name":"Shadow Observatory","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C10","C8","C16"],
       "additional":[
-        {"text":"","abilityId":"archive-echo","generated":true},
+        {"text":"","generated":true,"abilityId":"storm-array"},
+        {"text":"[Lightning] Once per turn, when any ally’s [Wind] damage hits a [Charged] enemy: remove 1 [Charged] stack and apply 1 [Lightning] for 2 turns.","generated":false,"reactionIds":["observatory-lightning"]},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
       "game":{"id":"site-shadow","type":"location","affinity":"shadow","cost":{"shadow":1,"colorless":1},"dp":2,"production":{"shadow":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"archive-echo","name":"Archive Echo","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"recover","filter":{"type":"skill"},"destination":"hand"},{"type":"mana","amounts":{"water":1}}],"cost":{"shadow":1},"additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}]}
+          {"id":"storm-array","name":"Storm Array","trigger":"activated","limit":"turn","target":"enemy-character","cost":{"shadow":1},"additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}],"effects":[{"type":"status","id":"charged","amount":2},{"type":"draw","amount":1}]},
+          {"id":"observatory-lightning","name":"Lightning","trigger":"on-element-hit","triggerScope":"ally","target":"enemy","limit":"turn","elementReaction":{"kind":"lightning","name":"Lightning","element":"wind","statuses":["charged"],"match":"any"},"effects":[{"type":"remove-status","mode":"specific","id":"charged","stacks":1},{"type":"status","id":"lightning","amount":1,"turns":2}]}
         ]
       }
     },
     "site-fire":{"id":"site-fire","card_number":"071 S1","sample":true,"name":"Ember Foundry","rarity":"UN","category":"Location","art":"","stats":{"hp":5,"defense":0,"dp":2},"character_tags":["C7"],
       "additional":[
-        {"text":"","abilityId":"furnace-pulse","generated":true},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
-        {"text":"","generated":true,"abilityId":"ember-conversion"}
+        {"text":"","generated":true,"abilityId":"furnace-pulse"},
+        {"text":"","generated":true,"abilityId":"@printed-forge-flare"},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
       "game":{"id":"site-fire","type":"location","affinity":"fire","cost":{"colorless":4},"dp":2,"production":{"fire":2},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"furnace-pulse","name":"Furnace Pulse","trigger":"activated","limit":"turn","target":"self-or-ally","effects":[{"type":"buff","stats":{"atk":2},"duration":{"turns":2}}],"cost":{"fire":1},"additionalCosts":[{"type":"hp","who":"ally","subjects":"characters","amount":2}]},
-          {"id":"ember-conversion","name":"Ember Conversion","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"mana","amounts":{"fire":2,"light":1}}],"additionalCosts":[{"type":"stat","who":"ally","subjects":"characters","stat":"atk","amount":1}]}
+          {"id":"furnace-pulse","name":"Furnace Pulse","trigger":"activated","limit":"turn","target":"self-or-ally","effects":[{"type":"buff","stats":{"atk":2},"duration":{"turns":2}}],"cost":{"fire":1},"additionalCosts":[{"type":"hp","who":"ally","subjects":"characters","amount":2}]}
+        ],
+        "attacks":[
+          {"id":"forge-flare","name":"Forge Flare","affinity":"fire","fixedDamage":true,"bonus":2,"targeted":true,"attackCost":{"fire":1},"onHit":[{"type":"status","id":"burn","amount":1,"turns":2}]}
         ]
       }
     },
     "site-water":{"id":"site-water","card_number":"072 S1","sample":true,"name":"Aquia Harbor","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C2","C5","C6"],
       "additional":[
-        {"text":"","abilityId":"harbor-renewal","generated":true},
+        {"text":"","generated":true,"abilityId":"harbor-renewal"},
+        {"text":"","generated":true,"abilityId":"@printed-harbor-cannon"},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
       "game":{"id":"site-water","type":"location","affinity":"water","cost":{"colorless":3},"dp":2,"production":{"water":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"harbor-renewal","name":"Harbor Renewal","trigger":"activated","limit":"turn","target":"self-or-ally","effects":[{"type":"heal","amount":2},{"type":"ready"}],"cost":{"water":1},"discardCost":{"amount":1,"filter":{}}}
+        ],
+        "attacks":[
+          {"id":"harbor-cannon","name":"Harbor Cannon","affinity":"water","fixedDamage":true,"bonus":2,"targeted":true,"attackCost":{"water":1},"onHit":[{"type":"status","id":"water-aura","amount":1,"turns":1}]}
         ]
       }
     },
     "site-wind":{"id":"site-wind","card_number":"073 S1","sample":true,"name":"Sky Passage","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C9","C15"],
       "additional":[
-        {"text":"","abilityId":"route-search","generated":true},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
-        {"text":"","generated":true,"abilityId":"gale-recommission"}
+        {"text":"","generated":true,"abilityId":"@printed-gale-needle"},
+        {"text":"[Glass] When any ally’s [Wind] damage hits an enemy with [Water Aura], the aura shatters: that ally gains 1 [Glass] for 2 turns.","generated":false,"reactionIds":["passage-glass"]},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
       "game":{"id":"site-wind","type":"location","affinity":"wind","cost":{"wind":1,"colorless":1},"dp":2,"production":{"wind":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"route-search","name":"Route Search","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"search","filter":{"type":"location"},"destination":"hand"}],"cost":{"wind":1},"discardCost":{"amount":1,"filter":{}}},
-          {"id":"gale-recommission","name":"Gale Recommission","trigger":"activated","limit":"turn","target":"self-or-ally","effects":[{"type":"ready"},{"type":"buff","stats":{"int":1,"def":1},"duration":{"turns":2}}],"cost":{"wind":1},"additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}]}
+          {"id":"passage-glass","name":"Glass","trigger":"on-element-hit","triggerScope":"ally","target":"self-or-ally","limit":"none","elementReaction":{"kind":"glass","name":"Glass","element":"wind","statuses":["water-aura"],"match":"any"},"effects":[{"type":"status","id":"glass","amount":1,"turns":2},{"type":"remove-status","mode":"specific","id":"water-aura","target":"event-target"}]}
+        ],
+        "attacks":[
+          {"id":"gale-needle","name":"Gale Needle","affinity":"wind","fixedDamage":true,"bonus":1,"ignoreDefense":true,"targeted":true,"attackCost":{"wind":1}}
         ]
       }
     },
@@ -393,24 +408,32 @@
       "additional":[
         {"text":"Rest self: create 1 [Wind] mana and +1 ATK for all allies for one turn.","generated":false,"abilityIds":["channel","covert-exchange"]},
         {"text":"Pay 1 [Wind]: add a Skill from your deck to hand, then shuffle. Once per turn.","style":{"paddingTop":5},"generated":false},
+        {"text":"","generated":true,"abilityId":"@printed-static-snipe"},
         {"text":"<span class=\"flavor\">\"Secretly an assassin.\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"lucy","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"summonDraw":0,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"channel","name":"Channel","trigger":"activated","limit":"none","cost":{},"effects":[{"type":"mana","amounts":{"wind":1}},{"type":"buff","stats":{"atk":1},"duration":{"turns":1},"label":""}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.wind}} [Wind] mana. Once per turn.","target":"all-allies"},
           {"id":"covert-exchange","name":"Flash Gain","trigger":"activated","limit":"turn","cost":{"wind":1},"effects":[{"type":"search","filter":{"type":"skill"},"destination":"hand"}],"exhaust":false,"text":"Pay {{cost.wind}} [Wind] and rest self: add a Skill from your deck to hand, then shuffle. Once per turn."}
+        ],
+        "attacks":[
+          {"id":"static-snipe","name":"Static Snipe","affinity":"wind","bonus":0,"targeted":true,"attackCost":{"wind":1},"onHit":[{"type":"status","id":"charged","amount":1}]}
         ]
       }
     },
     "atlas":{"id":"atlas","card_number":"008 S1","sample":true,"name":"Atlas Aquia","rarity":"SSR","category":"Character","art":"/images/ai_ML/atlas1.jpeg","stats":{"hp":14,"attack":4,"defense":3,"intelligence":4},"character_tags":["C6"],"design":{"full_art_rules":true},"role":"/images/mlg-assets/Characters/c-roles/c6_role.svg",
       "additional":[
         {"text":"Pay 2 [Water]; Give an ally 5 Shield&nbsp;for 1&nbsp;turn. When an ally is attacked, draw 1&nbsp;card and give them +1 DEF&nbsp;permanently.","generated":false,"abilityIds":["aquia-barrier","ability-mxgobm5b"]},
-        {"text":"","generated":true,"ruleTag":"Guard","cardFields":["guard"]}
+        {"text":"","generated":true,"ruleTag":"Guard","cardFields":["guard"]},
+        {"text":"","generated":true,"abilityId":"@printed-tidebreaker-lance"}
       ],
       "game":{"id":"atlas","type":"character","affinity":"water","cost":{"colorless":3,"water":1},"summonDraw":0,"onAttackHeal":0,"guard":1,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"aquia-barrier","trigger":"activated","target":"self-or-ally","cost":{"water":2},"effects":[{"type":"shield","amount":5,"duration":"next-turn"}],"limit":"none","name":"Water Barrier"},
           {"id":"ability-mxgobm5b","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"draw","amount":1},{"type":"buff","stats":{"def":1},"duration":"permanent","label":""}],"triggerScope":"ally","name":"Bolster Ranks"}
+        ],
+        "attacks":[
+          {"id":"tidebreaker-lance","name":"Tidebreaker Lance","affinity":"water","bonus":1,"targeted":true,"attackCost":{"water":1},"onHit":[{"type":"status","id":"water-aura","amount":1,"turns":1}]}
         ]
       }
     },
@@ -480,34 +503,40 @@
     },
     "regnum":{"id":"regnum","card_number":"075 S1","sample":true,"name":"Regnum Academy","rarity":"SSR","category":"District","art":"","stats":{"hp":24,"defense":1,"dp":0},"character_tags":["C1","C20"],
       "additional":[
-        {"text":"","abilityId":"regnum-study","generated":true},
+        {"text":"Tiered: allies with 4+ INT get +1 DEF, 6+ INT get +1 ATK, 8+ INT get +2 DEF. On turn, if allies' total INT is 15+, then create 2 [Light] mana.","generated":false,"abilityIds":["academy-ranks","founders-endowment"]},
         {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"]},
         {"text":"","generated":true,"ruleTag":"Victory"}
       ],
       "game":{"id":"regnum","type":"district","affinity":"light","production":{"colorless":2,"light":1,"water":1},"governingStats":{"int":1},"useAuthoredRules":true,
         "abilities":[
-          {"id":"regnum-study","name":"Academy Requisition","trigger":"activated","limit":"turn","cost":{"light":1,"colorless":1},"effects":[{"type":"search","filter":{"type":"equipment"},"destination":"hand"}]}
+          {"id":"academy-ranks","name":"Academy Ranks","trigger":"while-active","target":"all-allies","limit":"none","text":"Ranks: allies with {{effects.0.filter.minStats.int}}+ INT get +1 DEF, {{effects.1.filter.minStats.int}}+ INT +1 ATK, {{effects.2.filter.minStats.int}}+ INT +1 DEF.","effects":[{"type":"stat-aura","stats":{"def":1},"filter":{"minStats":{"int":4}}},{"type":"stat-aura","stats":{"atk":1},"filter":{"minStats":{"int":6}}},{"type":"stat-aura","stats":{"def":2},"filter":{"minStats":{"int":8}}}]},
+          {"id":"founders-endowment","name":"Founders’ Endowment","trigger":"turn-start","target":"self","limit":"none","condition":{"left":{"of":"allies","stat":"int"},"operator":"gte","right":15},"effects":[{"type":"mana","amounts":{"light":2}}],"text":"With {{condition.right}}+ total ally INT, create {{effects.0.amounts.light}} [Light]."}
         ]
       }
     },
-    "agency":{"id":"agency","card_number":"076 S1","sample":true,"name":"Tempest Aquia Bastion","rarity":"SSR","category":"District","art":"","stats":{"hp":24,"defense":2,"dp":0},"character_tags":["C2","C5","C6"],
+    "agency":{"id":"agency","card_number":"076 S1","sample":true,"name":"IT Tower","rarity":"SSR","category":"District","art":"","stats":{"hp":24,"defense":2,"dp":0},"character_tags":["C2","C5","C6"],
       "additional":[
-        {"text":"","abilityId":"agency-cover","generated":true},
+        {"text":"","generated":true,"abilityIds":["data-uplink","firmware-boost"]},
         {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"]},
         {"text":"","generated":true,"ruleTag":"Victory"}
       ],
-      "game":{"id":"agency","type":"district","affinity":"water","production":{"colorless":1,"water":1,"wind":1,"shadow":1},"governingStats":{"def":1},"useAuthoredRules":true,
+      "game":{"id":"agency","type":"district","affinity":"water","production":{"colorless":0,"water":1,"wind":1,"shadow":1},"governingStats":{"def":1},"useAuthoredRules":true,
         "abilities":[
-          {"id":"agency-cover","name":"Bastion Cover","trigger":"activated","limit":"turn","cost":{"water":1},"effects":[{"type":"shield","amount":3,"duration":"next-turn"}],"target":"self-or-ally"}
+          {"id":"data-uplink","name":"Data Uplink","trigger":"activated","limit":"turn","target":"self","cost":{"water":1,"wind":1},"additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}],"text":"Sacrifice 1 construct and pay 1 [Water] + 1 [Wind]: search a skill and an equipment. Once per turn.","effects":[{"type":"search","filter":{"type":"skill"},"destination":"hand"},{"type":"search","filter":{"type":"equipment"},"destination":"hand"}]},
+          {"id":"firmware-boost","name":"Firmware Boost","trigger":"on-equip","triggerScope":"ally","target":"event-target","limit":"turn","effects":[{"type":"buff","stats":{"def":1,"int":1},"duration":{"turns":2}}],"text":"Once per turn, an ally you equip gets +{{effects.0.stats.def}} DEF, +{{effects.0.stats.int}} INT for 2 turns."}
         ]
       }
     },
     "carla":{"id":"carla","card_number":"011 S2","name":"Carla Storm","rarity":"SR","art":"/images/ai_ML/carla1.jpeg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"attack":3,"defense":1,"intelligence":5},"storySource":"images/mlg-assets/data-character.json#c9","character_tags":["C9"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"Rest&nbsp;self and pay 2 [Wind],&nbsp;place the top 1&nbsp;card from deck facedown as a&nbsp;wind current (5 HP / 0 DEF / 1 ATK) with an AoE attack. Max 3&nbsp;constructs and once per turn.","abilityId":"gale-scouts","generated":false},
-        {"text":"Pay 1 [Wind],&nbsp;one enemy gains [Vulnerable]:&nbsp;taking +2 [Wind] attack damage for 1&nbsp;turn; Once per turn.","generated":false,"abilityId":"pressure-front"}
+        {"text":"Pay 1 [Wind],&nbsp;one enemy gains [Vulnerable]:&nbsp;taking +2 [Wind] attack damage for 1&nbsp;turn; Once per turn.","generated":false,"abilityId":"pressure-front"},
+        {"text":"","generated":true,"abilityId":"@printed-gale-burst"}
       ],
-      "game":{"id":"carla","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,"attacks":[],
+      "game":{"id":"carla","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,
+        "attacks":[
+          {"id":"gale-burst","name":"Gale Burst","affinity":"wind","bonus":2,"targeted":true,"attackCost":{"wind":1,"colorless":1}}
+        ],
         "abilities":[
           {"id":"gale-scouts","name":"Wind Gust","trigger":"activated","limit":"turn","cost":{"wind":2,"shadow":0},"effects":[{"type":"summon-minions","amount":1,"hp":5,"def":0,"atk":1,"attacks":[{"id":"construct-strike","name":"Wind Burst","affinity":"wind","bonus":0,"pattern":"enemy-characters"}],"name":"Gale Sprite"}],"condition":{"left":{"of":"allies","filter":{"id":"body-minion"}},"operator":"lt","right":3},"text":"Pay {{cost.wind}} [Wind] + {{cost.shadow}} [Shadow]: create a facedown {{effects.0.name}} construct ({{effects.0.hp}} HP / {{effects.0.def}} DEF / {{effects.0.atk}} ATK). Max {{condition.right}} facedown constructs. Once per turn.","exhaust":true},
           {"id":"pressure-front","name":"Pressure Front","trigger":"activated","limit":"turn","target":"enemy-character","cost":{"wind":1},"effects":[{"type":"element-vulnerable","affinity":"wind","amount":2,"duration":"next-turn"}],"text":"Pay {{cost.wind}} [Wind]: one enemy gains [Vulnerable], taking +{{effects.0.amount}} [Wind] attack damage until your next turn. Once per turn."}
@@ -577,9 +606,13 @@
     },
     "josh":{"id":"josh","card_number":"017 S2","name":"Josh Picard","rarity":"SR","art":"/images/ai_ML/josh1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":3,"defense":3,"intelligence":2},"storySource":"images/mlg-assets/data-character.json#c21","character_tags":["C21"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"Pay 1 [Water]; Give an ally 2 Shield until for 1&nbsp;turn.","abilityId":"hold-line","generated":false}
+        {"text":"Pay 1 [Water]; Give an ally 2 Shield until for 1&nbsp;turn.","abilityId":"hold-line","generated":false},
+        {"text":"","generated":true,"abilityId":"@printed-riptide-pin"}
       ],
-      "game":{"id":"josh","type":"character","affinity":"water","cost":{"colorless":2,"earth":0,"water":1},"useAuthoredRules":true,"attacks":[],
+      "game":{"id":"josh","type":"character","affinity":"water","cost":{"colorless":2,"earth":0,"water":1},"useAuthoredRules":true,
+        "attacks":[
+          {"id":"riptide-pin","name":"Riptide Pin","affinity":"water","bonus":1,"targeted":true,"attackCost":{"water":1},"onHit":[{"type":"status","id":"water-aura","amount":1,"turns":1}]}
+        ],
         "abilities":[
           {"id":"hold-line","name":"Hold the Line","trigger":"activated","target":"self-or-ally","limit":"none","effects":[{"type":"shield","amount":2,"duration":"next-turn"}],"cost":{"earth":0,"water":1}}
         ]
@@ -588,7 +621,7 @@
     "marin":{"id":"marin","card_number":"018 S2","name":"Marin Kne","rarity":"SSR","art":"/images/ai_ML/marin1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":16,"attack":4,"defense":0,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c22","character_tags":["C22"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"Pay 1 [Fire] mana; Remove all Shield from the chosen opposing character&nbsp;and apply&nbsp;[Vulnerable]: the chosen opposing character takes +2 [Fire] attack damage until the start of next turn; Once per turn.","abilityId":"armor-piercer","generated":false},
-        {"text":"<b class=\"box box1\">Attack</b> Deal ATK + 1, apply 1 [Marked] to all enemy characters for 1 turn.","generated":false,"abilityIds":["@printed-strike","ability-mxgoov0q"]}
+        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Fire]: deal ATK + 2 to an enemy you choose. On attack, apply 1 [Marked] to all enemy characters for 1 turn.","generated":false,"abilityIds":["@printed-strike","ability-mxgoov0q"]}
       ],
       "game":{"id":"marin","type":"character","affinity":"fire","cost":{"colorless":2,"fire":2},"useAuthoredRules":true,
         "abilities":[
@@ -596,7 +629,7 @@
           {"id":"ability-mxgoov0q","trigger":"on-attack","target":"all-enemies","limit":"none","effects":[{"type":"status","id":"marked","amount":1,"turns":1}],"name":"Target Locked"}
         ],
         "attacks":[
-          {"id":"strike","name":"Strike","bonus":1,"affinity":"fire","pattern":"single"}
+          {"id":"strike","name":"Strike","bonus":2,"affinity":"fire","pattern":"single","targeted":true,"attackCost":{"fire":1}}
         ]
       }
     },
@@ -733,7 +766,7 @@
       ],
       "game":{"id":"artifact-scroll","type":"equipment","affinity":"light","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","int":1,
         "abilities":[
-          {"id":"field-notes","name":"Field Notes","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"draw","amount":2}],"cost":{"colorless":1},"discardCost":{"amount":1,"filter":{}}}
+          {"id":"field-notes","name":"Field Notes","trigger":"activated","limit":"turn","target":"self","cost":{"colorless":1},"discardCost":{"amount":1,"filter":{}},"effects":[{"type":"draw","amount":1},{"type":"buff","stats":{"int":1},"duration":"permanent"}]}
         ]
       }
     },
@@ -794,7 +827,7 @@
       ],
       "game":{"id":"weapon-breaker","type":"equipment","affinity":"fire","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"weapon","atk":3,
         "abilities":[
-          {"id":"unseal","name":"Unseal","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"shield-break"}],"cost":{"fire":1}},
+          {"id":"unseal","name":"Unseal","trigger":"activated","target":"enemy-character","limit":"turn","effects":[{"type":"shield-break"},{"type":"status","id":"charged","amount":1}],"cost":{"wind":1}},
           {"id":"battle-temper","trigger":"after-attack","target":"self","limit":"turn","condition":{"left":{"of":"self","stat":"atk"},"operator":"lt","right":12},"effects":[{"type":"buff","stats":{"atk":{"of":"self","stat":"atk","multiplier":-1,"add":12,"min":0,"max":2}},"duration":"permanent"}],"text":"Up to +{{effects.0.stats.atk.max}} ATK permanently (max {{condition.right}}). Once per turn."}
         ]
       }
@@ -815,12 +848,14 @@
     },
     "site-training":{"id":"site-training","card_number":"077 S2","name":"Sky House","rarity":"SSR","art":"/images/character_art/Sketches/skyhouse.png","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":7,"defense":2,"dp":2},"character_tags":["C1","C20"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"<b class=\"box box1\">Passive Effect</b> While active, contributes 2 DP. Produces&nbsp;1 [Light] mana per turn till the end of the game.","generated":false,"ruleTag":"Territory","cardFields":["production"]},
-        {"text":"Pay 1 [Light] mana, discard 1&nbsp;card from hand, draw 2&nbsp;cards, and un-rest a&nbsp;character. Once per turn.","generated":false,"abilityId":"rally-drill"}
+        {"text":"","generated":true,"abilityId":"study-session"},
+        {"text":"","generated":true,"abilityId":"rest-and-recite"},
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
       "game":{"id":"site-training","type":"location","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"dp":2,"production":{"light":1},
         "abilities":[
-          {"id":"rally-drill","name":"Generous Ascent","trigger":"activated","limit":"turn","target":"self-or-ally","effects":[{"type":"ready"},{"type":"draw","amount":2}],"cost":{"light":1},"condition":{"left":{"of":"target","stat":"rested"},"operator":"eq","right":1},"discardCost":{"amount":1,"filter":{}}}
+          {"id":"study-session","name":"Study Session","trigger":"activated","limit":"turn","target":"self-or-ally","cost":{"light":1},"effects":[{"type":"buff","stats":{"int":2},"duration":{"turns":2}},{"type":"draw","amount":1}]},
+          {"id":"rest-and-recite","name":"Rest and Recite","trigger":"on-rest","triggerScope":"ally","target":"self","limit":"turn","effects":[{"type":"mana","amounts":{"light":1}}],"text":"When any ally rests, create {{effects.0.amounts.light}} [Light]. Once per turn."}
         ]
       }
     },
@@ -1068,7 +1103,7 @@
       "game":{"id":"site-purification","type":"location","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"dp":2,"production":{"wind":1},
         "abilities":[
           {"id":"grove-restoration","name":"Grove Restoration","trigger":"activated","limit":"turn","target":"self-or-ally","effects":[{"type":"cleanse"},{"type":"heal","amount":2}],"cost":{"light":1}},
-          {"id":"vital-growth","name":"Vital Growth","trigger":"on-heal","limit":"turn","target":"event-target","effects":[{"type":"buff","stats":{"hp":1},"duration":"next-turn"}],"triggerScope":"ally"}
+          {"id":"vital-growth","name":"Vital Growth","trigger":"on-heal","limit":"turn","target":"event-target","effects":[{"type":"buff","stats":{"hp":1,"def":1},"duration":{"turns":2}}],"triggerScope":"ally"}
         ]
       }
     },
