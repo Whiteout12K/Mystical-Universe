@@ -73,7 +73,7 @@ Every attack names its element: card text ("Deal [Water] ATK + 1"), attack butto
 
 ### Decks and new effects (2026-12-10)
 
-Twelve preset decks: Radiant Vanguard and Tempest Constructs, plus Burn Pressure, Wildfire, Shadow Sacrifice, Earth Fortress, Grounded Bastion, Equipment Knights, Mudslide, Tidecaller Control, Storm Chain and Sage Ritual (descriptions in HOW-TO-PLAY.md). Four new districts support them: Cinderhold Keep (Fire), Bedrock Citadel (Earth), Galehaven Spire (Wind) and Umbral Crypt (Shadow). New built-in effects: [Poison], [Bleed], [Marked] (must be hit first), [Armor Break], [Silence], [Rooted]; new reactions Wildfire and Mud; new steps Unequip and Win the Game. The computer values Sage spells in play (much more when its deck can win by counting them).
+The presets are Radiant Vanguard (Avery) and Tempest Constructs (Kaden). Ten more themed decks were built and balanced on 2026-12-10, then removed from the presets at the user's request; their cards stay in the gallery. Four new districts were added for them: Cinderhold Keep (Fire), Bedrock Citadel (Earth), Galehaven Spire (Wind) and Umbral Crypt (Shadow). New built-in effects: [Poison], [Bleed], [Marked] (must be hit first), [Armor Break], [Silence], [Rooted]; new reactions Wildfire and Mud; new steps Unequip and Win the Game. The computer values Sage spells in play (much more when its deck can win by counting them).
 
 ### Optional actions, ready attackers and the Battlefield
 

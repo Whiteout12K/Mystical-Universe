@@ -12,7 +12,7 @@ export const howToPlay=[
   'A deck is 40 cards: your district plus 39 cards that include your leader, with at most two copies of any card. Constructs are made by card effects and cannot be put in a deck.',
   'Your leader and district start in play. Shuffle the other 38 cards, draw seven, and the rest is your draw pile. If Opening Redraw is on, each player may send back any opening cards once and draw replacements.',
   'The starting player skips their first draw. After that, both players draw one card at the start of each turn. An empty deck just skips the draw.',
-  'Twelve ready-made decks are listed under "Decks" below. Each has a leader, a district and a plan.'
+  'Two ready-made decks are listed under "Decks" below. Each has a leader, a district and a plan.'
  ]},
  {title:'Your turn',paragraphs:[
   '1. Turn start: last turn’s unspent mana is gone, then your district and every location you own (active or destroyed) produce their mana. Effects that tick at turn start (such as [Burn] and [Poison]) happen, then you draw.',
@@ -64,16 +64,6 @@ export const howToPlay=[
  {title:'Decks',paragraphs:[
   'Radiant Vanguard (Avery · Light / Water / Fire): heal, purify, tutor equipment and turn coordinated attacks into card draw.',
   'Tempest Constructs (Kaden · Water / Wind / Shadow): a wall of constructs, recycled equipment and [Charged] combos.',
-  'Burn Pressure (Pyrus · Fire / Wind): stack [Burn] and [Bleed] everywhere, then finish with escalating Fire attacks.',
-  'Wildfire (Marin · Fire / Wind): set one enemy alight, then hit it with Wind to spread [Burn] to them all.',
-  'Shadow Sacrifice (Lordius Doomolo · Shadow / Water): spend allies for value; Lordius grows with every loss, Imo and Umbral Crypt bring fallen allies back, [Poison] and [Silence] grind the enemy down.',
-  'Earth Fortress (Cedric · Earth / Water): big DEF and Shield; Rootbound Shelter is [Marked] to draw attacks while locations build District Points.',
-  'Grounded Bastion (Teddric · Earth / Fire / Wind): build locations, make them sturdy blockers, turn allies into tanks with equipment, and strip the opponent’s gear.',
-  'Equipment Knights (Mick · Earth / Water): search and equip; Mick grows with every item and weapons grow after each attack.',
-  'Mudslide (Jane · Earth / Water): Earth hits leave [Earth Aura]; a Water hit turns it to [Mud] and the target is [Rooted].',
-  'Tidecaller Control (Alteria · Water): freeze threats, bounce them back to hand and outlast the opponent.',
-  'Storm Chain (Lucy · Wind / Shadow): many cheap attacks a turn, readying attackers again, with [Charged] and [Bleed] cashed in by [Lightning].',
-  'Sage Ritual (Ceresara · Light / Water): fill the board with Sage spells and win outright with Dawn Accord once four are in play.'
  ]},
  {title:'Reading the table',paragraphs:[
   'Your field is at the bottom and the opponent’s at the top. Each card shows HP, ATK, DEF and INT down its side; a small +N means a stat is changed. A red sword under the side stats means the card can still attack this turn.',

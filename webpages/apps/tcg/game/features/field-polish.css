@@ -8,6 +8,7 @@ body:has(dialog[open])>.tcg-points-layer{visibility:hidden}.tcg-table :is(.tcg-m
 .tcg-attack-preview>.tcg-action-section{margin-bottom:20px;padding-bottom:16px}.tcg-attack-preview>.tcg-action-section button{margin-bottom:6px}.tcg-attack-preview-actions{gap:10px;margin-top:22px;padding-top:12px}
 .tcg-forecast-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tcg-forecast-targets>.tcg-forecast-row{margin:0!important;min-width:0;padding:12px}.tcg-forecast-row button{margin-top:8px}
 :is(.tcg,.tcg-zoom,.tcg-match-result) button:not(.tcg-public-card){text-align:center;justify-content:center;align-items:center}
+.tcg-board-overview-card>:is(button,.tcg-target-context){position:relative;z-index:4}
 .tcg-board-overview-card>button:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed}
 .tcg-covered>.tcg-match-result{height:auto;min-height:0;width:min(100%,1040px);max-height:calc(100dvh - 28px);margin:auto;display:block;padding:32px clamp(14px,4vw,44px);overflow:auto;background:radial-gradient(ellipse at 50% 0,#b5784824,transparent 60%),linear-gradient(140deg,#30212f,#1b1723);border:1px solid #d5b77877;box-shadow:0 16px 60px #0005}
 .tcg-result-heading{max-width:720px;margin:0 auto 20px;text-align:center}.tcg-result-sigil{font-size:36px;color:#e4c281}.tcg-result-heading h2{margin:10px 0 12px;color:#efd5a5}.tcg-result-reason{margin:0 auto;line-height:1.55;color:#cdbcc4}

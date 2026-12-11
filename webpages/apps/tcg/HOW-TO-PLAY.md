@@ -20,7 +20,7 @@ Your leader and district start in play. Shuffle the other 38 cards, draw seven, 
 
 The starting player skips their first draw. After that, both players draw one card at the start of each turn. An empty deck just skips the draw.
 
-Twelve ready-made decks are listed under "Decks" below. Each has a leader, a district and a plan.
+Two ready-made decks are listed under "Decks" below. Each has a leader, a district and a plan.
 
 ## Your turn
 
@@ -107,26 +107,6 @@ A reaction only works if one of your cards in play holds it (for example Canopy 
 Radiant Vanguard (Avery · Light / Water / Fire): heal, purify, tutor equipment and turn coordinated attacks into card draw.
 
 Tempest Constructs (Kaden · Water / Wind / Shadow): a wall of constructs, recycled equipment and [Charged] combos.
-
-Burn Pressure (Pyrus · Fire / Wind): stack [Burn] and [Bleed] everywhere, then finish with escalating Fire attacks.
-
-Wildfire (Marin · Fire / Wind): set one enemy alight, then hit it with Wind to spread [Burn] to them all.
-
-Shadow Sacrifice (Lordius Doomolo · Shadow / Water): spend allies for value; Lordius grows with every loss, Imo and Umbral Crypt bring fallen allies back, [Poison] and [Silence] grind the enemy down.
-
-Earth Fortress (Cedric · Earth / Water): big DEF and Shield; Rootbound Shelter is [Marked] to draw attacks while locations build District Points.
-
-Grounded Bastion (Teddric · Earth / Fire / Wind): build locations, make them sturdy blockers, turn allies into tanks with equipment, and strip the opponent’s gear.
-
-Equipment Knights (Mick · Earth / Water): search and equip; Mick grows with every item and weapons grow after each attack.
-
-Mudslide (Jane · Earth / Water): Earth hits leave [Earth Aura]; a Water hit turns it to [Mud] and the target is [Rooted].
-
-Tidecaller Control (Alteria · Water): freeze threats, bounce them back to hand and outlast the opponent.
-
-Storm Chain (Lucy · Wind / Shadow): many cheap attacks a turn, readying attackers again, with [Charged] and [Bleed] cashed in by [Lightning].
-
-Sage Ritual (Ceresara · Light / Water): fill the board with Sage spells and win outright with Dawn Accord once four are in play.
 
 ## Reading the table
 
