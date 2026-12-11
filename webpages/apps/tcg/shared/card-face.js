@@ -25,8 +25,13 @@ export function cardFace(d,{hydrate=true}={}){
  card.append(stats,info,make('div','card-category',d.type.toUpperCase()),make('div','card-name',d.name),subtype,make('div','card-id',original?.card_number||''),make('div','card-rarity '+rarity,d.rarity||original?.rarity||'C'),make('div','card-legal','Mystical Legends © · All Rights Reserved'));
  const streaks=make('span','card-type-streaks');streaks.setAttribute('aria-hidden','true');shell.append(streaks,card);faces.set(d,shell.cloneNode(true));if(hydrate)hydrateCardArt(shell);return shell;
 }
-const observer=new ResizeObserver(entries=>{for(const {target,contentRect}of entries)target.style.setProperty('--maker-scale',Math.max(.05,Math.min((contentRect.width-12)/430,(contentRect.height-12)/602)))});
-export function fitCard(card){observer.observe(card);}
+// Written on the card shell that reads it (non-inherited, see card-face.css), so fitting a
+// card restyles one element instead of all of the card's text and decorations.
+const observer=new ResizeObserver(entries=>{for(const {target,contentRect}of entries)(target.querySelector(':scope>.maker-shell')||target).style.setProperty('--maker-scale',Math.max(.05,Math.min((contentRect.width-12)/430,(contentRect.height-12)/602)))});
+export function fitCard(card){card.dataset.fitted='';observer.observe(card);}
+// Kept board sections stay in the page across redraws; observe their cards again.
+export function unfitCards(root){for(const card of root.querySelectorAll('[data-fitted]'))observer.unobserve(card);}
+export function refitCards(root){for(const card of root.querySelectorAll('[data-fitted]'))observer.observe(card);}
 export function unfitCard(card){observer.unobserve(card);}
 export function releaseCardSizing(){observer.disconnect();}
 

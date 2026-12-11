@@ -53,7 +53,7 @@ export function featurePanels({
       [
         'keyboardCards',
         'Keyboard shortcuts',
-        'Left/Right: cards · Up/Down: field and hand · Enter: inspect · Home/End: first/last · E twice: end turn.',
+        'Left/Right: cards · Up/Down: field and hand · Enter: inspect · Home/End: first/last · E twice: end turn · Ctrl/Cmd+Z: undo your last move (solo).',
       ],
       [
         'autosave',

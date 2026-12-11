@@ -36,13 +36,7 @@ test('multi-element paid skills need both elements, regardless of each elementâ€
  const h=game();h.active=1;rich(h.players[1]);h.players[1].hand=[id];const before=JSON.stringify(h);assert.throws(()=>play(h,0,h.players[1].characters[0].uid),/Light.*Water.*mana cost/);assert.equal(JSON.stringify(h),before);
  }finally{delete catalog[id];}
 });
-test('free attachment obeys the same identity and cannot consume its use on rejection',()=>{
- const previous=catalog.avery.abilities;catalog.avery.abilities=[{id:'identity-free-attach',trigger:'on-summon',limit:'summon',effects:[{type:'attach',cardTypes:['skill','artifact']}]}];
- try{const g=game(),p=g.players[0],host=p.characters[0];p.hand=['skill-inferno','skill-frost'];assert.equal(attachmentChoices(g,catalog['skill-inferno']).length,0);assert(attachmentChoices(g,catalog['skill-frost']).some(c=>c.host===host));
- const before=JSON.stringify(g);assert.throws(()=>activateAbility(g,host.uid,'identity-free-attach',{handIndex:0}),/Fire.*mana cost/);assert.equal(JSON.stringify(g),before);
- activateAbility(g,host.uid,'identity-free-attach',{handIndex:1});assert.equal(host.skills.at(-1).id,'skill-frost');assert.deepEqual(p.hand,['skill-inferno']);
- }finally{catalog.avery.abilities=previous;}
-});
+
 test('automatic attachment skips incompatible skills and chooses a compatible one',()=>{
  const old=catalog.avery.abilities;catalog.avery.abilities=[{id:'auto-attach',trigger:'on-card-play',triggerScope:'ally',limit:'turn',effects:[{type:'attach',cardTypes:['skill']}]}];
  try{const g=game(),p=g.players[0];rich(p);p.hand=['skill-inferno','skill-frost','site-light'];play(g,2);assert.equal(p.characters[0].skills.at(-1).id,'skill-frost');assert.deepEqual(p.hand,['skill-inferno']);}

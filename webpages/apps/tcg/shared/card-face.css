@@ -1,3 +1,6 @@
+/* Sizing values written by scripts on the element that reads them. Not inherited, so changing one
+   never restyles a card's text and decorations (a large cost on phones with a full board). */
+@property --maker-scale{syntax:'*';inherits:false}@property --direct-scale{syntax:'*';inherits:false}@property --direct-inset{syntax:'*';inherits:false}
 @import url('./formatter.css');
 @import url('./text-aura.css');
 /* Native 430 × 602 card-maker design, scoped for the duel. */

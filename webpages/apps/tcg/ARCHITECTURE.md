@@ -68,6 +68,18 @@ Read-only helpers tell the interface what is legal: `legalTargets`, `abilityStat
 
 **Triggers.** Automatic abilities fire through `dispatch(game,trigger,event)`. It collects every matching ability on the field, plus the abilities of active named effects (`statusListeners`), and runs them through `runListener`. An event queue stops loops: at most 128 events per chain. Trigger names are listed in `shared/rules.js` (`automaticTriggers`). Filters (element, source, minimum damage, "only if it has [effect]") are in `shared/trigger-filters.js`.
 
+**Resting.** An ability's `resting` field is `'only'` (works only while its card rests) or `'never'` (stops while resting). Left out, resting does not matter. `abilityState` gives the reason when it blocks the ability; automatic and optional reactions check the same rule.
+
+**Auras.** A card ability with trigger `while-active` and a `stat-aura` step changes the stats of matching cards for as long as the card is in play. `stats()` adds them through `addAuraStats`; nothing is stored on the cards, so auras disappear the moment their source leaves play.
+
+**Attacks with extra rules.** An attack can have `attackCost` (mana paid on use), `targeted: true` (the attacker picks one enemy character or location from `targetedAttackTargets`, never a leader or district, and passes it as `targetUid`), and `fixedDamage` (damage does not start from ATK; used by locations, whose printed attacks are offered through `characterAttacks` like any other). **A targeted attack has no blocking step:** `attack()` hits the chosen card at once through `strikeChosenTarget` (after the [Crit] roll if there is one), with no On Block triggers or block draws. Its log line reads "Player 1 targets X with Y’s Z, dealing N [Element] ATK." Forecasts pass `resolveTarget:false` to look before the hit.
+
+**Attack elements.** Every attack shows its element: `attackElement(card,attack)` in the engine and `attackElementTag` / `attackText(attack,cardAffinity)` in `shared/abilities.js` give the sub-element, else the attack's element, else the card's. Card text reads "Deal [Water] ATK + 1"; attack buttons, previews, move cues, block prompts and the log carry the same tag.
+
+**Reactions held by other cards.** `triggerScope: 'ally'` lets a card react when an ally is the event card, for example a location that reacts to elemental hits on your characters. Built-in element reactions are data in `shared/element-reactions.js`: Lightning is a Wind hit on a [Charged] enemy and removes 1 stack; Glass is a Wind hit on a card with [Water Aura]. "Remove named effects" steps can remove a set number of `stacks` instead of the whole effect.
+
+**Stat sources.** `stats(player,card,parts)` can record every bonus as `{stat,amount,source}`; `statBreakdown` returns that list plus the parts of maximum HP (printed, temporary HP, effects, buffs). Buffs store the name of the card and ability that granted them in `source`, so new bonus types must pass a readable source too. The expanded card view shows one pill per changed stat ("+3 HP", "−1 INT"; `statChanges` in `play.js`, rendered by `mountStatus` with `statChanges`/`onStat`), and tapping a pill opens every source (`showStatSources`). Field pills stay compact and are not clickable.
+
 **Conditions and formulas** are data, evaluated by `shared/rules.js` (`all`/`any`/`not`, comparisons, stat formulas). There is no `eval`.
 
 ## Computer player (`game/ai.js`)
@@ -76,9 +88,21 @@ Read-only helpers tell the interface what is legal: `legalTargets`, `abilityStat
 
 `simulationCopy` drops the log and animation events before cloning; copying the full log used to take most of the AI's time.
 
+No turn may stall: after 64 decisions in one turn, the match screen, the stress harness and `game/balance-sim.js` all switch to `wrapUpAction(game)`. Any new kind of pending choice must give the computer player a legal way out.
+
+**Balance runs.** `game/balance-sim.js` plays seeded AI-vs-AI games (it also seeds `Math.random` during each game, so a run repeats exactly) and reports wins, how each game ended, finishing moves, and the cards, attacks, abilities, chosen reactions and automatic triggers each deck used. `scripts/tcg-balance-audit.mjs` prints it; the editor's Quick Playtest runs it in `game/balance-worker.js` on the draft library.
+
 ## Match screen (`game/play.js`)
 
-- `render()` rebuilds the board from the game state after every change (about 13 ms). Cards are positioned by `table-motion.js`, which remembers where each card was dragged.
+- `render()` redraws the screen from the game state after every change. Cards are positioned by `table-motion.js`, which remembers where each card was dragged.
+- **Board reuse (automatic).** Every redraw builds each player's board off-screen (`placeBoard`). `boardFingerprint` splits the build into a skeleton (the board with each field card as a placeholder) and one fingerprint per field card; it ignores drag layering, the entrance fade and keyboard serials, and compares attributes in sorted order. If the skeleton and the live game, player and spell objects match the board on screen, the on-screen board is kept and only field cards whose fingerprint or game object changed are swapped in; kept cards get the fresh build's lazy menus. Otherwise the board is replaced. Anything a card shows is in the markup, so new cards, effects or display features need no extra code. Kept boards are re-registered by `rewireBoard`; `movable()` is safe to call again. Undo, a new match and online updates replace the game objects, so those always rebuild.
+- **Other redraw speed-ups.** `formatText` (shared/formatter.js) formats each distinct text once and copies it afterwards (`clearFormatCache()` if effect definitions change while a page is open); card faces were already cached per card. The game page deletes Bootstrap's `legend+*` rule (`dropSiblingRule`), which otherwise made the browser restyle every card whenever the table's children changed. `tableClass()` resets the table's classes without removing ones that are re-added. `warmMatchCards()` prepares every card in the match while the browser is idle at the start of a game. Each duel opens in a new tab, which loads the card file fresh, so a new game always uses the latest cards.
+- **End Turn** (in Board State) needs two taps: the first turns it a muted amber and keeps the label "End Turn" (class `tcg-turn-armed`, 5 seconds); E twice does the same.
+- **Undo (solo vs computer only).** Player actions are wrapped by `undoable`, which saves a JSON snapshot before each move (up to 20). Undo is cleared when the computer moves, when a move reveals hidden information (deck order changed or a dice roll), and at match start. Online games never offer undo.
+- **Stat pills.** In the expanded card view, each changed stat is a pill that opens its sources, like effect pills.
+- **Optional actions.** While a player has optional paid reactions, the status panel says "Player 1 can take an action." with one button per reaction named for what it does (`optionalActions`; label from the ability's effect text, cost appended). A reaction that needs a target or choice opens its card instead.
+- **Ready to attack.** A red sword in a small box under a card's side stats means it can still attack this turn (`readyToAttack`: its owner's turn, unused, not resting or prevented, and an attack it can pay for).
+- **Battlefield (Board State).** Players' fields switch with small clickable text; while blockers are chosen, a note shows how many and the incoming damage with its element.
 - Action menus are built lazily: each card registers a factory in `actionFactories`, called only when the card is opened. `attackSection`, `appendAbilities` and `appendArmoryEquip` build the menus.
 - Paid actions go through one mana screen (`choosePayment`, backed by `shared/mana-payment.js`).
 - `previewAttack` shows the attack forecast from `game/features/action-guidance.js`, which runs the real attack on a copy.
@@ -106,6 +130,7 @@ browser <──── projected view for this seat (own hand, public board, lega
 - `effect-manager.js`: the Effects & Abilities manager for named effects.
 - `model.js`: templates and compact serialisation; `validation.js`: diagnostics shown while editing.
 - `storage.js`: saves the file through the browser's folder permission, or downloads it.
+- **Quick Playtest** (toolbar): plays 4–10 AI-vs-AI games with the draft library, unsaved edits included, in a module worker (`game/balance-worker.js`), then shows the balance report.
 
 Shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or Y redo.
 

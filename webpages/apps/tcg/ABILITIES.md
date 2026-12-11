@@ -267,3 +267,17 @@ Additional effects are stored as `statusDefinitions[id].abilities` and use the s
 
 
 Editor text boxes for custom paragraph wording and reaction/effect descriptions use the card formatter while you type: bracketed names become Title Case ([Glass]), stat words become capitals (ATK, DEF, INT, HP, DP) and are coloured. `titleCaseBrackets` in `shared/formatter.js` applies the same rule wherever text is formatted.
+
+## Newer ability and attack fields (2026-12)
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `resting: "only"` / `"never"` | ability | Works only while its card rests / stops while it rests. Leave it out when resting does not matter. Editor: "Resting" in the cost step. |
+| `trigger: "while-active"` with a `stat-aura` step | card ability | "While this card is in play": changes the stats of matching cards (`filter`) as long as the card stays in play. Nothing is stored on the affected cards. |
+| `attackCost` | attack | Mana paid each time the attack is used. |
+| `targeted: true` | attack | The attacker chooses one enemy character or location, and the attack hits it at once (no blocking step). Leaders and districts can never be chosen. |
+| `fixedDamage` | attack | Damage does not start from ATK. Used by location attacks. |
+| `triggerScope: "ally"` | automatic ability | Reacts when an ally is the event card (a location can hold a reaction for your characters). |
+| `stacks` | "Remove named effects" step | Removes that many stacks instead of the whole effect (Lightning removes 1 [Charged]). |
+
+Buff steps record which card and ability granted them, so the match screen's stat-source popup can name them. Card text shows each attack's element ("Deal [Water] ATK + 1"), taken from the attack's sub-element or element, else the card's.

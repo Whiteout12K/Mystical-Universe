@@ -36,22 +36,30 @@ Guidance for AI models and other contributors working in `webpages/apps/tcg/`. R
 | Format rules text, mana, [Effects] | `shared/formatter.js` |
 | Generated wording for effects and triggers | `shared/effect-text.js`, `shared/ability-explain.js` |
 | Cheap copy of a game for "what if" simulation | `simulationCopy(game)` from `game/engine.js` |
+| Where a card's ATK/DEF/INT come from (printed, effects, equipment, auras, district) | `statBreakdown(player,card)` from `game/engine.js`: a list of `{stat,amount,source}` that always adds up to `stats(player,card)` |
+| Legal targets of a targeted attack (never leaders or districts) | `targetedAttackTargets(game)` from `game/engine.js` |
+| End a turn that has run too long, legally | `wrapUpAction(game)` from `game/ai.js` (discards an unresolved Mage spell first, then ends the turn) |
+| AI-vs-AI games and a report (wins, how games ended, cards/attacks/abilities used) | `runBalanceGames` / `playOneGame` from `game/balance-sim.js` |
+| Swap in a draft card library without reloading (workers, scripts) | `useCardDatabase(source)` from `shared/cards.js` |
 
 ## Checking your work
 
 Run from the repository root.
 
 ```sh
-# Core regression set: these files pass in full (as of 2026-12-10).
-node --test tests/test-tcg-live-cards.mjs tests/test-tcg-online-matches.mjs tests/test-tcg-online.mjs \
-  tests/test-tcg-ai.mjs tests/test-tcg-interactions.mjs tests/test-tcg-quality-of-life.mjs \
-  tests/test-tcg-mana-payment.mjs tests/test-tcg-status-abilities.mjs tests/test-tcg-configurable-reactions.mjs \
-  tests/test-tcg-future-effects.mjs tests/test-tcg-ui-modules.mjs tests/test-tcg-website.mjs
+# Every card-game test file passes (as of 2026-12-10). Quick core set:
+node --test tests/test-tcg-live-cards.mjs tests/test-tcg-live-mechanics.mjs tests/test-tcg-online-matches.mjs \
+  tests/test-tcg-online.mjs tests/test-tcg-ai.mjs tests/test-tcg-interactions.mjs tests/test-tcg-quality-of-life.mjs
+# Everything (a few minutes):
+node --test tests/test-tcg*.mjs
+# Balance: 2 games per seed, each deck going first once; prints how games ended and what each deck used.
+node scripts/tcg-balance-audit.mjs /tmp/audit.json standard 2
 ```
 
 - `test-tcg-live-cards.mjs` checks every current card: the file passes the editor's save checks, every card prints readable text, every usable ability and attack resolves, every named effect is explained, preset decks are legal and full games finish. It reads the live data, so it keeps working as cards change.
 - `test-tcg-online-matches.mjs` plays 8 full matches through the online server's commands and checks hidden information after every move.
-- Some older files (`test-tcg.mjs`, `test-tcg-complex.mjs`, `test-tcg-editor.mjs` and others) assert card wording or numbers the owner has since changed, so they have known failures. Do not "fix" them by editing cards. Compare their failure count before and after your change; it must not go up.
+- `test-tcg-live-mechanics.mjs` checks targeted attacks against every live card that has one, that stat sources add up during real games, and that quick playtests repeat exactly.
+- Tests that pinned old card wording or numbers were removed on 2026-12-10. New tests must read the live cards (find cards by their data, such as "has a targeted attack", never by name). If a test fails because the owner changed a card, change the test, never the card.
 - For UI changes, load `index.html#play`, `gallery.html`, `card_maker.html` and a solo match at desktop size and at 390×844. Check the browser console shows no errors (the `/api/*` 404s from a plain static server are expected locally).
 
 ## Working on the owner's computer

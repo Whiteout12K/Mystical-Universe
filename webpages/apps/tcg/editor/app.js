@@ -202,6 +202,44 @@ $('import').onclick=()=>{if(dirty()&&!confirm('Importing replaces your current e
 $('import-file').onchange=async e=>{try{if(e.target.files[0])importDatabase(JSON.parse(await e.target.files[0].text()));}catch(e){status('Import failed: '+e.message,true);}e.target.value='';};
 // Dark tag box (like “Attack” or “On Summon”) around highlighted words; inside a box, removes it.
 $('tag-box').onmousedown=e=>e.preventDefault();
+$('quick-playtest').onclick=quickPlaytest;
+let playtestWorker=null;
+// Plays 4–10 AI-vs-AI games in a worker with the draft library (unsaved edits included).
+function quickPlaytest(){
+ flushEditing();if(document.querySelector('.editor-playtest[open]'))return;
+ const dialog=el('dialog','editor-modal editor-playtest');dialog.setAttribute('aria-labelledby','playtest-title');const heading=el('h2','','Quick Playtest');heading.id='playtest-title';
+ const count=el('input');count.type='number';count.min='4';count.max='10';count.step='2';count.value='4';count.id='playtest-games';
+ const level=select([['practice','Practice AI'],['standard','Standard AI'],['tactician','Tactician AI']],'standard','Opponent skill');
+ const form=el('div','editor-playtest-form'),countLabel=el('label','','Games ');countLabel.append(count);const levelLabel=el('label','','Opponent skill ');levelLabel.append(level);form.append(countLabel,levelLabel);
+ const progress=el('p','editor-note','Uses the two preset decks with your current cards, including unsaved changes. Each deck goes first in half the games.'),results=el('div','editor-playtest-results');
+ const start=button('Run Games',run,'editor-primary'),close=button('Close',()=>dialog.close());
+ const actions=el('div','editor-row-actions');actions.append(close,start);dialog.append(heading,form,progress,results,actions);document.body.append(dialog);
+ dialog.addEventListener('close',()=>{playtestWorker?.terminate();playtestWorker=null;dialog.remove();});dialog.showModal();
+ function run(){
+  let database;try{validateDatabase(db);for(const c of Object.values(db.cards))synchronize(c);database=JSON.parse(compactDatabase(db));}catch(e){progress.textContent=e.message;progress.classList.add('is-error');return;}
+  const games=Math.max(4,Math.min(10,Math.round(Number(count.value)||4)));count.value=String(games);
+  playtestWorker?.terminate();start.disabled=true;results.replaceChildren();progress.classList.remove('is-error');progress.textContent='Playing game 1 of '+games+'…';
+  const worker=playtestWorker=new Worker(new URL('../game/balance-worker.js',import.meta.url),{type:'module'});
+  worker.onmessage=({data})=>{
+   if(data.kind==='progress'){progress.textContent=data.done<data.total?'Playing game '+(data.done+1)+' of '+data.total+'…':'Summarizing…';return;}
+   start.disabled=false;worker.terminate();if(playtestWorker===worker)playtestWorker=null;
+   if(data.kind==='error'){progress.textContent='The games stopped: '+data.message;progress.classList.add('is-error');return;}
+   showReport(data.report);
+  };
+  worker.onerror=e=>{start.disabled=false;progress.textContent='The games could not start: '+(e.message||'worker error');progress.classList.add('is-error');};
+  worker.postMessage({database,games,difficulty:level.value});
+ }
+ function showReport(report){
+  progress.textContent=report.games+' games · average '+report.meanTurns.toFixed(1)+' turns'+(report.unfinished?' · '+report.unfinished+' hit the turn limit':'')+(report.failures.length?' · '+report.failures.length+' stopped on an error: '+report.failures[0]:'');
+  const top=(list,n)=>list.length?list.slice(0,n).map(x=>x.name+' ×'+x.count).join(' · '):'None';
+  for(const deck of report.decks){
+   const box=el('section','editor-playtest-deck');box.append(el('h3','',deck.deck+' — '+deck.wins+' win'+(deck.wins===1?'':'s')+' of '+report.games));
+   for(const [label,value]of [['Won by',top(deck.winReasons,3)],['Lost by',top(deck.lossReasons,3)],['Finishing moves',top(deck.finishers,3)],['Cards played',top(deck.played,8)],['Attacks used',top(deck.attacks,6)],['Abilities used',top(deck.abilities,6)],['Reactions chosen',top(deck.reactions,5)],['Auto-triggered',top(deck.triggered,6)]]){const row=el('p','editor-playtest-row');row.append(el('strong','',label+': '),el('span','',value));box.append(row);}
+   results.append(box);
+  }
+  const games=el('details','editor-playtest-games');games.append(el('summary','','Each game'));const list=el('ol');for(const r of report.records)list.append(el('li','',(r.winner===null?'No winner':report.decks[r.winner].deck+' won')+' on turn '+r.turn+' · '+r.reason+(r.finish?.by?' · last hit: '+r.finish.by:'')+' · '+report.decks[r.startingPlayer].deck+' went first'));games.append(list);results.append(games);
+ }
+}
 $('tag-box').onclick=()=>{
  const selection=getSelection();if(!editing||!selection.rangeCount||!editing.contains(selection.anchorNode)){status('Highlight words in a card paragraph first.');return;}
  const range=selection.getRangeAt(0),node=selection.anchorNode.nodeType===1?selection.anchorNode:selection.anchorNode.parentElement,existing=node?.closest('.box1,.box2,.box3');

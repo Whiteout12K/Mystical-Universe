@@ -34,16 +34,19 @@ test('all preset matchups advance through legal bounded turns without getting st
  }
 });
 
-test('an available attack is preferred over channeling away the same action',()=>{
+// Regnum Academy's INT ranks can make a defender too tough for a test attack to be worth it;
+// these tests are about move choice, so the aura is switched off while they run.
+const withoutAuras=(id,run)=>{const saved=catalog[id].abilities;catalog[id].abilities=saved.filter(a=>a.trigger!=='while-active');try{return run();}finally{catalog[id].abilities=saved;}};
+test('an available attack is preferred over channeling away the same action',()=>withoutAuras('regnum',()=>{
  const previous=catalog.kaden.abilities;catalog.kaden.abilities=previous.filter(a=>a.id==='channel');
  try{const g=createGame([{leader:'pyrus',district:'regnum'},{leader:'kaden',district:'agency'}],()=>.4,{startingPlayer:1});
  g.players[1].hand=[];g.players[1].characters[0].skills.push({...structuredClone(g.players[1].characters[0]),uid:'frost-attack',id:'skill-frost',skills:[],equipment:[]});const used=new Set();let sawAttack=false;
  for(let i=0;i<8;i++){const action=chooseAIAction(g,{used});if(action.kind==='attack'){sawAttack=true;break;}if(action.kind==='end')break;applyAIAction(g,action);if(action.key)used.add(action.key);}
  assert.equal(sawAttack,true);
  }finally{catalog.kaden.abilities=previous;}
-});
+}));
 
-test('AI attaches an affordable matching attack skill and uses it before ending the turn',()=>{
+test('AI attaches an affordable matching attack skill and uses it before ending the turn',()=>withoutAuras('regnum',()=>{
  const g=createGame(configs(),()=>.4,{startingPlayer:1}),p=g.players[1];p.hand=['skill-frost'];p.mana={water:8,colorless:8};const used=new Set();let attached=false,attacked=false;
  for(let i=0;i<20&&g.winner===null;i++){
   const action=chooseAIAction(g,{used});if(action.kind==='end')break;
@@ -51,7 +54,7 @@ test('AI attaches an affordable matching attack skill and uses it before ending 
   attached ||= p.characters.some(c=>c.skills.some(s=>s.id==='skill-frost'));attacked ||= action.kind==='attack';
  }
  assert.equal(attached,true);assert.equal(attacked,true);
-});
+}));
 test('AI prepares equipment and equips it instead of wasting an otherwise useful turn',async()=>{
  const {cardAbilities}=await import('../webpages/apps/tcg/shared/abilities.js');
  const g=createGame(configs(),()=>.4),p=g.players[g.active];

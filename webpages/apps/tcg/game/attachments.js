@@ -32,13 +32,16 @@ export function mountAttachments(card,character,{inspectItem,inspectCharacter}){
  }
  card.dataset.stackPeek=String(shown.length*14);
 }
-export function mountStatus(card,character,game,interactive,onEffect=null){
+export function mountStatus(card,character,game,interactive,onEffect=null,{statChanges=null,onStat=null}={}){
  card.querySelector(':scope>.tcg-field-status')?.remove();
  const status=el('span','tcg-field-status');
  if(character.minion)status.append(el('span','is-minion-kind',definition(character).name));
  if(character.rested)status.append(el('span','is-resting','Resting'));else if(character.attacked&&!statusPrevents(character,'attack'))status.append(el('span','is-used','Acted'));
  const modifiers=modifierStats(character),buffs={ATK:(character.tempAtk||0)+(character.tempStats?.atk||0)+(modifiers.atk||0),DEF:(character.tempStats?.def||0)+(modifiers.def||0),INT:(character.tempStats?.int||0)+(modifiers.int||0),HP:(character.tempHp||0)+(modifiers.hp||0)};
- for(const [stat,value]of Object.entries(buffs))if(value){const item=el('span','is-buffed');formatText(item,(value>0?'+':'')+value+' '+stat);status.append(item);}
+ // Expanded card view: one pill per changed stat (every source: effects, buffs, equipment,
+ // auras, district, locations), each opening its full breakdown. The field keeps compact pills.
+ if(onEffect&&statChanges)for(const {stat,amount}of statChanges){const label=(amount>0?'+':amount<0?'−':'±')+Math.abs(amount)+' '+stat.toUpperCase(),item=el('button','is-effect is-stat-change');item.type='button';formatText(item,label);item.title='Where this '+stat.toUpperCase()+' comes from';item.addEventListener('pointerdown',e=>e.stopPropagation());item.onclick=e=>{e.stopPropagation();onStat?.(stat);};item.onkeydown=e=>e.stopPropagation();status.append(item);}
+ else for(const [stat,value]of Object.entries(buffs))if(value){const item=el('span','is-buffed');formatText(item,(value>0?'+':'')+value+' '+stat);status.append(item);}
  const shield=shieldValue(character);if(shield){const item=el('span','tcg-shield-badge','+'+shield);item.setAttribute('aria-label',shield+' Shield');status.append(item);}
  if(!onEffect&&card.dataset.awakeningState){const star=el('span','tcg-awakening-indicator is-'+card.dataset.awakeningState,'✦');star.setAttribute('aria-label','Awakening '+card.dataset.awakeningLabel);star.title=card.dataset.awakeningDescription;status.append(star);}
  for(const label of statusLabels(character,{includeShield:false,includeStats:false})){const item=el(onEffect?'button':'span','is-effect');formatText(item,onEffect?expandedStatusLabel(label):compactStatusLabel(label));item.title=label;if(onEffect){item.type='button';item.title='Explain '+label;item.addEventListener('pointerdown',e=>e.stopPropagation());item.onclick=e=>{e.stopPropagation();onEffect(label);};item.onkeydown=e=>e.stopPropagation();}status.append(item);}

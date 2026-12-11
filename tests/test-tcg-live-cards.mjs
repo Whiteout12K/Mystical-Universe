@@ -279,9 +279,9 @@ test('paid targeted attacks: the attacker pays, picks the recipient, and locatio
  await borrow(d,{attacks:[{id:'live-snipe',name:'Live Snipe',affinity:'wind',bonus:1,targeted:true,attackCost:{wind:2}}]},()=>{
   const g=fresh(),p=g.players[0],u=place(g,d);u.rested=false;u.attacked=false;p.mana={wind:2};g.players[1].characters.push(unit(characters.at(-1).id));
   assert.throws(()=>attack(g,u.uid,'card:live-snipe',{targetCount:1}),/target/,'a target is required');
-  const victim=targetedAttackTargets(g).at(-1);attack(g,u.uid,'card:live-snipe',{targetCount:1,targetUid:victim.uid});
-  assert.equal(p.mana.wind||0,0,'the cost is paid');assert.deepEqual(legalTargets(g).map(c=>c.uid),[victim.uid],'only the chosen card can receive it');
-  finishAttack(g);assert.equal(g.pending,null);
+  const victim=targetedAttackTargets(g).at(-1),hp=victim.hp;attack(g,u.uid,'card:live-snipe',{targetCount:1,targetUid:victim.uid});
+  assert.equal(p.mana.wind||0,0,'the cost is paid');assert.equal(g.pending,null,'a targeted attack hits at once: no blocking step');assert(victim.hp<hp||victim.hp===0||g.log.some(l=>/Shield|absorb|reduc/i.test(l.message||'')),'the chosen card takes the hit');
+  assert.match(g.log.findLast(l=>l.type==='Attack').message,/targets .+ dealing \d+ \[Wind\] ATK/,'the log names the target and the element');
   const poor=fresh(),pu=place(poor,d);poor.players[1].characters.push(unit(characters.at(-1).id));pu.rested=false;poor.players[0].mana={};assert.throws(()=>attack(poor,pu.uid,'card:live-snipe',{targetCount:1,targetUid:targetedAttackTargets(poor)[0].uid}),/mana/);
  });
  await borrow(site,{attacks:[{id:'live-strike',name:'Live Strike',affinity:'colorless',fixedDamage:true,bonus:3,ignoreDefense:true,targeted:true,attackCost:{colorless:1}}]},()=>{

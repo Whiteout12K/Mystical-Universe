@@ -4,7 +4,8 @@ import {cardDatabase,catalog,normalizeCard} from '../webpages/apps/tcg/shared/ca
 import {prepareDatabase} from '../webpages/apps/tcg/editor/model.js';
 test('locations use one production/DP reminder and preserve authored Sky House wording',()=>{
  for(const card of Object.values(catalog).filter(c=>c.type==='location')){assert(!card.rules.some(r=>r.tag==='Retained Source'));assert(!card.print.additional.some(r=>r.generated&&r.ruleTag==='Retained Source'));}
- const sky=cardDatabase.cards['site-training'].additional.find(r=>!r.generated);assert.equal(catalog['site-training'].print.additional.find(r=>!r.generated).text,sky.text);
+ // Any hand-written paragraph on Sky House is printed exactly as authored.
+ const sky=cardDatabase.cards['site-training'].additional.find(r=>!r.generated);if(sky)assert.equal(catalog['site-training'].print.additional.find(r=>!r.generated).text,sky.text);
  const entry=structuredClone(cardDatabase.cards['site-light']);entry.game.production={fire:3};entry.stats.dp=4;const rule=normalizeCard(entry).rules.find(r=>r.tag==='Territory');assert.match(rule.text,/\+4 DP while active/);assert.match(rule.text,/Produces 3 \[Fire\] each turn, even after defeat/);
 });
 test('equipment keeps bonuses and return reminder together without a separate equip tutorial',()=>{

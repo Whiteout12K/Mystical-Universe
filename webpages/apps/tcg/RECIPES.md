@@ -45,6 +45,18 @@ Only do this when no existing type or combination can express the behaviour. Tou
 
 `characterAttacks(c)` in `game/engine.js` is the only list of the attacks a character can use. Add the new source there with a stable `id` prefix (existing ones: `card:<attackId>`, `<skill uid>`, `item:<uid>:<attackId>`). The play screen buttons (`attackSection`), the computer player, the forecast and the online server all read this list. `attack()` resolves any ID it returns.
 
+## Add an attack with a cost, a chosen target or fixed damage
+
+All are attack fields, set in the editor's attack panel: `attackCost` (mana per use), `targeted: true` (choose one enemy character or location; leaders and districts are never legal; it hits at once with no blocking step), `fixedDamage` (damage that ignores ATK, for locations). `attack()` handles all three, and the AI, forecast and online server go through it. Do not add a second targeting rule in the interface; use `targetedAttackTargets`.
+
+## Make an ability work only while resting (or never while resting)
+
+Set `resting: 'only'` or `'never'` on the ability (editor: "Resting" in the cost step). Do not write a resting condition by hand; `abilityState` already explains the block to the player.
+
+## Check balance after changing cards
+
+In the editor, press **▶ Quick Playtest**. From a shell: `node scripts/tcg-balance-audit.mjs /tmp/audit.json standard 2`. Both use the same seeded games, so a different result means the cards or the AI changed.
+
 ## Add a player action
 
 A new kind of move (beyond play, equip, attack, defend, ability, reaction, end turn) must work in every mode:
@@ -52,8 +64,8 @@ A new kind of move (beyond play, equip, attack, defend, ability, reaction, end t
 1. `game/engine.js`: export a function `(game, ...args)` that validates, applies the change and logs it.
 2. `game/online/engine-bridge.js`: add a wrapper that calls `issue('your-kind', {...args}, local.yourFunction, [g, ...args])`.
 3. `workers/tcg-rooms/src/game-room.js`, `applyRoomCommand`: add `else if(a.kind==='your-kind')yourFunction(game, ...)`. If the browser needs to know when the action is legal, add that to `projectGame`'s metadata.
-4. `game/ai.js`: offer it as a candidate if the computer player should use it, and handle it in `applyAIAction`.
-5. `game/play.js`: the button or menu. Import the function from `./online/engine-bridge.js`, never straight from `engine.js`, so online matches route it to the server.
+4. `game/ai.js`: offer it as a candidate if the computer player should use it, and handle it in `applyAIAction`. Name it in `describe()` in `game/balance-sim.js` so balance reports count it.
+5. `game/play.js`: the button or menu. Import the function from `./online/engine-bridge.js`, never straight from `engine.js`, so online matches route it to the server. Wrap it with `undoable(...)` like `play` and `attack` so solo players can take it back.
 6. Run `tests/test-tcg-online-matches.mjs` and `tests/test-tcg-online.mjs`.
 
 ## Add a setting
@@ -81,3 +93,6 @@ Change the stylesheet that owns the element (see the Styles section of [ARCHITEC
 - **Leaking hidden cards online.** Anything added to the game state that reveals a hand or deck order must be stripped in `projectGame` / `cleanPublicUnit`.
 - **Hard-coded effect checks.** Code that tests for specific effects (for example `['frozen','blind'].includes(id)`) breaks when the owner adds new effects. Ask `statusPrevents` or the status rules instead.
 - **Breaking saved matches.** Changing the shape of game state requires a matching step in `restoreGame`.
+- **Stale kept boards.** Board reuse compares the built markup, so it updates by itself. The one way to break it is to make a card behave differently without changing its markup, through a closure that captures something other than the live game objects. Put such state in the markup (a class or data attribute) or read it live when the menu opens.
+- **Undo revealing hidden cards.** Undo must never let a player redraw or re-roll. `undoable` clears the history when the deck order or the dice-roll count changes; keep any new random step visible to that check.
+- **AI stalls.** A new pending choice without an AI answer stops the game. Make sure `chooseAIAction` can answer it, and that `wrapUpAction` still ends the turn.

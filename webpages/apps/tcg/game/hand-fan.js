@@ -1,14 +1,16 @@
 import {fanPose} from './card-layout.js';
 // Fit an overlapping hand to its available space, including after a tab switch.
-function layout(row){
- if(!row.clientWidth)return;
+// Runs from the ResizeObserver, after the browser has already measured the page, so reading
+// sizes here never forces an extra layout of the whole board (that was the main mobile cost).
+function layout(row,rowWidth=row.clientWidth){
+ if(!rowWidth)return;
  const cards=[...row.querySelectorAll(':scope > .tcg-card')],count=cards.length;
  if(!count)return;
  const width=cards[0].offsetWidth,height=cards[0].offsetHeight;
  const spread=Math.min(24,Math.max(0,(count-1)*4));
  // The top corners travel outward around the low pivot as the hand rotates.
  const radians=spread*Math.PI/180,edge=width*.5*Math.cos(radians)+height*.85*Math.sin(radians);
- const step=count>1?Math.min(width*.58,Math.max(0,(row.clientWidth-2*edge-16)/(count-1))):0;
+ const step=count>1?Math.min(width*.58,Math.max(0,(rowWidth-2*edge-16)/(count-1))):0;
  cards.forEach((card,index)=>{
   const pose=fanPose(index,count);
   card.style.setProperty('--fan-x',((index-(count-1)/2)*step)+'px');
@@ -17,8 +19,9 @@ function layout(row){
   card.style.setProperty('--fan-order',index+1);
  });
 }
-const observer=new ResizeObserver(entries=>{for(const {target}of entries)layout(target);});
-export function fanHand(row,{lock=false}={}){layout(row);observer.observe(row);if(!gestures.has(row))scrub(row,lock);}
+const observer=new ResizeObserver(entries=>{for(const {target,contentRect}of entries)layout(target,contentRect.width+parseFloat(getComputedStyle(target).paddingLeft||0)+parseFloat(getComputedStyle(target).paddingRight||0));});
+// Observing a new row reports its size before the next paint, which fans it with no flash.
+export function fanHand(row,{lock=false}={}){observer.observe(row);if(!gestures.has(row))scrub(row,lock);}
 export function releaseHands(){observer.disconnect();for(const dispose of gestures.values())dispose();gestures.clear();}
 
 // Scrub the hand with one finger. Raising a card never plays it: release opens

@@ -59,6 +59,26 @@ Attack forecasts clone the current state and call the real `attack`, `legalTarge
 
 Playable hand cards have a glow following the actual card frame and a reason in inspection when unavailable. Field cards with available effects or attacks get a small action mark. Do not disable opening an unplayable card: it still needs to be readable. Effects & Durations lists pending paid reactions, statuses and modifier expiry owners. Charged persists until its discharge rule resolves, unlike timed statuses.
 
+### Undo and stat sources
+
+Solo games against the computer have **↶ Undo** in Board State, and Ctrl/Cmd+Z when keyboard shortcuts are on. It takes back your own moves this turn, up to 20. It is cleared when the computer acts, when a move draws from the deck, shuffles or rolls dice, and when a match starts, so it can never reveal or re-roll hidden information. Online and shared-screen games have no undo.
+
+In the expanded card view, every stat change shows as a pill next to the effect pills: "+3 HP", "+2 ATK", "−1 INT", whatever the source (effects, buffs, equipment, auras, locations, the district's governing bonus, temporary HP). Tap a pill to see the full breakdown, for example "Avery Obtainia · Max HP 18 · current 15: 15 Printed, +3 Test Banner · Rally". Pills on the field stay compact and are not clickable; the +N next to the side stats is just a reminder.
+
+### Attacks with costs and chosen targets
+
+Attacks may cost mana (`attackCost`), let the attacker choose one enemy character or location (`targeted`; leaders and districts are never offered), or deal fixed damage (`fixedDamage`, used by location attacks). A targeted attack hits its chosen card immediately, with no blocking step, in solo, shared-screen and online games; the log reads "Player 1 targets Pyrus with Lucy’s Static Snipe, dealing 3 [Wind] ATK." A targeted attack with nothing to hit is shown disabled with "No non-leader enemy to target." Locations with attacks show them in their card menu during your turn.
+
+Every attack names its element: card text ("Deal [Water] ATK + 1"), attack buttons ("Attack · 3 [Wind] dmg"), the attack preview, move cues, the block prompt and the log.
+
+### Optional actions, ready attackers and the Battlefield
+
+When a paid reaction can trigger (for example Avery resting while an ally attacks), the panel says "Player 1 can take an action." with a button named for the action, such as "Draw 1 card · 1 [Light]", and a Skip button. A reaction that needs a target opens its card to choose.
+
+Cards that can still attack this turn show a red sword in a small box under their side stats.
+
+In the Battlefield (Board State), the players' fields switch with small clickable names instead of large buttons. While you choose blockers, a note at the top reads, for example, "Choose 1 blocker · 5 [Fire] ATK incoming from Pyrus Bourn’s Inferno Raine".
+
 ## Save, refresh and connection recovery
 
 There is one local saved duel per profile. Starting another unfinished duel presents a choice to resume the existing one or replace it. A practice duel also uses this slot and requires the same replacement choice. Auto never resumes itself after a reload; the human must explicitly enable it again.
@@ -75,6 +95,8 @@ Replay checkpoints contain public boards, current stats/attachments/statuses, ma
 
 The balance notebook deduplicates by match ID and excludes practice. It summarizes per-deck wins, match length, matches with six consecutive turns without HP damage, and cards left unused in hand/deck. Raw local results include discard information and can be exported as JSON or cleared. These observations are samples, not a declaration that a deck is balanced. Do not add hidden analytics uploads.
 
+The editor's **▶ Quick Playtest** (and `scripts/tcg-balance-audit.mjs`) play seeded AI-vs-AI games with the current cards and report, per deck: wins and wins going first, how games were won and lost (district points, leader defeated, district destroyed, turn limit), finishing moves, and the cards played, attacks used, abilities used, reactions chosen and automatic triggers. The editor version includes unsaved edits and runs in a worker so the page stays responsive (about 6 seconds a game on a laptop).
+
 ## Deck and effect editing
 
 Deck Check & Composition shows role/count errors, incompatible skills, type totals, the draw-pile mana curve, colored requirements, printed production, and draw/search/discard counts. Missing printed production is a warning because effects may create mana. A skill is incompatible only when no character in the whole deck can accept its complete identity; it need not match the leader. Suggestions use identity, leader tags, production and draw/search mechanics, respect duplicate limits, and open a filtered library.
@@ -88,6 +110,8 @@ Keep the direct card-data/original-artwork renderer. Small artwork previews are 
 Keep defaults/limits in their module. Avoid permanent animation loops, unbounded histories, full replay logs inside every checkpoint, or new per-card keyboard listeners. Use shared formatters for mana, damage and effect text. Keep mobile panel controls above the hand's stacking context.
 
 Pages load their modules with plain relative imports: no import maps and no `?v=` query tags. `_headers` turns off caching, so browsers always revalidate. Importing one module through two different URLs would load two engine instances, so never add query tags. A `modulepreload` list was measured on HTTP/2 and gave no gain, because download size, not the import chain, is the limit.
+
+Each player's board is kept in the page between redraws when a fresh build of it comes out identical, and when only some field cards changed just those cards are swapped (see "Board reuse" in [ARCHITECTURE.md](ARCHITECTURE.md)); nothing has to be listed by hand. Formatted text is reused, a Bootstrap rule that restyled the whole table is removed on the game page, and every card in the match is prepared at the start. On a 390×844 phone with a 4× slower CPU and 24 cards in play, a redraw went from about 440 ms to paint to about 160 ms when nothing on the board changed and about 180–280 ms when one card changed.
 
 ## Verification
 

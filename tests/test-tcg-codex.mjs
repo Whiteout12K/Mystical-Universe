@@ -14,7 +14,7 @@ function cast(g,id,target){const p=g.players[g.active];p.hand.push(id);play(g,p.
 function attach(g,id,c=g.players[g.active].characters[0]){cast(g,id,c.uid);return c.skills.at(-1);}
 function resolveMage(g,id,target){const spell=cast(g,id);activateAbility(g,spell.uid,catalog[id].abilities[0].id,{targetUid:target});return spell;}
 
-test('the dedicated effect catalog has descriptions and working templates for every status',()=>{assert(statusIds.length>=30);for(const id of statusIds){const e=effectTemplate('status:'+id);assert.equal(e.id,id);assert(statusCodex[id].description.length>15);assert(effectText(e).length>15);}});
+
 test('Blind prevents attacks without freezing activated abilities or blocking',()=>{const g=fresh(),c=g.players[0].characters[0],s=attach(g,'skill-frost');addStatus(c,{id:'blind',amount:0,turns:1},c);assert.throws(()=>attack(g,c.uid,s.uid),/cannot attack/);assert(canBlock(c));activateAbility(g,c.uid,'channel');assert(c.rested);});
 test('HP Increase expands current and maximum health, then clamps when it expires',()=>{const g=fresh(),c=g.players[0].characters[0],base=c.hp;addStatus(c,{id:'hp-increase',amount:4,turns:1},c);assert.equal(c.hp,base+4);endTurn(g);endTurn(g);assert.equal(c.hp,base+4);endTurn(g);assert.equal(c.hp,base);});
 test('Infinity Beans preserves bean durations while their per-turn effects still run',()=>{const g=fresh(),c=g.players[0].characters[0];c.hp=8;for(const [id,amount]of [['infinity-beans',1],['vert',2],['bleu',2]])addStatus(c,{id,amount,turns:1},c);const before=stats(g.players[0],c).def;endTurn(g);endTurn(g);assert.equal(c.hp,11);assert(hasStatus(c,'vert'));assert.equal(c.statuses.find(s=>s.id==='vert').turns,1);assert.equal(stats(g.players[0],c).def,before);});

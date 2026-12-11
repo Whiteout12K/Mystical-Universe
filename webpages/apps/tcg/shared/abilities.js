@@ -2,7 +2,8 @@ import {statusCodex} from './status-codex.js';
 import {reactionTriggerText} from './element-reactions.js';
 import {cardCondition} from './condition-display.js';
 import {additionalCostText} from './additional-costs.js';
-import {advancedAttackText} from './advanced-elements.js';
+import {advancedAttackText,subElements} from './advanced-elements.js';
+import {nameCase} from './name-case.js';
 export {manaCostParts} from './ability-costs.js';
 import {discardCostText,manaCostParts} from './ability-costs.js';
 import {effectText,durationText,statusText} from './effect-text.js';
@@ -39,12 +40,15 @@ export function abilityText(ability,{expandStatuses=false}={}){
  const text=lines.join(' ');return ability.elementReaction?text.replace(/, (Apply|Give|Pay|Rest|Restore|Deal|Draw|Create|Remove|Ready)\b/g,(_,word)=>', '+word.toLowerCase()):text;
 }
 
-export function attackText(attack){
- const base=attack.damageFormula?valueText(attack.damageFormula):attack.scaling?'escalating damage, starting at '+attack.scaling.start+' and gaining '+attack.scaling.step+' per use (max '+attack.scaling.max+')':'ATK';
+// The element an attack deals: its sub-element, its own element, else the card's (fallback).
+export function attackElementTag(attack,fallbackAffinity=''){const sub=attack?.subElement&&subElements[attack.subElement],affinity=attack?.affinity||fallbackAffinity;return sub?'['+sub.name+'] ':affinity?'['+nameCase(affinity)+'] ':'';}
+export function attackText(attack,fallbackAffinity=''){
+ const element=attackElementTag(attack,fallbackAffinity);
+ const base=attack.damageFormula?element+valueText(attack.damageFormula):attack.scaling?element+'escalating damage, starting at '+attack.scaling.start+' and gaining '+attack.scaling.step+' per use (max '+attack.scaling.max+')':element+'ATK';
  const reach=attack.targeted?' to a non-leader enemy you choose':attack.maxTargets>1?' to up to '+attack.maxTargets+' distinct recipients':'';
- const lines=[attack.fixedDamage?'Deal '+Math.max(0,attack.bonus||0)+' damage'+reach+'.':'Deal '+base+' '+((attack.bonus||0)<0?'− '+Math.abs(attack.bonus):'+ '+(attack.bonus||0))+reach+'.'];
+ const lines=[attack.fixedDamage?'Deal '+Math.max(0,attack.bonus||0)+' '+element+'damage'+reach+'.':'Deal '+base+' '+((attack.bonus||0)<0?'− '+Math.abs(attack.bonus):'+ '+(attack.bonus||0))+reach+'.'];
  if(attack.damageFormula||attack.scaling)lines[0]=lines[0].replace(/ \+ 0(?=\.| to)/,'');
- lines[0]=lines[0].replace(/^Deal ATK \+ 0(?=\.| to)/,'Deal ATK');
+ lines[0]=lines[0].replace(/^Deal (\[[^\]]+\] )?ATK \+ 0(?=\.| to)/,'Deal $1ATK');
  if(manaCostParts(attack.attackCost).length)lines.unshift('Pay '+manaCostParts(attack.attackCost).join(' + ')+':');
  if(attack.pattern&&attack.pattern!=='single')lines.push(({cleave:'The defender chooses distinct recipients.','enemy-characters':'Hit all enemy characters.','enemy-board':'Hit the entire enemy field.','entire-board':'Hit every character, location and district on both fields, including self.','random-enemies':'Randomly hit up to '+(attack.maxTargets||2)+' distinct enemy characters.'})[attack.pattern]||'');
  if(attack.crit)lines.push('[Crit]: roll dice and add the result to this attack.');

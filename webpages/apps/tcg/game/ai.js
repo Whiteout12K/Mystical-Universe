@@ -33,6 +33,8 @@ export function applyAIAction(game,action){
  else if(action.kind==='opening')resolveOpening(game,action.indexes);
  else if(action.kind==='end')endTurn(game);
 }
+// When a turn runs too long, wrap it up legally: discard unresolved Mage spells, then end.
+export function wrapUpAction(game){const p=game.players[game.active];const mage=(p.spells||[]).find(s=>definition(s).spellMode==='mage');return mage?{kind:'discard-spell',uid:mage.uid}:{kind:'end'};}
 export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookahead=aiLevels[difficulty]?.lookahead??true,limit=aiLevels[difficulty]?.limit??24}={}){
  if(game.winner!==null)return null;
  if(game.pending?.needsRoll)return{kind:'roll-crit'};
@@ -105,7 +107,7 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
  }catch{/* A required Mage or reaction must resolve before a reply can be modeled. */}
  ranked.sort((a,b)=>b.score-a.score);
  for(const spell of p.spells||[])if(definition(spell).spellMode==='mage'&&!ranked.some(r=>r.candidate.kind==='ability'&&r.candidate.uid===spell.uid))return{kind:'discard-spell',uid:spell.uid};
- const positive=ranked.filter(entry=>entry.value>0.01);const best=difficulty==='practice'&&positive.length>1?positive[1]:positive[0];return best?{...best.candidate,gain:best.gain,previewFaces:best.copy.players.flatMap(p=>[p.district,...p.characters,...p.locations,...p.armory].map(definition))}:{kind:'end'};
+ const positive=ranked.filter(entry=>entry.value>0.01);const best=difficulty==='practice'&&positive.length>1?positive[1]:positive[0];return best?{...best.candidate,gain:best.gain,previewFaces:best.copy.players.flatMap(p=>[p.district,...p.characters,...p.locations,...p.armory].map(definition))}:wrapUpAction(game);
 }
 function settleAttack(game){let count=0;if(game.pending?.needsRoll)rollCritical(game);if(game.pending?.areaTargets){resolveAreaAttack(game);return;}while(game.pending&&game.winner===null&&count++<24){const target=aiDefender(game);if(!target)break;defend(game,target.uid);}}
 function boardValue(game,owner){

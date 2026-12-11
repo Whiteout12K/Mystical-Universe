@@ -128,10 +128,10 @@
       ],
       "game":{"id":"skill-mistywood","type":"skill","affinity":"earth","cost":{"earth":1,"colorless":1},"bonus":1,"useAuthoredRules":true,"abilities":[],"overcharge":{"cost":{"earth":1,"colorless":1},"bonus":2},"resonance":{"from":"water","bonus":1},"subElement":"plant"}
     },
-    "001":{"id":"001","card_number":"001 S1","sample":false,"name":"Avery Obtainia","rarity":"LR","art":"/images/ai_ML/avery1.jpeg","role":"/images/mlg-assets/Characters/c-roles/c1_role.svg","category":"Character","stats":{"hp":14,"attack":2,"defense":2,"intelligence":5},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-angelor\">Angelor</span> / <span class=\"box;species-waterspirit\">Water Spirit</span> / Mystical Legends / Tempest Aquia","design":{"art_position":"center 50%","full_art_rules":true},"flavor":"“The heaven’s will, made mine.”","character_tags":["C1"],
+    "001":{"id":"001","card_number":"001 S1","sample":false,"name":"Avery Obtainia","rarity":"LR","art":"/images/ai_ML/avery1.jpeg","role":"/images/mlg-assets/Characters/c-roles/c1_role.svg","category":"Character","stats":{"hp":15,"attack":2,"defense":3,"intelligence":5},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-angelor\">Angelor</span> / <span class=\"box;species-waterspirit\">Water Spirit</span> / Mystical Legends / Tempest Aquia","design":{"art_position":"center 50%","full_art_rules":true},"flavor":"“The heaven’s will, made mine.”","character_tags":["C1"],
       "additional":[
         {"text":"<b class=\"box box1\">On Summon</b>&nbsp;You may search deck for an&nbsp;equipment and put your hand, then shuffle.","style":{"paddingTop":5},"generated":false,"abilityId":"summon-attachment"},
-        {"text":"Rest self: create 2 [Light] mana, restore 2 HP to self and one ally. While resting: other allies get +1 ATK and +1 DEF; after an ally attacks, you may pay 1 [Light] to draw 1 card. Can block while resting: −1 damage once per turn, +1 DP while blocking.","generated":false,"ruleTags":["While Resting"],"cardFields":["restBlock","restDP","allyBlockDraw"],"abilityIds":["channel","heavens-mandate","rallying-faith"]},
+        {"text":"Rest self: create 2 [Light] mana, restore 2 HP to self and one ally. While resting: other allies get +1 ATK and +2 DEF; after an ally attacks, you may pay 1 [Light] to draw 1 card. Can block while resting: −1 damage once per turn, +1 DP while blocking.","generated":false,"ruleTags":["While Resting"],"cardFields":["restBlock","restDP","allyBlockDraw"],"abilityIds":["channel","heavens-mandate","rallying-faith"]},
         {"text":"<span class=\"flavor\">“Heaven’s will, made mine.”</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"avery","type":"character","affinity":"light","cost":{"colorless":2,"water":1,"light":1},"passive":"","useAuthoredRules":true,"restBlock":1,"restDP":1,"allyBlockDraw":false,"artFallback":"/images/character_art/avery_obtainia_winged.png","canBlockResting":true,
@@ -139,7 +139,7 @@
           {"id":"summon-attachment","name":"Lux Conjure","trigger":"on-summon","limit":"summon","effects":[{"type":"search","filter":{"type":"equipment"},"destination":"hand"}]},
           {"id":"channel","name":"Mythical Heal","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"light":2}},{"type":"heal","amount":2}],"exhaust":true,"target":"self-and-ally","text":"Rest self: create {{effects.0.amounts.light}} [Light] mana and restore {{effects.1.amount}} HP to self and up to one other ally."},
           {"id":"rallying-faith","name":"Rallying Light","trigger":"on-attack","triggerScope":"ally","target":"self","limit":"none","condition":{"not":{"subject":"event","filter":{"id":"avery"}}},"cost":{"light":1},"effects":[{"type":"draw","amount":1}],"text":"After another ally attacks, you may pay {{cost.light}} [Light] to draw {{effects.0.amount}} card.","resting":"only"},
-          {"id":"heavens-mandate","name":"Heaven’s Mandate","trigger":"while-active","target":"ally","limit":"none","condition":{"left":{"of":"self","stat":"rested"},"operator":"gte","right":1},"effects":[{"type":"stat-aura","stats":{"atk":1,"def":1},"filter":{}}]}
+          {"id":"heavens-mandate","name":"Heaven’s Mandate","trigger":"while-active","target":"ally","limit":"none","condition":{"left":{"of":"self","stat":"rested"},"operator":"gte","right":1},"effects":[{"type":"stat-aura","stats":{"atk":1,"def":2},"filter":{}}]}
         ]
       }
     },
@@ -171,7 +171,7 @@
         ]
       }
     },
-    "kaden":{"id":"kaden","card_number":"004 S1","sample":true,"name":"Kaden Icelander","rarity":"LR","category":"Character","art":"/images/ai_ML/kaden1.jpeg","stats":{"hp":14,"attack":3,"defense":1,"intelligence":8},"design":{"full_art_rules":true},"character_tags":["C2"],"subtype":"<span class=\"box;species-icelorian\">Icelorian</span> / Mystical Legends / Blue Legion / IT Agency","role":"/images/mlg-assets/Characters/c-roles/c2_role.svg",
+    "kaden":{"id":"kaden","card_number":"004 S1","sample":true,"name":"Kaden Icelander","rarity":"LR","category":"Character","art":"/images/ai_ML/kaden1.jpeg","stats":{"hp":13,"attack":3,"defense":1,"intelligence":8},"design":{"full_art_rules":true},"character_tags":["C2"],"subtype":"<span class=\"box;species-icelorian\">Icelorian</span> / Mystical Legends / Blue Legion / IT Agency","role":"/images/mlg-assets/Characters/c-roles/c2_role.svg",
       "additional":[
         {"text":"Pay 3 [Water]: place the top 1 card of deck on field facedown as a frost pillar (4 HP / 2 DEF / 2 ATK) with basic attack, max 3.&nbsp;Once per turn.","generated":false,"abilityId":"frostwork"},
         {"text":"Rest self to choose one: create 1 [Water] and 1 [Wind] mana and restore 2 HP to self, apply [Frozen] to one opposing character for one turn, or pay 1 [Shadow]&nbsp;to equip a skill&nbsp;or artifact in hand/armory.&nbsp;","generated":false,"abilityIds":["channel","ice-lock","icy-defense"]},
@@ -224,7 +224,7 @@
           {"id":"sanctuary-true-light","name":"True Light","trigger":"on-element-hit","triggerScope":"ally","target":"self-or-ally","limit":"turn","elementReaction":{"kind":"true-light","name":"True Light","element":"light","statuses":["burn","scorch"],"match":"any"},"effects":[{"type":"status","id":"true-light","amount":1,"turns":2}]}
         ],
         "attacks":[
-          {"id":"dawnbreak-ray","name":"Dawnbreak Ray","affinity":"light","fixedDamage":true,"bonus":2,"targeted":true,"attackCost":{"light":1,"colorless":1}}
+          {"id":"dawnbreak-ray","name":"Dawnbreak Ray","affinity":"light","fixedDamage":true,"bonus":3,"targeted":true,"attackCost":{"light":1}}
         ]
       }
     },
@@ -501,7 +501,7 @@
       ],
       "game":{"id":"artifact-ward","type":"equipment","subtype":"artifact","affinity":"water","cost":{"colorless":2,"water":1},"onEquipHeal":2,"abilities":[],"def":2,"lowHpGuard":{"hp":5,"amount":1},"useAuthoredRules":true}
     },
-    "regnum":{"id":"regnum","card_number":"075 S1","sample":true,"name":"Regnum Academy","rarity":"SSR","category":"District","art":"","stats":{"hp":24,"defense":1,"dp":0},"character_tags":["C1","C20"],
+    "regnum":{"id":"regnum","card_number":"075 S1","sample":true,"name":"Regnum Academy","rarity":"SSR","category":"District","art":"","stats":{"hp":28,"defense":1,"dp":0},"character_tags":["C1","C20"],
       "additional":[
         {"text":"Tiered: allies with 4+ INT get +1 DEF, 6+ INT get +1 ATK, 8+ INT get +2 DEF. On turn, if allies' total INT is 15+, then create 2 [Light] mana.","generated":false,"abilityIds":["academy-ranks","founders-endowment"]},
         {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"]},
@@ -1103,7 +1103,7 @@
       "game":{"id":"site-purification","type":"location","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"dp":2,"production":{"wind":1},
         "abilities":[
           {"id":"grove-restoration","name":"Grove Restoration","trigger":"activated","limit":"turn","target":"self-or-ally","effects":[{"type":"cleanse"},{"type":"heal","amount":2}],"cost":{"light":1}},
-          {"id":"vital-growth","name":"Vital Growth","trigger":"on-heal","limit":"turn","target":"event-target","effects":[{"type":"buff","stats":{"hp":1,"def":1},"duration":{"turns":2}}],"triggerScope":"ally"}
+          {"id":"vital-growth","name":"Vital Growth","trigger":"on-heal","limit":"turn","target":"event-target","effects":[{"type":"buff","stats":{"hp":2,"def":1},"duration":{"turns":2}}],"triggerScope":"ally"}
         ]
       }
     },

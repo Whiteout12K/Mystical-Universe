@@ -103,7 +103,7 @@ export function attackForecast(game, uid, attackId, targetCount = 1, options = {
   const own = copy.players[copy.active], unit = own.characters.find((c) => c.uid === uid) || own.locations.find((c) => c.uid === uid);
   const targeted = !!characterAttacks(unit).find((o) => o.id === attackId)?.d.targeted;
   const choices = targeted ? targetedAttackTargets(copy) : [];
-  attack(copy, uid, attackId, {...options,targetCount,...(targeted?{targetUid:options.targetUid||choices[0]?.uid||''}:{})});
+  attack(copy, uid, attackId, {...options,targetCount,resolveTarget:false,...(targeted?{targetUid:options.targetUid||choices[0]?.uid||''}:{})});
   const pending = copy.pending;
   if (!pending)
     return {

@@ -1,3 +1,4 @@
+import {attackElement} from './engine.js';
 // Feedback text lives above cards and their separate pinned-icon layer.
 // Position only while a cue exists; there is no permanent animation loop.
 const cues=new Map();let layer=null,frame=0;
@@ -14,5 +15,5 @@ if(typeof window!=='undefined'){window.addEventListener('resize',scheduleBattleF
 export function attackPhaseText(game,viewer){
  if(!game.pending)return '';
  if(game.responseOwner!==null&&game.responseOwner!==undefined)return game.responseOwner===viewer?'Choose your optional reactions before blocking.':'Waiting for '+game.players[game.responseOwner].name+' to resolve reactions.';
- const defender=1-game.active;return viewer===defender?'Choose '+game.pending.remaining+' blocker'+(game.pending.remaining===1?'':'s')+' for '+game.pending.power+' incoming ATK.':'Waiting for '+game.players[defender].name+' to choose blockers.';
+ const defender=1-game.active;return viewer===defender?'Choose '+game.pending.remaining+' blocker'+(game.pending.remaining===1?'':'s')+' for '+game.pending.power+' incoming '+(attackElement(null,{affinity:game.pending.affinity,subElement:game.pending.subElement})?attackElement(null,{affinity:game.pending.affinity,subElement:game.pending.subElement})+' ':'')+'ATK.':'Waiting for '+game.players[defender].name+' to choose blockers.';
 }

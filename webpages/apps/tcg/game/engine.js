@@ -91,12 +91,24 @@ function passive(g,source,trigger,visual=source,detail='',label=triggerLabel(tri
 }
 const draw=(p,n=1,g)=>{const before=p.hand.length;while(n-->0&&p.deck.length){p.hand.push(p.deck.shift());p.drawEvents.push({sequence:++p.drawSerial,index:p.hand.length-1});if(p.drawEvents.length>16)p.drawEvents.shift();}if(g&&p.hand.length>before)metric(g,g.players.indexOf(p),'drawn',p.hand.length-before);if(g&&p.hand.length>before)dispatch(g,'on-draw',{card:p.characters.find(c=>c.leader)||p.district,owner:g.players.indexOf(p),amount:p.hand.length-before});};
 function takeHand(p,index){const [id]=p.hand.splice(index,1);p.drawEvents=p.drawEvents.filter(event=>event.index!==index).map(event=>event.index>index?{...event,index:event.index-1}:event);return id;}
-export function stats(p,card){const d=definition(card),result={atk:d.atk||0,def:d.def||0,int:d.int||0};for(const k of ['atk','def','int'])result[k]+=(d.type==='character'?(p.globalAuras||[]).reduce((n,a)=>n+(a.stats?.[k]||0),0):0)+(card.tempStats?.[k]||0)+(modifierStats(card)[k]||0);for(const skill of card.skills||[])for(const k of ['atk','def','int'])result[k]+=definition(skill).awakening?.stats?.[k]||0;for(const e of card.equipment||[])for(const k of ['atk','def','int'])result[k]+=definition(e)[k]||0;
- if(d.type==='character'){result.atk+=card.tempAtk||0;for(const loc of p.locations){const site=definition(loc);result.int+=site.intAura||0;result.def+=site.guardAura||0;if(d.affinity===site.affinity)result.atk+=site.matchAttack||0;}if(d.affinityAttack&&p.locations.some(l=>definition(l).affinity===d.affinity))result.atk+=d.affinityAttack;}
- if(d.type==='character'&&p.district.hp>0)for(const [stat,value]of Object.entries(definition(p.district).governingStats||{}))if(Object.hasOwn(result,stat))result[stat]+=value;
- if(!auraDepth&&p.characters){auraDepth++;try{addAuraStats(p,card,result);}finally{auraDepth--;}}
+// A card's current ATK/DEF/INT. Pass an array as `parts` to also record where each point
+// came from (the stat breakdown players see); the totals are the same either way.
+export function stats(p,card,parts=null){const d=definition(card),result={atk:d.atk||0,def:d.def||0,int:d.int||0};
+ const add=(k,v,source)=>{if(!v||!Object.hasOwn(result,k))return;result[k]+=v;if(parts)parts.push({stat:k,amount:v,source});};
+ if(parts)for(const k of ['atk','def','int'])if(result[k])parts.push({stat:k,amount:result[k],source:'Printed'});
+ for(const k of ['atk','def','int']){if(d.type==='character')for(const a of p.globalAuras||[])add(k,a.stats?.[k]||0,a.label||'Global aura');add(k,card.tempStats?.[k]||0,'Temporary change');}
+ for(const s of card.statuses||[])for(const [k,ratio]of Object.entries(statusCodex[s.id]?.stats||{}))add(k,ratio*s.amount,'['+nameCase(statusCodex[s.id].name||s.id)+']');
+ for(const m of card.modifiers||[])if(m.kind==='stats')for(const [k,v]of Object.entries(m.stats||{}))add(k,v,m.source||m.label||'Buff');
+ for(const skill of card.skills||[])for(const k of ['atk','def','int'])add(k,definition(skill).awakening?.stats?.[k]||0,definition(skill).name+' (awakening)');
+ for(const e of card.equipment||[])for(const k of ['atk','def','int'])add(k,definition(e)[k]||0,definition(e).name);
+ if(d.type==='character'){add('atk',card.tempAtk||0,'Temporary change');for(const loc of p.locations){const site=definition(loc);add('int',site.intAura||0,site.name);add('def',site.guardAura||0,site.name);if(d.affinity===site.affinity)add('atk',site.matchAttack||0,site.name+' (matching element)');}if(d.affinityAttack&&p.locations.some(l=>definition(l).affinity===d.affinity))add('atk',d.affinityAttack,'Matching location');}
+ if(d.type==='character'&&p.district.hp>0)for(const [stat,value]of Object.entries(definition(p.district).governingStats||{}))add(stat,value,definition(p.district).name+' (governing)');
+ if(!auraDepth&&p.characters){auraDepth++;try{addAuraStats(p,card,result,add);}finally{auraDepth--;}}
  for(const key of ['atk','def','int'])result[key]=Math.max(0,result[key]);return result;
 }
+// Every source of a card's ATK/DEF/INT and maximum HP, for the inspect view: [{stat, amount, source}].
+// The HP parts add up to the card's maximum HP (printed HP, temporary HP, effects and buffs).
+export function statBreakdown(p,card){const parts=[];stats(p,card,parts);const d=definition(card);if(d.hp!==undefined||card.hp!==undefined){const hp=(stat,amount,source)=>{if(amount)parts.push({stat,amount,source});};hp('hp',d.hp||1,'Printed');hp('hp',card.tempHp||0,'Temporary HP');for(const s of card.statuses||[])hp('hp',(statusCodex[s.id]?.stats?.hp||0)*s.amount,'['+nameCase(statusCodex[s.id]?.name||s.id)+']');for(const m of card.modifiers||[])if(m.kind==='stats')hp('hp',m.stats?.hp||0,m.source||m.label||'Buff');}return parts;}
 // "While in play" abilities with Stat Aura steps: always-on stat changes for matching allies.
 // Filters (for example "INT 8 or more") read the card's stats before auras, so ranks never loop.
 let auraDepth=0;const auraCache=new WeakMap();
@@ -106,14 +118,14 @@ function auraReaches(p,host,target,card){
  if(target==='all-locations')return p.locations.includes(card);if(target==='leader')return !!card.leader&&p.characters.includes(card);if(target==='district')return card===p.district;
  if(target==='all-field')return card===p.district||p.characters.includes(card)||p.locations.includes(card);return false;
 }
-function addAuraStats(p,card,result){
+function addAuraStats(p,card,result,add){
  const base={...result,hp:card.hp};
  for(const {source,host} of sourceEntries(p)){
   if(!(host.hp>0))continue;
   for(const {ability,effect} of auraSteps(definition(source))){
    if(!auraReaches(p,host,effect.target||ability.target||'self',card)||!matchesCard(definition(card),effect.filter||{},base))continue;
    if(ability.condition&&!conditionMet(ability.condition,{game:{players:[p,p]},owner:0,host,target:card,event:null,definition,stats}))continue;
-   for(const [stat,value]of Object.entries(effect.stats||{}))if(Object.hasOwn(result,stat)&&Number.isFinite(value))result[stat]+=value;
+   for(const [stat,value]of Object.entries(effect.stats||{}))if(Number.isFinite(value))add(stat,value,definition(source).name+(ability.name?' · '+ability.name:''));
   }
  }
 }
@@ -238,10 +250,12 @@ export function characterAttacks(c){
   ...(c.skills||[]).filter(s=>skillHasAttack(definition(s))).map(s=>({id:s.uid,d:definition(s),source:s,kind:'skill'})),
   ...[...(c.skills||[]),...(c.equipment||[])].flatMap(item=>(definition(item).attacks||[]).map(d=>({id:'item:'+item.uid+':'+d.id,d,source:item,kind:'item'})))];
 }
+// The element an attack deals, as a [Tag]: its sub-element, else its own element, else the attacker's.
+export function attackElement(card,attackDefinition){const sub=attackDefinition?.subElement,affinity=attackDefinition?.affinity||(card?definition(card).affinity:'');return sub&&subElements[sub]?'['+subElements[sub].name+']':affinity?'['+nameCase(affinity)+']':'';}
 export function attackPower(player,character,attackDefinition){
  const d=attackDefinition,formula=d.damageFormula;let base=d.fixedDamage?0:stats(player,character).atk;if(d.scaling)base=Math.min(d.scaling.max,d.scaling.start+(character.attackUses?.[d.id]||0)*d.scaling.step);if(formula&&formula.of!=='target')base=ruleValue(formula,{game:{players:[player,player]},owner:0,host:character,definition,stats});return Math.max(0,base+(d.bonus||0)+elementBonus(character,d.affinity||definition(character).affinity)+sageAttackBonus(player,d.affinity||definition(character).affinity));
 }
-export function attack(g,uid,attackId='',{targetCount=2,overcharge=false,payment=null,targetUid=''}={}){
+export function attack(g,uid,attackId='',{targetCount=2,overcharge=false,payment=null,targetUid='',resolveTarget=true}={}){
  ready(g);const p=g.players[g.active],c=p.characters.find(c=>c.uid===uid)||p.locations.find(c=>c.uid===uid&&c.hp>0&&(definition(c).attacks||[]).length);
  if(!c||c.attacked||c.rested||statusPrevents(c,'attack'))throw Error('That '+(c&&definition(c).type==='location'?'location':'character')+' cannot attack again this turn.');
  const isLocation=definition(c).type==='location',option=characterAttacks(c).find(o=>o.id===attackId),skill=option?.kind==='skill'?option.source:null,printed=option&&option.kind!=='skill'?option.d:null,attackSource=option?.kind==='printed'?c:option?.source;
@@ -264,23 +278,32 @@ export function attack(g,uid,attackId='',{targetCount=2,overcharge=false,payment
  const sub=subElements[d.subElement];if(sub?.status)g.pending.onHit.push({effect:{type:'status',id:sub.status,amount:sub.amount+(d.subElement==='lightning'&&resonant?1:0),turns:2},sourceId:attackSource.id,sourceUid:attackSource.uid});if(sub?.heal)heal(c,sub.heal,g);
  if(overcharge)passive(g,attackSource,'overcharge',c,'spends '+price(d.overcharge.cost)+' mana for +'+d.overcharge.bonus+' damage.');if(resonant)passive(g,attackSource,'element-resonance',c,'['+nameCase(d.resonance.from)+'] → ['+nameCase(d.affinity)+']: +'+resonant+' damage.');
  metric(g,g.active,'attacks',1);
- recordLog(g,'Attack',p.name+' attacks with '+cardName(c)+' using '+d.name+(option.kind==='skill'?' (Skill)':option.kind==='item'?' (from '+definition(option.source).name+')':' (Printed Attack)')+' — '+g.pending.power+' ATK'+(g.pending.pierce?', ignores DEF':'')+(maxTargets>1?', '+maxTargets+' distinct recipients':'')+'.',{...sourceDetails(c),attackId:skill?.id||d.id});
+ const element=attackElement(c,d),atk=g.pending.power+' '+(element?element+' ':'')+'ATK'+(g.pending.pierce?', ignores DEF':'');
+ recordLog(g,'Attack',forced?p.name+' targets '+definition(forced).name+' with '+definition(c).name+'’s '+d.name+', dealing '+atk+'.':p.name+' attacks with '+cardName(c)+' using '+d.name+(option.kind==='skill'?' (Skill)':option.kind==='item'?' (from '+definition(option.source).name+')':' (Printed Attack)')+' — '+atk+(maxTargets>1?', '+maxTargets+' distinct recipients':'')+'.',{...sourceDetails(c),attackId:skill?.id||d.id,...(forced?{targetUid:forced.uid}:{})});
  for(const applies of statusAttackApplies(c,d.affinity||definition(c).affinity))g.pending.onHit.push({effect:{type:'status',id:applies.id,amount:applies.amount||0,turns:applies.turns||1},sourceId:c.id,sourceUid:c.uid});
  if(d.pattern&&d.pattern!=='single'&&d.pattern!=='cleave'){let targets=d.pattern==='entire-board'?g.players.flatMap(fieldCards):d.pattern==='enemy-board'?fieldCards(g.players[1-g.active]):[...g.players[1-g.active].characters];if(d.pattern==='random-enemies'){const rng=randomSources.get(g)||Math.random;targets=shuffle(targets,rng).slice(0,d.maxTargets||2);}g.pending.areaTargets=targets.filter(c=>!isSpell(definition(c))).map(c=>c.uid);g.pending.remaining=g.pending.areaTargets.length;}
  if(definition(c).onAttackHeal){const before=c.hp;if(heal(c,definition(c).onAttackHeal,g))passive(g,c,'on-attack',c,'restores '+(c.hp-before)+' HP to self.');}
  dispatch(g,'on-attack',{card:c,owner:g.active,affinity:d.affinity||definition(c).affinity});if(!wasRested)dispatch(g,'on-rest',{card:c,owner:g.active});if(g.pending&&g.winner===null)dispatch(g,'on-incoming-attack',{card:g.players[1-g.active].characters.find(c=>c.leader)||g.players[1-g.active].district,owner:1-g.active,affinity:g.pending?.affinity});if(g.winner!==null){g.pending=null;return;}
  if(d.attackHeal){const before=c.hp;if(heal(c,d.attackHeal,g))passive(g,attackSource,'after-attack',c,'restores '+(c.hp-before)+' HP to '+cardName(c)+'.');}
+ if(resolveTarget)strikeChosenTarget(g);
 }
+// A targeted attack has no blocking step: it hits the chosen card at once (after its [Crit] roll).
+function strikeChosenTarget(g){const pending=g.pending;if(!pending?.forcedTarget||pending.needsRoll||g.winner!==null)return;if(!legalTargets(g).length){g.pending=null;return;}resolveHit(g,pending.forcedTarget,{blocked:false});}
 export const canBlock=card=>card.hp>0&&!isSpell(definition(card))&&(definition(card).type!=='character'||!statusPrevents(card,'block')&&(!card.rested||!!definition(card).canBlockResting));
 export function legalTargets(g){if(!g.pending||g.winner!==null)return [];if(g.pending.forcedTarget)return g.players[1-g.active].characters.concat(g.players[1-g.active].locations).filter(c=>c.uid===g.pending.forcedTarget&&c.hp>0&&!(g.pending.usedTargets||[]).includes(c.uid));if(g.pending.areaTargets)return g.players.flatMap(fieldCards).filter(c=>g.pending.areaTargets.includes(c.uid)&&!g.pending.usedTargets.includes(c.uid));const p=g.players[1-g.active];return fieldCards(p).filter(c=>canBlock(c)&&!(g.pending.usedTargets||[]).includes(c.uid));}
 export function defend(g,uid,{drawOnBlock=false,payment=null}={}){
+ // A targeted attack is never blocked (a saved game from before this rule may still be waiting on one).
+ if(g.pending?.forcedTarget)return resolveHit(g,uid,{blocked:false});
+ return resolveHit(g,uid,{drawOnBlock,payment,blocked:true});
+}
+function resolveHit(g,uid,{drawOnBlock=false,payment=null,blocked=true}={}){
  if(!g.pending||g.winner!==null)throw Error('No attack to defend.');if(g.pending.needsRoll)throw Error('Roll the critical die first.');if(g.pending.areaTargets&&!g.resolvingArea)throw Error('Resolve this area attack together.');const pending=g.pending,target=legalTargets(g).find(c=>c.uid===uid);if(!target)throw Error('Choose a legal defender.');const owner=ownerOf(g,target),p=g.players[owner];
  if(drawOnBlock&&payment!==null&&!pay(p.mana,{light:1},false,payment))throw Error('Choose a valid mana payment.');
- const listeners=p.characters.filter(c=>c.uid!==uid&&c.rested&&definition(c).allyBlockDraw),hit=dealDamage(g,owner,target,incomingPower(g,target),{attack:true,pierce:pending.pierce,pierceDefense:pending.pierceDefense,affinity:pending.affinity,area:!!pending.areaTargets,label:pending.name+'’s '+pending.skill});if(!pending.areaTargets)target.blocked=true;
+ const listeners=p.characters.filter(c=>c.uid!==uid&&c.rested&&definition(c).allyBlockDraw),hit=dealDamage(g,owner,target,incomingPower(g,target),{attack:true,pierce:pending.pierce,pierceDefense:pending.pierceDefense,affinity:pending.affinity,area:!!pending.areaTargets,label:pending.name+'’s '+pending.skill});if(!pending.areaTargets&&blocked)target.blocked=true;
  if(g.winner!==null){g.pending=null;return;}
  if(hit>0)for(const reaction of pending.onHit||[]){const source=sourceEntry(g,reaction.sourceUid)?.source||{id:reaction.sourceId,uid:reaction.sourceUid},effect=reaction.effect;if(effect.type==='status'&&target.hp>0){addStatus(target,effect,source);passive(g,source,'after-attack',attackerUnit(g,pending)||target,'applies ['+effect.id+'] to '+cardName(target)+'.');}if(effect.type==='remove-status'&&target.hp>0){const removed=removeStatuses(target,effect,{random:randomSources.get(g)||Math.random});if(removed.length)passive(g,source,'after-attack',attackerUnit(g,pending)||target,'removes '+removed.map(s=>'['+(statusCodex[s.id]?.name||nameCase(s.id))+']').join(', ')+' from '+cardName(target)+'.');}if(effect.type==='leader-heal'){const leader=g.players[g.active].characters.find(c=>c.leader);if(leader&&heal(leader,effect.amount,g))passive(g,source,'after-attack',leader,'restores '+effect.amount+' HP to the leader.');}}
- if(drawOnBlock&&definition(target).type==='character'&&listeners.length&&pay(p.mana,{light:1},true,payment)){const before=p.deck.length;draw(p,1,g);passive(g,listeners[0],'on-ally-block',listeners[0],p.name+' spends 1 [Light] mana to draw '+(p.deck.length<before?'1 card':'no cards (empty deck)')+' after '+cardName(target)+' blocks.');}
- if(!pending.areaTargets)dispatch(g,'on-block',{card:target,owner,amount:hit});if(!pending.areaTargets)dispatch(g,'after-attack',{card:attackerUnit(g,pending),target,owner:g.active,amount:hit,affinity:pending.affinity});
+ if(blocked&&drawOnBlock&&definition(target).type==='character'&&listeners.length&&pay(p.mana,{light:1},true,payment)){const before=p.deck.length;draw(p,1,g);passive(g,listeners[0],'on-ally-block',listeners[0],p.name+' spends 1 [Light] mana to draw '+(p.deck.length<before?'1 card':'no cards (empty deck)')+' after '+cardName(target)+' blocks.');}
+ if(!pending.areaTargets&&blocked)dispatch(g,'on-block',{card:target,owner,amount:hit});if(!pending.areaTargets)dispatch(g,'after-attack',{card:attackerUnit(g,pending),target,owner:g.active,amount:hit,affinity:pending.affinity});
  pending.usedTargets||=[];pending.usedTargets.push(uid);pending.remaining=(pending.remaining||1)-1;checkWin(g);
  if(g.winner!==null||pending.remaining<=0||!legalTargets(g).length){const attacker=attackerUnit(g,pending);if(attacker&&pending.restAfter)attacker.rested=true;g.pending=null;}
 }
@@ -416,7 +439,7 @@ export function activateAbility(g,uid,abilityId,{targetUid='',handIndex=-1,choic
   if(effect.type==='return-hand')for(const c of affected){const other=g.players[ownerOf(g,c)];if(!other)continue;detachCard(other,c);other.characters=other.characters.filter(item=>item!==c);other.locations=other.locations.filter(item=>item!==c);other.spells=(other.spells||[]).filter(item=>item!==c);refreshSageAuras(g,catalog);other.hand.push(c.materialId||c.id);other.armory.push(...(c.equipment||[]));discardCards(other,c.skills||[]);results.push('returns '+cardName(c)+' to its owner’s hand');}
   if(effect.type==='draw'){const count=Math.min(effect.amount,p.deck.length);draw(p,effect.amount,g);results.push('draws '+count+' card'+(count===1?'':'s'));}
   if(effect.type==='heal')for(const c of affected){const before=c.hp;heal(c,effect.amount,g);results.push('restores '+(c.hp-before)+' HP to '+cardName(c));}
-  if(effect.type==='buff'){for(const c of affected)addModifier(c,{kind:'stats',stats:{...effect.stats},...(effect.label?{label:effect.label}:{})},g.active,duration);results.push(affected.map(cardName).join(', ')+': '+effectText(effect,ability.target));}
+  if(effect.type==='buff'){for(const c of affected)addModifier(c,{kind:'stats',stats:{...effect.stats},...(effect.label?{label:effect.label}:{}),source:definition(source).name+(ability.name?' · '+ability.name:'')},g.active,duration);results.push(affected.map(cardName).join(', ')+': '+effectText(effect,ability.target));}
   if(elementEffectTypes.includes(effect.type)){for(const c of affected)addModifier(c,elementModifier(effect),g.active,duration);results.push(affected.map(cardName).join(', ')+': '+effectText(effect,ability.target));}
   if(effect.type==='shield'){for(const c of affected)addModifier(c,{kind:'shield',amount:effect.amount},g.active,effect.duration||'next-turn');results.push('shields '+affected.map(cardName).join(', ')+' for '+effect.amount+' damage');}
   if(effect.type==='cleanse'){for(const c of affected){c.statuses=(c.statuses||[]).filter(s=>['buff','neutral'].includes(statusCodex[s.id]?.kind));c.modifiers=(c.modifiers||[]).filter(m=>!harmfulModifier(m));}results.push('cleanses '+affected.map(cardName).join(', '));}
@@ -517,7 +540,7 @@ function dispatch(g,trigger,event){
 export function rollCritical(g){
  if(!g.pending?.needsRoll||g.winner!==null)throw Error('No critical die is waiting.');
  const rolled=1+Math.floor((randomSources.get(g)||Math.random)()*6);g.pending.critBonus=rolled;g.pending.power+=rolled;g.pending.critRoll=rolled;g.pending.needsRoll=false;
- recordLog(g,'Crit','[Crit] rolled '+rolled+' on dice: +'+rolled+' attack damage.',{player:g.active,sourceUid:g.pending.attacker});return rolled;
+ recordLog(g,'Crit','[Crit] rolled '+rolled+' on dice: +'+rolled+' attack damage.',{player:g.active,sourceUid:g.pending.attacker});strikeChosenTarget(g);return rolled;
 }
 function incomingPower(g,target){const pending=g.pending;if(!pending.damageFormula)return pending.power+subElementDamage(pending,target);const attacker=attackerUnit(g,pending)||pending.attackerSnapshot;return Math.max(0,ruleValue(pending.damageFormula,ruleContext(g,attacker,target))+subElementDamage(pending,target)+(pending.formulaBonus||0)+(pending.critBonus||0)-(pending.damageReduction||0));}
 export function resolveAreaAttack(g){

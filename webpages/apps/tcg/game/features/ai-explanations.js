@@ -15,10 +15,12 @@ export function explainAIAction(game, action, owner) {
   if (action.kind === 'equip')
     return 'Increase a character’s effective combat stats.';
   if (action.kind === 'attack')
-    return 'Convert a ready attack into pressure against the current defenses.';
+    return action.targetUid
+      ? 'Pick off a chosen support or location the defender cannot protect.'
+      : 'Convert a ready attack into pressure against the current defenses.';
   if (action.kind === 'defend') {
     const c =
-      player.characters.find((c) => c.uid === action.uid) || player.district;
+      [...player.characters, ...player.locations].find((c) => c.uid === action.uid) || player.district;
     return damagePreview(game, c) < c.hp
       ? 'Choose a recipient that survives the estimated damage.'
       : 'Choose the least costly legal recipient for this attack.';

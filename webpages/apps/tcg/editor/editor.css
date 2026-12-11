@@ -270,3 +270,10 @@ body[data-editor-locked]>.editor-app{display:none}.editor-access-message{max-wid
 .editor-effect-colour .editor-note{margin:0}
 .editor-effect-card h3.tcg-formatted .tcg-term{font-weight:700}
 .editor-named-title{font-size:16px}
+/* Quick Playtest */
+.editor-playtest{width:min(640px,94vw)}
+.editor-playtest-form{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}.editor-playtest-form label{display:flex;align-items:center;gap:6px}.editor-playtest-form input{width:64px}
+.editor-playtest-deck{border-top:1px solid var(--editor-line);padding-top:8px;margin-top:10px}.editor-playtest-deck h3{margin:0 0 6px;color:var(--editor-gold);font-size:15px}
+.editor-playtest-row{margin:3px 0;font-size:13px;line-height:1.45}.editor-playtest-row strong{color:#d9cfbd}
+.editor-playtest-games{margin-top:10px;font-size:13px}.editor-playtest .is-error{color:#ff9a8a}
+.editor-playtest>.editor-row-actions{justify-content:flex-end;margin-top:16px}

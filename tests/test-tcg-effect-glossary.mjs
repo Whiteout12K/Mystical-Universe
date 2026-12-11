@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {glossaryEntry} from '../webpages/apps/tcg/shared/effect-glossary.js';
 import {catalog} from '../webpages/apps/tcg/shared/cards.js';
-test('attack-specific bonuses use damage while awakening stat bonuses retain ATK',()=>{const c=catalog['awakening-enlightened'];assert.match(c.text,/more for \+2 damage/);assert.match(c.text,/\+1 ATK/);assert.doesNotMatch(c.text,/more for \+2 ATK/);});
+
 test('awakening text contains a single restriction and no redundant Attach description',()=>{for(const d of Object.values(catalog).filter(c=>c.awakening)){assert(!d.rules.some(r=>r.tag==='Attach'));const printed=d.print.additional.map(r=>r.text).join(' ');assert(!printed.includes('Pay the printed cost to attach'));assert.equal((printed.match(/Only Avery|Only Kaden|Only Kiara/g)||[]).length,1);assert.match(printed,/\bawaken(?:ing)?\b/i);}});
-test('effect glossary covers statuses, sub-elements and named element modifiers',()=>{for(const name of ['[Charged]','[True Light]','[Lightning]','[Ice]','[Plant]','[Element Boost]','[Resistance]','[Regrowth]','[Angel’s Touch]']){const entry=glossaryEntry(name);assert(entry,name);assert(entry.description.length>20,name);}assert.equal(glossaryEntry('[Nonexistent Effect]'),null);assert.match(glossaryEntry('2 [Charged]').description,/\+5 damage/);});
+

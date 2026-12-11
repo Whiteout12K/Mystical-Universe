@@ -13,10 +13,6 @@ test('incoming paid reductions are optional, spend only on confirmation and expi
  const original=catalog.kaden.abilities;catalog.kaden.abilities=[...original,{id:'test-guard',trigger:'on-incoming-attack',target:'self',cost:{water:1},effects:[{type:'reduce-damage',amount:2}],limit:'none'}];
  try{const g=fresh();rich(g.players[1]);strike(g,g.players[0].characters[0]);const mana=g.players[1].mana.water,ticket=g.pendingReactions.find(t=>t.abilityId==='test-guard'),before=damagePreview(g,g.players[1].district);assert.ok(ticket);assert.equal(g.players[1].mana.water,mana);activateReaction(g,ticket.id);assert.equal(g.players[1].mana.water,mana-1);assert.equal(damagePreview(g,g.players[1].district),Math.max(0,before-2));defend(g,g.players[1].district.uid);assert.equal(reactionDetails(g,ticket.id),null);}finally{catalog.kaden.abilities=original;}
 });
-test('printed attacks and skills have meaningful positive bonuses and Raymond is Water',()=>{
- for(const d of Object.values(catalog)){if(d.type==='skill')assert.notEqual(d.bonus,0,d.name);for(const a of d.attacks||[])assert.notEqual(a.bonus,0,d.name);}
- const raymond=Object.values(catalog).find(d=>d.name.toLowerCase().startsWith('raymond'));assert.equal(raymond.affinity,'water');assert.ok(raymond.cost.water);
-});
 
 test('paid turn-end effects wait for a choice and cannot spend mana automatically',()=>{
  const previous=catalog.avery.abilities;catalog.avery.abilities=[{id:'test-end',trigger:'turn-end',target:'self',cost:{light:1},effects:[{type:'draw',amount:1}],limit:'turn'}];

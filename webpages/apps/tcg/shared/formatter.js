@@ -32,10 +32,18 @@ const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;
 export const authoredCard=d=>d.print||null;
 // [Effect Names] read in Title Case and stat words (atk, def, int, hp, dp) in capitals.
 export const titleCaseBrackets=text=>String(text).replace(/\[([^\[\]\r\n]+)\]/g,(_,value)=>'['+effectNameCase(value)+']').replace(/(?<![\w'’-])(atk|def|int|hp|dp)(?![\w'’-])/gi,word=>word.toUpperCase());
+// Formatting the same text always gives the same nodes, so each distinct text is formatted once
+// per card library and copied after that (this is most of the cost of redrawing a board).
+// clearFormatCache() runs when the card library or effect definitions change (each new match).
+const formatCache=new Map();
+export function clearFormatCache(){formatCache.clear();}
 export function formatText(parent,text){
  parent.classList.add('tcg-formatted');
- if(/<\/?(?:b|strong|i|em|span|br)\b/i.test(String(text))){rich(parent,String(text));return;}
- parent.append(document.createTextNode(titleCaseBrackets(text)));formatTerms(parent);markNumbers(parent);
+ const key=String(text),cacheable=!parent.firstChild&&key.length<4000,cached=cacheable&&formatCache.get(key);
+ if(cached){for(const child of cached)parent.append(child.cloneNode(true));return;}
+ if(/<\/?(?:b|strong|i|em|span|br)\b/i.test(key))rich(parent,key);
+ else{parent.append(document.createTextNode(titleCaseBrackets(text)));formatTerms(parent);markNumbers(parent);}
+ if(cacheable){if(formatCache.size>4000)formatCache.clear();formatCache.set(key,[...parent.childNodes].map(child=>child.cloneNode(true)));}
 }
 
 // Match across inline emphasis too: <b>+3</b> ATK and HP <i>24</i> share colors.

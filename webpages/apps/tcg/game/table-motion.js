@@ -31,11 +31,16 @@ export function releasePlacements(){resize.disconnect();cancelAnimationFrame(fra
 export function arrangeField(keys){const columns=Math.max(2,Math.ceil(Math.sqrt(keys.length)));keys.forEach((key,index)=>positions.set(key,{x:keys.length===1?.45:.05+(index%columns+.5)/columns*.8,y:(Math.floor(index/columns)+.5)/Math.ceil(keys.length/columns)}));}
 export function flushPlacements(){cancelAnimationFrame(measureFrame);measureFrame=0;measure();}
 export function clearPlacements(){releasePlacements();positions.clear();layers.clear();}
+const wired=new WeakMap();
+// A card built but never shown (an identical board was kept instead) leaves no trace.
+export function unmount(card){mounted.delete(card);dirty.delete(card);resize.unobserve(card);}
 export function movable(card,key,{index=0,total=1,enabled=true,invertY=false}={}){
  if(!positions.has(key))positions.set(key,{x:total===1?.5:(index+.5)/total,y:.5});
- const config={key,invertY,minX:0,minY:0,maxX:0,maxY:0,x:0,y:0};mounted.set(card,config);card.classList.add('tcg-field-card');
+ // A card kept across redraws keeps its listeners and config object; only re-register it.
+ const kept=wired.get(card),config=kept||{key,invertY,minX:0,minY:0,maxX:0,maxY:0,x:0,y:0};mounted.set(card,config);card.classList.add('tcg-field-card');
  resize.observe(card);resize.observe(card.parentElement);
  card.style.zIndex=String(layers.get(key)||index+1);
+ if(kept)return;wired.set(card,config);
  if(!enabled)return;
  const lift=()=>{const siblings=[...mounted.keys()].filter(c=>c!==card&&c.parentElement===card.parentElement).sort((a,b)=>Number(a.style.zIndex)-Number(b.style.zIndex));siblings.push(card);siblings.forEach((c,i)=>{layers.set(mounted.get(c).key,i+1);c.style.zIndex=String(i+1);});};
  let moved=false,start=null;card.classList.add('tcg-movable');card.setAttribute('aria-description','Drag anywhere in your battlefield, or use Alt and arrow keys. Click to inspect.');
