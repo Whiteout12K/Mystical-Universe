@@ -22,6 +22,8 @@ const definitions=[
  ['attach','Attach a Card','Mana & attachments',{cardTypes:['skill','artifact'],zone:'hand'}],
  ['summon-minions','Create Constructs','Cards & constructs',{name:'Construct',amount:2,hp:3,def:1,atk:0}],
  ['ready','Ready a Character','Combat & protection',{}],
+ ['unequip','Unequip Equipment','Mana & attachments',{}],
+ ['win-game','Win the Game','Cards & constructs',{}],
  ['mill','Mill Deck Cards','Cards & constructs',{amount:2,owner:'opponent'}],
  ['mana-drain','Drain Opposing Mana','Mana & attachments',{amounts:{colorless:2}}],
  ['return-hand','Return to Hand','Cards & constructs',{}],
@@ -40,11 +42,12 @@ const definitions=[
  ['transform','Turn Into Another Effect When Hit','While active',{affinity:'water',id:'frozen',turns:1}],
  ['grow','Grow Stronger Each Turn','While active',{amount:1,max:4}],
  ['keep-effects','Keep Other Effects Active','While active',{ids:[]}],
+ ['must-be-hit-first','Incoming Attacks Must Hit It First','While active',{}],
  // Card abilities 'While this card is in play': always-on stat changes for matching cards.
  ['stat-aura','Stat Aura (always on)','While active',{stats:{atk:1},filter:{minStats:{int:5}}}]
 ];
 // Allowed only under 'While this effect is active' (element bonus works both ways).
-export const passiveEffectTypes=['prevent-actions','attack-damage-taken','ignore-defense','prevent-damage','prevent-destroy','crit-roll','attack-applies','transform','grow','keep-effects','stat-aura'];
+export const passiveEffectTypes=['must-be-hit-first','prevent-actions','attack-damage-taken','ignore-defense','prevent-damage','prevent-destroy','crit-roll','attack-applies','transform','grow','keep-effects','stat-aura'];
 // Allowed on a card's own 'While this card is in play' abilities.
 export const cardWhileActiveEffectTypes=['stat-aura'];
 export const whileActiveEffectTypes=[...passiveEffectTypes.filter(t=>t!=='stat-aura'),'element-buff'];

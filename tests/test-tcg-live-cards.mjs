@@ -28,7 +28,7 @@ const characters=ofType('character');
 // Rule rejections are thrown as plain Error; anything else is a crash.
 const crash=error=>!(error?.constructor===Error);
 function random(seed){let s=seed*1009;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
-function fresh(){const g=createGame(deckPresets,random(7));g.active=0;g.phase=g.phase==='opening'?'main':g.phase;const p=g.players[0];p.mana=rich();
+function fresh(){const g=createGame(deckPresets.slice(0,2),random(7));g.active=0;g.phase=g.phase==='opening'?'main':g.phase;const p=g.players[0];p.mana=rich();
  // Give every zone one card of each kind so search, recover, discard and attach choices exist.
  const sample=[...new Set(['character','skill','equipment','location'].flatMap(type=>ofType(type).slice(0,3).map(d=>d.id)))];
  p.hand=[...sample];p.deck=[...sample,...p.deck];p.discard=[...sample];return g;}
@@ -129,7 +129,7 @@ test('every card in a preset deck can be played from hand without crashing',()=>
 test('full games between the preset decks finish without errors',t=>{
  const problems=[],unfinished=[];
  for(let seed=1;seed<=6;seed++)for(const startingPlayer of [0,1]){
-  const game=createGame(deckPresets,random(seed),{startingPlayer}),used=new Map();let actions=0;
+  const game=createGame(deckPresets.slice(0,2),random(seed),{startingPlayer}),used=new Map();let actions=0;
   while(game.winner===null&&game.turn<36&&actions<600){
    actions++;
    const reactions=(game.pendingReactions||[]).map(r=>reactionDetails(game,r.id)).filter(Boolean);

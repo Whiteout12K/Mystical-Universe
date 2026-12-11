@@ -52,6 +52,7 @@ import {showPassiveTriggers,releasePassiveMotion} from './passive-motion.js';
 import {logTurns} from './battle-log.js';
 import {logCardState} from './log-card-state.js';
 import {effectText} from '../shared/effect-text.js';
+import {howToPlay} from './how-to-play.js';
 import {formatText,appendCardRules,appendIdentity,formatParagraphs,appendReactionRules} from '../shared/formatter.js';
 import {shieldValue,modifierStats} from '../shared/modifiers.js';
 import {cardAbilities,attachmentAbility,triggerLabel,abilityText,manaCostParts} from '../shared/abilities.js';
@@ -326,22 +327,10 @@ function cardView(d,instance=null,player=null,{onInspect=null,fit=true}={}){
  c.addEventListener('tcg-inspect',()=>onInspect?onInspect(c):inspect(c));
  c.addEventListener('click',e=>{if(!e.target.closest('button,select'))onInspect?onInspect(c):inspect(c);});c.addEventListener('keydown',e=>{if(e.target===c&&['Enter',' '].includes(e.key)){e.preventDefault();onInspect?onInspect(c):inspect(c);}});return c;
 }
-function rules(){const box=node('details','tcg-rules');box.open=true;box.append(node('summary','','How to play & card modes'));const p=node('div');
- const lines=[
- '[Mage] Skills are cast with mana, resolve one ability, then go to discard. They never attach. [Sage] Skills remain between fields, cannot block or take damage, and affect both sides. Destroy, exile or return effects can remove a Sage. Shared bonuses stack.',
- '[Blind] prevents attacks but not abilities or blocking. [Midnight Frost] prevents blocking. [HP Increase] expands the HP pool. [Crit] pauses an attack for one visible dice roll; add the result to every hit. Area attacks hit their marked recipients without choosing blockers. Random area patterns choose distinct recipients on declaration.',
- 'Local multiplayer shares one device: pass it only on the covered handoff screen. VS AI runs a local computer-controlled opponent using the same cards, mana costs and rules. Your hand stays private and your field stays at the bottom.',
- 'Play at most one Location from hand each turn. Choose exactly 40 cards including your leader and starting district, with up to two of each. Select 39 cards including your leader; the chosen district is the 40th card. Place leader and district in play, leaving 38 cards, then draw seven. Your draw pile begins with 31 cards. The starting player skips their first automatic draw. Starting with the second player’s first turn, draw one card at the start of every turn. An empty deck simply skips the draw.',
- 'Win with 12 active DP, or by defeating either the opposing leader or the opposing district. DP is the current total, not income accumulated each turn. A defeated leader does not return.',
- 'At turn start, the living district produces its printed mana. Active and destroyed locations produce their printed colored mana. New locations begin producing next turn. Unspent mana expires at the beginning of its owner’s next turn, before mana generation, effects, and the draw. A destroyed district stops producing mana and its governing effect ends.',
- 'Required elements must be paid with matching mana. For Colorless costs, choose the colors and amounts in Choose Mana before paying. Equipment enters the armory free; its printed cost is paid when attaching it. Auto chooses moves and payments for you; against AI it stays on between turns until you stop it.',
- 'Channeling rests a character instead of attacking. Avery creates Light mana and heals himself and an ally; while resting, after another ally attacks, Avery may pay 1 [Light] to draw a card. Open Avery to choose this reaction. Avery can block while resting. Kaden builds sturdy facedown constructs with no ATK. [Charged] persists up to 5 stacks: a [Water] attack against a fully [Charged] recipient deals +5 damage and clears those stacks. Mana remains available until its owner’s next turn.',
- 'Characters can attack on the turn they enter play. Each character attacks once per turn: use an attached attack skill or an attack explicitly printed on the character. Characters and leaders have no default attack. Damage is attack minus DEF, with a minimum of zero. INT activates the skill conditions printed on cards.',
- 'Attacking immediately rests a character until the beginning of its owner’s next turn. Rested characters cannot block unless their card explicitly permits it. Ready characters may block any number of attacks. The defender chooses any eligible surviving character, location, or district; there is no target priority.',
- 'A skill may attach only to a character whose mana cost contains every colored element required by that skill. Free attachments follow the same rule. Colorless mana grants no colored identity. One weapon and one artifact per character. Skills have no attachment limit in this prototype. Defeated characters discard their skills and return equipment to the armory. Destroyed locations go to their owner’s discard pile and retain their mana production, but lose DP. Both discard piles are public, with the newest card face up.',
- 'If Opening Redraw is enabled, each player may replace any number of opening cards once. Replacements are drawn before returned cards are shuffled back. The starting player still skips their first turn draw.',
- 'Card values, district effects, locations, and ability adaptations are sample balance data for this prototype. No account progress or existing game inventory is changed. Restarting or reloading discards the match.'
- ];for(const line of lines)p.append(formattedNode('p','',line));box.append(p);return box;}
+// How to Play (menu): sections from game/how-to-play.js, the first one open.
+function rules(){const box=node('div','tcg-rules tcg-how-to-play');
+ howToPlay.forEach((section,index)=>{const part=node('details','tcg-how-section');part.open=index===0;part.append(node('summary','',section.title));const body=node('div');for(const line of section.paragraphs){if(line.startsWith('• ')){const list=node('ul');for(const item of line.split(/\s*•\s*/).filter(Boolean))list.append(formattedNode('li','',item));body.append(list);}else body.append(formattedNode('p','',line));}part.append(body);box.append(part);});
+ return box;}
 let releaseDeckMenu=()=>{};
 let settings=readSettings(),featureStorage=null,featureScope='guest',session=null,panels=null,saveStatus='';
 function initializeFeatures(){

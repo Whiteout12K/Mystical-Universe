@@ -11,7 +11,7 @@ const custom={'qa-venom':{name:'QA Venom',description:'A test poison.',kind:'deb
 function withStatus(fn){configureStatuses({...cardDatabase.statusDefinitions,...custom});try{fn();}finally{configureStatuses(cardDatabase.statusDefinitions);}}
 
 test('a named effect’s additional effect runs for the affected card and scales by stacks',()=>withStatus(()=>{
- const g=createGame(deckPresets,()=>.4),enemy=g.players[1].characters[0],hp=enemy.hp;
+ const g=createGame(deckPresets.slice(0,2),()=>.4),enemy=g.players[1].characters[0],hp=enemy.hp;
  enemy.statuses=[{id:'qa-venom',amount:2,turns:3,sourceId:'test',sourceUid:'none'}];
  endTurn(g);
  assert.equal(enemy.hp,hp-2);
@@ -19,7 +19,7 @@ test('a named effect’s additional effect runs for the affected card and scales
 }));
 
 test('additional effects only fire while the effect remains on the card',()=>withStatus(()=>{
- const g=createGame(deckPresets,()=>.4),enemy=g.players[1].characters[0],hp=enemy.hp;
+ const g=createGame(deckPresets.slice(0,2),()=>.4),enemy=g.players[1].characters[0],hp=enemy.hp;
  endTurn(g);assert.equal(enemy.hp,hp);
 }));
 

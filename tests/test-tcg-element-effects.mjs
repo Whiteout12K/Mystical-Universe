@@ -14,7 +14,7 @@ function fixture(effects,run,{target='self'}={}) {
  const original=catalog.avery.abilities;
  catalog.avery.abilities=[{id:'fixture',trigger:'activated',target,limit:'turn',cost:{light:1},effects}];
  try {
-  const g=createGame(deckPresets,()=>.4),p=g.players[0],c=p.characters[0];p.mana={light:20,water:20,wind:20,fire:20,shadow:20,colorless:20};
+  const g=createGame(deckPresets.slice(0,2),()=>.4),p=g.players[0],c=p.characters[0];p.mana={light:20,water:20,wind:20,fire:20,shadow:20,colorless:20};
   p.hand=['skill-frost'];play(g,0,c.uid);run(g,p,c);
  }finally{catalog.avery.abilities=original;}
 }
@@ -60,7 +60,7 @@ test('new skills have valid rules and existing artwork; both presets remain lega
 });
 
 test('Raymond offers an optional paid reaction with a chosen allied recipient',()=>{
- const g=createGame(deckPresets,()=>.4),p=g.players[0],enemy=g.players[1];
+ const g=createGame(deckPresets.slice(0,2),()=>.4),p=g.players[0],enemy=g.players[1];
  p.mana={water:20,colorless:20};p.hand=['raymond'];play(g,0);const raymond=p.characters.at(-1),ally=p.characters[0];
  g.active=1;enemy.mana={water:20,colorless:20};enemy.hand=['skill-frost'];play(g,0,enemy.leaderUid);attack(g,enemy.leaderUid,enemy.characters[0].skills[0].uid);
  const ticket=g.pendingReactions.find(r=>r.sourceUid===raymond.uid&&r.abilityId==='thermal-guard');assert(ticket);assert.equal(ally.modifiers.length,0);const mana=p.mana.water;

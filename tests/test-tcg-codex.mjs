@@ -9,7 +9,7 @@ import {isSpell} from '../webpages/apps/tcg/shared/spells.js';
 import {createGame,restoreGame,play,equip,activateAbility,abilityTargets,attack,defend,damagePreview,legalTargets,rollCritical,resolveAreaAttack,discardSpell,endTurn,stats,canBlock,attackPower} from '../webpages/apps/tcg/game/engine.js';
 import {decisionOwner} from '../webpages/apps/tcg/game/automation.js';
 import {inspectDeck} from '../webpages/apps/tcg/game/features/deck-insights.js';
-const fresh=()=>{const g=createGame(deckPresets,()=>.4);for(const p of g.players)p.mana={colorless:100,light:100,shadow:100,water:100,fire:100,wind:100,earth:100};return g;};
+const fresh=()=>{const g=createGame(deckPresets.slice(0,2),()=>.4);for(const p of g.players)p.mana={colorless:100,light:100,shadow:100,water:100,fire:100,wind:100,earth:100};return g;};
 function cast(g,id,target){const p=g.players[g.active];p.hand.push(id);play(g,p.hand.length-1,target);return isSpell(catalog[id])?p.spells.at(-1):p.characters.at(-1);}
 function attach(g,id,c=g.players[g.active].characters[0]){cast(g,id,c.uid);return c.skills.at(-1);}
 function resolveMage(g,id,target){const spell=cast(g,id);activateAbility(g,spell.uid,catalog[id].abilities[0].id,{targetUid:target});return spell;}

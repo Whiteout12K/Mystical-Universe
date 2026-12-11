@@ -210,8 +210,9 @@ function quickPlaytest(){
  const dialog=el('dialog','editor-modal editor-playtest');dialog.setAttribute('aria-labelledby','playtest-title');const heading=el('h2','','Quick Playtest');heading.id='playtest-title';
  const count=el('input');count.type='number';count.min='4';count.max='10';count.step='2';count.value='4';count.id='playtest-games';
  const level=select([['practice','Practice AI'],['standard','Standard AI'],['tactician','Tactician AI']],'standard','Opponent skill');
- const form=el('div','editor-playtest-form'),countLabel=el('label','','Games ');countLabel.append(count);const levelLabel=el('label','','Opponent skill ');levelLabel.append(level);form.append(countLabel,levelLabel);
- const progress=el('p','editor-note','Uses the two preset decks with your current cards, including unsaved changes. Each deck goes first in half the games.'),results=el('div','editor-playtest-results');
+ const deckChoices=(db.decks||[]).map(d=>[d.id,d.name]),deckA=select(deckChoices,deckChoices[0]?.[0]||'','First deck'),deckB=select(deckChoices,deckChoices[1]?.[0]||deckChoices[0]?.[0]||'','Second deck');
+ const form=el('div','editor-playtest-form'),countLabel=el('label','','Games ');countLabel.append(count);const levelLabel=el('label','','Opponent skill ');levelLabel.append(level);const aLabel=el('label','','Deck ');aLabel.append(deckA);const bLabel=el('label','','vs ');bLabel.append(deckB);form.append(aLabel,bLabel,countLabel,levelLabel);
+ const progress=el('p','editor-note','Pick two preset decks. The games use your current cards, including unsaved changes, and each deck goes first in half the games.'),results=el('div','editor-playtest-results');
  const start=button('Run Games',run,'editor-primary'),close=button('Close',()=>dialog.close());
  const actions=el('div','editor-row-actions');actions.append(close,start);dialog.append(heading,form,progress,results,actions);document.body.append(dialog);
  dialog.addEventListener('close',()=>{playtestWorker?.terminate();playtestWorker=null;dialog.remove();});dialog.showModal();
@@ -227,7 +228,7 @@ function quickPlaytest(){
    showReport(data.report);
   };
   worker.onerror=e=>{start.disabled=false;progress.textContent='The games could not start: '+(e.message||'worker error');progress.classList.add('is-error');};
-  worker.postMessage({database,games,difficulty:level.value});
+  worker.postMessage({database,games,difficulty:level.value,deckIds:[deckA.value,deckB.value]});
  }
  function showReport(report){
   progress.textContent=report.games+' games · average '+report.meanTurns.toFixed(1)+' turns'+(report.unfinished?' · '+report.unfinished+' hit the turn limit':'')+(report.failures.length?' · '+report.failures.length+' stopped on an error: '+report.failures[0]:'');

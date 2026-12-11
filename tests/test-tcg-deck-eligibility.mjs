@@ -43,8 +43,8 @@ test('more than two copies fail local, profile and online validation', () => {
   assert.throws(() => validateOnlineDeck(deck), /two copies/);
 });
 
-test('both current presets have 40 cards, a leader and a district locally and online', () => {
-  assert.equal(deckPresets.length, 2);
+test('every preset has 40 cards, a leader and a district locally and online', () => {
+  assert.ok(deckPresets.length >= 2);
   for (const preset of deckPresets) {
     assert.equal(preset.deck.length + 1, 40);
     assert.equal(deckCompletionError(preset), '');

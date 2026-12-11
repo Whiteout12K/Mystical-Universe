@@ -53,6 +53,10 @@ All are attack fields, set in the editor's attack panel: `attackCost` (mana per 
 
 Set `resting: 'only'` or `'never'` on the ability (editor: "Resting" in the cost step). Do not write a resting condition by hand; `abilityState` already explains the block to the player.
 
+## Add a new built-in [effect]
+
+Add a row to `rows` and its behaviour to `behaviour` in `shared/status-codex.js` (stats per stack, rules such as duration, and while-active or turn-start abilities). If it needs a rule the engine lacks, add a passive step type to `shared/effects.js` (`passiveEffectTypes`), handle it in the engine (see `must-be-hit-first` in `legalTargets`), describe it in `shared/effect-text.js`, and update HOW-TO-PLAY via `game/how-to-play.js`.
+
 ## Check balance after changing cards
 
 In the editor, press **▶ Quick Playtest**. From a shell: `node scripts/tcg-balance-audit.mjs /tmp/audit.json standard 2`. Both use the same seeded games, so a different result means the cards or the AI changed.

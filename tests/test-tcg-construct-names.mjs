@@ -6,7 +6,7 @@ import {effectText} from '../webpages/apps/tcg/shared/effect-text.js';
 import {effectTemplate} from '../webpages/apps/tcg/shared/effects.js';
 import {shieldValue} from '../webpages/apps/tcg/shared/modifiers.js';
 import {cleanPublicUnit} from '../workers/tcg-rooms/src/game-room.js';
-function fixture(){const g=createGame(deckPresets,()=>.4);for(const p of g.players)p.mana={water:30,wind:30,shadow:30,light:30,colorless:30};return g;}
+function fixture(){const g=createGame(deckPresets.slice(0,2),()=>.4);for(const p of g.players)p.mana={water:30,wind:30,shadow:30,light:30,colorless:30};return g;}
 function cast(g,id){const p=g.players[g.active];p.hand.push(id);play(g,p.hand.length-1);return [...p.characters,...p.locations].find(c=>c.id===id);}
 test('named constructs preserve name, private material, custom abilities and public identity',()=>{const g=fixture();g.active=1;const p=g.players[1],site=cast(g,'site-mirror');activateAbility(g,site.uid,'reflections');const c=p.characters.find(c=>c.minion);assert.equal(definition(c).name,'Mirror Guard');assert.equal(c.minion.abilities[0].id,'mirror-guard');const publicCard=cleanPublicUnit(c);assert(!('materialId'in publicCard));assert.equal(definition(publicCard).name,'Mirror Guard');assert.equal(constructDefinition(minionDefinition,{hp:3,atk:0,def:1}).name,'Construct');});
 test('Mirror Guard gains its existing block reward only after surviving the hit',()=>{const g=fixture(),p=g.players[0],site=cast(g,'site-mirror');activateAbility(g,site.uid,'reflections');const c=p.characters.find(c=>c.minion);g.active=1;const q=g.players[1];q.hand=['skill-frost'];play(g,0,q.leaderUid);attack(g,q.leaderUid,q.characters[0].skills[0].uid);defend(g,c.uid);assert(c.hp>0);assert.equal(shieldValue(c),1);});

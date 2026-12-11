@@ -26,9 +26,12 @@ export function effectText(effect,defaultTarget='self',repeated=''){
   if(effect.type==='shield')lines.push('Give '+target+' '+valueText(effect.amount)+' Shield '+durationText(effect.duration||'next-turn')+'.');
   if(effect.type==='element-buff')lines.push(effect.duration===undefined?'Its ['+nameCase(effect.affinity)+'] attacks deal +'+valueText(effect.amount)+' damage.':'[Element Boost]: give '+target+' +'+valueText(effect.amount)+' ['+nameCase(effect.affinity)+'] attack damage '+durationText(effect.duration)+'.');
   const element=a=>a?'['+nameCase(a)+'] ':'',effectName=id=>'['+nameCase(statusCodex[id]?.name||id)+']',turnsText=n=>(n||1)+' turn'+((n||1)===1?'':'s');
-  if(effect.type==='prevent-actions'){const words=(effect.actions||[]).map(a=>({attack:'attack',block:'block',abilities:'use abilities'}[a]||a));lines.push(words.length?'It cannot '+(words.length<2?words[0]:words.slice(0,-1).join(', ')+' or '+words.at(-1))+'.':'It is not prevented from anything.');}
+  if(effect.type==='prevent-actions'){const words=(effect.actions||[]).map(a=>({attack:'attack',block:'block',abilities:'use abilities',triggers:'have its abilities trigger',rest:'rest'}[a]||a));lines.push(words.length?'It cannot '+(words.length<2?words[0]:words.slice(0,-1).join(', ')+' or '+words.at(-1))+'.':'It is not prevented from anything.');}
   if(effect.type==='attack-damage-taken'){const n=Number(effect.amount)||0;lines.push((effect.affinity?element(effect.affinity)+'attacks':'Attacks')+' against it deal '+(n<0?Math.abs(n)+' less':'+'+n)+' damage'+(effect.minStacks>1?' while it has '+effect.minStacks+' or more stacks':'')+(effect.removeAfter?', then this effect is removed':'')+'.');}
   if(effect.type==='ignore-defense')lines.push('Attacks against it ignore its DEF.');
+  if(effect.type==='unequip')lines.push('Return all equipment on '+target+' to its owner’s armory.');
+  if(effect.type==='win-game')lines.push('You win the game.');
+  if(effect.type==='must-be-hit-first')lines.push('Incoming attacks must hit it before any other card.');
   if(effect.type==='prevent-damage')lines.push('It takes no damage.');
   if(effect.type==='prevent-destroy')lines.push('It cannot be destroyed.');
   if(effect.type==='crit-roll')lines.push('Its attacks roll a Crit die and add the result.');
@@ -52,8 +55,9 @@ export function effectText(effect,defaultTarget='self',repeated=''){
   if(effect.type==='cleanse')lines.push('Cleanse '+target+' of harmful effects.');
   if(effect.type==='remove-status')lines.push(removalText(effect,target));
   if(effect.type==='status')lines.push(statusText(effect,target));
-  if(effect.type==='search')lines.push('Search your deck for '+(!effect.filter?.affiliation&&!effect.filter?.affinity&&(effect.filter?.subtype||effect.filter?.type)==='equipment'?'':'a'+(/^[aeiou]/i.test(effect.filter?.affiliation||(effect.filter?.affinity?'x':'')||effect.filter?.subtype||effect.filter?.type||'card')&&!effect.filter?.affinity?'n ':' '))+[effect.filter?.affiliation,effect.filter?.affinity?'['+effect.filter.affinity.charAt(0).toUpperCase()+effect.filter.affinity.slice(1)+']':'',effect.filter?.subtype||effect.filter?.type||'card'].filter(Boolean).join(' ')+' and put it '+(effect.destination==='field'?'into play':'into your hand')+'.');
-  if(effect.type==='recover')lines.push('Return a '+(effect.filter?.type||'card')+' from your discard to hand.');
+  if(effect.type==='search'&&['sage','mage'].includes(effect.filter?.subtype))lines.push('Search your deck for a '+(effect.filter.subtype==='sage'?'Sage':'Mage')+' spell and put it '+(effect.destination==='field'?'into play':'into your hand')+'.');
+  else if(effect.type==='search')lines.push('Search your deck for '+(!effect.filter?.affiliation&&!effect.filter?.affinity&&(effect.filter?.subtype||effect.filter?.type)==='equipment'?'':'a'+(/^[aeiou]/i.test(effect.filter?.affiliation||(effect.filter?.affinity?'x':'')||effect.filter?.subtype||effect.filter?.type||'card')&&!effect.filter?.affinity?'n ':' '))+[effect.filter?.affiliation,effect.filter?.affinity?'['+effect.filter.affinity.charAt(0).toUpperCase()+effect.filter.affinity.slice(1)+']':'',effect.filter?.subtype||effect.filter?.type||'card'].filter(Boolean).join(' ')+' and put it '+(effect.destination==='field'?'into play':'into your hand')+'.');
+  if(effect.type==='recover')lines.push(effect.destination==='field'?'Put a '+(effect.filter?.type||'card')+' from your discard into play.':'Return a '+(effect.filter?.type||'card')+' from your discard to hand.');
   if(effect.type==='discard')lines.push(effect.owner==='opponent'?'The opponent discards '+valueText(effect.amount)+' random card'+(effect.amount===1?'':'s')+'.':'Discard '+valueText(effect.amount)+' card'+(effect.amount===1?'':'s')+'.');
   if(effect.type==='attach')lines.push('Attach one '+(effect.cardTypes||[]).map(type=>type.charAt(0).toUpperCase()+type.slice(1)).join(' or ')+' from '+(effect.zone==='hand-or-armory'?'hand or armory':effect.zone==='armory'?'armory':'hand')+' to self for free.');
  const text=lines.join(' ');

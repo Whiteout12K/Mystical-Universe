@@ -24,9 +24,10 @@ function describe(game,action){
  if(action.kind==='roll-crit'||action.kind==='resolve-area')return{kind:action.kind,name:action.kind,resolves:game.pending?.name?game.pending.name+' · '+(game.pending.skill||'Attack'):''};
  return{kind:action.kind,name:action.kind};
 }
-const endingReason=message=>/12 District Points/.test(message||'')?'District Points':/opposing leader/.test(message||'')?'Leader defeated':/opposing district/.test(message||'')?'District destroyed':'Unfinished (turn limit)';
+const endingReason=message=>/12 District Points/.test(message||'')?'District Points':/opposing leader/.test(message||'')?'Leader defeated':/opposing district/.test(message||'')?'District destroyed':'Card victory effect';
 
-export function playOneGame({seed=1,startingPlayer=0,difficulty='standard',decks=deckPresets,maxTurns=36,maxActions=900}={}){
+// decks: the two deck presets to play (default: the first two in the card file).
+export function playOneGame({seed=1,startingPlayer=0,difficulty='standard',decks=deckPresets.slice(0,2),maxTurns=36,maxActions=900}={}){
  let state=seed*1009;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
  // AI look-ahead copies lose the game's seeded random source and fall back to Math.random;
  // seed that too for the length of the game so a run repeats exactly.
@@ -59,7 +60,7 @@ export function playOneGame({seed=1,startingPlayer=0,difficulty='standard',decks
  }
 }
 
-export function summarize(records,{decks=deckPresets,difficulty='standard'}={}){
+export function summarize(records,{decks=deckPresets.slice(0,2),difficulty='standard'}={}){
  const per=decks.map((deck,index)=>{
   const merged={played:{},attacks:{},abilities:{},reactions:{},triggered:{}};let blocks=0;
   for(const r of records){const s=r.players[index];if(!s)continue;for(const key of Object.keys(merged))for(const [n,c]of Object.entries(s[key]))bump(merged[key],n,c);blocks+=s.blocks;}
@@ -73,7 +74,7 @@ export function summarize(records,{decks=deckPresets,difficulty='standard'}={}){
 }
 
 // Plays `games` games, alternating who goes first. onGame(record,done,total) reports progress.
-export function runBalanceGames({games=4,difficulty='standard',firstSeed=1,decks=deckPresets,onGame=null}={}){
+export function runBalanceGames({games=4,difficulty='standard',firstSeed=1,decks=deckPresets.slice(0,2),onGame=null}={}){
  const records=[];
  for(let i=0;i<games;i++){const record=playOneGame({seed:firstSeed+Math.floor(i/2),startingPlayer:i%2,difficulty,decks});records.push(record);onGame?.(record,i+1,games);}
  return summarize(records,{decks,difficulty});

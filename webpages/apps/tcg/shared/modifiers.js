@@ -42,7 +42,7 @@ export function statusLabels(card,{includeShield=true,includeStats=true,compact=
 }
 export function matchesCard(definition,filter={},live={}){
  if(filter.construct!==undefined&&!!definition.minion!==!!filter.construct)return false;
- if(filter.type&&definition.type!==filter.type||filter.subtype&&definition.subtype!==filter.subtype||filter.id&&definition.id!==filter.id||filter.affinity&&definition.affinity!==filter.affinity)return false;
+ if(filter.type&&definition.type!==filter.type||filter.subtype&&definition.subtype!==filter.subtype&&definition.spellMode!==filter.subtype||filter.id&&definition.id!==filter.id||filter.affinity&&definition.affinity!==filter.affinity)return false;
  if(filter.affiliation&&!identityFor(definition).affiliations.some(name=>name.toLowerCase()===filter.affiliation.toLowerCase()))return false;
  for(const [stat,min]of Object.entries(filter.minStats||{}))if((live[stat]??definition[stat]??0)<min)return false;
  for(const [stat,max]of Object.entries(filter.maxStats||{}))if((live[stat]??definition[stat]??0)>max)return false;

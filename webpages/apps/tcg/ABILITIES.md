@@ -279,5 +279,24 @@ Editor text boxes for custom paragraph wording and reaction/effect descriptions 
 | `fixedDamage` | attack | Damage does not start from ATK. Used by location attacks. |
 | `triggerScope: "ally"` | automatic ability | Reacts when an ally is the event card (a location can hold a reaction for your characters). |
 | `stacks` | "Remove named effects" step | Removes that many stacks instead of the whole effect (Lightning removes 1 [Charged]). |
+| `unequip` | effect step | Returns all equipment on the affected cards to its owner's armory (it must be paid for again). |
+| `win-game` | effect step | The ability's owner wins. Use with a condition, e.g. Dawn Accord: `{left:{of:'spells',stat:'count'},operator:'gte',right:4}`. |
+| `spells` / `enemy-spells` | condition and formula subject | Sage spells in play for you / the opponent. |
+| `filter.subtype: 'sage'` or `'mage'` | search / recover filter | Matches skills by spell mode ("Search your deck for a Sage spell"). |
+| `restDP` | character | +N DP while the character rests ("While Resting: +1 DP while resting."). |
+| reaction `target: 'all-enemies'` | element reaction | The reaction affects every enemy character (Wildfire). |
+
+### New effects in [brackets] (built in, editable in the Effects editor)
+
+| Effect | Rule | How it is built |
+| --- | --- | --- |
+| [Poison] | Loses X HP at the start of each of its turns; permanent until removed | turn-start damage tick, `duration: 'permanent'` |
+| [Bleed] | Takes X extra damage from every attack hit | while-active `attack-damage-taken` +1 per stack |
+| [Marked] | Incoming attacks must hit it first (characters and locations only; leaders and districts are never forced). Targeted attacks must pick it too | while-active `must-be-hit-first` (new passive step) |
+| [Armor Break] | −2 DEF per stack, 1 turn | stat −2 DEF per stack |
+| [Silence] | Its abilities cannot be used and do not trigger, auras included (effects placed on it still work) | `prevent-actions: ['abilities','triggers']` |
+| [Rooted] | Cannot rest: cannot attack or use abilities that rest it; can still block | `prevent-actions: ['attack','rest']` |
+
+New prevent-actions values: `triggers` (the card's own automatic abilities and auras stop) and `rest` (cannot pay "Rest self" costs). New element reactions: **Wildfire** (Wind on [Burn] → every enemy character gains [Burn]) and **Mud** (Water on [Earth Aura] → the target is [Rooted] for 1 turn).
 
 Buff steps record which card and ability granted them, so the match screen's stat-source popup can name them. Card text shows each attack's element ("Deal [Water] ATK + 1"), taken from the attack's sub-element or element, else the card's.

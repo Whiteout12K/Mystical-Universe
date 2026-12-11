@@ -20,6 +20,7 @@ export function normalizeCard(entry){
  if(c.summonRequirement)rule('Summon Requirement','To play this card, discard one of your characters with '+Object.entries(c.summonRequirement.filter.minStats).map(([stat,value])=>value+' or more '+stat.toUpperCase()).join(' and ')+'.');
  if(c.type==='character'){
   if(c.canBlockResting&&!c.restBlock)rule('While Resting','Can block while resting.');
+  if(c.restDP&&!c.restBlock)rule('While Resting','+'+c.restDP+' DP while resting.');
   if(c.restBlock)rule('While Resting',(c.canBlockResting?'Can block while resting. ':'')+'On its first block each opposing turn, reduce damage by '+c.restBlock+'.'+(c.restDP?' Gain +'+c.restDP+' DP.':'')+(c.allyBlockDraw?' When an ally blocks, you may spend 1 [Light] mana to draw a card.':''));
   if(c.summonDraw)rule('On Summon','Draw '+c.summonDraw+' card'+(c.summonDraw===1?'':'s')+'.');
   if(c.attackMana||c.onHit?.length)rule('On Attack',attackText({...c,bonus:0,affinity:'',subElement:''}).replace(/^Deal ATK \+ 0\. /,''));

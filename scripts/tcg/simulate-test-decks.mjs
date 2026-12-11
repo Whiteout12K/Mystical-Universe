@@ -4,7 +4,7 @@ import {chooseAIAction,applyAIAction} from '../../webpages/apps/tcg/game/ai.js';
 const seeds=Number(process.argv[2]||12),results=[];
 for(let seed=1;seed<=seeds;seed++)for(const startingPlayer of [0,1]){
  let state=seed;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
- const game=createGame(deckPresets,random,{startingPlayer}),turns=new Map();let steps=0;
+ const game=createGame(deckPresets.slice(0,2),random,{startingPlayer}),turns=new Map();let steps=0;
  while(game.winner===null&&game.turn<=50&&steps<1600){
   const owner=game.pending?1-game.active:game.active;let context=turns.get(owner);if(!context||context.turn!==game.turn){context={turn:game.turn,steps:0,used:new Set()};turns.set(owner,context);}
   const action=context.steps>=64&&!game.pending?{kind:'end'}:chooseAIAction(game,{used:context.used,lookahead:false,limit:20});

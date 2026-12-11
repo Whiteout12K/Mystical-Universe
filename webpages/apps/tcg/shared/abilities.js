@@ -28,6 +28,8 @@ export const attachmentAbility=ability=>(ability.effects||[]).some(effect=>effec
 export function abilityText(ability,{expandStatuses=false}={}){
  if(ability.text&&!ability.elementReaction){const authored=ability.text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=path.split('.').reduce((obj,key)=>obj&&Object.hasOwn(obj,key)?obj[key]:undefined,ability);return value&&typeof value==='object'?valueText(value):String(value??'');});const cost=additionalCostText(ability);return cost&&!authored.includes(cost)?cost+'. '+authored:authored;}
  const lines=[];if(ability.elementReaction)lines.push(reactionTriggerText(ability.elementReaction,ability.triggerScope));const filter=triggerFilterText(ability);if(filter)lines.push(filter);
+ // "When one of your cards is defeated": an On Defeat ability that listens to allies, not just itself.
+ if(ability.trigger==='on-defeat'&&ability.triggerScope==='ally')lines.push('When one of your cards is defeated:');
  const requirement=cardCondition(ability);if(requirement)lines.push('Requires '+conditionText(requirement)+'.');
  if(ability.resting==='only')lines.push('Only while resting.');else if(ability.resting==='never')lines.push('Not while resting.');
  if(manaCostParts(ability.cost).length)lines.push('Pay '+manaCostParts(ability.cost).join(' + ')+'.');
@@ -35,7 +37,7 @@ export function abilityText(ability,{expandStatuses=false}={}){
  if(ability.discardCost)lines.push(discardCostText(ability)+'.');
  if(ability.exhaust)lines.push('Rest self.');
  const plural=['all-allies','all-enemies','all-locations','all-enemy-locations','all-field','self-and-ally'].includes(ability.target);
- for(const [index,effect]of (ability.effects||[]).entries())lines.push(ability.elementReaction&&effect.type==='status'&&!expandStatuses?'Apply '+(effect.amount||'')+' ['+(statusCodex[effect.id]?.name||effect.id)+'] to '+(effect.target==='leader'?'your leader':effect.target==='self'||ability.target==='self'?'self':'the damaged opponent')+' for '+(effect.turns||1)+' turns.':effectText(effect,ability.target,index>0&&!effect.target&&!ability.effects[index-1]?.target&&(ability.target||'self')!=='self'?(plural?'them':'it'):''));
+ for(const [index,effect]of (ability.effects||[]).entries())lines.push(ability.elementReaction&&effect.type==='status'&&!expandStatuses?'Apply '+(effect.amount||'')+' ['+(statusCodex[effect.id]?.name||effect.id)+'] to '+(effect.target==='leader'?'your leader':effect.target==='self'||ability.target==='self'?'self':ability.target==='all-enemies'?'every enemy character':'the damaged opponent')+' for '+(effect.turns||1)+' turn'+((effect.turns||1)===1?'':'s')+'.':effectText(effect,ability.target,index>0&&!effect.target&&!ability.effects[index-1]?.target&&(ability.target||'self')!=='self'?(plural?'them':'it'):''));
  if((ability.limit||'turn')==='turn'&&ability.trigger==='activated')lines.push('Once per turn.');
  const text=lines.join(' ');return ability.elementReaction?text.replace(/, (Apply|Give|Pay|Rest|Restore|Deal|Draw|Create|Remove|Ready)\b/g,(_,word)=>', '+word.toLowerCase()):text;
 }

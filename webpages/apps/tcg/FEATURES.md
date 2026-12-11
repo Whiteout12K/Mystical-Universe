@@ -71,6 +71,10 @@ Attacks may cost mana (`attackCost`), let the attacker choose one enemy characte
 
 Every attack names its element: card text ("Deal [Water] ATK + 1"), attack buttons ("Attack · 3 [Wind] dmg"), the attack preview, move cues, the block prompt and the log.
 
+### Decks and new effects (2026-12-10)
+
+Twelve preset decks: Radiant Vanguard and Tempest Constructs, plus Burn Pressure, Wildfire, Shadow Sacrifice, Earth Fortress, Grounded Bastion, Equipment Knights, Mudslide, Tidecaller Control, Storm Chain and Sage Ritual (descriptions in HOW-TO-PLAY.md). Four new districts support them: Cinderhold Keep (Fire), Bedrock Citadel (Earth), Galehaven Spire (Wind) and Umbral Crypt (Shadow). New built-in effects: [Poison], [Bleed], [Marked] (must be hit first), [Armor Break], [Silence], [Rooted]; new reactions Wildfire and Mud; new steps Unequip and Win the Game. The computer values Sage spells in play (much more when its deck can win by counting them).
+
 ### Optional actions, ready attackers and the Battlefield
 
 When a paid reaction can trigger (for example Avery resting while an ally attacks), the panel says "Player 1 can take an action." with a button named for the action, such as "Draw 1 card · 1 [Light]", and a Skip button. A reaction that needs a target opens its card to choose.

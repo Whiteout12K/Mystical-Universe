@@ -6,7 +6,7 @@ import {inspectDeck} from '../webpages/apps/tcg/game/features/deck-insights.js';
 import {canAttachSkill} from '../webpages/apps/tcg/shared/mana-identity.js';
 import {canonicalCardId} from '../webpages/apps/tcg/shared/card-aliases.js';
 import {effectDiagnostics} from '../webpages/apps/tcg/editor/validation.js';
-const game=()=>{const g=createGame(deckPresets,()=>.4);for(const p of g.players)p.mana={colorless:100,water:100,light:100,wind:100,shadow:100,fire:100,earth:100};return g;};
+const game=()=>{const g=createGame(deckPresets.slice(0,2),()=>.4);for(const p of g.players)p.mana={colorless:100,water:100,light:100,wind:100,shadow:100,fire:100,earth:100};return g;};
 const cast=(g,id,target)=>{g.players[g.active].hand.push(id);play(g,g.players[g.active].hand.length-1,target);return g.players[g.active].characters.at(-1);};
 
 test('Purifying Gale supports Light characters and cleanses allies after an attack',()=>{assert(canAttachSkill(catalog['skill-purifying-gale'],catalog.ceresara));assert(canAttachSkill(catalog['skill-purifying-gale'],catalog.avery));const g=game(),p=g.players[0],c=cast(g,'ceresara');cast(g,'skill-purifying-gale',c.uid);p.characters[0].statuses=[{id:'burn',amount:1,turns:1}];attack(g,c.uid,c.skills[0].uid);defend(g,legalTargets(g)[0].uid);assert.equal(p.characters[0].statuses.length,0);});

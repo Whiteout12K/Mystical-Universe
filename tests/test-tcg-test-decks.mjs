@@ -4,7 +4,7 @@ import {validateDeck,createGame,play,activateAbility,attack,defend,definition,en
 import {deckFromTemplate,deckSections} from '../webpages/apps/tcg/game/deck-selection.js';
 import {canAttachSkill} from '../webpages/apps/tcg/shared/mana-identity.js';
 import {validateDatabase} from '../webpages/apps/tcg/editor/model.js';
-const fresh=(reverse=false)=>createGame(reverse?[deckPresets[1],deckPresets[0]]:deckPresets,()=>.4);
+const fresh=(reverse=false)=>createGame(reverse?[deckPresets[1],deckPresets[0]]:deckPresets.slice(0,2),()=>.4);
 const rich=p=>p.mana={colorless:20,light:20,water:20,fire:20,wind:20,shadow:20};
 
 test('one Location from hand per turn is enforced before spending mana and resets next turn',()=>{

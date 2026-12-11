@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {deckPresets,catalog} from '../webpages/apps/tcg/shared/cards.js';
 import {createGame,attack,defend,legalTargets,endTurn,play,activateAbility,activateReaction,reactionDetails,damagePreview} from '../webpages/apps/tcg/game/engine.js';
-const fresh=()=>createGame(deckPresets,()=>.4);
+const fresh=()=>createGame(deckPresets.slice(0,2),()=>.4);
 const rich=p=>p.mana={colorless:30,light:30,water:30,fire:30,wind:30,shadow:30};
 const strike=(g,c)=>{c.skills.push({id:'skill-radiance',uid:'fixture-'+c.uid,abilityUses:{}});attack(g,c.uid,c.skills.at(-1).uid);};
 test('attacking rests immediately; rested blockers need an exception and ready blockers can block repeatedly',()=>{

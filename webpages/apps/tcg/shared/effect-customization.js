@@ -9,7 +9,7 @@ const whole=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
 // Settings of the always-on actions; ids must name existing effects.
 function passiveError(e,known){
  const ok=id=>!known||known.includes(id);
- if(e.type==='prevent-actions'&&(!Array.isArray(e.actions)||!e.actions.length||e.actions.some(x=>!['attack','block','abilities'].includes(x))))return 'Choose what the effect prevents: attacking, blocking or abilities.';
+ if(e.type==='prevent-actions'&&(!Array.isArray(e.actions)||!e.actions.length||e.actions.some(x=>!['attack','block','abilities','triggers','rest'].includes(x))))return 'Choose what the effect prevents: attacking, blocking or abilities.';
  if(e.type==='attack-damage-taken'&&(!whole(e.amount,-99,99)||e.affinity&&!elements.includes(e.affinity)||e.minStacks!==undefined&&!whole(e.minStacks,0,99)))return 'Attack damage changes need a whole amount, an element (or any) and a stack requirement.';
  if(['attack-applies','transform'].includes(e.type)&&(!ok(e.id)||e.affinity&&!elements.includes(e.affinity)||!whole(e.turns??1,1,20)))return 'Choose an existing effect, an element and 1–20 turns.';
  if(e.type==='grow'&&(!whole(e.amount,1,99)||!whole(e.max,1,99)))return 'Growth needs a whole amount and maximum.';

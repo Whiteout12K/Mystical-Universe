@@ -19,7 +19,7 @@ const ability={id:'guided-preview',trigger:'activated',target:'self-or-ally',lim
 function renderAbility(){const host=document.querySelector('#ability');host.replaceChildren();recordForm(host,ability,structural=>{if(structural)renderAbility();},{kind:'ability'});}renderAbility();
 const constructEditor={type:'summon-minions',amount:1,hp:5,def:2,atk:1};function renderConstructEditor(){const host=document.querySelector('#construct-editor');host.replaceChildren();recordForm(host,constructEditor,structural=>{document.querySelector('#result').textContent=JSON.stringify(constructEditor);if(structural)renderConstructEditor();},{kind:'effect'});}renderConstructEditor();
 function launch(crit,dispel=false,mode=''){
- const g=createGame(deckPresets,()=>.4),p=g.players[0];p.mana={light:20,water:20,wind:20,shadow:20,colorless:20,fire:20,earth:20};
+ const g=createGame(deckPresets.slice(0,2),()=>.4),p=g.players[0];p.mana={light:20,water:20,wind:20,shadow:20,colorless:20,fire:20,earth:20};
  p.hand=['skill-riptide-sigil','mage-scholars-horizon','skill-frost'];play(g,0);play(g,1,p.leaderUid);
  if(crit){p.hand=['skill-dawn-accord'];addStatus(p.characters[0],{id:'crit',amount:0,turns:1},p.characters[0]);attack(g,p.leaderUid,p.characters[0].skills[0].uid);}else play(g,0);
  if(dispel){g.active=1;g.players[1].mana={water:20,colorless:20};g.players[1].hand=['skill-frost','skill-riptide-sigil'];play(g,0,g.players[1].leaderUid);play(g,0);g.active=0;p.hand=['mage-dispel-convergence'];play(g,0);}

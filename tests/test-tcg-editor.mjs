@@ -38,7 +38,7 @@ test('turn, play, equip, rest and draw automatic triggers run through shared eff
   else if(trigger==='on-card-play')cast(g,'site-earth');
   else if(trigger==='on-equip'){p.hand=['artifact-aegis'];play(g,0);equip(g,p.armory[0].uid,host.uid);}
   else if(trigger==='on-rest')rest(g,host.uid);
-  else if(trigger==='on-draw')cast(g,'ted');
+  else if(trigger==='on-draw')cast(g,Object.values(catalog).find(c=>c.type==='character'&&c.summonDraw).id);
   if(!trigger.startsWith('turn-'))assert.equal(p.mana.shadow,before+3,trigger);
   assert(g.log.some(e=>e.abilityId==='react'),trigger);
  });

@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,play,activateAbility,attack,defend} from '../webpages/apps/tcg/game/engine.js';
-import {deckPresets} from '../webpages/apps/tcg/shared/cards.js';
+import {deckPresets,catalog} from '../webpages/apps/tcg/shared/cards.js';
 import {statusLabels} from '../webpages/apps/tcg/shared/modifiers.js';
 import {matchFeedback} from '../webpages/apps/tcg/game/features/match-feedback.js';
 import {projectGame} from '../workers/tcg-rooms/src/game-room.js';
-const fresh=()=>{const g=createGame(deckPresets,()=>.4);g.players[0].mana={water:30,light:30,colorless:30};return g;};
+const fresh=()=>{const g=createGame(deckPresets.slice(0,2),()=>.4);g.players[0].mana={water:30,light:30,colorless:30};return g;};
 test('feedback records actual HP lost rather than overkill and counts draws and attacks',()=>{
- const g=fresh(),p=g.players[0],host=p.characters[0];p.hand=['skill-frost','mage-astral-reversal'];play(g,0,host.uid);play(g,0);const mage=p.spells[0];host.hp-=2;activateAbility(g,mage.uid,'resolve',{targetUid:host.uid});assert.equal(g.metrics[0].drawn,2);
+ // A Mage spell that only draws (read from the live cards) feeds the draw counter.
+ const drawSpell=Object.values(catalog).find(d=>d.spellMode==='mage'&&(d.abilities||[]).length===1&&d.abilities[0].effects.every(e=>e.type==='draw')),amount=drawSpell.abilities[0].effects.reduce((n,e)=>n+e.amount,0);
+ const g=fresh(),p=g.players[0],host=p.characters[0];for(const k of ['colorless','light','water','wind','fire','earth','shadow'])p.mana[k]=9;p.hand=['skill-frost',drawSpell.id];play(g,0,host.uid);play(g,0);const mage=p.spells[0];activateAbility(g,mage.uid,drawSpell.abilities[0].id,{});assert.equal(g.metrics[0].drawn,Math.min(amount,31));
  const target=g.players[1].district;target.hp=1;attack(g,host.uid,host.skills[0].uid);defend(g,target.uid);const feedback=matchFeedback(g);assert.equal(feedback.players[1].damageTaken,1);assert.equal(feedback.players[0].attacks,1);assert.equal(feedback.complete,true);assert(!('metrics' in projectGame({...g,winner:null},0)));assert(projectGame(g,0).metrics);
 });
 test('status badges distinguish durations from permanent and discharge effects',()=>{

@@ -110,12 +110,21 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
  const positive=ranked.filter(entry=>entry.value>0.01);const best=difficulty==='practice'&&positive.length>1?positive[1]:positive[0];return best?{...best.candidate,gain:best.gain,previewFaces:best.copy.players.flatMap(p=>[p.district,...p.characters,...p.locations,...p.armory].map(definition))}:wrapUpAction(game);
 }
 function settleAttack(game){let count=0;if(game.pending?.needsRoll)rollCritical(game);if(game.pending?.areaTargets){resolveAreaAttack(game);return;}while(game.pending&&game.winner===null&&count++<24){const target=aiDefender(game);if(!target)break;defend(game,target.uid);}}
+// Cards whose abilities win the game by counting Sage spells in play.
+let ritualIds=null,ritualCatalogSize=-1;
+function ritualDeck(player){
+ const size=Object.keys(catalog).length;if(!ritualIds||size!==ritualCatalogSize){ritualCatalogSize=size;ritualIds=new Set(Object.values(catalog).filter(d=>cardAbilities(d).some(a=>(a.effects||[]).some(e=>e.type==='win-game')&&/"spells"/.test(JSON.stringify(a.condition||{})))).map(d=>d.id));}
+ if(!ritualIds.size)return false;return [...player.hand,...player.deck,...(player.spells||[]).map(c=>c.id)].some(id=>ritualIds.has(id));
+}
 function boardValue(game,owner){
  if(game.winner!==null)return game.winner===owner?1e6:-1e6;
  const recentThreats=new Map();for(const event of game.log.slice(-20))if(event.player===1-owner&&event.type==='Attack'&&event.sourceUid)recentThreats.set(event.sourceUid,(recentThreats.get(event.sourceUid)||0)+1);
  const value=(player,own)=>{
   const units=[player.district,...player.characters,...player.locations,...(player.spells||[])];let result=0;
-  for(const card of units){const d=definition(card),live=stats(player,card),critical=card.leader||d.type==='district';if(d.spellMode==='mage')continue;
+  // Sage spells in play: small value for their shared aura, much more when this player's deck
+  // can win by counting them (Dawn Accord), so the computer builds toward that win.
+  for(const spell of player.spells||[])if(definition(spell).spellMode==='sage')result+=ritualDeck(player)?14:4;
+  for(const card of units){const d=definition(card),live=stats(player,card),critical=card.leader||d.type==='district';if(d.spellMode)continue;
    result+=Math.max(0,card.hp)*(card.leader?2:d.type==='district'?.7:.35)+shieldValue(card)*.3;
    if(card.hp<=0)continue;
    const threat=own?1:1+Math.min(3,recentThreats.get(card.uid)||0)*.2;

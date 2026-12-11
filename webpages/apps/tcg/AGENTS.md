@@ -14,6 +14,10 @@ Guidance for AI models and other contributors working in `webpages/apps/tcg/`. R
 | Deck balance and synergy packages | [BALANCE.md](BALANCE.md), [SYNERGIES.md](SYNERGIES.md) |
 | Online room server | [workers/tcg-rooms/README.md](../../../workers/tcg-rooms/README.md) |
 
+
+**How the game plays:** read [HOW-TO-PLAY.md](HOW-TO-PLAY.md) first. It is generated from `game/how-to-play.js` (the in-game guide) with `node scripts/tcg-how-to-play.mjs`; update the module whenever a rule changes so players and future work stay in step.
+
+**New cards always go in the gallery:** every card you add (including districts made for a deck) must be a full entry in `tcg-cards.json` with a `game` block and a gallery number that continues the existing order. The gallery, card editor and deck builder all read that file, so such a card shows everywhere automatically. Never make deck-only or hidden cards, and never remove cards the user has kept.
 ## Rules that always apply
 
 1. **The owner edits cards by hand all the time.** `tcg-cards.json` is the source of truth and changes often. Never overwrite it, or any other file, with an older copy. Never hard-code card names, numbers or wording in code or tests. Read the live data instead (see `tests/test-tcg-live-cards.mjs`).

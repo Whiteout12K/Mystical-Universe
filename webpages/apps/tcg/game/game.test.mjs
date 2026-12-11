@@ -85,7 +85,8 @@ test('equipment healing cues the equipped character while retaining the item as 
 });
 
 test('automatic summon effects produce cues and passive history stays bounded',()=>{
- const g=duel(),p=g.players[0];p.mana.earth=1;p.hand=['ted'];const serial=g.triggerSerial;play(g,0);const ted=p.characters.at(-1);
+ // Any character whose summon draw is automatic (read from the live cards).
+ const drawer=Object.values(catalog).find(c=>c.type==='character'&&c.summonDraw);const g=duel(),p=g.players[0];for(const k of Object.keys(drawer.cost||{}))p.mana[k]=(p.mana[k]||0)+drawer.cost[k];p.hand=[drawer.id];const serial=g.triggerSerial;play(g,0);const ted=p.characters.at(-1);
  assert(g.triggerEvents.some(event=>event.sequence>serial&&event.sourceUid===ted.uid&&event.trigger==='on-summon'));
  for(let i=0;i<80;i++)endTurn(g);assert(g.triggerSerial>32);assert.equal(g.triggerEvents.length,32);
 });

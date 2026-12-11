@@ -543,3 +543,9 @@ button.tcg-end-turn.tcg-turn-armed{background:linear-gradient(160deg,#8f6440,#6a
 .tcg-ready-attack svg{width:14px;height:14px;fill:#ff5a4c;filter:drop-shadow(0 0 2px #ff5a4c88)}
 .tcg-board-opponent .tcg-live-stats>.tcg-ready-attack svg{width:11px;height:11px}
 .tcg-inspection-stats>.tcg-ready-attack{display:none}
+/* How to Play: collapsible sections. */
+.tcg-how-to-play{display:grid;gap:8px;max-width:72ch}
+.tcg-how-section{border:1px solid #d5b87b30;border-radius:10px;background:#1a161ecc;padding:0 14px}
+.tcg-how-section>summary{cursor:pointer;padding:11px 0;color:#f0dcae;font:700 15px Georgia,serif;list-style-position:inside}
+.tcg-how-section>div{padding:0 0 12px}.tcg-how-section p{margin:0 0 9px;line-height:1.6;font-size:14px}
+.tcg-how-section ul{margin:0 0 9px 18px;padding:0}.tcg-how-section li{margin:0 0 4px;line-height:1.5;font-size:14px}

@@ -7,7 +7,7 @@ import {aiDefender,chooseAIAction} from '../webpages/apps/tcg/game/ai.js';
 import {choiceVariants} from '../webpages/apps/tcg/game/ai-choices.js';
 import {cleanPublicUnit} from '../workers/tcg-rooms/src/game-room.js';
 const rich=p=>p.mana={water:40,wind:40,light:40,fire:40,shadow:40,colorless:40};
-function fixture(){const g=createGame(deckPresets,()=>.4);g.players.forEach(rich);return g;}
+function fixture(){const g=createGame(deckPresets.slice(0,2),()=>.4);g.players.forEach(rich);return g;}
 function cast(g,id,target){const p=g.players[g.active];p.hand.push(id);play(g,p.hand.length-1,target);return [...p.characters,...p.locations,...p.spells||[]].find(c=>c.id===id);}
 function guard(g){const site=cast(g,'site-mirror');activateAbility(g,site.uid,'reflections');return g.players[g.active].characters.find(c=>c.minion);}
 test('expanded card data validates and both decks retain their count and copy rules',()=>{assert(validateDatabase(cardDatabase));for(const d of deckPresets){assert.equal(d.deck.length,39);assert(Math.max(...Object.values(d.deck.reduce((a,id)=>(a[id]=(a[id]||0)+1,a),{})))<=2);}assert(deckPresets[1].deck.includes('raymond'));});

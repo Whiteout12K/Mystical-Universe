@@ -8,11 +8,11 @@ export const automaticTriggers=['on-element-hit','on-element-reaction','on-incom
 export const triggerOptions=['activated','on-summon','on-play','while-active',...automaticTriggers];
 export const targetOptions=['character','self','ally','self-or-ally','self-and-ally','all-allies','leader','district','enemy-character','enemy','all-enemies','all-locations','all-enemy-locations','all-field','event-target'];
 export {effectTypes as effectOptions} from './effects.js';
-export const subjects=['self','target','event','leader','district','opponent-leader','opponent-district','allies','enemies','locations','enemy-locations','hand','deck','discard','enemy-hand','enemy-deck','enemy-discard'];
+export const subjects=['self','target','event','leader','district','opponent-leader','opponent-district','allies','enemies','locations','enemy-locations','spells','enemy-spells','hand','deck','discard','enemy-hand','enemy-deck','enemy-discard'];
 export const comparisons={gte:(a,b)=>a>=b,lte:(a,b)=>a<=b,eq:(a,b)=>a===b,ne:(a,b)=>a!==b,gt:(a,b)=>a>b,lt:(a,b)=>a<b};
 export function subjectValue(subject,context){
  const {game:g,owner,host,event,target}=context,p=g.players[owner],enemy=g.players[1-owner];
- return ({self:host,target:target||host,event:event?.target||event?.card,leader:p.characters.find(c=>c.leader),district:p.district,'opponent-leader':enemy.characters.find(c=>c.leader),'opponent-district':enemy.district,allies:p.characters,enemies:enemy.characters,locations:p.locations,'enemy-locations':enemy.locations,hand:p.hand,deck:p.deck,discard:p.discard,'enemy-hand':enemy.hand,'enemy-deck':enemy.deck,'enemy-discard':enemy.discard})[subject||'self'];
+ return ({self:host,target:target||host,event:event?.target||event?.card,leader:p.characters.find(c=>c.leader),district:p.district,'opponent-leader':enemy.characters.find(c=>c.leader),'opponent-district':enemy.district,allies:p.characters,enemies:enemy.characters,locations:p.locations,'enemy-locations':enemy.locations,spells:p.spells||[],'enemy-spells':enemy.spells||[],hand:p.hand,deck:p.deck,discard:p.discard,'enemy-hand':enemy.hand,'enemy-deck':enemy.deck,'enemy-discard':enemy.discard})[subject||'self'];
 }
 export function ruleValue(value,context){
  if(typeof value==='number')return value;
@@ -40,7 +40,7 @@ export function conditionMet(condition,context){
  if(condition.status&&(hasCardEffect(subject,condition.status)!==(condition.present!==false)))return false;
  return true;
 }
-const subjectNames={self:'this character',target:'the chosen card',event:'the triggering card',leader:'your leader',district:'your district','opponent-leader':'the opposing leader','opponent-district':'the opposing district',allies:'allied characters',enemies:'opposing characters',locations:'your locations','enemy-locations':'opposing locations',hand:'cards in your hand',deck:'cards in your deck',discard:'cards in your discard','enemy-hand':'cards in the opponent’s hand','enemy-deck':'cards in the opponent’s deck','enemy-discard':'cards in the opponent’s discard'};
+const subjectNames={self:'this character',target:'the chosen card',event:'the triggering card',leader:'your leader',district:'your district','opponent-leader':'the opposing leader','opponent-district':'the opposing district',allies:'allied characters',enemies:'opposing characters',locations:'your locations','enemy-locations':'opposing locations',spells:'your Sage spells in play','enemy-spells':'opposing Sage spells in play',hand:'cards in your hand',deck:'cards in your deck',discard:'cards in your discard','enemy-hand':'cards in the opponent’s hand','enemy-deck':'cards in the opponent’s deck','enemy-discard':'cards in the opponent’s discard'};
 const statName=stat=>({hp:'HP',atk:'ATK',def:'DEF',int:'INT'})[stat]||stat.toUpperCase();
 function filterText(filter){
  const parts=[];if(filter.construct!==undefined)parts.push(filter.construct?'construct':'non-construct');

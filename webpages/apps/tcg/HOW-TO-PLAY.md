@@ -1,0 +1,143 @@
+# How to Play — Mystical Legends Card Game
+
+_Generated from `game/how-to-play.js`, the same text players see under Menu → How to Play. It is also the reference for how the game works when planning changes; edit the module, then rerun `node scripts/tcg-how-to-play.mjs`._
+
+## The goal
+
+Mystical Legends is a two-player card battle. Each player has a leader character and a district already in play. You win the moment any one of these happens:
+
+- You defeat the opposing leader.
+- You destroy the opposing district.
+- You control 12 District Points (DP) or more.
+
+DP is counted live, not saved up: each of your active locations gives its DP (usually +2), and some characters add DP while resting. A destroyed location stops giving DP.
+
+## Setting up
+
+A deck is 40 cards: your district plus 39 cards that include your leader, with at most two copies of any card. Constructs are made by card effects and cannot be put in a deck.
+
+Your leader and district start in play. Shuffle the other 38 cards, draw seven, and the rest is your draw pile. If Opening Redraw is on, each player may send back any opening cards once and draw replacements.
+
+The starting player skips their first draw. After that, both players draw one card at the start of each turn. An empty deck just skips the draw.
+
+Twelve ready-made decks are listed under "Decks" below. Each has a leader, a district and a plan.
+
+## Your turn
+
+1. Turn start: last turn’s unspent mana is gone, then your district and every location you own (active or destroyed) produce their mana. Effects that tick at turn start (such as [Burn] and [Poison]) happen, then you draw.
+
+2. Main phase, in any order: play characters, attach skills, equip equipment from your armory, cast Mage and Sage spells, play one location from hand, use abilities and attack with each ready character once.
+
+3. End your turn with End Turn in Board State. It needs two taps: the first turns it amber, the second ends the turn. With keyboard shortcuts on, press E twice.
+
+Against the computer you can take back your own moves this turn with ↶ Undo in Board State (or Ctrl/Cmd+Z). Undo is cleared when the computer acts or when a move draws, shuffles or rolls dice.
+
+## Mana and costs
+
+Mana comes in seven colours: [Light], [Shadow], [Fire], [Water], [Wind], [Earth] and [Colorless]. Your district produces its printed mana each turn, and each location adds its own, even after the location is destroyed. New locations start producing next turn.
+
+Coloured costs need mana of that colour. [Colorless] costs can be paid with any colour: Choose Mana lets you pick which. Unspent mana lasts until your next turn begins.
+
+Some characters make extra mana by resting, and some cards create mana when something happens.
+
+## Card types
+
+Characters fight, block and use abilities. Your leader is a character; if it is defeated you lose. A character attacks only with a printed attack, an attached attack skill, or an attack printed on its equipment. There is no default attack.
+
+Skills attach to one of your characters whose cost includes every coloured element of the skill (colorless gives no element). Attached skills add attacks and abilities. Mage skills are cast, resolve once and go to the discard. Sage skills stay in play between the fields, affect both sides and cannot attack, block or be hit. Awakening skills attach only to the named character, once per match.
+
+Equipment goes into your armory for free when played; you pay its printed cost when you equip it to a character. Each character can wear one weapon and one artifact. If the wearer is defeated or unequipped, the equipment returns to its owner’s armory and must be paid for again.
+
+Locations are played from hand, at most one per turn. While active they give DP and they always produce mana. Locations can block, can hold abilities and reactions, and some have attacks (locations never rest when they attack).
+
+Districts start in play and never move. Each produces mana every turn and has a governing effect (for example "your characters gain +1 DEF"). If your district is destroyed you lose.
+
+Constructs are facedown units made by effects, usually from the top cards of your deck. They block and sometimes attack. Many cards can sacrifice a construct as a cost.
+
+## Attacking and blocking
+
+Choose a ready character (or a location with an attack), choose one of its attacks, pay any attack cost, and declare it. Attacking rests a character until its owner’s next turn. Resting characters cannot block unless their card says so.
+
+Blocking means choosing which of your cards takes the incoming hit: any eligible character, location or your district. Ready characters can block any number of attacks. An attack that hits several recipients asks for that many different blockers.
+
+Damage from an attack is its damage minus the recipient’s DEF (never below zero). Shield is used up before HP. Guard and similar effects reduce damage while defending. Effect damage (for example [Burn] ticks) ignores DEF.
+
+Targeted attacks ("to a non-leader enemy you choose") skip blocking: the attacker picks one enemy character or location and the hit lands at once. Leaders and districts can never be targeted.
+
+[Marked]: while a character or location is [Marked], an incoming attack must hit it first, before any other card it could reach. It works as a taunt on your own card, or as a way to choose which enemy your next hit lands on. Targeted attacks must also pick a [Marked] card if there is one. Leaders and districts are never forced this way; only an [Unblockable] effect could send damage straight to them.
+
+Area attacks hit every marked recipient without blockers; random patterns choose their recipients when declared. [Crit] attacks roll a visible die and add the result. Overcharge pays extra mana for extra damage, and Resonance adds damage when you follow one element with another in the same turn.
+
+## Abilities, reactions and resting
+
+Activated abilities are used from the card’s menu: pay the cost, choose targets, and resolve. Most are once per turn. Some say "Rest self" as part of the cost.
+
+Automatic abilities trigger by themselves: on summon, at turn start or end, on attack, after attacking, on block, when damaged or healed, when a card is defeated, when equipped, and more. "While this card is in play" abilities are always-on auras.
+
+Some automatic abilities are optional and cost mana, such as Avery’s "after an ally attacks, you may pay 1 [Light] to draw 1 card". When one can trigger, the panel says "Player 1 can take an action." with a button named for it (for example "Draw 1 card · 1 [Light]") and a Skip button.
+
+Resting: an ability can be set to work only while its card rests, or never while it rests. A rested character readies again at the start of its owner’s turn.
+
+## Effects in [brackets]
+
+Bracketed effects sit on cards as pills. They have stacks (strength) and a duration in turns, unless they are permanent. Tap an effect anywhere to read exactly what it does.
+
+Damage over time: [Burn] and [Scorch] tick at the start of the card’s turn; [Poison] loses HP every turn and never wears off by itself; [Bleed] makes every attack hit deal extra damage.
+
+Control: [Frozen] stops attacking and abilities; [Blind] stops attacking; [Ice] and [Midnight Frost] stop blocking; [Rooted] cannot rest, so it cannot attack or use abilities that rest it, but it can still block; [Silence] stops a card’s abilities from being used or triggering, including its auras.
+
+Weakening and marking: [Armor Break] removes 2 DEF per stack; [Marked] must be hit first by incoming attacks; [Charged] stacks to 5 and powers Water and Wind combos.
+
+Buffs include [Attack Up], [Defense Up], [HP Increase], [True Light], [Glass], [Enlightened] and Shield. Element auras such as [Water Aura] and [Earth Aura] set up reactions.
+
+In the expanded card view, every stat change also shows as a pill ("+2 ATK", "−1 INT", "+3 HP"). Tap it to see every source: printed value, effects, buffs, equipment, auras, locations and the district.
+
+## Elements and reactions
+
+Every card and attack has an element, shown on attacks as "Deal [Fire] ATK + 1". Some attacks use a sub-element such as [True Light], [Lightning], [Glass] or [Ice].
+
+Reactions are abilities that cards hold. They fire when an ally deals damage of one element to an enemy carrying a certain effect:
+
+[True Light]: [Light] damage on [Burn] or [Scorch]. [Lightning]: [Wind] damage on [Charged] spends a stack and strikes the target. [Glass]: [Wind] damage on [Water Aura] gives your attacker [Glass] armour. [Ice]: [Water] damage on [Charged] or [Electrocute]. [Wildfire]: [Wind] damage on a [Burn]ing enemy spreads [Burn] to every enemy character. [Mud]: [Water] damage on [Earth Aura] leaves the target [Rooted] for a turn.
+
+A reaction only works if one of your cards in play holds it (for example Canopy Lookout holds [Wildfire] and The Park holds [Mud]).
+
+## Decks
+
+Radiant Vanguard (Avery · Light / Water / Fire): heal, purify, tutor equipment and turn coordinated attacks into card draw.
+
+Tempest Constructs (Kaden · Water / Wind / Shadow): a wall of constructs, recycled equipment and [Charged] combos.
+
+Burn Pressure (Pyrus · Fire / Wind): stack [Burn] and [Bleed] everywhere, then finish with escalating Fire attacks.
+
+Wildfire (Marin · Fire / Wind): set one enemy alight, then hit it with Wind to spread [Burn] to them all.
+
+Shadow Sacrifice (Lordius Doomolo · Shadow / Water): spend allies for value; Lordius grows with every loss, Imo and Umbral Crypt bring fallen allies back, [Poison] and [Silence] grind the enemy down.
+
+Earth Fortress (Cedric · Earth / Water): big DEF and Shield; Rootbound Shelter is [Marked] to draw attacks while locations build District Points.
+
+Grounded Bastion (Teddric · Earth / Fire / Wind): build locations, make them sturdy blockers, turn allies into tanks with equipment, and strip the opponent’s gear.
+
+Equipment Knights (Mick · Earth / Water): search and equip; Mick grows with every item and weapons grow after each attack.
+
+Mudslide (Jane · Earth / Water): Earth hits leave [Earth Aura]; a Water hit turns it to [Mud] and the target is [Rooted].
+
+Tidecaller Control (Alteria · Water): freeze threats, bounce them back to hand and outlast the opponent.
+
+Storm Chain (Lucy · Wind / Shadow): many cheap attacks a turn, readying attackers again, with [Charged] and [Bleed] cashed in by [Lightning].
+
+Sage Ritual (Ceresara · Light / Water): fill the board with Sage spells and win outright with Dawn Accord once four are in play.
+
+## Reading the table
+
+Your field is at the bottom and the opponent’s at the top. Each card shows HP, ATK, DEF and INT down its side; a small +N means a stat is changed. A red sword under the side stats means the card can still attack this turn.
+
+Tap a card to open it: rules, attachments, effect pills, stat-change pills and every action it can take right now. Board State (the Battlefield) shows both full fields, switches between players with their names, and while you choose blockers shows how many and how much damage is coming.
+
+The log records every move. Auto lets the computer choose your moves until you stop it. Settings include computer skill, keyboard shortcuts, block confirmations, move explanations from the computer, and autosave.
+
+## Ways to play
+
+VS AI: play the computer at Practice, Standard or Tactician skill. Shared screen: two players on one device, passing it at the covered hand-off screen. Online: create or join a room with a six-character code. Practice: ready-made scenarios that teach one situation at a time.
+
+Card makers can try changes with ▶ Quick Playtest in the card editor, which plays quick computer-vs-computer games with the current cards.
