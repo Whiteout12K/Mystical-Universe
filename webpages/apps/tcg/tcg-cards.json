@@ -430,14 +430,14 @@
     },
     "atlas":{"id":"atlas","card_number":"008 S1","sample":true,"name":"Atlas Aquia","rarity":"SSR","category":"Character","art":"/images/ai_ML/atlas1.jpeg","stats":{"hp":14,"attack":4,"defense":3,"intelligence":4},"character_tags":["C6"],"design":{"full_art_rules":true},"role":"/images/mlg-assets/Characters/c-roles/c6_role.svg",
       "additional":[
-        {"text":"Pay 2 [Water]; Give an ally 5 Shield&nbsp;for 1&nbsp;turn. When an ally is attacked, draw 1&nbsp;card and give them +1 DEF&nbsp;permanently.","generated":false,"abilityIds":["aquia-barrier","ability-mxgobm5b"]},
-        {"text":"","generated":true,"ruleTag":"Guard","cardFields":["guard"]},
+        {"text":"Pay 2 [Water]; Give an ally 5 Shield&nbsp;for 1&nbsp;turn. When an ally is attacked, pay 1 [Water], draw 1&nbsp;card and give them +1 DEF&nbsp;permanently.","generated":false,"abilityIds":["aquia-barrier","ability-mxgobm5b"]},
+        {"text":"Take 1 less damage while defending.","generated":false,"ruleTag":"Guard","cardFields":["guard"]},
         {"text":"","generated":true,"abilityId":"@printed-tidebreaker-lance"}
       ],
       "game":{"id":"atlas","type":"character","affinity":"water","cost":{"colorless":3,"water":1},"summonDraw":0,"onAttackHeal":0,"guard":1,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"aquia-barrier","trigger":"activated","target":"self-or-ally","cost":{"water":2},"effects":[{"type":"shield","amount":5,"duration":"next-turn"}],"limit":"none","name":"Water Barrier"},
-          {"id":"ability-mxgobm5b","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"draw","amount":1},{"type":"buff","stats":{"def":1},"duration":"permanent","label":""}],"triggerScope":"ally","name":"Bolster Ranks"}
+          {"id":"ability-mxgobm5b","trigger":"on-damage","target":"event-target","limit":"none","effects":[{"type":"draw","amount":1},{"type":"buff","stats":{"def":1},"duration":"permanent","label":""}],"triggerScope":"ally","name":"Bolster Ranks","cost":{"water":1}}
         ],
         "attacks":[
           {"id":"tidebreaker-lance","name":"Tidebreaker Lance","affinity":"water","bonus":1,"targeted":true,"attackCost":{"water":2},"onHit":[{"type":"status","id":"water-aura","amount":1,"turns":1}]}
@@ -600,8 +600,7 @@
     "alteria":{"id":"alteria","card_number":"015 S2","name":"Alteria Aquia","rarity":"SSR","art":"/images/ai_ML/alteria1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":3,"defense":2,"intelligence":6},"storySource":"images/mlg-assets/data-character.json#c18","character_tags":["C18"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"","abilityId":"tidal-recall","generated":true},
-        {"text":"","abilityId":"effect-channel-mxfon8yq-1jfm","generated":true},
-        {"text":"","abilityId":"@printed-undertow-grip","generated":true}
+        {"text":"","abilityId":"effect-channel-mxfon8yq-1jfm","generated":true}
       ],
       "game":{"id":"alteria","type":"character","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,
         "attacks":[
