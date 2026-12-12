@@ -64,7 +64,8 @@
 /* Transparent full-art rules retain the master formatter's badges and colors. */
 .maker-shell .maker-card.maker-full-art-rules .card-info{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:5.6px 8.4px;color:#fff8ed;font-weight:600}
 .maker-shell .maker-card.maker-full-art-rules .card-info,
-.maker-shell .maker-card.maker-full-art-rules .card-info *{-webkit-text-fill-color:currentColor;-webkit-text-stroke:0;paint-order:stroke fill;text-shadow:0 0 1px #10131bff,0 0 3px #10131be0,0 1px 2px #10131bbf}
+/* No paint-order here: with it, Safari/WebKit drops text-shadow entirely, and with a zero stroke it does nothing anyway. */
+.maker-shell .maker-card.maker-full-art-rules .card-info *{-webkit-text-fill-color:currentColor;-webkit-text-stroke:0;text-shadow:0 0 1px #10131bff,0 0 3px #10131be0,0 1px 2px #10131bbf}
 .maker-shell .maker-card.maker-full-art-rules .card-info .tcg-number{color:inherit}
 .maker-shell .maker-card.maker-full-art-rules .card-info .flavor{opacity:1;font-weight:500;text-shadow:0 0 1px #10131bff,0 0 3px #10131bd0,0 1px 2px #10131ba0}
 
