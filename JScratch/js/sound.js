@@ -66,7 +66,7 @@ function setSoundProperty(block,property,min,max,apply,c){
     if(!s)return;
 
     s[property]=clamp(soundNum(block.value,0,c),min,max);
-    s.instances.forEach(i=>apply(i,s[property]));
+    s.instances.forEach(i=>apply(i,s[property],s));
 }
 
 function changeSoundProperty(block,property,min,max,apply,c){
@@ -74,7 +74,7 @@ function changeSoundProperty(block,property,min,max,apply,c){
     if(!s)return;
 
     s[property]=clamp(s[property]+soundNum(block.value,0,c),min,max);
-    s.instances.forEach(i=>apply(i,s[property]));
+    s.instances.forEach(i=>apply(i,s[property],s));
 }
 
 
@@ -87,7 +87,7 @@ function setPitch(name,value){
 registerBlock("setPitch",async(block,c)=>
     setSoundProperty(
         block,"pitch",-100,100,
-        (i,v)=>i.source&&(i.source.detune.value=v*12),c
+        (i,v,s)=>applySoundRate(i,s),c
     )
 );
 
@@ -98,7 +98,7 @@ function changePitch(name,value){
 registerBlock("changePitch",async(block,c)=>
     changeSoundProperty(
         block,"pitch",-100,100,
-        (i,v)=>i.source&&(i.source.detune.value=v*12),c
+        (i,v,s)=>applySoundRate(i,s),c
     )
 );
 

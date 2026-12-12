@@ -857,3 +857,54 @@ test('an intentional wait publishes a newly prepared sprite before the script en
     await e.settle(task);
     assert.equal(e.run('ENGINE.sprites.Ready.visible'),false);
 });
+
+test('high refresh displays keep frame-based scripts at the 60 fps tick rate',async()=>{
+    const e=engine();e.run(`setVar('frames',0);forever(changeVarBy('frames',1));`);e.run('startRuntime()');await e.flush();
+    for(let i=0;i<10;i++)await e.tick(16);const at60=e.run('ENGINE.variables.frames');
+    for(let i=0;i<120;i++)await e.tick(1000/120);const at120=e.run('ENGINE.variables.frames')-at60;
+    assert.ok(at120>=58&&at120<=61,'120 Hz callbacks for one second run about 60 script frames, got '+at120);
+    assert.ok(Math.abs(e.run('ENGINE.deltaTime')-1/60)<.002);e.run('stopRuntime()');
+});
+
+test('valid hat bodies are validated once, invalid ones keep reporting',async()=>{
+    const e=engine();e.run(`whenBroadcast('again',changeVarBy('n',1));var validations=0;const originalValidate=validateBlocks;validateBlocks=blocks=>{validations++;return originalValidate(blocks);};`);
+    for(let i=0;i<3;i++)await e.settle(e.run(`broadcastAndWaitMessage('again')`));
+    assert.equal(e.run('ENGINE.variables.n'),3);assert.equal(e.run('validations'),1);
+    e.run(`var bad=[{type:'nope'}]`);for(let i=0;i<2;i++)await e.settle(e.run('executeBlocks(bad,createScriptContext())'));assert.equal(e.run('ENGINE.errors.length'),2);
+});
+
+test('clones with the same costume frame and effects share one processed canvas',()=>{
+    const e=engine();e.run(`var image={naturalWidth:8,naturalHeight:8};var one=new Sprite('a'),two=new Sprite('a',true);for(const s of [one,two]){s.image=image;s.loaded=true;s.effects.brightness=15;}applySpriteEffects(one);`);
+    const reads=e.stats.reads;assert.equal(e.run('applySpriteEffects(two).source===applySpriteEffects(one).source'),true);assert.equal(e.stats.reads,reads);
+    e.run('two.effects.brightness=30');e.run('applySpriteEffects(two)');assert.equal(e.stats.reads,reads+1);
+});
+
+test('touch controls map the d-pad to arrow keys and validate their mode without a DOM',async()=>{
+    const e=engine();e.run(`setTouchDirection(-1,0)`);assert.equal(e.run('SENSING.keys.arrowleft'),true);
+    assert.equal(e.run(`resolveValue(keyPressed('leftarrow'))`),true);
+    e.run(`setTouchDirection(.7,-.7)`);assert.equal(e.run('!!SENSING.keys.arrowleft'),false);assert.equal(e.run('SENSING.keys.arrowright&&SENSING.keys.arrowup'),true);
+    e.run(`setTouchDirection(.1,.1)`);assert.equal(e.run('Object.values(SENSING.keys).some(Boolean)'),false);
+    await e.settle(e.run(`executeBlock(touchControls('dpad'),createScriptContext())`));assert.equal(e.run('TOUCH_CONTROLS.mode'),'dpad');assert.equal(e.run('ENGINE.errors.length'),0);
+    await e.settle(e.run(`executeBlock(touchControls('joystick'),createScriptContext())`));assert.match(e.run('ENGINE.errors.at(-1).message'),/dpad/);
+    e.run(`ENGINE.program=[];TOUCH_CONTROLS.mode='dpad'`);await e.settle(e.run('startRuntime()'));assert.equal(e.run('TOUCH_CONTROLS.mode'),'off');
+});
+
+test('a second finger still clicks and touch hover ends when the last finger lifts',()=>{
+    const e=engine();e.run(`var hit=new Sprite('Hit');hit.image={naturalWidth:4,naturalHeight:4};hit.width=hit.height=40;hit.loaded=true;ENGINE.sprites.Hit=hit;`);
+    const down=e.events.get('pointerdown'),up=e.events.get('pointerup');
+    down({pointerType:'touch',pointerId:1,isPrimary:true,button:0,clientX:320,clientY:180});assert.equal(e.run(`resolveValue(touchingMouse('Hit'))`),true);
+    down({pointerType:'touch',pointerId:2,isPrimary:false,button:0,clientX:320,clientY:180});
+    up({pointerType:'touch',pointerId:1,isPrimary:true,button:0});assert.equal(e.run('SENSING.leftClick'),true);
+    up({pointerType:'touch',pointerId:2,isPrimary:false,button:0});assert.equal(e.run('SENSING.leftClick'),false);
+    assert.equal(e.run(`resolveValue(touchingMouse('Hit'))`),false);assert.equal(e.run(`resolveValue(mouseX())`),0);
+});
+
+test('maxPixelRatio is opt-in and caps only the backing resolution',()=>{
+    const e=engine({logicalWidth:540,innerWidth:1080,innerHeight:720,devicePixelRatio:3});assert.equal(e.run('canvas.width'),3240);
+    e.run('MLGame.configure({maxPixelRatio:2})');assert.equal(e.run('canvas.width'),2160);assert.equal(e.run('ENGINE.baseUnitScale'),4);assert.equal(e.run('ENGINE.width'),540);
+});
+
+test('streamed sounds combine pitch and speed into the element rate',()=>{
+    const e=engine();assert.ok(Math.abs(e.run(`(()=>{const i={element:{}};applySoundRate(i,{pitch:100,speed:100});return i.element.playbackRate;})()`)-2)<1e-9);
+    assert.equal(e.run(`(()=>{const i={source:{detune:{value:0},playbackRate:{value:1}}};applySoundRate(i,{pitch:5,speed:50});return i.source.detune.value+','+i.source.playbackRate.value;})()`),'60,0.5');
+});

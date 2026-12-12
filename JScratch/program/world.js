@@ -3,6 +3,8 @@
 whenBroadcast(
     "World",
     setVar("Scene", "World"),
+    touchControls("dpad"),
+    // On-screen d-pad on touch screens; it presses the arrow keys used below.
     canvasCostume("", 1),
     canvasColor("#202833"),
     createSprite("Player"),

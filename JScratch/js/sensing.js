@@ -1,16 +1,22 @@
 /* SENSING BLOCKS */
 
 const SENSING={
-    mouseX:0,mouseY:0,leftClick:false,rightClick:false,keys:{}
+    mouseX:0,mouseY:0,leftClick:false,rightClick:false,keys:{},
+    pointerType:"",touchIds:new Set() // Active screen touches (not on-screen controls).
 };
 
 let lastPointerClient=null;
 function getMousePosition(event){
-    lastPointerClient={x:event.clientX,y:event.clientY};refreshMousePosition();
+    lastPointerClient={x:event.clientX,y:event.clientY};
+    if(event.pointerType)SENSING.pointerType=event.pointerType;
+    refreshMousePosition();
 }
+// The canvas rect only changes on resize (resizeGame/requestResize clear it), so
+// pointer moves no longer force a layout read each time.
 function refreshMousePosition(){
     if(!lastPointerClient)return;
-    const rect=canvas.getBoundingClientRect();
+    let rect=ENGINE.canvasRect;
+    if(!rect){rect=canvas.getBoundingClientRect();if(rect.width>0&&rect.height>0)ENGINE.canvasRect=rect;}
     if(rect.width<=0||rect.height<=0)return;
     const scaleX=canvas.width/rect.width;
     const scaleY=canvas.height/rect.height;
@@ -38,6 +44,12 @@ function sensingSprite(name,c=null){
 /* TOUCHING */
 
 function sensingTarget(s){s?.prepareFrame?.();return s&&!s.deleted&&s.loaded&&s.visible&&s.touchable!==false;}
+// Shared axis-aligned world bounds of a sprite's full rotated costume box.
+function spriteWorldBounds(s){
+    let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity;
+    for(const p of spriteCorners(s)){if(p.x<left)left=p.x;if(p.x>right)right=p.x;if(p.y<bottom)bottom=p.y;if(p.y>top)top=p.y;}
+    return {left,right,bottom,top};
+}
 function spriteCorners(s){
     s=getSpriteWorldGeometry(s);
     const angle=s.rotation*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
@@ -57,6 +69,8 @@ function spritePointToPixel(s,point,mask){
 }
 function touchingMouse(sprite){
     return sensingValue("touchingMouse",c=>{
+        // A lifted finger is not hovering: touch hover ends with the last touch.
+        if(SENSING.pointerType==="touch"&&!SENSING.touchIds.size)return false;
         const area=stageVisibleArea(),scale=ENGINE.baseUnitScale;
         if(SENSING.mouseX<area.left*scale||SENSING.mouseX>=(area.left+area.width)*scale||SENSING.mouseY<0||SENSING.mouseY>=area.height*scale)return false;
         const target=sensingSprite(sprite,c);
@@ -68,20 +82,31 @@ function touchingMouse(sprite){
     });
 }
 const collisionGeometry=new WeakMap();
+// Size/rotation/flip-dependent offsets are cached per shape, so a sprite that only
+// moves re-applies its position without recomputing mask-relative offsets.
+const collisionShapes=new WeakMap();
 function spriteCollisionGeometry(s){
     const mask=getImagePixels(s.image);if(!mask)return null;
     const geometrySprite=getSpriteWorldGeometry(s);
-    const key=[geometrySprite.x,geometrySprite.y,geometrySprite.width,geometrySprite.height,geometrySprite.rotation,geometrySprite.flipX,geometrySprite.flipY].join("|");
+    const shapeKey=geometrySprite.width+"|"+geometrySprite.height+"|"+geometrySprite.rotation+"|"+geometrySprite.flipX+"|"+geometrySprite.flipY;
+    const key=geometrySprite.x+"|"+geometrySprite.y+"|"+shapeKey;
     const cached=collisionGeometry.get(s);
     if(cached?.mask===mask&&cached.key===key)return cached;
     const angle=geometrySprite.rotation*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
-    const transform=(x,y)=>{
-        const dx=(x/mask.width-.5)*geometrySprite.width*geometrySprite.flipX,dy=(.5-y/mask.height)*geometrySprite.height*geometrySprite.flipY;
-        return {x:geometrySprite.x+dx*cos+dy*sin,y:geometrySprite.y-dx*sin+dy*cos};
-    };
-    const rectangles=mask.rectangles.map(r=>{
-        const points=[transform(r.x,r.y),transform(r.x+r.width,r.y),transform(r.x+r.width,r.y+r.height),transform(r.x,r.y+r.height)];
-        return {points,left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),bottom:Math.min(...points.map(p=>p.y)),top:Math.max(...points.map(p=>p.y))};
+    let shape=collisionShapes.get(s);
+    if(shape?.mask!==mask||shape.key!==shapeKey){
+        const offset=(x,y)=>[(x/mask.width-.5)*geometrySprite.width*geometrySprite.flipX,(.5-y/mask.height)*geometrySprite.height*geometrySprite.flipY];
+        shape={mask,key:shapeKey,offsets:mask.rectangles.map(r=>[offset(r.x,r.y),offset(r.x+r.width,r.y),offset(r.x+r.width,r.y+r.height),offset(r.x,r.y+r.height)])};
+        collisionShapes.set(s,shape);
+    }
+    const rectangles=shape.offsets.map(corners=>{
+        const rect={points:new Array(4),left:Infinity,right:-Infinity,bottom:Infinity,top:-Infinity};
+        for(let i=0;i<4;i++){
+            const dx=corners[i][0],dy=corners[i][1],p={x:geometrySprite.x+dx*cos+dy*sin,y:geometrySprite.y-dx*sin+dy*cos};
+            rect.points[i]=p;
+            if(p.x<rect.left)rect.left=p.x;if(p.x>rect.right)rect.right=p.x;if(p.y<rect.bottom)rect.bottom=p.y;if(p.y>rect.top)rect.top=p.y;
+        }
+        return rect;
     });
     const geometry={mask,key,rectangles,axes:[{x:cos,y:-sin},{x:sin,y:cos}],
         left:Infinity,right:-Infinity,bottom:Infinity,top:-Infinity};
@@ -104,8 +129,7 @@ function touchingSprite(sprite,sprite2){
         const a=sensingSprite(sprite,c),b=sensingSprite(sprite2,c);
         if(!sensingTarget(a)||!sensingTarget(b))return false;
         // Reject separated full costume bounds before reading masks or building geometry.
-        const bounds=s=>{const points=spriteCorners(s);return {left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),bottom:Math.min(...points.map(p=>p.y)),top:Math.max(...points.map(p=>p.y))};};
-        if(!collisionBoundsOverlap(bounds(a),bounds(b)))return false;
+        if(!collisionBoundsOverlap(spriteWorldBounds(a),spriteWorldBounds(b)))return false;
         const A=spriteCollisionGeometry(a),B=spriteCollisionGeometry(b);
         if(!A||!B||!collisionBoundsOverlap(A,B))return false;
         const axes=[...A.axes,...B.axes];
@@ -137,15 +161,16 @@ function touchingStageColor(sprite,color_hex){
     return sensingValue("touchingStageColor",c=>{
         const target=sensingSprite(sprite,c),color=parseColor(resolveValue(color_hex,c));
         if(!sensingTarget(target)||!color)return false;
-        const corners=spriteCorners(target),left=Math.floor(Math.min(...corners.map(p=>p.x))),top=Math.ceil(Math.max(...corners.map(p=>p.y)));
-        const width=Math.max(1,Math.ceil(Math.max(...corners.map(p=>p.x))-left)),height=Math.max(1,Math.ceil(top-Math.min(...corners.map(p=>p.y))));
+        const bounds=spriteWorldBounds(target),left=Math.floor(bounds.left),top=Math.ceil(bounds.top);
+        const width=Math.max(1,Math.ceil(bounds.right-left)),height=Math.max(1,Math.ceil(top-bounds.bottom));
         const stage=stageColorCanvas||=document.createElement("canvas"),mask=stageMaskCanvas||=document.createElement("canvas");
         if(stage.width!==width||stage.height!==height){stage.width=mask.width=width;stage.height=mask.height=height;}
         const sc=stage.getContext("2d",{willReadFrequently:true}),mc=mask.getContext("2d",{willReadFrequently:true});
         sc.clearRect(0,0,width,height);mc.clearRect(0,0,width,height);
         sc.fillStyle=ENGINE.background;sc.fillRect(0,0,width,height);
         if(ENGINE.backgroundLoaded){
-            const effect=applyCanvasEffects(),w=640*ENGINE.backgroundScale,h=w*ENGINE.backgroundImage.naturalHeight/ENGINE.backgroundImage.naturalWidth;
+            // Same world size as drawBackground (declared canvas width), not a fixed 640.
+            const effect=applyCanvasEffects(),w=ENGINE.width*(Number(ENGINE.backgroundScale)||1),h=w*ENGINE.backgroundImage.naturalHeight/ENGINE.backgroundImage.naturalWidth;
             if(effect){sc.globalAlpha=1-effect.ghost/100;sc.drawImage(effect.source,-w/2-left,top-h/2,w,h);sc.globalAlpha=1;}
         }
         const paint=(context,s)=>{
@@ -211,22 +236,21 @@ function distanceSprite(sprite,sprite2){
 
 /* KEYBOARD / POINTER */
 
+const KEY_ALIASES={
+    rightarrow:"arrowright",
+    leftarrow:"arrowleft",
+    uparrow:"arrowup",
+    downarrow:"arrowdown",
+    space:" ",
+    shift:"shift",
+    leftclick:"leftclick",
+    rightclick:"rightclick"
+};
 function keyPressed(key){
     return sensingValue("keyPressed",c=>{
         let value=String(resolveValue(key,c)).toLowerCase();
 
-        const keyMap={
-            rightarrow:"arrowright",
-            leftarrow:"arrowleft",
-            uparrow:"arrowup",
-            downarrow:"arrowdown",
-            space:" ",
-            shift:"shift",
-            leftclick:"leftclick",
-            rightclick:"rightclick"
-        };
-
-        value=keyMap[value]||value;
+        value=KEY_ALIASES[value]||value;
 
         return!!SENSING.keys[value];
     });
@@ -281,7 +305,10 @@ window.addEventListener("pointerdown",event=>{
      * This includes the primary mouse button and a finger press
      * on mobile/touch devices.
      */
-    if(event.isPrimary&&event.button===0){
+    if(event.pointerType==="touch")SENSING.touchIds.add(event.pointerId);
+    // Any screen touch counts, so a second finger still taps while another finger
+    // holds the on-screen controls (those stop their own events).
+    if((event.isPrimary||event.pointerType==="touch")&&event.button===0){
         SENSING.leftClick=true;
         SENSING.keys.leftclick=true;
     }
@@ -297,8 +324,13 @@ window.addEventListener("pointerdown",event=>{
     }
 });
 
+function releaseTouch(event){
+    SENSING.touchIds.delete(event.pointerId);
+    if(!SENSING.touchIds.size){SENSING.leftClick=false;SENSING.keys.leftclick=false;}
+}
 window.addEventListener("pointerup",event=>{
-    if(event.isPrimary&&event.button===0){
+    if(event.pointerType==="touch")releaseTouch(event);
+    else if(event.isPrimary&&event.button===0){
         SENSING.leftClick=false;
         SENSING.keys.leftclick=false;
     }
@@ -310,7 +342,8 @@ window.addEventListener("pointerup",event=>{
 });
 
 window.addEventListener("pointercancel",event=>{
-    if(event.isPrimary){
+    if(event.pointerType==="touch")releaseTouch(event);
+    else if(event.isPrimary){
         SENSING.leftClick=false;
         SENSING.keys.leftclick=false;
     }
@@ -330,7 +363,7 @@ window.addEventListener("keyup",event=>{
 });
 
 window.addEventListener("blur",()=>{
-    SENSING.keys={};
+    SENSING.keys={};SENSING.touchIds.clear();
     SENSING.leftClick=false;
     SENSING.rightClick=false;
 });
@@ -340,3 +373,72 @@ window.addEventListener("contextmenu",event=>event.preventDefault());
 // Seconds elapsed in the latest simulation frame; use for frame-independent motion.
 function deltaTime(){return createReporter("deltaTime");}
 registerReporter("deltaTime",()=>ENGINE.deltaTime);
+
+
+/* ON-SCREEN TOUCH CONTROLS */
+
+// Opt-in d-pad shown only on touch screens. It presses the arrow keys, so
+// existing keyPressed("leftarrow") scripts work unchanged. Its touches stop at
+// the pad: they never move the mouse or count as leftclick.
+const TOUCH_CONTROLS={mode:"off",element:null,knob:null,pointerId:null,rect:null,keys:new Set()};
+function touchScreen(){
+    try{
+        if(typeof window.matchMedia==="function")return window.matchMedia("(pointer: coarse)").matches;
+        return typeof navigator!=="undefined"&&navigator.maxTouchPoints>0;
+    }catch{return false;}
+}
+// x right / y down, in pad radii. Eight directions with a small dead zone.
+function setTouchDirection(x,y){
+    const length=Math.hypot(Number(x)||0,Number(y)||0),next=new Set();
+    if(length>.3){
+        const nx=x/length,ny=y/length;
+        if(nx<-.38)next.add("arrowleft");if(nx>.38)next.add("arrowright");
+        if(ny<-.38)next.add("arrowup");if(ny>.38)next.add("arrowdown");
+    }
+    for(const key of TOUCH_CONTROLS.keys)if(!next.has(key))SENSING.keys[key]=false;
+    for(const key of next)SENSING.keys[key]=true;
+    TOUCH_CONTROLS.keys=next;
+}
+function releaseTouchPad(){
+    TOUCH_CONTROLS.pointerId=null;TOUCH_CONTROLS.rect=null;
+    if(TOUCH_CONTROLS.knob)TOUCH_CONTROLS.knob.style.transform="";
+    setTouchDirection(0,0);
+}
+function buildTouchPad(){
+    const pad=document.createElement("div"),knob=document.createElement("div");
+    pad.id="jscratch-touch-dpad";pad.setAttribute("aria-hidden","true");
+    pad.style.cssText="position:fixed;z-index:9000;left:calc(20px + env(safe-area-inset-left, 0px));bottom:calc(20px + env(safe-area-inset-bottom, 0px));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
+    knob.style.cssText="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.38);pointer-events:none;will-change:transform";
+    pad.append(knob);
+    const own=event=>event.pointerId===TOUCH_CONTROLS.pointerId;
+    const move=event=>{
+        const r=TOUCH_CONTROLS.rect||=pad.getBoundingClientRect(),radius=r.width/2||1;
+        let x=(event.clientX-r.left-radius)/radius,y=(event.clientY-r.top-radius)/radius;
+        const length=Math.hypot(x,y);if(length>1){x/=length;y/=length;}
+        knob.style.transform=`translate(${x*38}px,${y*38}px)`;setTouchDirection(x,y);
+    };
+    const end=event=>{if(!own(event))return;event.stopPropagation();releaseTouchPad();};
+    pad.addEventListener("pointerdown",event=>{
+        event.stopPropagation();event.preventDefault();
+        if(TOUCH_CONTROLS.pointerId!==null)return;
+        TOUCH_CONTROLS.pointerId=event.pointerId;TOUCH_CONTROLS.rect=null;
+        try{pad.setPointerCapture(event.pointerId);}catch{}
+        unlockAudio();move(event);
+    });
+    pad.addEventListener("pointermove",event=>{if(own(event)){event.stopPropagation();move(event);}});
+    for(const type of ["pointerup","pointercancel","lostpointercapture"])pad.addEventListener(type,end);
+    pad.addEventListener("contextmenu",event=>event.preventDefault());
+    TOUCH_CONTROLS.knob=knob;return pad;
+}
+function setTouchControls(mode){
+    mode=String(mode??"").trim().toLowerCase();
+    if(mode!=="dpad"&&mode!=="off")throw new Error('touchControls mode must be "dpad" or "off"');
+    TOUCH_CONTROLS.mode=mode;
+    const show=mode==="dpad"&&typeof document!=="undefined"&&!!document.body&&touchScreen();
+    if(show){
+        TOUCH_CONTROLS.element??=buildTouchPad();
+        if(!TOUCH_CONTROLS.element.isConnected)document.body.append(TOUCH_CONTROLS.element);
+    }else{
+        releaseTouchPad();TOUCH_CONTROLS.element?.remove();
+    }
+}

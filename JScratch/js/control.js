@@ -78,7 +78,7 @@ registerBlock("stopScripts",(b,c)=>cancelScripts(String(resolveValue(b.message,c
 
 // Scratch-style fast computation, still yielding when the shared budget is used.
 function withoutScreenRefresh(...blocks){return control("withoutScreenRefresh",{blocks});}
-registerBlock("withoutScreenRefresh",(b,c)=>executeBlocks(b.blocks,c));
+registerBlock("withoutScreenRefresh",(b,c)=>executeBlocks([b],c)); // Normally run by executeBlocks' stack.
 
 // Startup hats register once and run independently on every start/restart.
 function whenStart(...blocks){

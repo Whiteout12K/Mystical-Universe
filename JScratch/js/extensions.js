@@ -36,3 +36,6 @@ defineJScratchBlock({name:"addField",kind:"command",label:"add field",category:"
 defineJScratchBlock({name:"hideAllSprites",kind:"command",label:"hide all sprites",category:"sprite",params:[]},()=>{
     for(const sprite of getAllSprites())sprite.visible=false;
 });
+
+// Opt-in on-screen d-pad for touch screens; presses arrow keys for keyPressed scripts.
+defineJScratchBlock({name:"touchControls",kind:"command",label:"touch controls",category:"sensing",params:[{name:"mode",default:"dpad",options:["dpad","off"]}]},(b,c)=>setTouchControls(resolveValue(b.mode,c)));

@@ -2,23 +2,22 @@
 <html lang="en">
 <head>
 <link rel="icon" type="image/png" href="images/menu/torch_full.png">
-
-
-
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mystical Legends Game</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
-body{display:block;background:#000}
-#game-window{position:fixed;inset:0;width:100vw;height:100vh;overflow:hidden;background:#000}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+/* Fixed insets follow the real visible viewport (no 100vh address-bar overflow on
+   mobile) and keep the stage out of notches and the home indicator. */
+#game-window{position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);overflow:hidden;background:#000}
 #game-canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#game-loading{position:fixed;inset:0;z-index:9500;display:grid;place-content:center;padding:24px;text-align:center;color:#e8dfcc;font:18px/1.6 Georgia,serif;pointer-events:none}
+#game-loading[hidden]{display:none}
 #variable-monitor{
     position:fixed;
-    left:8px;
-    bottom:8px;
+    left:calc(8px + env(safe-area-inset-left,0px));
+    bottom:calc(8px + env(safe-area-inset-bottom,0px));
     z-index:9999;
     min-width:180px;
     max-width:calc(100vw - 16px);
@@ -31,6 +30,7 @@ body{display:block;background:#000}
     pointer-events:none;
     white-space:pre;
 }
+#variable-monitor:empty{display:none}
 </style>
 </head>
 <body>
@@ -39,38 +39,49 @@ body{display:block;background:#000}
     <canvas id="game-canvas"></canvas>
 </div>
 
+<div id="game-loading" role="status">Loading…</div>
+
 <div id="variable-monitor"></div>
 
 
-<script src="js/vendor/gifuct.js"></script>
-<script src="js/block-api.js"></script>
-<script src="js/back-process.js"></script>
-<script src="js/media.js"></script>
-<script src="js/camera.js"></script>
+<!-- defer: download in parallel, run in this order after parsing, before window load. -->
+<script defer src="js/vendor/gifuct.js"></script>
+<script defer src="js/block-api.js"></script>
+<script defer src="js/back-process.js"></script>
+<script defer src="js/media.js"></script>
+<script defer src="js/camera.js"></script>
 
-<script src="js/ui.js"></script>
-<script src="js/player-store.js"></script>
-<script src="js/data.js"></script>
-<script src="js/player-gate.js"></script>
-<script src="js/json.js"></script>
-<script src="js/canvas.js"></script>
-<script src="js/sensing.js"></script>
-<script src="js/lists.js"></script>
-<script src="js/solid.js"></script>
-<script src="js/control.js"></script>
-<script src="js/sprite.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/motion.js"></script>
-<script src="js/operator.js"></script>
-<script src="js/clone.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/player-store.js"></script>
+<script defer src="js/data.js"></script>
+<script defer src="js/player-gate.js"></script>
+<script defer src="js/json.js"></script>
+<script defer src="js/canvas.js"></script>
+<script defer src="js/sensing.js"></script>
+<script defer src="js/lists.js"></script>
+<script defer src="js/solid.js"></script>
+<script defer src="js/control.js"></script>
+<script defer src="js/sprite.js"></script>
+<script defer src="js/sound.js"></script>
+<script defer src="js/motion.js"></script>
+<script defer src="js/operator.js"></script>
+<script defer src="js/clone.js"></script>
 
 
 
 <!-- The manifest loader registers every program file inside folder before startup. -->
-<script src="js/extensions.js"></script>
-<script src="js/program-loader.js"></script>
+<script defer src="js/extensions.js"></script>
+<script defer src="js/program-loader.js"></script>
 
 <script>
+// Loading message until the game starts; a startup failure replaces it with a notice.
+(()=>{
+    const loading=document.getElementById("game-loading");let started=false;
+    window.addEventListener("mlgame-state",event=>{if(event.detail==="running"){started=true;loading.hidden=true;}});
+    window.addEventListener("mlgame-error",()=>{if(!started){loading.hidden=false;loading.textContent="The game could not load. Please refresh the page.";}});
+})();
+
+// Debug panel: open the game with ?debug in the URL to show it.
 // Can be hidden with comments if no need. Panel disappears when all items are hidden.
 // This is a great use for testing variables.
 const DEBUG_VARIABLES=[
@@ -84,6 +95,7 @@ const DEBUG_VARIABLES=[
 ];
 
 const variableMonitor=document.getElementById("variable-monitor");
+const DEBUG_PANEL=new URLSearchParams(location.search).has("debug");
 
 function updateVariableMonitor(){
     if(!variableMonitor)return;
@@ -109,12 +121,15 @@ function updateVariableMonitor(){
         }
     }
 
-    variableMonitor.textContent=lines.join("\n");
+    // Only touch the DOM when the text changes.
+    const text=lines.join("\n");
+    if(variableMonitor.textContent!==text)variableMonitor.textContent=text;
 
     requestAnimationFrame(updateVariableMonitor);
 }
 
-updateVariableMonitor();
+// DOMContentLoaded runs after the deferred engine scripts above.
+if(DEBUG_PANEL)document.addEventListener("DOMContentLoaded",updateVariableMonitor);
 </script>
 
 </body>

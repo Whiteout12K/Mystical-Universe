@@ -69,8 +69,7 @@ function sweepSolidSprite(sprite,targets,dx,dy){
     const shape=spriteCollisionGeometry(sprite);if(!shape?.rectangles.length)return null;
     const path=sweptBounds(shape,dx,dy);let earliest=null;
     for(const target of targets){
-        const points=spriteCorners(target),bounds={left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),bottom:Math.min(...points.map(p=>p.y)),top:Math.max(...points.map(p=>p.y))};
-        if(!collisionBoundsOverlap(path,bounds))continue;
+        if(!collisionBoundsOverlap(path,spriteWorldBounds(target)))continue;
         const obstacle=spriteCollisionGeometry(target);if(!obstacle||!collisionBoundsOverlap(path,obstacle))continue;
         const axes=[...shape.axes,...obstacle.axes];
         for(const a of shape.rectangles)for(const b of obstacle.rectangles){

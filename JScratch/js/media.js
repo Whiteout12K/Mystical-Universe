@@ -4,18 +4,20 @@ const imageMedia=new WeakMap(),imagePixelCache=new WeakMap();
 function applyRenderSettings(){
     ctx.imageSmoothingEnabled=false;
     ctx.imageSmoothingQuality="high";
-    canvas.style.imageRendering="pixelated";
+    if(canvas.style.imageRendering!=="pixelated")canvas.style.imageRendering="pixelated";
 }
 function configureRuntime(options={}){
     const changes={};
-    for(const key of ["maxClones","requestTimeout","budgetLimit","budgetMs"]){
+    // maxPixelRatio (opt-in) caps backing resolution, e.g. 2 on 3x phones for ~2.25x fewer pixels.
+    for(const key of ["maxClones","requestTimeout","budgetLimit","budgetMs","maxPixelRatio"]){
         if(!(key in options))continue;
         const value=Number(options[key]);
         if(!(value>0))throw new Error(key+" must be positive");
         changes[key]=value;
     }
     // Keep legacy media options compatible; these features are now always on.
-    Object.assign(ENGINE,changes,{pixelCrisp:true,gifAutoPlay:true});applyRenderSettings();
+    Object.assign(ENGINE,changes,{pixelCrisp:true,gifAutoPlay:true});
+    if("maxPixelRatio" in changes&&typeof resizeGame==="function")resizeGame();else applyRenderSettings();
 }
 function setPixelCrisp(enabled=true){return ENGINE.recordBlock(createBlock("setPixelCrisp",{enabled}));}
 function setGifAutoPlay(enabled=true){return ENGINE.recordBlock(createBlock("setGifAutoPlay",{enabled}));}

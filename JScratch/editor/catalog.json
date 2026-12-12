@@ -3265,5 +3265,59 @@
     "container": false,
     "rest": false,
     "params": []
+  },
+  {
+    "name": "saveToD1",
+    "label": "save to D1",
+    "category": "data",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "addField",
+    "label": "add field",
+    "category": "data",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "path",
+        "default": "\"\""
+      },
+      {
+        "name": "value",
+        "default": "0"
+      }
+    ]
+  },
+  {
+    "name": "hideAllSprites",
+    "label": "hide all sprites",
+    "category": "sprite",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "touchControls",
+    "label": "touch controls",
+    "category": "sensing",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "mode",
+        "options": [
+          "dpad",
+          "off"
+        ],
+        "default": "\"dpad\""
+      }
+    ]
   }
 ]

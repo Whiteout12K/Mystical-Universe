@@ -242,6 +242,46 @@ function flushPendingSounds(){
     document.addEventListener(e,unlockAudio,{passive:true})
 );
 
+// Streamed music elements keep playing in a suspended context, so pause them too.
+function setStreamedSoundsPaused(paused){
+    for(const sound of Object.values(ENGINE.sounds))for(const instance of sound.instances||[]){
+        if(!instance.element||instance.stopped)continue;
+        if(paused){if(!instance.element.paused){instance.suspended=true;instance.element.pause();}}
+        else if(instance.suspended){instance.suspended=false;instance.element.play().catch(()=>{});}
+    }
+}
+// Silence the game while its tab/app is hidden; resume only what this paused.
+document.addEventListener("visibilitychange",()=>{
+    const ac=ENGINE.audioContext;if(!ac)return;
+    if(document.hidden){
+        if(ac.state==="running"){ENGINE.audioHidden=true;ac.suspend().catch(()=>{});setStreamedSoundsPaused(true);}
+    }else if(ENGINE.audioHidden){
+        ENGINE.audioHidden=false;
+        if(!ENGINE.audioPaused){ac.resume().catch(()=>{});setStreamedSoundsPaused(false);}
+    }
+});
+
+// Long files (music) stream through a media element instead of decoding the
+// whole track into memory; short effects keep sample-accurate buffers.
+const STREAM_SOUND_BYTES=1024*1024;
+function soundShouldStream(sound){
+    const ac=ENGINE.audioContext;
+    if(!ac?.createMediaElementSource||typeof Audio!=="function"||typeof fetch!=="function")return Promise.resolve(false);
+    if(sound.streamCheckPath===sound.path)return sound.streamCheck;
+    const path=sound.path;
+    sound.streamCheckPath=path;
+    return sound.streamCheck=(async()=>{
+        try{const response=await fetch(path,{method:"HEAD"});return response.ok&&Number(response.headers.get("content-length"))>STREAM_SOUND_BYTES;}
+        catch{return false;}
+    })();
+}
+// Buffer detune changes rate; media elements get the same combined rate.
+function applySoundRate(instance,sound){
+    const detune=clamp(Number(sound.pitch)||0,-100,100)*12,speed=Math.max(0,Number(sound.speed)||100)/100;
+    if(instance.element)instance.element.playbackRate=clamp(speed*2**(detune/1200),.0625,16);
+    else if(instance.source){instance.source.detune.value=detune;instance.source.playbackRate.value=speed;}
+}
+
 async function loadSoundBuffer(sound){
     const ac=ENGINE.audioContext;if(!ac||!sound?.path)return null;
     if(sound.buffer&&sound.bufferPath===sound.path)return sound.buffer;
@@ -273,19 +313,25 @@ async function playSoundInternal(sound,c=null){
         ENGINE.audioPending.push({sound,c,generation});
         return;
     }
-    const buffer=await loadSoundBuffer(sound);
+    const stream=await soundShouldStream(sound);
     if(runId!==ENGINE.runId||!contextActive(c)||generation!==(sound.playbackGeneration||0))return;
-    if(!buffer||!ENGINE.running)return;
-    const source=ac.createBufferSource(),gain=ac.createGain(),panner=ac.createStereoPanner();
-    source.buffer=buffer;
-    source.detune.value=clamp(Number(sound.pitch)||0,-100,100)*12;
-    source.playbackRate.value=Math.max(0,Number(sound.speed)||100)/100;
+    const buffer=stream?null:await loadSoundBuffer(sound);
+    if(runId!==ENGINE.runId||!contextActive(c)||generation!==(sound.playbackGeneration||0))return;
+    if((!stream&&!buffer)||!ENGINE.running)return;
+    let source,element=null;
+    if(stream){
+        element=new Audio();element.preload="auto";
+        element.preservesPitch=element.mozPreservesPitch=element.webkitPreservesPitch=false;
+        element.src=sound.path;source=ac.createMediaElementSource(element);
+    }else{source=ac.createBufferSource();source.buffer=buffer;}
+    const gain=ac.createGain(),panner=ac.createStereoPanner();
+    applySoundRate({source,element},sound);
     gain.gain.value=clamp(Number(sound.volume)||0,0,100)/100;
     panner.pan.value=clamp(Number(sound.pan)||0,-100,100)/100;
     source.connect(gain);
     gain.connect(panner);
     panner.connect(ENGINE.masterGain);
-    const instance={source,gain,panner,stopped:false};
+    const instance={source,gain,panner,element,stopped:false};
     sound.instances.push(instance);
     const cleanup=()=>{
         if(instance.stopped)return;
@@ -293,6 +339,12 @@ async function playSoundInternal(sound,c=null){
         removeSoundInstance(sound,instance);
         disconnectSound(instance);
     };
+    if(element){
+        element.onended=cleanup;
+        element.play().catch(e=>{cleanup();console.warn("Could not play sound:",sound.name,e);});
+        if(ENGINE.audioPaused||ENGINE.audioHidden){instance.suspended=true;element.pause();}
+        return;
+    }
     source.onended=cleanup;
     try{source.start()}catch(e){
         cleanup();
@@ -303,7 +355,8 @@ async function playSoundInternal(sound,c=null){
 function stopSoundInstance(instance){
     if(!instance||instance.stopped)return;
     instance.stopped=true;
-    try{instance.source.stop()}catch{}
+    if(instance.element){instance.element.pause();instance.element.removeAttribute("src");try{instance.element.load();}catch{}}
+    else try{instance.source.stop()}catch{}
     disconnectSound(instance);
 }
 
@@ -401,8 +454,36 @@ function createEffectCanvas(sprite){
     return sprite.effectCanvas||=document.createElement("canvas");
 }
 
+// Sprites/clones showing the same costume frame with the same effect values
+// share one processed canvas instead of each re-reading every pixel.
+const sharedEffects=new Map(),effectImageIds=new WeakMap();let effectImageId=0,sharedEffectPixels=0;
+const SHARED_EFFECT_PIXELS=8e6;
+function sharedSpriteEffect(sprite,frame){
+    const image=sprite.image,effects=sprite.effects||{};
+    if(sprite.isUI||!image||imageMedia.get(image)?.frameProvider)return null;
+    const br=Math.round(clamp(Number(effects.brightness)||0,-100,100)*10)/10,color=Math.round(clamp(Number(effects.color)||0,0,100)*10)/10;
+    const ghost=clamp(Number(effects.ghost)||0,0,100);
+    if(!br&&!color)return {source:frame.source,ghost};
+    if(!(frame.width>0&&frame.height>0))return null;
+    let id=effectImageIds.get(image);if(!id)effectImageIds.set(image,id=++effectImageId);
+    const key=id+"|"+frame.version+"|"+br+"|"+color;
+    let entry=sharedEffects.get(key);
+    if(entry){sharedEffects.delete(key);sharedEffects.set(key,entry);return {source:entry.canvas,ghost};}
+    const canvas=document.createElement("canvas");let cacheKey=null;
+    const result=applyImageEffects(frame.source,{brightness:br,color,ghost},canvas,()=>cacheKey,v=>cacheKey=v,key);
+    if(!result||result.source!==canvas)return result;
+    entry={canvas,pixels:canvas.width*canvas.height};
+    sharedEffects.set(key,entry);sharedEffectPixels+=entry.pixels;
+    while(sharedEffectPixels>SHARED_EFFECT_PIXELS&&sharedEffects.size>1){
+        const [oldKey,old]=sharedEffects.entries().next().value;sharedEffects.delete(oldKey);sharedEffectPixels-=old.pixels;
+    }
+    return result;
+}
+
 function applySpriteEffects(sprite){
-    const c=createEffectCanvas(sprite),frame=getImageFrame(sprite.image);
+    const frame=getImageFrame(sprite.image);
+    const shared=sharedSpriteEffect(sprite,frame);if(shared)return shared;
+    const c=createEffectCanvas(sprite);
 
     return applyImageEffects(
         frame.source,sprite.effects||{},c,
@@ -539,7 +620,7 @@ class Sprite{
         const effect=applySpriteEffects(this);
         if(!effect)return;
 
-        const s=isCanvasSprite(this)?ENGINE.baseUnitScale:ENGINE.unitScale;
+        const fixed=isCanvasSprite(this),s=fixed?ENGINE.baseUnitScale:ENGINE.unitScale,anchor=fixed?spriteCanvasPosition(this):null;
         ENGINE.renderStats.drawn++;
 
         ctx.save();
@@ -550,12 +631,12 @@ class Sprite{
          * The costume expands equally in every direction.
          */
         ctx.translate(
-            isCanvasSprite(this)?spriteCanvasPosition(this).x*s:(this.x-ENGINE.camera.x)*s+canvas.width/2,
-            isCanvasSprite(this)?spriteCanvasPosition(this).y*s:-(this.y-ENGINE.camera.y)*s+canvas.height/2
+            fixed?anchor.x*s:(this.x-ENGINE.camera.x)*s+canvas.width/2,
+            fixed?anchor.y*s:-(this.y-ENGINE.camera.y)*s+canvas.height/2
         );
 
-        ctx.rotate(this.rotation*Math.PI/180);
-        ctx.scale(this.flipX,this.flipY);
+        if(this.rotation)ctx.rotate(this.rotation*Math.PI/180);
+        if(this.flipX!==1||this.flipY!==1)ctx.scale(this.flipX,this.flipY);
 
         ctx.drawImage(
             effect.source,
@@ -649,9 +730,15 @@ function validateBlocks(blocks){
 async function executeBlock(block,context=createScriptContext()){
     return executeBlocks([block],context);
 }
+// Hat/clone/function bodies are fixed after registration, so a valid list is
+// validated once instead of on every broadcast, clone spawn and call.
+const validatedBlockLists=new WeakSet();
 async function executeBlocks(blocks,context=createScriptContext()){
-    const errors=validateBlocks(blocks);
-    if(errors.length){reportRuntimeError(new Error(errors.join("\n")),null,context);context.ended=true;return;}
+    if(!validatedBlockLists.has(blocks)){
+        const errors=validateBlocks(blocks);
+        if(errors.length){reportRuntimeError(new Error(errors.join("\n")),null,context);context.ended=true;return;}
+        if(Array.isArray(blocks))validatedBlockLists.add(blocks);
+    }
     // Explicit frames keep deeply nested control blocks off the JavaScript call stack.
     const stack=[{blocks,index:0}],previousStack=context.stack,previousScope=context.functionScope;
     context.stack=stack;
@@ -734,44 +821,9 @@ async function executeBlocks(blocks,context=createScriptContext()){
 
 /* CONTROL */
 
-registerBlock("repeat",async(b,c)=>{
-    const n=Math.max(0,Math.floor(Number(resolveValue(b.times,c))||0));
-
-    for(let i=0;i<n&&contextActive(c);i++){
-        await executionTurn(c);
-        if(contextActive(c))await executeBlocks(b.blocks,c);
-        await frame(c);
-    }
-});
-
-registerBlock("forever",async(b,c)=>{
-    while(contextActive(c)){
-        await executeBlocks(b.blocks,c);
-        await frame(c);
-    }
-});
-
-registerBlock("if",async(b,c)=>{
-    await executeBlocks(
-        resolveValue(b.condition,c)?b.thenBlocks:b.elseBlocks,
-        c
-    );
-});
-
-async function conditionalLoop(b,c,test,yieldFn){
-    while(contextActive(c)&&test(b,c)){
-        await executeBlocks(b.blocks,c);
-        await yieldFn(c);
-    }
-}
-
-registerBlock("repeatUntil",(b,c)=>
-    conditionalLoop(b,c,(b,c)=>!resolveValue(b.condition,c),frame)
-);
-
-registerBlock("while",(b,c)=>
-    conditionalLoop(b,c,(b,c)=>!!resolveValue(b.condition,c),frame)
-);
+// executeBlocks runs these containers on its explicit stack. The registered
+// handlers only keep direct ENGINE.blocks[type].execute calls working.
+for(const type of ["repeat","forever","if","repeatUntil","while"])registerBlock(type,(b,c)=>executeBlocks([b],c));
 
 registerBlock("wait",async(b,c)=>
     runtimeWait(Math.max(0,Number(resolveValue(b.time,c))||0)*1000,c)
@@ -793,14 +845,12 @@ registerBlock("broadcastWait",(b,c)=>
     broadcastAndWaitMessage(resolveValue(b.message,c))
 );
 
-registerBlock("broadcastScript",(b,c)=>
-    executeBlocks(b.blocks,c)
-);
+registerBlock("broadcastScript",(b,c)=>executeBlocks([b],c));
 
 
 /* PROGRAM */
 
-const START_DELAY=200;
+const START_DELAY=0; // Kept for compatibility; startup no longer waits an extra 200 ms.
 
 async function executeProgram(startBroadcast=null){
     compactProgram();
@@ -850,19 +900,21 @@ function resizeGame(){
     const viewportWidth=w/fit;
     canvas.style.width=w+"px";canvas.style.height=h+"px";
     ENGINE.mobile=bounds.width<700;
-    const pixelRatio=Number.isFinite(window.devicePixelRatio)&&window.devicePixelRatio>0?window.devicePixelRatio:1;
+    // maxPixelRatio is opt-in (MLGame.configure); the default stays full device resolution.
+    const pixelRatio=Math.min(Number.isFinite(window.devicePixelRatio)&&window.devicePixelRatio>0?window.devicePixelRatio:1,ENGINE.maxPixelRatio);
     ENGINE.pixelRatio=pixelRatio;ENGINE.displayWidth=w;ENGINE.displayHeight=h;ENGINE.displayScale=fit;
     // Logical units determine layout, never raster resolution. Render directly
     // at display/device resolution to avoid a coarse stage-sized intermediate.
     const pw=Math.ceil(w*pixelRatio),ph=Math.ceil(h*pixelRatio);
     if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
     ENGINE.baseViewWidth=viewportWidth;ENGINE.baseViewHeight=ENGINE.height;ENGINE.baseUnitScale=fit*pixelRatio;
-    updateCamera();applyRenderSettings();
+    ENGINE.canvasRect=null;updateCamera();applyRenderSettings();
     if(typeof refreshMousePosition==="function")refreshMousePosition();
     ENGINE.centerX=ENGINE.centerY=0;
 }
 
 function requestResize(){
+    ENGINE.canvasRect=null;
     if(ENGINE.resizeFrame)return;
 
     ENGINE.resizeFrame=requestAnimationFrame(()=>{
@@ -900,11 +952,12 @@ function updateSpriteOrder(){
 }
 
 function render(){
-    for(const sprite of Object.values(ENGINE.sprites))sprite.prepareFrame?.();
+    for(const name in ENGINE.sprites)ENGINE.sprites[name].prepareFrame?.();
     for(const sprite of ENGINE.clones)if(!sprite.deleted)sprite.prepareFrame?.();
     updateCamera();
     ENGINE.renderStats.drawn=0;ENGINE.renderStats.culled=0;
-    applyRenderSettings();
+    // Canvas resizes reapply full render settings; only the context flag can drift per frame.
+    if(ctx.imageSmoothingEnabled)ctx.imageSmoothingEnabled=false;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.globalAlpha=1;
 
@@ -915,12 +968,12 @@ function render(){
     ctx.save();ctx.beginPath();ctx.rect(area.left*scale,0,area.width*scale,area.height*scale);ctx.clip();
     try{
         drawBackground();updateSpriteOrder();
-        ENGINE.spriteOrder.forEach(sprite=>sprite.draw());
+        for(const sprite of ENGINE.spriteOrder)sprite.draw();
         ctx.globalAlpha=1;ENGINE.renderUI?.();
     }finally{ctx.restore();ctx.globalAlpha=1;}
 }
 
-Object.assign(ENGINE,{runId:0,paused:false,clock:0,frameNumber:0,stepBudget:0,executedBlocks:0,lastBlock:null,errors:[],waiters:new Set(),budgetStarted:0,budgetBlocks:0,loopHandle:null,maxClones:Infinity,activeScripts:new Set(),requests:new Set(),requestTimeout:30000,budgetLimit:500,budgetMs:6,stepContext:null,pixelCrisp:true,gifAutoPlay:true,animationClock:0,animationEpoch:0});
+Object.assign(ENGINE,{runId:0,paused:false,clock:0,frameNumber:0,stepBudget:0,executedBlocks:0,lastBlock:null,errors:[],waiters:new Set(),budgetStarted:0,budgetBlocks:0,loopHandle:null,maxClones:Infinity,activeScripts:new Set(),requests:new Set(),requestTimeout:30000,budgetLimit:500,budgetMs:6,stepContext:null,pixelCrisp:true,gifAutoPlay:true,animationClock:0,animationEpoch:0,maxPixelRatio:Infinity,frameLag:0,tickElapsed:0,canvasRect:null,audioHidden:false});
 // Shared decoded images avoid repeated loading for sprites and clones.
 const imageAssets=new Map();
 function loadImageAsset(path){
@@ -1000,11 +1053,13 @@ function stopRuntime(){
     for(const request of ENGINE.requests)request.controller.abort();
     for(const waiter of ENGINE.waiters)waiter.resolve();ENGINE.waiters.clear();ENGINE.stepContext=null;
     ENGINE.audioPending.length=0;for(const sound of Object.values(ENGINE.sounds))for(const instance of [...(sound.instances||[])])stopSoundInstance(instance);
+    if(typeof setTouchControls==='function')setTouchControls('off');
     window.dispatchEvent(new CustomEvent('mlgame-state',{detail:'stopped'}));
 }
 function resetRuntime(){
     if(typeof ML_UI!=='undefined'){uiClearElements();ML_UI.nextId=1;}
     if(typeof SENSING!=='undefined'){SENSING.keys={};SENSING.leftClick=false;SENSING.rightClick=false;}
+    if(typeof setTouchControls==='function')setTouchControls('off');
     ENGINE.suppressBroadcasts=false;ENGINE.variables=Object.create(null);ENGINE.lists=Object.create(null);ENGINE.sprites=Object.create(null);ENGINE.clones=[];ENGINE.sounds=Object.create(null);ENGINE.spriteOrder=[];ENGINE.spriteOrderDirty=true;ENGINE.cloneId=0;
     ENGINE.background='#000000';ENGINE.backgroundImage=null;ENGINE.backgroundLoaded=false;ENGINE.backgroundScale=1;ENGINE.backgroundCostume='';ENGINE.backgroundEffects={brightness:0,ghost:0,color:0};ENGINE.backgroundEffectCacheKey=null;setCanvasDimensions(540,360);resetCamera();
 }
@@ -1016,12 +1071,12 @@ async function startRuntime(options={}){
     if(requestRun!==ENGINE.runId)return;
     await loadCameraConfig();
     if(requestRun!==ENGINE.runId)return;
-    stopRuntime();resetRuntime();ENGINE.running=true;ENGINE.clock=0;ENGINE.animationClock=0;ENGINE.animationEpoch++;ENGINE.executedBlocks=0;ENGINE.errors=[];ENGINE.lastBlock=null;ENGINE.lastTime=0;ENGINE.budgetStarted=performance.now();ENGINE.budgetBlocks=0;
+    stopRuntime();resetRuntime();ENGINE.running=true;ENGINE.clock=0;ENGINE.animationClock=0;ENGINE.animationEpoch++;ENGINE.executedBlocks=0;ENGINE.errors=[];ENGINE.lastBlock=null;ENGINE.lastTime=0;ENGINE.tickElapsed=0;ENGINE.budgetStarted=performance.now();ENGINE.budgetBlocks=0;
     if(ENGINE.loopHandle===null)ENGINE.loopHandle=requestAnimationFrame(gameLoop);
     window.dispatchEvent(new CustomEvent('mlgame-state',{detail:'running'}));return executeProgram(options.broadcast==null?null:String(options.broadcast));
 }
-function pauseRuntime(){if(ENGINE.running){ENGINE.paused=true;if(ENGINE.audioContext?.state==='running'){ENGINE.audioPaused=true;ENGINE.audioContext.suspend().catch(error=>console.warn('Could not pause audio:',error));}window.dispatchEvent(new CustomEvent('mlgame-state',{detail:'paused'}));}}
-function resumeRuntime(){if(ENGINE.running){ENGINE.paused=false;if(ENGINE.audioPaused){ENGINE.audioPaused=false;ENGINE.audioContext?.resume().catch(error=>console.warn('Could not resume audio:',error));}ENGINE.stepBudget=0;ENGINE.stepContext=null;for(const c of ENGINE.activeScripts)c.debugClock=0;window.dispatchEvent(new CustomEvent('mlgame-state',{detail:'running'}));}}
+function pauseRuntime(){if(ENGINE.running){ENGINE.paused=true;if(ENGINE.audioContext?.state==='running'){ENGINE.audioPaused=true;ENGINE.audioContext.suspend().catch(error=>console.warn('Could not pause audio:',error));setStreamedSoundsPaused(true);}window.dispatchEvent(new CustomEvent('mlgame-state',{detail:'paused'}));}}
+function resumeRuntime(){if(ENGINE.running){ENGINE.paused=false;if(ENGINE.audioPaused){ENGINE.audioPaused=false;ENGINE.audioContext?.resume().catch(error=>console.warn('Could not resume audio:',error));if(!ENGINE.audioHidden)setStreamedSoundsPaused(false);}ENGINE.stepBudget=0;ENGINE.stepContext=null;for(const c of ENGINE.activeScripts)c.debugClock=0;window.dispatchEvent(new CustomEvent('mlgame-state',{detail:'running'}));}}
 function stepRuntime(){
     if(!ENGINE.running)return;
     pauseRuntime();ENGINE.stepBudget=1;ENGINE.stepContext=null;
@@ -1036,15 +1091,24 @@ function stepRuntime(){
     }
 }
 
+// Script frames and drawing share one fixed-rate tick (ENGINE.fps). On 90/120/144 Hz
+// displays the extra animation callbacks only advance clocks, so per-frame scripts
+// run at the same speed as on 60 Hz screens. The tolerance absorbs vsync jitter.
+const FRAME_TOLERANCE=2;
 function gameLoop(timestamp){
     ENGINE.loopHandle=null;
-    if(!ENGINE.lastTime)ENGINE.lastTime=timestamp;
+    if(!ENGINE.lastTime){ENGINE.lastTime=timestamp;ENGINE.frameLag=ENGINE.frameInterval;}
     const dt=Math.min(100,Math.max(0,timestamp-ENGINE.lastTime));ENGINE.lastTime=timestamp;
-    if(ENGINE.running&&!ENGINE.paused){ENGINE.clock+=dt;ENGINE.animationClock+=dt;}
-    ENGINE.deltaTime=ENGINE.running&&!ENGINE.paused?dt/1000:0;
-    ENGINE.frameNumber++;ENGINE.budgetStarted=performance.now();ENGINE.budgetBlocks=0;
-    for(const waiter of ENGINE.waiters){if(!contextActive(waiter.c)||(waiter.gate?(!ENGINE.paused||ENGINE.stepBudget>0):ENGINE.running&&!ENGINE.paused&&runtimeClock(waiter.c)>=waiter.deadline&&ENGINE.frameNumber>=waiter.frame)){ENGINE.waiters.delete(waiter);waiter.resolve();}}
-    if(timestamp-ENGINE.lastRender>=ENGINE.frameInterval){ENGINE.lastRender=timestamp;render();}
+    const active=ENGINE.running&&!ENGINE.paused;
+    if(active){ENGINE.clock+=dt;ENGINE.animationClock+=dt;ENGINE.tickElapsed+=dt;}
+    ENGINE.frameLag+=dt;
+    if(ENGINE.frameLag+FRAME_TOLERANCE>=ENGINE.frameInterval){
+        ENGINE.frameLag=Math.min(Math.max(0,ENGINE.frameLag-ENGINE.frameInterval),ENGINE.frameInterval);
+        ENGINE.deltaTime=active?Math.min(100,ENGINE.tickElapsed)/1000:0;ENGINE.tickElapsed=0;
+        ENGINE.frameNumber++;ENGINE.budgetStarted=performance.now();ENGINE.budgetBlocks=0;
+        for(const waiter of ENGINE.waiters){if(!contextActive(waiter.c)||(waiter.gate?(!ENGINE.paused||ENGINE.stepBudget>0):active&&runtimeClock(waiter.c)>=waiter.deadline&&ENGINE.frameNumber>=waiter.frame)){ENGINE.waiters.delete(waiter);waiter.resolve();}}
+        ENGINE.lastRender=timestamp;render();
+    }
     if(ENGINE.running)ENGINE.loopHandle=requestAnimationFrame(gameLoop);
 }
 

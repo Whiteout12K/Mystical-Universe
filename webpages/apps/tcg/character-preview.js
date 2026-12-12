@@ -2,7 +2,7 @@ import {characterTag,galleryURL} from './shared/character-tags.js';
 const section=document.querySelector('[data-character-tcg]');
 if(section){
  let revision=0,visible=false;
- const styles=()=>{for(const href of ['/webpages/apps/tcg/shared/card-face.css','/webpages/apps/tcg/site.css'])if(!document.querySelector('link[href="'+href+'"]')){const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link);}};
+ const styles=()=>{for(const href of ['/webpages/apps/tcg/shared/card-face.css','/webpages/apps/tcg/shared/formatter.css','/webpages/apps/tcg/site.css'])if(!document.querySelector('link[href="'+href+'"]')){const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link);}};
  async function render(){if(!visible)return;const current=++revision,tag=characterTag(section.dataset.character||new URLSearchParams(location.search).get('char')||'C1');styles();
   const [{catalog},{cardImage,releaseCardImages},{characterPortraitCards}]=await Promise.all([import('./shared/cards.js'),import('./shared/card-image.js'),import('./shared/character-tags.js')]);if(current!==revision)return;
   const grid=section.querySelector('[data-character-cards]'),cards=characterPortraitCards(Object.values(catalog),tag);releaseCardImages(grid);grid.replaceChildren();

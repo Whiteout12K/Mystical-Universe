@@ -96,10 +96,7 @@ registerReporter("cameraY",()=>{updateCamera();return ENGINE.camera.y;});
 registerReporter("cameraZoomValue",()=>ENGINE.camera.zoom);
 function spriteInCameraView(sprite){
     sprite=getSpriteWorldGeometry(sprite);
-    const angle=sprite.rotation*Math.PI/180;
-    const width=Math.abs(sprite.width*sprite.flipX),height=Math.abs(sprite.height*sprite.flipY);
-    const halfWidth=(Math.abs(Math.cos(angle))*width+Math.abs(Math.sin(angle))*height)/2;
-    const halfHeight=(Math.abs(Math.sin(angle))*width+Math.abs(Math.cos(angle))*height)/2;
+    const half=spriteCanvasHalfExtents(sprite),halfWidth=half.x,halfHeight=half.y;
     const camera=ENGINE.camera,pad=1/ENGINE.unitScale;
     return sprite.x+halfWidth>=camera.x-ENGINE.viewWidth/2-pad&&sprite.x-halfWidth<=camera.x+ENGINE.viewWidth/2+pad&&
         sprite.y+halfHeight>=camera.y-ENGINE.viewHeight/2-pad&&sprite.y-halfHeight<=camera.y+ENGINE.viewHeight/2+pad;

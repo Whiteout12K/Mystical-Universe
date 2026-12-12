@@ -56,7 +56,7 @@ Keep `canvas.html`, `camera.json`, `js/` (including its vendor files), `program/
 
 When adding scripts by hand, update `files`; a folder is not automatically scanned by the browser. Keep paths relative to `program/`. All executable files finish event/function registration before startup. Put game work inside event bodies and use explicit synchronization for dependencies. `sample.js` and `reference/` examples are excluded from execution.
 
-Keep `js/block-api.js` and `js/extensions.js`: both supply runtime behavior, including custom functions. Preserve script-tag loading order in `canvas.html`. The included game uses project-relative assets and runs from a subdirectory on a static host. Other projects should ship their referenced assets alongside the game or provide reachable URLs. The player account integration remains optional for other projects. This website's canvas.html opts into js/player-gate.js and requires a signed-in server or offline browser profile before gameplay.
+Keep `js/block-api.js` and `js/extensions.js`: both supply runtime behavior, including custom functions. Preserve script-tag loading order in `canvas.html`; the tags use `defer`, so they download in parallel and still execute in that order before the window load event. The included game uses project-relative assets and runs from a subdirectory on a static host. Other projects should ship their referenced assets alongside the game or provide reachable URLs. The player account integration remains optional for other projects. This website's canvas.html opts into js/player-gate.js and requires a signed-in server or offline browser profile before gameplay.
 
 ## Construction happens before execution
 
@@ -164,7 +164,9 @@ Ghost effects and visual opacity do not change collision masks: a 100% ghosted c
 
 `touchingColor(sprite, color)` retains its existing own-costume meaning; `spriteHasColor(sprite, color)` is the clearer equivalent. Image color scans are cached per decoded costume frame. `touchingStageColor(sprite, color)` checks other sprites and the backdrop through the target's source-alpha mask, using a reusable offscreen buffer at game-unit resolution. Ghost/opacity effects are ignored for these sprite color contacts as well. Stage-color sensing is more expensive than bounds tests and requires readable same-origin or CORS-enabled images. Procedural UI uses the same source masks and participates as ordinary sprites, including in stage-color sensing.
 
-`deltaTime()` reports seconds elapsed in the latest simulation frame. Use `moveBy("Player", mult(120, deltaTime()), 0)` inside a normal `forever()` to move at approximately 120 game units per second, rather than tying movement speed to the display refresh rate.
+`deltaTime()` reports seconds elapsed in the latest simulation frame. Use `moveBy("Player", mult(120, deltaTime()), 0)` inside a normal `forever()` to move at approximately 120 game units per second, rather than tying movement speed to the display refresh rate. Script frames are fixed-rate ticks (60 per second by default) shared with rendering: on 90/120/144 Hz screens the extra browser animation callbacks only advance clocks, so per-frame movement runs at the same speed as on 60 Hz screens.
+
+`touchControls("dpad")` shows an on-screen d-pad on touch screens (nothing on mouse/keyboard devices); `touchControls("off")` hides it, and stop/restart always hide it. It presses `arrowleft/right/up/down`, so existing `keyPressed("leftarrow")` scripts work unchanged. Its touches never move the mouse or count as `leftclick`. Any other screen touch counts as `leftclick`, including a second finger while the d-pad is held, and touch hover (`touchingMouse`) ends when the last finger lifts.
 
 JSON APIs include `getJson(name, path)`, `jsonLoaded(name)`, `jsonValue(name, path)`, `jsonExists`, `jsonKeys`, `jsonLength`, `jsonType`, and `removeJson`. Objects/arrays returned through JSON value reporters are serialized strings; `jsonKeys()` returns a comma-separated string. Player-data blocks depend on website authentication and server endpoints; read `data.js` before changing save behavior.
 
@@ -318,7 +320,7 @@ The browser load handler resizes the stage, initializes audio, and starts the pr
 
 Control execution uses an explicit stack so deeply nested command containers do not consume the JavaScript call stack. Program trees are validated for malformed commands, unknown reporters, and cycles before execution. Reporter evaluation also detects runtime cycles; custom reporter functions must return promptly.
 
-The scheduler shares a configurable per-frame budget: by default 500 execution turns or 6 ms before yielding. Waking scripts recheck the shared budget instead of all executing in one burst. `runtimeWait()` stores waiters against `ENGINE.clock` and `frameNumber`. The animation loop advances the clock only while running and unpaused, clamps a frame's time advance to 100 ms, resolves eligible waiters, and renders. This is cooperative scheduling, not a Worker or background thread. Custom code must yield rather than blocking the main thread.
+The scheduler shares a configurable per-frame budget: by default 500 execution turns or 6 ms before yielding. Waking scripts recheck the shared budget instead of all executing in one burst. `runtimeWait()` stores waiters against `ENGINE.clock` and `frameNumber`. The animation loop advances the clock only while running and unpaused, clamps a frame's time advance to 100 ms, and on each fixed-rate tick resolves eligible waiters and renders. Valid script bodies are validated once and then reused. This is cooperative scheduling, not a Worker or background thread. Custom code must yield rather than blocking the main thread.
 
 The public API is currently named `window.MLGame`, despite the folder being named JScratch. Preserve this compatibility unless an API migration is explicitly requested. It exposes `start`, `restart`, `stop`, `pause`, `resume`, `step`, `inspect`, block/reporter registration, execution helpers, context helpers, broadcasts, and asset preloading. Runtime events are `mlgame-state` and `mlgame-error`; their names also remain unchanged.
 
@@ -364,7 +366,9 @@ UI convenience functions construct recorded commands, just like sprite and varia
 
 Pause freezes the game clock. A debugger step selects one executable command across concurrent scripts. Stepped timed waits, glides, and fades complete immediately without advancing other scripts' clocks; the next command parks until another step or resume. A stepped `waitUntil()` polls once and stays blocked if false. An empty loop can be advanced with further steps. `broadcastAndWait()` still depends on its receiver scripts completing; step those receivers or resume to finish it.
 
-Fades use elapsed runtime time, including the zero-duration case. Sprite effect pixels are cached at natural image size, independent of display size and ghost opacity. Stop Sound invalidates pending playback as well as existing instances.
+Fades use elapsed runtime time, including the zero-duration case. Sprite effect pixels are cached at natural image size, independent of display size and ghost opacity. Stop Sound invalidates pending playback as well as existing instances. Sound files over 1 MB (by a HEAD request's Content-Length) stream through an audio element instead of being decoded into memory; pitch and speed combine into its playback rate, and volume/pan work as usual. Smaller sounds keep decoded buffers. Sprites and clones showing the same costume frame with the same brightness/color values share one processed effect canvas.
+
+Open `canvas.html?debug` to show the `DEBUG_VARIABLES` panel defined in `canvas.html`; normal visits never create it or poll it. The page shows a loading message until the runtime starts and replaces it with a notice if startup fails. Pausing or hiding the page (switching tabs/apps) also pauses game audio.
 
 Runtime errors include script/listener name, clone ID when present, and enclosing block IDs. `MLGame.inspect()` includes active-script and waiter counts. There is no promise of unlimited performance: commands and reporters run on the main browser thread, and a custom blocking handler cannot be preempted by this scheduler.
 
@@ -375,6 +379,7 @@ MLGame.configure({
     budgetLimit: 500,
     budgetMs: 6,
     requestTimeout: 30000,
+    maxPixelRatio: Infinity, // Opt-in: 2 caps 3x phones to ~2.25x fewer pixels; layout is unchanged.
 });
 
 // Bulk computation can run quickly while still letting other scripts/rendering run.
@@ -449,7 +454,7 @@ A ResizeObserver watches the container. Pointer mapping, hit tests, solids and c
 
 ### Sprite detail and rendering resolution
 
-Declared canvas units control layout and camera behavior, not image resolution. The backing buffer matches the displayed canvas width/height multiplied by the actual device pixel ratio. World and fixed-mode sprites draw directly from their original-resolution image/GIF frame into that buffer; no low-resolution stage-sized image is enlarged afterward. Small logical canvas dimensions therefore do not impose a coarse pixel grid or discard source detail before display.
+Declared canvas units control layout and camera behavior, not image resolution. The backing buffer matches the displayed canvas width/height multiplied by the actual device pixel ratio. The only exception is the opt-in `MLGame.configure({maxPixelRatio})` cap, which lowers raster resolution without changing logical layout. World and fixed-mode sprites draw directly from their original-resolution image/GIF frame into that buffer; no low-resolution stage-sized image is enlarged afterward. Small logical canvas dimensions therefore do not impose a coarse pixel grid or discard source detail before display.
 
 Rendering remains nearest-neighbor/crisp, as requested for pixel art. Actual displayed size and source-asset resolution still determine how much detail can be visible; changing raster resolution does not change sprite dimensions, edge gaps, camera zoom, collisions or movement units.
 
