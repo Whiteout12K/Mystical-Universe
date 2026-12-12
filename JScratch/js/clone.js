@@ -6,7 +6,7 @@ const recordCloneBlock=(type,data)=>ENGINE.recordBlock(createBlock(type,data));
 function cloneSource(name,c=null){
     const n=String(resolveValue(name,c)??"");
     if(c?.clone?.isClone&&(n==="self"||n===c.clone.cloneName))return c.clone;
-    return ENGINE.sprites[n]||null;
+    return spriteByName(n);
 }
 
 function copySpriteState(source,clone){

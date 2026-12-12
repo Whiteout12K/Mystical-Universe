@@ -16,6 +16,7 @@ function createSprite(name){
 registerBlock("createSprite",async(block,c)=>{
     const name=String(resolveValue(block.name,c));
     if(!name)return null;
+    if(/^ui-/i.test(name))throw new Error('Sprite names cannot start with "ui-"; that prefix marks UI sprites: '+name);
 
     if(ENGINE.sprites[name])return ENGINE.sprites[name];
 
@@ -140,7 +141,7 @@ registerBlock("deleteSprite",async(block,c)=>{
     const name=String(resolveValue(block.name,c));
     if(!name)return;
 
-    const s=ENGINE.sprites[name];
+    const s=spriteByName(name);
     if(!s)return;
 
     removeSpriteObject(s);

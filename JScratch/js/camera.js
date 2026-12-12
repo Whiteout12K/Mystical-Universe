@@ -46,7 +46,7 @@ function resetCamera(){
 }
 function updateCamera(){
     const camera=ENGINE.camera;
-    const target=typeof camera.follow==="string"?ENGINE.sprites[camera.follow]:camera.follow;
+    const target=typeof camera.follow==="string"?spriteByName(camera.follow):camera.follow;
     target?.prepareFrame?.();
     if(target&&isCanvasSprite(target))camera.follow=null;
     else if(target&&!target.deleted){camera.x=target.x+camera.offsetX;camera.y=target.y+camera.offsetY;}

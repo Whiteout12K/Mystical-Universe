@@ -161,10 +161,10 @@ function coordinatePlane(name,horizontal="left",vertical="top"){
 }
 registerBlock("coordinatePlane",(b,c)=>{
     const s=motionSprite(b.name,c);if(!s)return;
-    const horizontal=String(resolveValue(b.horizontal,c)).toLowerCase();
-    const vertical=String(resolveValue(b.vertical,c)).toLowerCase();
-    if(!["left","right"].includes(horizontal)||!["top","bottom"].includes(vertical))
-        throw new Error("Coordinate plane requires left/right and top/bottom");
+    const side=v=>{v=String(resolveValue(v,c)).toLowerCase();return v==="center"?"middle":v;};
+    const horizontal=side(b.horizontal),vertical=side(b.vertical);
+    if(!["left","middle","right"].includes(horizontal)||!["top","middle","bottom"].includes(vertical))
+        throw new Error("Coordinate plane requires left/middle/right and top/middle/bottom");
     setSpriteCoordinateMode(s,s.coordinateMode==="screen"?"screen":"canvas");
     s.coordinateHorizontal=horizontal;s.coordinateVertical=vertical;
 });

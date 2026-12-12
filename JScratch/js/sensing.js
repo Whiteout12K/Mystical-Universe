@@ -67,19 +67,24 @@ function spritePointToPixel(s,point,mask){
         y:(.5-(dx*sin+dy*cos)/(s.height*s.flipY))*mask.height
     };
 }
+function pointerInStage(){
+    const area=stageVisibleArea(),scale=ENGINE.baseUnitScale;
+    return !(SENSING.mouseX<area.left*scale||SENSING.mouseX>=(area.left+area.width)*scale||SENSING.mouseY<0||SENSING.mouseY>=area.height*scale);
+}
+// Shared pixel-accurate pointer test for touchingMouse, click hats and UI hover.
+function mouseOverSprite(target,pressing=false){
+    // A lifted finger is not hovering: touch hover ends with the last touch.
+    if(!pressing&&SENSING.pointerType==="touch"&&!SENSING.touchIds.size)return false;
+    if(!pointerInStage()||!sensingTarget(target))return false;
+    const point=getCanvasPoint(),bounds=spriteWorldBounds(target);
+    if(point.x<bounds.left||point.x>bounds.right||point.y<bounds.bottom||point.y>bounds.top)return false;
+    const mask=getImagePixels(target.image);if(!mask)return false;
+    const pixel=spritePointToPixel(target,point,mask);
+    const x=Math.floor(pixel.x),y=Math.floor(pixel.y);
+    return x>=0&&y>=0&&x<mask.width&&y<mask.height&&mask.pixels[(y*mask.width+x)*4+3]>0;
+}
 function touchingMouse(sprite){
-    return sensingValue("touchingMouse",c=>{
-        // A lifted finger is not hovering: touch hover ends with the last touch.
-        if(SENSING.pointerType==="touch"&&!SENSING.touchIds.size)return false;
-        const area=stageVisibleArea(),scale=ENGINE.baseUnitScale;
-        if(SENSING.mouseX<area.left*scale||SENSING.mouseX>=(area.left+area.width)*scale||SENSING.mouseY<0||SENSING.mouseY>=area.height*scale)return false;
-        const target=sensingSprite(sprite,c);
-        if(!sensingTarget(target))return false;
-        const mask=getImagePixels(target.image);if(!mask)return false;
-        const point=spritePointToPixel(target,getCanvasPoint(),mask);
-        const x=Math.floor(point.x),y=Math.floor(point.y);
-        return x>=0&&y>=0&&x<mask.width&&y<mask.height&&mask.pixels[(y*mask.width+x)*4+3]>0;
-    });
+    return sensingValue("touchingMouse",c=>mouseOverSprite(sensingSprite(sprite,c)));
 }
 const collisionGeometry=new WeakMap();
 // Size/rotation/flip-dependent offsets are cached per shape, so a sprite that only

@@ -37,3 +37,22 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:24px;max-width:40
 #reporter-preview{position:fixed;z-index:30;max-width:min(340px,calc(100vw - 16px));padding:10px 13px}
 #reporter-preview strong{display:block;margin-bottom:5px}
 #reporter-preview output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;font-family:monospace}
+
+/* Sprite and UI name fields: darker than ordinary white fields, with a "Sprite" placeholder. */
+.js_expression.jscratch-sprite-block>.blocklyPath{fill:#252a37!important;stroke:#5e6780!important;stroke-width:1px!important}
+.blocklyEditableField.jscratch-sprite-field>rect{fill:#252a37!important;stroke:#5e6780!important;stroke-width:1px!important}
+.blocklyEditableField.jscratch-sprite-field>.blocklyFieldText{fill:#f4f6fc!important;font-weight:650!important}
+.blocklyEditableField.jscratch-sprite-empty>.blocklyFieldText{fill:#a7b0c6!important;font-style:italic}
+.smart-warning{margin:6px 0 0;padding:6px 8px;border-radius:6px;background:#4a2630;color:#ffd3da;font-size:11.5px}
+/* Palette block help card */
+.block-help{position:fixed;z-index:80;width:min(340px,calc(100vw - 24px));max-height:min(72vh,540px);overflow:auto;padding:12px 14px 10px;border-radius:12px;background:#23262f;color:#e8e9ef;border:1px solid #3d4252;box-shadow:0 14px 36px rgba(0,0,0,.45);font:13px/1.5 system-ui;box-sizing:border-box}
+.block-help-top{display:flex;align-items:center;gap:8px}.block-help-title{flex:1;font-size:14.5px}
+.block-help-close{border:0;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:6px}.block-help-close:hover{background:rgba(255,255,255,.1)}
+.block-help-kind{display:inline-block;margin:4px 0 6px;padding:1px 8px;border-radius:99px;background:#343a4b;color:#b9c6e0;font-size:11px}
+.block-help-text{margin:0 0 8px}.block-help-subtitle{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#9aa6bf;margin:8px 0 4px}
+.block-help-params{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}.block-help-params dt{font-weight:650;color:#cfe0ff;white-space:nowrap}.block-help-params dd{margin:0;color:#cdd2de}
+.block-help-code{display:block;margin-top:10px;padding:6px 8px;border-radius:6px;background:#181a21;color:#b7f0c8;font:11.5px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.block-help-hint{margin:8px 0 0;color:#8d97ab;font-size:11.5px}
+[data-theme=light] .block-help{background:#fff;color:#1c2030;border-color:#cfd5e2;box-shadow:0 14px 36px rgba(20,30,60,.18)}
+[data-theme=light] .block-help-kind{background:#e8edf7;color:#41506f}[data-theme=light] .block-help-params dt{color:#23407a}[data-theme=light] .block-help-params dd{color:#3a4256}
+[data-theme=light] .block-help-code{background:#f1f4f9;color:#1d6b3a}[data-theme=light] .block-help-close:hover{background:rgba(0,0,0,.06)}

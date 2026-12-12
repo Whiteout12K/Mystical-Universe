@@ -30,7 +30,7 @@ registerReporter("solidContacts",(b,c)=>[...(getContextSprite(b.name,c)?.solidCo
 function solidObstacles(sprite,c){
     const names=new Set(solidTargetNames(sprite,c)),targets=new Set();
     if(!names.size)return [];
-    for(const name of names){const target=name.trim().toLowerCase()==="self"?getContextSprite(name,c):ENGINE.sprites[name];if(target&&target!==sprite&&sensingTarget(target))targets.add(target);}
+    for(const name of names){const target=name.trim().toLowerCase()==="self"?getContextSprite(name,c):spriteByName(name);if(target&&target!==sprite&&sensingTarget(target))targets.add(target);}
     for(const clone of ENGINE.clones)if(clone!==sprite&&sensingTarget(clone)&&(names.has(clone.cloneName)||names.has(clone.cloneIdName)))targets.add(clone);
     return [...targets];
 }

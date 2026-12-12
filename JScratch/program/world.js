@@ -12,6 +12,22 @@ whenBroadcast(
     moveTo("Player", 0, 0),
     setSpriteVar("Player", "Speed", 160),
     // Game units per second.
+    // HUD: thin health and mana bars at the bottom center of the screen.
+    // They keep tracking these variables, so changing HP or MP updates the bars.
+    setVar("Level", 1),
+    setVar("Max HP", 1000),
+    setVar("HP", getVar("Max HP")),
+    setVar("Max MP", 100),
+    setVar("MP", getVar("Max MP")),
+    uiHealthBar("ui-hp", 0, 0, 150, 5, getVar("HP"), getVar("Max HP"), "{value} / {max}", "#97d23c", join("Lv.", getVar("Level"))),
+    spriteCoordinateMode("ui-hp", "screen"),
+    coordinatePlane("ui-hp", "middle", "bottom"),
+    // Middle x: 0 stays centered at any window size.
+    moveTo("ui-hp", 0, 30),
+    uiManaBar("ui-mp", 0, 0, 150, 3, getVar("MP"), getVar("Max MP"), "", "#5ab8ff", ""),
+    spriteCoordinateMode("ui-mp", "screen"),
+    coordinatePlane("ui-mp", "middle", "bottom"),
+    moveTo("ui-mp", 0, 18),
     phaseIn(0.3),
     whileBlock(
         equal(getVar("Scene"), "World"),

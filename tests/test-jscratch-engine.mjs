@@ -93,14 +93,14 @@ test('malformed trees and unknown or cyclic reporters produce useful errors',asy
 test('UI commands are deferred, conditional, repeatable, and rendered once',async()=>{
     const e=engine();e.run(`ifBlock(false,uiText('hidden','bad'));uiText('score',0);repeat(3,changeVarBy('n',1),uiSetText('score',getVar('n')));`);
     assert.equal(e.run('Object.keys(ML_UI.elements).length'),0);
-    await e.settle(e.run('startRuntime()'));assert.equal(e.run('ML_UI.elements.hidden'),undefined);assert.equal(e.run('ML_UI.elements.score.text'),3);
+    await e.settle(e.run('startRuntime()'));assert.equal(e.run('ML_UI.elements["ui-hidden"]'),undefined);assert.equal(e.run('ML_UI.elements["ui-score"].text'),3);
     e.run(`let uiPaints=0;ENGINE.renderUI=()=>uiPaints++;render()`);assert.equal(e.run('uiPaints'),1);
 });
 
 test('dynamic variable names and clone-scoped JSON, sound and UI arguments stay live',async()=>{
     const e=engine();e.run(`const dynamic=getVar(getVar('key'));ENGINE.variables.key='a';ENGINE.variables.a=7;`);assert.equal(e.run('resolveValue(dynamic)'),7);e.run(`ENGINE.variables.key='b';ENGINE.variables.b=9`);assert.equal(e.run('resolveValue(dynamic)'),9);
     await e.settle(e.run(`(async()=>{const clone=new Sprite('c',true);clone.variables.path='field';clone.variables.pitch=12;clone.variables.label='hello';const c=createScriptContext(clone);JSON_DATA.test={field:42};ENGINE.variables.jsonResult=resolveValue(jsonValue('test',getSpriteVar('self','path')),c);await executeBlocks([createBlock('makeSound',{name:'s',path:'sound'}),createBlock('setPitch',{name:'s',value:getSpriteVar('self','pitch')}),createBlock('uiText',{id:'label',text:getSpriteVar('self','label')})],c);})()`));
-    assert.equal(e.run('ENGINE.variables.jsonResult'),42);assert.equal(e.run('ENGINE.sounds.s.pitch'),12);assert.equal(e.run('ML_UI.elements.label.text'),'hello');
+    assert.equal(e.run('ENGINE.variables.jsonResult'),42);assert.equal(e.run('ENGINE.sounds.s.pitch'),12);assert.equal(e.run('ML_UI.elements["ui-label"].text'),'hello');
 });
 
 test('single stepping completes waits, glides, fades and then parks at next command',async()=>{
@@ -284,7 +284,9 @@ test('a debugger step across loop-frame boundaries still runs only one command',
 test('World uses c1 costume and supports normalized WASD/arrow movement off stage',async()=>{
     const e=engine();e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
     e.run('broadcastMessage("World")');await e.flush();for(let i=0;i<25;i++)await e.tick();
-    assert.equal(e.run('ENGINE.sprites.Player.costume'),'images/world/costume1_idle1.gif');assert.equal(e.run('Object.keys(ENGINE.sprites).length'),1);
+    assert.equal(e.run('ENGINE.sprites.Player.costume'),'images/world/costume1_idle1.gif');assert.equal(e.run('Object.keys(ENGINE.sprites).sort().join()'),'Player,ui-hp,ui-mp');
+    assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values._text'),'1000 / 1000');assert.equal(e.run('ENGINE.sprites["ui-hp"].label'),undefined);assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values.label'),'Lv.1');
+    assert.equal(e.run('ENGINE.sprites["ui-hp"].coordinateMode'),'screen');assert.equal(e.run('ENGINE.sprites["ui-hp"].x'),0);assert.equal(e.run('ENGINE.sprites["ui-hp"].coordinateHorizontal'),'middle');
     e.run(`SENSING.keys={d:true}`);for(let i=0;i<10;i++)await e.tick();const straight=e.run('ENGINE.sprites.Player.x');assert.ok(straight>0);
     e.run(`ENGINE.sprites.Player.x=0;ENGINE.sprites.Player.y=0;SENSING.keys={w:true,d:true}`);for(let i=0;i<10;i++)await e.tick();const diagonal=e.run('Math.hypot(ENGINE.sprites.Player.x,ENGINE.sprites.Player.y)');assert.ok(Math.abs(straight-diagonal)<.001);
     e.run(`SENSING.keys={a:true,d:true,w:true,s:true}`);const x=e.run('ENGINE.sprites.Player.x'),y=e.run('ENGINE.sprites.Player.y');for(let i=0;i<5;i++)await e.tick();assert.equal(e.run('ENGINE.sprites.Player.x'),x);assert.equal(e.run('ENGINE.sprites.Player.y'),y);
@@ -496,42 +498,42 @@ test('existing overlaps cannot be used to move deeper through an obstacle',async
 
 test('UI elements share Sprite identity, transforms, variables, effects and layer ordering',async()=>{
     const e=engine();await e.settle(e.run(`executeBlocks([uiBox('HUD',0,0,100,20,'#f00'),moveBy('HUD',30,40),setSpriteVar('HUD','Health',75),spriteSetSize('HUD',2),direction('HUD',30),facing('HUD','left'),spriteEffect('HUD','ghost',50),spriteLayer('HUD',8)],createScriptContext())`));
-    assert.equal(e.run('ENGINE.sprites.HUD instanceof Sprite'),true);assert.equal(e.run('ENGINE.sprites.HUD'),e.run('ML_UI.elements.HUD'));
-    assert.equal(e.run('ENGINE.sprites.HUD.x'),30);assert.equal(e.run('ENGINE.sprites.HUD.y'),40);assert.equal(e.run('ENGINE.sprites.HUD.width'),200);assert.equal(e.run('ENGINE.sprites.HUD.height'),40);assert.equal(e.run('ENGINE.sprites.HUD.rotation'),30);assert.equal(e.run('ENGINE.sprites.HUD.flipX'),-1);assert.equal(e.run('ENGINE.sprites.HUD.effects.ghost'),50);assert.equal(e.run('ENGINE.sprites.HUD.variables.Health'),75);assert.equal(e.run('ENGINE.sprites.HUD.layer'),8);assert.equal(e.run('ENGINE.sprites.HUD.costume'),'');
+    assert.equal(e.run('ENGINE.sprites["ui-HUD"] instanceof Sprite'),true);assert.equal(e.run('ENGINE.sprites["ui-HUD"]'),e.run('ML_UI.elements["ui-HUD"]'));
+    assert.equal(e.run('ENGINE.sprites["ui-HUD"].x'),30);assert.equal(e.run('ENGINE.sprites["ui-HUD"].y'),40);assert.equal(e.run('ENGINE.sprites["ui-HUD"].width'),200);assert.equal(e.run('ENGINE.sprites["ui-HUD"].height'),40);assert.equal(e.run('ENGINE.sprites["ui-HUD"].rotation'),30);assert.equal(e.run('ENGINE.sprites["ui-HUD"].flipX'),-1);assert.equal(e.run('ENGINE.sprites["ui-HUD"].effects.ghost'),50);assert.equal(e.run('ENGINE.sprites["ui-HUD"].variables.Health'),75);assert.equal(e.run('ENGINE.sprites["ui-HUD"].layer'),8);assert.equal(e.run('ENGINE.sprites["ui-HUD"].costume'),'');
     e.run('render()');assert.equal(e.run('ENGINE.renderStats.drawn'),1);assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
 test('score text and health bars stay bound to live values without rebuilding costumes',async()=>{
     const e=engine();await e.settle(e.run(`executeBlocks([setVar('Score',10),setVar('HP',80),setVar('MaxHP',100),uiText('Scoreboard',join('Score: ',getVar('Score'))),uiProgressBar('HP Bar',0,0,200,20,getVar('HP'),getVar('MaxHP'))],createScriptContext())`));
-    e.run('render()');assert.equal(e.run('ENGINE.sprites.Scoreboard.text'),'Score: 10');assert.equal(e.run('ENGINE.sprites["HP Bar"].progress'),.8);const version=e.run('ENGINE.sprites["HP Bar"].uiRevision');e.run('render()');assert.equal(e.run('ENGINE.sprites["HP Bar"].uiRevision'),version);
-    await e.settle(e.run(`executeBlocks([setVar('Score',25),setVar('HP',30)],createScriptContext())`));e.run('render()');assert.equal(e.run('ENGINE.sprites.Scoreboard.text'),'Score: 25');assert.equal(e.run('ENGINE.sprites["HP Bar"].progress'),.3);assert.equal(e.run('ENGINE.sprites["HP Bar"].uiRevision'),version+1);
-    await e.settle(e.run(`executeBlocks([uiSetValue('HP Bar',15),uiSetMax('HP Bar',50),uiSet('Scoreboard','weight','bold')],createScriptContext())`));assert.equal(e.run('ENGINE.sprites["HP Bar"].progress'),.3);assert.equal(e.run('ENGINE.sprites.Scoreboard.weight'),'bold');
+    e.run('render()');assert.equal(e.run('ENGINE.sprites["ui-Scoreboard"].text'),'Score: 10');assert.equal(e.run('ENGINE.sprites["ui-HP Bar"].progress'),.8);const version=e.run('ENGINE.sprites["ui-HP Bar"].uiRevision');e.run('render()');assert.equal(e.run('ENGINE.sprites["ui-HP Bar"].uiRevision'),version);
+    await e.settle(e.run(`executeBlocks([setVar('Score',25),setVar('HP',30)],createScriptContext())`));e.run('render()');assert.equal(e.run('ENGINE.sprites["ui-Scoreboard"].text'),'Score: 25');assert.equal(e.run('ENGINE.sprites["ui-HP Bar"].progress'),.3);assert.equal(e.run('ENGINE.sprites["ui-HP Bar"].uiRevision'),version+1);
+    await e.settle(e.run(`executeBlocks([uiSetValue('HP Bar',15),uiSetMax('HP Bar',50),uiSet('Scoreboard','weight','bold')],createScriptContext())`));assert.equal(e.run('ENGINE.sprites["ui-HP Bar"].progress'),.3);assert.equal(e.run('ENGINE.sprites["ui-Scoreboard"].weight'),'bold');
 });
 
 test('UI bindings preserve clone contexts and explicit transform bindings can be released',async()=>{
     const e=engine();await e.settle(e.run(`executeBlocks([uiText('counter',getSpriteVar('counter','Points')),setSpriteVar('counter','Points',10)],createScriptContext())`));
-    e.run(`const uiClone=createClone(ENGINE.sprites.counter);const uiCloneContext=createScriptContext(uiClone);`);
-    await e.settle(e.run(`executeBlocks([setSpriteVar('self','Points',20),uiSetText('self',getSpriteVar('self','Points'))],uiCloneContext)`));assert.equal(e.run('uiClone instanceof UISprite'),true);assert.equal(e.run('uiClone.text'),20);assert.equal(e.run('ENGINE.sprites.counter.text'),10);
-    await e.settle(e.run(`executeBlocks([setVar('UI X',30),uiBind('counter','x',getVar('UI X'))],createScriptContext())`));e.run('ENGINE.variables["UI X"]=50;render()');assert.equal(e.run('ENGINE.sprites.counter.x'),50);
-    await e.settle(e.run(`executeBlocks([uiUnbind('counter','x'),moveBy('counter',5,0)],createScriptContext())`));e.run('ENGINE.variables["UI X"]=100;render()');assert.equal(e.run('ENGINE.sprites.counter.x'),55);assert.equal(e.run('ENGINE.errors.length'),0);
+    e.run(`const uiClone=createClone(ENGINE.sprites["ui-counter"]);const uiCloneContext=createScriptContext(uiClone);`);
+    await e.settle(e.run(`executeBlocks([setSpriteVar('self','Points',20),uiSetText('self',getSpriteVar('self','Points'))],uiCloneContext)`));assert.equal(e.run('uiClone instanceof UISprite'),true);assert.equal(e.run('uiClone.text'),20);assert.equal(e.run('ENGINE.sprites["ui-counter"].text'),10);
+    await e.settle(e.run(`executeBlocks([setVar('UI X',30),uiBind('counter','x',getVar('UI X'))],createScriptContext())`));e.run('ENGINE.variables["UI X"]=50;render()');assert.equal(e.run('ENGINE.sprites["ui-counter"].x'),50);
+    await e.settle(e.run(`executeBlocks([uiUnbind('counter','x'),moveBy('counter',5,0)],createScriptContext())`));e.run('ENGINE.variables["UI X"]=100;render()');assert.equal(e.run('ENGINE.sprites["ui-counter"].x'),55);assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
 test('UI deletes, clears and clones use shared sprite lifecycle without stale registry entries',async()=>{
-    const e=engine();await e.settle(e.run(`executeBlocks([createSprite('World'),uiBox('A'),uiText('B','text')],createScriptContext())`));e.run(`const deletedUI=ENGINE.sprites.A;const orphanUI=createClone(deletedUI);`);
-    await e.settle(e.run(`executeBlock(deleteSprite('A'),createScriptContext())`));assert.equal(e.run('ML_UI.elements.A'),undefined);assert.equal(e.run('deletedUI.deleted'),true);assert.equal(e.run('orphanUI.deleted'),false);
+    const e=engine();await e.settle(e.run(`executeBlocks([createSprite('World'),uiBox('A'),uiText('B','text')],createScriptContext())`));e.run(`const deletedUI=ENGINE.sprites["ui-A"];const orphanUI=createClone(deletedUI);`);
+    await e.settle(e.run(`executeBlock(deleteSprite('A'),createScriptContext())`));assert.equal(e.run('ML_UI.elements["ui-A"]'),undefined);assert.equal(e.run('deletedUI.deleted'),true);assert.equal(e.run('orphanUI.deleted'),false);
     await e.settle(e.run(`executeBlock(uiClear(),createScriptContext())`));assert.equal(e.run('ENGINE.clones.length'),0);assert.equal(e.run('Object.keys(ML_UI.elements).length'),0);assert.equal(e.run('Object.keys(ENGINE.sprites).join()'),'World');
     await e.settle(e.run(`executeBlocks([uiBox('C'),deleteAllSprites()],createScriptContext())`));assert.equal(e.run('Object.keys(ML_UI.elements).length'),0);assert.equal(e.run('Object.keys(ENGINE.sprites).length'),0);
 });
 
 test('canvas coordinate mode pins ordinary sprites to stage units across camera, zoom and DPI changes',async()=>{
-    const e=engine();e.run(`const button=new Sprite('Button');button.image={naturalWidth:4,naturalHeight:4};button.width=button.height=4;button.loaded=true;button.x=100;button.y=50;ENGINE.sprites.Button=button;ENGINE.spriteOrderDirty=true;const translations=[];ctx.translate=(x,y)=>translations.push([x,y]);`);
+    const e=engine();e.run(`const button=new Sprite('Button');button.image={naturalWidth:4,naturalHeight:4};button.width=button.height=4;button.loaded=true;button.x=100;button.y=50;ENGINE.sprites["ui-Button"]=button;ENGINE.spriteOrderDirty=true;const translations=[];ctx.translate=(x,y)=>translations.push([x,y]);`);
     await e.settle(e.run(`executeBlocks([spriteCoordinateMode('Button',true),cameraTo(200,300),cameraZoom(2)],createScriptContext())`));e.run('render()');assert.equal(e.run('translations.at(-1).join()'),'100,50');assert.equal(e.run(`resolveValue(coordinateModeOfSprite('Button'))`),'canvas');
     e.sandbox.devicePixelRatio=2;e.run('resizeGame();render()');assert.equal(e.run('translations.at(-1).join()'),'200,100');
     await e.settle(e.run(`executeBlocks([spriteCoordinateMode('Button',false),cameraTo(20,30),cameraZoom(1)],createScriptContext())`));assert.equal(e.run('button.x'),100);assert.equal(e.run('button.y'),50);assert.equal(e.run(`resolveValue(coordinateModeOfSprite('Button'))`),'world');
 });
 
 test('canvas hit tests use browser coordinates and mixed-mode collision stays aligned with the display',async()=>{
-    const e=engine();e.run(`const pin=new Sprite('Pin'),worldBody=new Sprite('World Body');for(const s of [pin,worldBody]){s.image={naturalWidth:4,naturalHeight:4};s.loaded=true;s.width=s.height=2;}pin.x=100;pin.y=50;pin.width=pin.height=4;ENGINE.sprites.Pin=pin;ENGINE.sprites['World Body']=worldBody;`);
+    const e=engine();e.run(`const pin=new Sprite('Pin'),worldBody=new Sprite('World Body');for(const s of [pin,worldBody]){s.image={naturalWidth:4,naturalHeight:4};s.loaded=true;s.width=s.height=2;}pin.x=100;pin.y=50;pin.width=pin.height=4;ENGINE.sprites["ui-Pin"]=pin;ENGINE.sprites['World Body']=worldBody;`);
     await e.settle(e.run(`executeBlocks([spriteCoordinateMode('Pin','canvas'),cameraTo(100,50),cameraZoom(2)],createScriptContext())`));
     e.run('worldBody.x=-10;worldBody.y=115;SENSING.mouseX=100;SENSING.mouseY=50');assert.equal(e.run(`resolveValue(touchingMouse('Pin'))`),true);assert.equal(e.run(`resolveValue(touchingSprite('Pin','World Body'))`),true);
     await e.settle(e.run(`executeBlock(cameraTo(200,50),createScriptContext())`));assert.equal(e.run(`resolveValue(touchingMouse('Pin'))`),true);assert.equal(e.run(`resolveValue(touchingSprite('Pin','World Body'))`),false);
@@ -543,33 +545,33 @@ test('canvas-coordinate sprites obey directional solids in logical stage units w
 });
 
 test('UI defaults to world space and can opt into a fixed canvas mode',async()=>{
-    const e=engine();await e.settle(e.run(`executeBlocks([uiButton('Button',100,50,120,40,'Go'),uiProgressBar('HP',0,0,200,20,75,100),cameraZoom(2)],createScriptContext())`));assert.equal(e.run('ENGINE.sprites.Button.coordinateMode'),'world');
-    const width=e.run('ENGINE.sprites.Button.width');await e.settle(e.run(`executeBlocks([coordinatePlane('Button','right','top'),moveTo('Button',70,30)],createScriptContext())`));assert.equal(e.run('ENGINE.sprites.Button.x'),70);assert.equal(e.run('ENGINE.sprites.Button.y'),30);assert.equal(e.run('ENGINE.sprites.Button.width'),width);
+    const e=engine();await e.settle(e.run(`executeBlocks([uiButton('Button',100,50,120,40,'Go'),uiProgressBar('HP',0,0,200,20,75,100),cameraZoom(2)],createScriptContext())`));assert.equal(e.run('ENGINE.sprites["ui-Button"].coordinateMode'),'world');
+    const width=e.run('ENGINE.sprites["ui-Button"].width');await e.settle(e.run(`executeBlocks([coordinatePlane('Button','right','top'),moveTo('Button',70,30)],createScriptContext())`));assert.equal(e.run('ENGINE.sprites["ui-Button"].x'),70);assert.equal(e.run('ENGINE.sprites["ui-Button"].y'),30);assert.equal(e.run('ENGINE.sprites["ui-Button"].width'),width);
 });
 
 test('UI caches unchanged text measurement and supports direct shared dimensions',async()=>{
     const e=engine();await e.settle(e.run(`executeBlocks([setVar('Score',5),uiText('Score',getVar('Score')),uiBox('Box',0,0,100,20)],createScriptContext())`));e.run('render()');const count=e.stats.measures;
     e.run('render();render();render()');assert.equal(e.stats.measures,count);
-    e.run('ENGINE.sprites.Box.width=250;ENGINE.sprites.Box.height=40;render()');assert.equal(e.run('ENGINE.sprites.Box.width'),250);assert.equal(e.run('ENGINE.sprites.Box.height'),40);
-    await e.settle(e.run(`executeBlock(spriteSetSize('Box',2),createScriptContext())`));assert.equal(e.run('ENGINE.sprites.Box.width'),500);assert.equal(e.run('ENGINE.sprites.Box.height'),80);
+    e.run('ENGINE.sprites["ui-Box"].width=250;ENGINE.sprites["ui-Box"].height=40;render()');assert.equal(e.run('ENGINE.sprites["ui-Box"].width'),250);assert.equal(e.run('ENGINE.sprites["ui-Box"].height'),40);
+    await e.settle(e.run(`executeBlock(spriteSetSize('Box',2),createScriptContext())`));assert.equal(e.run('ENGINE.sprites["ui-Box"].width'),500);assert.equal(e.run('ENGINE.sprites["ui-Box"].height'),80);
 });
 
 test('coordinate planes retain inward offsets across resize, camera changes, movement and clones',async()=>{
     const e=engine();
     await e.settle(e.run(`executeBlocks([uiButton('Pin',0,0,20,20,'Go'),coordinatePlane('Pin','right','bottom'),moveTo('Pin',30,40),cameraTo(800,-500),cameraZoom(3)],createScriptContext())`));
-    assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites.Pin))`),'{"x":610,"y":320}');
+    assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites["ui-Pin"]))`),'{"x":610,"y":320}');
     e.sandbox.innerWidth=390;e.sandbox.innerHeight=844;e.run('setCanvasDimensions(390,844)');
-    assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites.Pin))`),'{"x":360,"y":804}');
+    assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites["ui-Pin"]))`),'{"x":360,"y":804}');
     await e.settle(e.run(`executeBlocks([moveBy('Pin',5,-10),makeClone('Pin')],createScriptContext())`));
-    assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites.Pin))`),'{"x":355,"y":814}');
+    assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites["ui-Pin"]))`),'{"x":355,"y":814}');
     assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.clones[0]))`),'{"x":355,"y":814}');
     assert.equal(e.run(`resolveValue(spriteX('Pin'))`),35);
     assert.equal(e.run(`resolveValue(spriteY('Pin'))`),30);
     for(const horizontal of ['left','right'])for(const vertical of ['top','bottom']){
         await e.settle(e.run(`executeBlocks([coordinatePlane('Pin','${horizontal}','${vertical}'),moveTo('Pin',30,40)],createScriptContext())`));
-        assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites.Pin).x`),horizontal==='right'?360:30);
-        assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites.Pin).y`),vertical==='bottom'?804:40);
-        assert.equal(e.run(`(()=>{const s=ENGINE.sprites.Pin,p=getSpriteWorldGeometry(s),v=worldPointForSprite(s,p.x,p.y);return Math.abs(v.x-30)<1e-9&&Math.abs(v.y-40)<1e-9})()`),true);
+        assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites["ui-Pin"]).x`),horizontal==='right'?360:30);
+        assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites["ui-Pin"]).y`),vertical==='bottom'?804:40);
+        assert.equal(e.run(`(()=>{const s=ENGINE.sprites["ui-Pin"],p=getSpriteWorldGeometry(s),v=worldPointForSprite(s,p.x,p.y);return Math.abs(v.x-30)<1e-9&&Math.abs(v.y-40)<1e-9})()`),true);
     }
     assert.equal(e.run('typeof moveToEdge'),'undefined');
 });
@@ -577,7 +579,7 @@ test('coordinate planes retain inward offsets across resize, camera changes, mov
 test('right-bottom plane solid movement respects inward coordinate directions',async()=>{
     const e=engine();
     await e.settle(e.run(`executeBlocks([uiBox('A',10,10,2,2),uiBox('B',40,10,2,20),coordinatePlane('A','right','bottom'),coordinatePlane('B','right','bottom'),cameraZoom(3),spriteSolid('A',true),spriteCollisionTargets('A',['B']),moveBy('A',100,0)],createScriptContext())`));
-    assert.ok(Math.abs(e.run('ENGINE.sprites.A.x')-38)<1e-5);
+    assert.ok(Math.abs(e.run('ENGINE.sprites["ui-A"].x')-38)<1e-5);
 });
 
 test('whenStart absorbs startup commands, runs hats concurrently, and replays on restart',async()=>{
@@ -642,9 +644,9 @@ test('inset canvas fits declared logical size and camera/pointer coordinates sha
     const e=engine({logicalWidth:480,innerWidth:1200,innerHeight:900,devicePixelRatio:2,canvasRect:{left:150,top:90,width:480,height:270}});
     assert.equal(e.run('canvas.width'),960);assert.equal(e.run('canvas.height'),540);assert.equal(e.run('ENGINE.displayWidth'),480);assert.equal(e.run('ENGINE.displayHeight'),270);assert.equal(e.run('canvas.style.width'),'480px');
     await e.settle(e.run(`executeBlocks([uiButton('HUD',0,0,80,30,'Go'),coordinatePlane('HUD','right','bottom'),moveTo('HUD',50,25),cameraTo(321,-123),cameraZoom(2)],createScriptContext())`));
-    assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites.HUD))`),'{"x":510,"y":335}');e.run('getMousePosition({clientX:390,clientY:225})');assert.ok(Math.abs(e.run('getCanvasPoint().x')-321)<1e-8);assert.ok(Math.abs(e.run('getCanvasPoint().y')+123)<1e-8);
+    assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites["ui-HUD"]))`),'{"x":510,"y":335}');e.run('getMousePosition({clientX:390,clientY:225})');assert.ok(Math.abs(e.run('getCanvasPoint().x')-321)<1e-8);assert.ok(Math.abs(e.run('getCanvasPoint().y')+123)<1e-8);
     e.run('getMousePosition({clientX:532.5,clientY:341.25})');assert.equal(e.run(`resolveValue(touchingMouse('HUD'))`),true);
-    e.sandbox.canvasRect={left:80,top:50,width:600,height:320};e.run('resizeGame()');assert.equal(e.run('ENGINE.displayWidth'),600);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites.HUD).x`),527.5);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites.HUD).y`),335);assert.equal(e.run('ENGINE.camera.x'),321);assert.equal(e.run('ENGINE.camera.zoom'),2);assert.ok(e.run('Math.abs(SENSING.mouseX-(532.5-canvas.getBoundingClientRect().left)*canvas.width/canvas.getBoundingClientRect().width)<1e-8'));
+    e.sandbox.canvasRect={left:80,top:50,width:600,height:320};e.run('resizeGame()');assert.equal(e.run('ENGINE.displayWidth'),600);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites["ui-HUD"]).x`),527.5);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites["ui-HUD"]).y`),335);assert.equal(e.run('ENGINE.camera.x'),321);assert.equal(e.run('ENGINE.camera.zoom'),2);assert.ok(e.run('Math.abs(SENSING.mouseX-(532.5-canvas.getBoundingClientRect().left)*canvas.width/canvas.getBoundingClientRect().width)<1e-8'));
 });
 test('hidden canvases retain their fixed logical dimensions and recover fitting when shown',()=>{
     const e=engine({logicalWidth:480,canvasRect:{left:0,top:0,width:400,height:240}}),scale=e.run('ENGINE.unitScale');assert.equal(e.run('ENGINE.displayWidth'),400);e.sandbox.canvasRect={width:0,height:0,left:0,top:0};e.run('resizeGame()');assert.equal(e.run('canvas.width'),400);assert.equal(e.run('ENGINE.unitScale'),scale);e.sandbox.canvasRect={width:500,height:300,left:0,top:0};e.run('resizeGame()');assert.equal(e.run('canvas.width'),500);assert.equal(e.run('ENGINE.displayWidth'),500);
@@ -653,11 +655,11 @@ test('canvas offsets measure rotated and scaled sprite centers on every plane, i
     const e=engine({logicalWidth:500,logicalHeight:300,canvasRect:{left:100,top:50,width:500,height:300},devicePixelRatio:2});e.run('resizeGame()');await e.settle(e.run(`executeBlocks([uiBox('Pin',0,0,80,30),coordinatePlane('Pin','right','bottom'),moveTo('Pin',10,12),cameraTo(800,-700),cameraZoom(3)],createScriptContext())`));
     for(const rotation of [0,35,90,180])for(const horizontal of ['left','right'])for(const vertical of ['top','bottom']){
         await e.settle(e.run(`executeBlocks([uiSetRotation('Pin',${rotation}),uiSetScale('Pin',1.5),coordinatePlane('Pin','${horizontal}','${vertical}'),makeClone('Pin')],createScriptContext())`));
-        assert.ok(e.run(`(()=>{const s=ENGINE.sprites.Pin,p=spriteCanvasPosition(s),half=spriteCanvasHalfExtents(s),right=${JSON.stringify(horizontal)}==='right',bottom=${JSON.stringify(vertical)}==='bottom';return Math.abs((right?500-p.x:p.x)-10)<1e-8&&Math.abs((bottom?300-p.y:p.y)-12)<1e-8;})()`));
-        assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.clones.at(-1)))===JSON.stringify(spriteCanvasPosition(ENGINE.sprites.Pin))`),true);
-        assert.ok(e.run(`(()=>{const s=ENGINE.sprites.Pin,p=getSpriteWorldGeometry(s),back=worldPointForSprite(s,p.x,p.y);return Math.abs(back.x-10)<1e-8&&Math.abs(back.y-12)<1e-8;})()`));
+        assert.ok(e.run(`(()=>{const s=ENGINE.sprites["ui-Pin"],p=spriteCanvasPosition(s),half=spriteCanvasHalfExtents(s),right=${JSON.stringify(horizontal)}==='right',bottom=${JSON.stringify(vertical)}==='bottom';return Math.abs((right?500-p.x:p.x)-10)<1e-8&&Math.abs((bottom?300-p.y:p.y)-12)<1e-8;})()`));
+        assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.clones.at(-1)))===JSON.stringify(spriteCanvasPosition(ENGINE.sprites["ui-Pin"]))`),true);
+        assert.ok(e.run(`(()=>{const s=ENGINE.sprites["ui-Pin"],p=getSpriteWorldGeometry(s),back=worldPointForSprite(s,p.x,p.y);return Math.abs(back.x-10)<1e-8&&Math.abs(back.y-12)<1e-8;})()`));
     }
-    e.sandbox.canvasRect={left:0,top:0,width:700,height:400};e.run('resizeGame()');assert.ok(e.run(`(()=>{const s=ENGINE.sprites.Pin,p=spriteCanvasPosition(s),half=spriteCanvasHalfExtents(s);const area=spriteCanvasArea(s);return Math.abs(area.left+area.width-p.x-10)<1e-8&&Math.abs(300-p.y-12)<1e-8;})()`));
+    e.sandbox.canvasRect={left:0,top:0,width:700,height:400};e.run('resizeGame()');assert.ok(e.run(`(()=>{const s=ENGINE.sprites["ui-Pin"],p=spriteCanvasPosition(s),half=spriteCanvasHalfExtents(s);const area=spriteCanvasArea(s);return Math.abs(area.left+area.width-p.x-10)<1e-8&&Math.abs(300-p.y-12)<1e-8;})()`));
 });
 test('pointer hits outside an inset canvas do not activate an off-stage sprite',async()=>{
     const e=engine({canvasRect:{left:100,top:50,width:400,height:240}});e.run('resizeGame()');await e.settle(e.run(`executeBlocks([uiBox('Overhang',0,0,80,40),coordinatePlane('Overhang','left','top'),moveTo('Overhang',0,20)],createScriptContext())`));e.run('getMousePosition({clientX:90,clientY:70})');assert.equal(e.run(`resolveValue(touchingMouse('Overhang'))`),false);e.run('getMousePosition({clientX:110,clientY:70})');assert.equal(e.run(`resolveValue(touchingMouse('Overhang'))`),true);
@@ -665,7 +667,7 @@ test('pointer hits outside an inset canvas do not activate an off-stage sprite',
 test('canvas size blocks declare a fixed logical viewport, scale edge gaps with display, and reject invalid sizes',async()=>{
     const e=engine({logicalWidth:480,innerWidth:960,innerHeight:720});assert.equal(e.run('ENGINE.width'),480);assert.equal(e.run('ENGINE.viewWidth'),480);assert.equal(e.run('ENGINE.viewHeight'),360);assert.equal(e.run('ENGINE.displayScale'),2);
     await e.settle(e.run(`executeBlocks([uiBox('HUD',0,0,80,30),coordinatePlane('HUD','right','bottom'),moveTo('HUD',10,12)],createScriptContext())`));
-    const center=e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites.HUD))`);e.sandbox.innerWidth=240;e.sandbox.innerHeight=180;e.run('resizeGame()');assert.equal(e.run('ENGINE.displayScale'),.5);assert.equal(e.run('ENGINE.sprites.HUD.width'),80);assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites.HUD))`),center);assert.equal(e.run('ENGINE.viewWidth'),480);
+    const center=e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites["ui-HUD"]))`);e.sandbox.innerWidth=240;e.sandbox.innerHeight=180;e.run('resizeGame()');assert.equal(e.run('ENGINE.displayScale'),.5);assert.equal(e.run('ENGINE.sprites["ui-HUD"].width'),80);assert.equal(e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites["ui-HUD"]))`),center);assert.equal(e.run('ENGINE.viewWidth'),480);
     await e.settle(e.run(`executeBlocks([canvasSize(800,600),cameraTo(100,200),cameraZoom(2)],createScriptContext())`));assert.equal(e.run('resolveValue(canvasWidth())'),800);assert.equal(e.run('resolveValue(canvasHeight())'),600);assert.equal(e.run('ENGINE.viewWidth'),400);assert.equal(e.run('ENGINE.viewHeight'),300);assert.equal(e.run('ENGINE.camera.x'),100);
     await e.settle(e.run(`executeBlock(canvasSize(0,360),createScriptContext())`));assert.match(e.run('ENGINE.errors.at(-1).message'),/positive finite/);assert.equal(e.run('ENGINE.width'),800);
 });
@@ -675,21 +677,21 @@ test('declared startup dimensions replay on clean restarts',async()=>{
 test('height-fit portrait crop preserves declared box and distinguishes screen from canvas edge anchors',async()=>{
     const e=engine({logicalWidth:540,innerWidth:1080,innerHeight:720});
     await e.settle(e.run(`executeBlocks([uiBox('Box HUD',0,0,40,20),uiBox('Screen HUD',0,0,40,20),coordinatePlane('Box HUD','right','bottom'),coordinatePlane('Screen HUD','right','bottom'),spriteCoordinateMode('Screen HUD','screen'),moveTo('Box HUD',10,12),moveTo('Screen HUD',10,12)],createScriptContext())`));
-    assert.equal(e.run('ENGINE.displayScale'),2);assert.equal(e.run('ENGINE.baseViewWidth'),540);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites['Box HUD']).x`),530);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites['Screen HUD']).x`),530);
+    assert.equal(e.run('ENGINE.displayScale'),2);assert.equal(e.run('ENGINE.baseViewWidth'),540);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites["ui-Box HUD"]).x`),530);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites["ui-Screen HUD"]).x`),530);
     e.sandbox.innerWidth=360;e.sandbox.innerHeight=720;e.run('resizeGame()');assert.equal(e.run('ENGINE.width'),540);assert.equal(e.run('ENGINE.height'),360);assert.equal(e.run('ENGINE.baseViewWidth'),180);assert.equal(e.run('ENGINE.baseViewHeight'),360);assert.equal(e.run('ENGINE.camera.x'),0);
-    assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites['Box HUD']).x`),350);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites['Screen HUD']).x`),170);assert.equal(e.run(`resolveValue(coordinateModeOfSprite('Screen HUD'))`),'screen');
-    for(const name of ['Box HUD','Screen HUD'])assert.ok(e.run(`(()=>{const s=ENGINE.sprites[${JSON.stringify(name)}],p=getSpriteWorldGeometry(s),back=worldPointForSprite(s,p.x,p.y);return Math.abs(back.x-10)<1e-8&&Math.abs(back.y-12)<1e-8;})()`));
-    await e.settle(e.run(`executeBlocks([cameraTo(100,-50),cameraZoom(3),coordinatePlane('Screen HUD','left','top'),makeClone('Screen HUD')],createScriptContext())`));assert.equal(e.run(`ENGINE.sprites['Screen HUD'].coordinateMode`),'screen');assert.equal(e.run('ENGINE.clones.at(-1).coordinateMode'),'screen');assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites['Screen HUD']).x`),10);assert.equal(e.run('resolveValue(screenWidth())'),180);assert.equal(e.run('resolveValue(canvasWidth())'),540);
+    assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites["ui-Box HUD"]).x`),350);assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites["ui-Screen HUD"]).x`),170);assert.equal(e.run(`resolveValue(coordinateModeOfSprite('Screen HUD'))`),'screen');
+    for(const name of ['ui-Box HUD','ui-Screen HUD'])assert.ok(e.run(`(()=>{const s=ENGINE.sprites[${JSON.stringify(name)}],p=getSpriteWorldGeometry(s),back=worldPointForSprite(s,p.x,p.y);return Math.abs(back.x-10)<1e-8&&Math.abs(back.y-12)<1e-8;})()`));
+    await e.settle(e.run(`executeBlocks([cameraTo(100,-50),cameraZoom(3),coordinatePlane('Screen HUD','left','top'),makeClone('Screen HUD')],createScriptContext())`));assert.equal(e.run(`ENGINE.sprites["ui-Screen HUD"].coordinateMode`),'screen');assert.equal(e.run('ENGINE.clones.at(-1).coordinateMode'),'screen');assert.equal(e.run(`spriteCanvasPosition(ENGINE.sprites["ui-Screen HUD"]).x`),10);assert.equal(e.run('resolveValue(screenWidth())'),180);assert.equal(e.run('resolveValue(canvasWidth())'),540);
     e.sandbox.innerWidth=1440;e.run('resizeGame()');assert.equal(e.run('ENGINE.baseViewWidth'),720);assert.equal(e.run('ENGINE.width'),540);assert.equal(e.run('ENGINE.camera.x'),100);assert.equal(e.run('ENGINE.camera.zoom'),3);
 });
 test('screen anchors share pixel hit testing and solid motion on a cropped portrait viewport',async()=>{
-    const e=engine({logicalWidth:540,innerWidth:360,innerHeight:720});await e.settle(e.run(`executeBlocks([uiBox('A',0,0,10,10),uiBox('Wall',0,0,10,30),coordinatePlane('A','left','top'),coordinatePlane('Wall','left','top'),spriteCoordinateMode('A','screen'),spriteCoordinateMode('Wall','screen'),moveTo('A',10,20),moveTo('Wall',40,10),cameraTo(500,600),cameraZoom(3),spriteSolid('A',true),spriteCollisionTargets('A',['Wall']),moveBy('A',100,0)],createScriptContext())`));assert.ok(Math.abs(e.run('ENGINE.sprites.A.x')-30)<1e-5);e.run('getMousePosition({clientX:60,clientY:40})');assert.equal(e.run(`resolveValue(touchingMouse('A'))`),true);assert.equal(e.run(`resolveValue(touchingSprite('A','Wall'))`),false);assert.equal(e.run('ENGINE.errors.length'),0);
+    const e=engine({logicalWidth:540,innerWidth:360,innerHeight:720});await e.settle(e.run(`executeBlocks([uiBox('A',0,0,10,10),uiBox('Wall',0,0,10,30),coordinatePlane('A','left','top'),coordinatePlane('Wall','left','top'),spriteCoordinateMode('A','screen'),spriteCoordinateMode('Wall','screen'),moveTo('A',10,20),moveTo('Wall',40,10),cameraTo(500,600),cameraZoom(3),spriteSolid('A',true),spriteCollisionTargets('A',['Wall']),moveBy('A',100,0)],createScriptContext())`));assert.ok(Math.abs(e.run('ENGINE.sprites["ui-A"].x')-30)<1e-5);e.run('getMousePosition({clientX:60,clientY:40})');assert.equal(e.run(`resolveValue(touchingMouse('A'))`),true);assert.equal(e.run(`resolveValue(touchingSprite('A','Wall'))`),false);assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
 test('sprite rendering uses display/device resolution independently of declared canvas pixels',async()=>{
     const e=engine({logicalWidth:540,innerWidth:1080,innerHeight:720,devicePixelRatio:2});assert.equal(e.run('canvas.width'),2160);assert.equal(e.run('canvas.height'),1440);assert.equal(e.run('ENGINE.baseUnitScale'),4);
     await e.settle(e.run(`executeBlocks([uiBox('HUD',0,0,80,30),coordinatePlane('HUD','right','bottom'),spriteCoordinateMode('HUD','screen'),moveTo('HUD',10,12),cameraZoom(3)],createScriptContext())`));
-    const before=e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites.HUD))`);e.run('const drawSizes=[];ctx.drawImage=(_image,_x,_y,w,h)=>drawSizes.push([w,h]);render()');assert.equal(e.run('drawSizes.at(-1)[0]'),320);
+    const before=e.run(`JSON.stringify(spriteCanvasPosition(ENGINE.sprites["ui-HUD"]))`);e.run('const drawSizes=[];ctx.drawImage=(_image,_x,_y,w,h)=>drawSizes.push([w,h]);render()');assert.equal(e.run('drawSizes.at(-1)[0]'),320);
     await e.settle(e.run(`executeBlock(canvasSize(1080,720),createScriptContext())`));assert.equal(e.run('canvas.width'),2160);assert.equal(e.run('canvas.height'),1440);assert.equal(e.run('ENGINE.baseUnitScale'),2);
     e.sandbox.devicePixelRatio=4;e.run('resizeGame()');assert.equal(e.run('canvas.width'),4320);assert.equal(e.run('canvas.height'),2880);assert.equal(e.run('ENGINE.width'),1080);assert.equal(e.run('ctx.imageSmoothingEnabled'),false);
 });
@@ -700,11 +702,11 @@ test('screen HUD anchor margins are bounded by both visible screen and declared 
         e.sandbox.innerWidth=width;e.run('resizeGame()');
         for(const horizontal of ['left','right'])for(const vertical of ['top','bottom']){
             await e.settle(e.run(`executeBlock(coordinatePlane('HUD','${horizontal}','${vertical}'),createScriptContext())`));
-            assert.ok(e.run(`(()=>{const s=ENGINE.sprites.HUD,p=spriteCanvasPosition(s),half=spriteCanvasHalfExtents(s),visible=ENGINE.baseViewWidth,anchorWidth=Math.min(visible,540),left=(visible-anchorWidth)/2;return Math.abs((${JSON.stringify(horizontal)}==='right'?left+anchorWidth-p.x:p.x-left)-10)<1e-8&&Math.abs((${JSON.stringify(vertical)}==='bottom'?360-p.y:p.y)-12)<1e-8;})()`));
-            assert.ok(e.run(`(()=>{const s=ENGINE.sprites.HUD,p=getSpriteWorldGeometry(s),native=worldPointForSprite(s,p.x,p.y);return Math.abs(native.x-10)<1e-8&&Math.abs(native.y-12)<1e-8;})()`));
+            assert.ok(e.run(`(()=>{const s=ENGINE.sprites["ui-HUD"],p=spriteCanvasPosition(s),half=spriteCanvasHalfExtents(s),visible=ENGINE.baseViewWidth,anchorWidth=Math.min(visible,540),left=(visible-anchorWidth)/2;return Math.abs((${JSON.stringify(horizontal)}==='right'?left+anchorWidth-p.x:p.x-left)-10)<1e-8&&Math.abs((${JSON.stringify(vertical)}==='bottom'?360-p.y:p.y)-12)<1e-8;})()`));
+            assert.ok(e.run(`(()=>{const s=ENGINE.sprites["ui-HUD"],p=getSpriteWorldGeometry(s),native=worldPointForSprite(s,p.x,p.y);return Math.abs(native.x-10)<1e-8&&Math.abs(native.y-12)<1e-8;})()`));
         }
     }
-    assert.equal(e.run('resolveValue(screenWidth())'),960);assert.equal(e.run('resolveValue(canvasWidth())'),540);assert.equal(e.run('spriteCanvasArea(ENGINE.sprites.HUD).width'),540);assert.equal(e.run('ENGINE.sprites.HUD.coordinateMode'),'screen');
+    assert.equal(e.run('resolveValue(screenWidth())'),960);assert.equal(e.run('resolveValue(canvasWidth())'),540);assert.equal(e.run('spriteCanvasArea(ENGINE.sprites["ui-HUD"]).width'),540);assert.equal(e.run('ENGINE.sprites["ui-HUD"].coordinateMode'),'screen');
 });
 
 test('resizing and rotating image/UI sprites preserves their centers in every coordinate mode and plane',async()=>{
@@ -713,26 +715,26 @@ test('resizing and rotating image/UI sprites preserves their centers in every co
     await e.settle(e.run(`executeBlock(uiBox('UI',0,0,80,40),createScriptContext())`));
     for(const mode of ['world','canvas','screen'])for(const horizontal of ['left','right'])for(const vertical of ['top','bottom'])for(const name of ['Image','UI']){
         await e.settle(e.run(`executeBlocks([coordinatePlane('${name}','${horizontal}','${vertical}'),spriteCoordinateMode('${name}','${mode}'),moveTo('${name}',70,80),spriteSetSize('${name}',1)],createScriptContext())`));
-        const before=e.run(`(()=>{const p=getSpriteWorldGeometry(ENGINE.sprites['${name}']);return JSON.stringify({x:p.x,y:p.y});})()`);
+        const before=e.run(`(()=>{const p=getSpriteWorldGeometry(spriteByName('${name}'));return JSON.stringify({x:p.x,y:p.y});})()`);
         await e.settle(e.run(`executeBlocks([spriteSetSize('${name}',2),turn('${name}',35)],createScriptContext())`));
-        assert.equal(e.run(`(()=>{const p=getSpriteWorldGeometry(ENGINE.sprites['${name}']);return JSON.stringify({x:p.x,y:p.y});})()`),before);
-        await e.settle(e.run(`executeBlock(spriteSetSize('${name}',.5),createScriptContext())`));assert.equal(e.run(`(()=>{const p=getSpriteWorldGeometry(ENGINE.sprites['${name}']);return JSON.stringify({x:p.x,y:p.y});})()`),before);
+        assert.equal(e.run(`(()=>{const p=getSpriteWorldGeometry(spriteByName('${name}'));return JSON.stringify({x:p.x,y:p.y});})()`),before);
+        await e.settle(e.run(`executeBlock(spriteSetSize('${name}',.5),createScriptContext())`));assert.equal(e.run(`(()=>{const p=getSpriteWorldGeometry(spriteByName('${name}'));return JSON.stringify({x:p.x,y:p.y});})()`),before);
     }
 });
 test('go-to and distance reporters use centers across different sizes and modes',async()=>{
     const e=engine({logicalWidth:540,innerWidth:360,innerHeight:720});await e.settle(e.run(`executeBlocks([uiBox('A',0,0,20,10),uiBox('B',0,0,100,60),coordinatePlane('A','right','bottom'),spriteCoordinateMode('A','screen'),moveTo('A',40,50),cameraTo(200,-100),cameraZoom(2),moveToSprite('B','A')],createScriptContext())`));assert.ok(Math.abs(e.run(`resolveValue(distanceSprite('A','B'))`))<1e-8);assert.ok(Math.abs(e.run(`resolveValue(distanceSprite('B','A'))`))<1e-8);
     await e.settle(e.run(`executeBlocks([spriteSetSize('A',2),spriteSetSize('B',.5)],createScriptContext())`));assert.ok(Math.abs(e.run(`resolveValue(distanceSprite('A','B'))`))<1e-8);
-    e.run(`const s=ENGINE.sprites.A,p=spriteCanvasPosition(s),r=canvas.getBoundingClientRect();getMousePosition({clientX:r.left+p.x*ENGINE.displayScale,clientY:r.top+p.y*ENGINE.displayScale});`);assert.ok(Math.abs(e.run(`resolveValue(distanceMouse('A'))`))<1e-8);
+    e.run(`const s=ENGINE.sprites["ui-A"],p=spriteCanvasPosition(s),r=canvas.getBoundingClientRect();getMousePosition({clientX:r.left+p.x*ENGINE.displayScale,clientY:r.top+p.y*ENGINE.displayScale});`);assert.ok(Math.abs(e.run(`resolveValue(distanceMouse('A'))`))<1e-8);
     await e.settle(e.run(`executeBlock(moveTo('A',50,50),createScriptContext())`));assert.ok(Math.abs(e.run(`resolveValue(distanceSprite('A','B'))`)-10)<1e-8);
 });
 
 test('declared box clipping and screen center offsets share exactly the same logical edges',async()=>{
     const e=engine({logicalWidth:540,innerWidth:2000,innerHeight:720,devicePixelRatio:1.25});await e.settle(e.run(`executeBlocks([uiBox('HUD',0,0,10,10),coordinatePlane('HUD','left','top'),spriteCoordinateMode('HUD','screen'),moveTo('HUD',50,50)],createScriptContext())`));
-    e.run('let clipRectangle;ctx.rect=(...values)=>{clipRectangle=values;};render()');assert.ok(e.run(`(()=>{const p=spriteCanvasPosition(ENGINE.sprites.HUD),s=ENGINE.baseUnitScale;return Math.abs(p.x-clipRectangle[0]/s-50)<1e-9&&Math.abs(p.y-clipRectangle[1]/s-50)<1e-9;})()`));assert.equal(e.run('ENGINE.viewWidth'),540);assert.equal(e.run('resolveValue(screenWidth())'),1000);assert.equal(e.run('resolveValue(canvasWidth())'),540);
-    e.sandbox.innerWidth=360;e.run('resizeGame();render()');assert.equal(e.run('clipRectangle[0]'),0);assert.equal(e.run('ENGINE.viewWidth'),180);assert.equal(e.run('spriteCanvasPosition(ENGINE.sprites.HUD).x'),50);assert.equal(e.run('spriteCanvasPosition(ENGINE.sprites.HUD).y'),50);
+    e.run('let clipRectangle;ctx.rect=(...values)=>{clipRectangle=values;};render()');assert.ok(e.run(`(()=>{const p=spriteCanvasPosition(ENGINE.sprites["ui-HUD"]),s=ENGINE.baseUnitScale;return Math.abs(p.x-clipRectangle[0]/s-50)<1e-9&&Math.abs(p.y-clipRectangle[1]/s-50)<1e-9;})()`));assert.equal(e.run('ENGINE.viewWidth'),540);assert.equal(e.run('resolveValue(screenWidth())'),1000);assert.equal(e.run('resolveValue(canvasWidth())'),540);
+    e.sandbox.innerWidth=360;e.run('resizeGame();render()');assert.equal(e.run('clipRectangle[0]'),0);assert.equal(e.run('ENGINE.viewWidth'),180);assert.equal(e.run('spriteCanvasPosition(ENGINE.sprites["ui-HUD"]).x'),50);assert.equal(e.run('spriteCanvasPosition(ENGINE.sprites["ui-HUD"]).y'),50);
 });
 test('black bars outside the declared box cannot hit hidden off-box sprites',async()=>{
-    const e=engine({logicalWidth:540,innerWidth:2000,innerHeight:720});await e.settle(e.run(`executeBlock(uiBox('Outside',-400,0,40,40),createScriptContext())`));e.run('getMousePosition({clientX:200,clientY:360})');assert.equal(e.run(`resolveValue(touchingMouse('Outside'))`),false);assert.equal(e.run('spriteInCameraView(ENGINE.sprites.Outside)'),false);
+    const e=engine({logicalWidth:540,innerWidth:2000,innerHeight:720});await e.settle(e.run(`executeBlock(uiBox('Outside',-400,0,40,40),createScriptContext())`));e.run('getMousePosition({clientX:200,clientY:360})');assert.equal(e.run(`resolveValue(touchingMouse('Outside'))`),false);assert.equal(e.run('spriteInCameraView(ENGINE.sprites["ui-Outside"])'),false);
 });
 
 test('website changes reach the game and disjoint browser fields publish only on Save to D1',async()=>{
@@ -818,10 +820,10 @@ test('add field stages locally and waits for saveToD1 alongside other changes',a
 test('hide all sprites hides ordinary sprites, clones and UI and allows individual sprites to show again',async()=>{
     const e=engine();
     await e.settle(e.run(`executeBlocks([createSprite('Actor'),uiBox('HUD'),makeClone('Actor')],createScriptContext())`));
-    e.run(`ENGINE.sprites.Actor.visible=true;ENGINE.sprites.HUD.visible=true;ENGINE.clones[0].visible=true;`);
+    e.run(`ENGINE.sprites.Actor.visible=true;ENGINE.sprites["ui-HUD"].visible=true;ENGINE.clones[0].visible=true;`);
     await e.settle(e.run(`executeBlocks([repeat(2,hideAllSprites()),spriteShow('Actor')],createScriptContext())`));
     assert.equal(e.run('ENGINE.sprites.Actor.visible'),true);
-    assert.equal(e.run('ENGINE.sprites.HUD.visible'),false);
+    assert.equal(e.run('ENGINE.sprites["ui-HUD"].visible'),false);
     assert.equal(e.run('ENGINE.clones[0].visible'),false);
     assert.equal(e.run('getAllSprites().length'),3);
     assert.equal(e.run('ENGINE.errors.length'),0);
@@ -907,4 +909,110 @@ test('maxPixelRatio is opt-in and caps only the backing resolution',()=>{
 test('streamed sounds combine pitch and speed into the element rate',()=>{
     const e=engine();assert.ok(Math.abs(e.run(`(()=>{const i={element:{}};applySoundRate(i,{pitch:100,speed:100});return i.element.playbackRate;})()`)-2)<1e-9);
     assert.equal(e.run(`(()=>{const i={source:{detune:{value:0},playbackRate:{value:1}}};applySoundRate(i,{pitch:5,speed:50});return i.source.detune.value+','+i.source.playbackRate.value;})()`),'60,0.5');
+});
+
+test('UI names get a unique ui- prefix and stay reachable from ordinary sprite blocks',async()=>{
+    const e=engine();
+    await e.settle(e.run(`executeBlocks([uiText('Score','0'),uiText('ui-Score','5'),moveTo('Score',10,20),spriteSetSize('ui-Score',2),spriteLayer('Score',4)],createScriptContext())`));
+    assert.equal(e.run('ENGINE.sprites.Score'),undefined);assert.equal(e.run('ENGINE.sprites["ui-Score"].text'),'5');
+    assert.equal(e.run('ENGINE.sprites["ui-Score"].x'),10);assert.equal(e.run('ENGINE.sprites["ui-Score"].scale'),2);assert.equal(e.run('ENGINE.sprites["ui-Score"].layer'),4);
+    await e.settle(e.run(`executeBlock(uiBox('Score'),createScriptContext())`));assert.match(e.run('ENGINE.errors.at(-1).message'),/already used by a text.*unique/);
+    await e.settle(e.run(`executeBlock(createSprite('ui-Player'),createScriptContext())`));assert.match(e.run('ENGINE.errors.at(-1).message'),/cannot start with "ui-"/);
+    await e.settle(e.run(`executeBlocks([createSprite('Score'),moveTo('Score',99,0)],createScriptContext())`));assert.equal(e.run('ENGINE.sprites.Score.x'),99);assert.equal(e.run('ENGINE.sprites["ui-Score"].x'),10);
+});
+
+test('health bars track a live variable, animate damage and heals, and change color when low',async()=>{
+    const e=engine();
+    await e.settle(e.run(`executeBlocks([setVar('HP',100),setVar('Max',200),uiHealthBar('hp',0,0,200,8,getVar('HP'),getVar('Max'))],createScriptContext())`));
+    e.run('render()');const v=()=>e.run('JSON.stringify((({_text,_color,_shown,_trail})=>({_text,_color,_shown,_trail}))(ENGINE.sprites["ui-hp"]._uiSnapshot.values))');
+    assert.deepEqual(JSON.parse(v()),{_text:'100 / 200',_color:'#f2cf43',_shown:.5,_trail:.5});
+    e.run('ENGINE.variables.HP=20');await e.tick();let now=JSON.parse(v());
+    assert.equal(now._text,'20 / 200');assert.equal(now._color,'#ec4c4c');assert.equal(now._shown,.1);assert.equal(now._trail,.5);
+    for(let i=0;i<90;i++)await e.tick();assert.equal(JSON.parse(v())._trail,.1);
+    e.run('ENGINE.variables.HP=200');await e.tick();now=JSON.parse(v());assert.ok(now._shown>.1&&now._shown<1);assert.equal(now._color,'#97d23c');
+    for(let i=0;i<150;i++)await e.tick();assert.equal(JSON.parse(v())._shown,1);
+    await e.settle(e.run(`executeBlock(uiManaBar('mp',0,-20,200,6,10,100,'{value}'),createScriptContext())`));e.run('render()');
+    assert.equal(e.run('ENGINE.sprites["ui-mp"]._uiSnapshot.values._color'),'#5ab8ff');assert.equal(e.run('ENGINE.sprites["ui-mp"]._uiSnapshot.values._text'),'10');
+    await e.settle(e.run(`executeBlocks([setVar('Energy',30),uiSkillButton('q',0,0,80,'',"Q",0,0,getVar('Energy'),60),uiIconButton('jump',0,0,56,'')],createScriptContext())`));e.run('render()');
+    assert.equal(e.run('ENGINE.sprites["ui-q"]._uiSnapshot.values._energy'),.5);assert.equal(e.run('ENGINE.sprites["ui-jump"]._uiSnapshot.values._energy'),-1);
+    e.run('ENGINE.variables.Energy=60;render()');assert.equal(e.run('ENGINE.sprites["ui-q"]._uiSnapshot.values._energy'),1);assert.equal(e.run('ENGINE.sprites["ui-jump"].uiCreatedAs'),'iconButton');
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('tweens and single-sprite phase blocks can continue immediately without waiting',async()=>{
+    const e=engine();
+    await e.settle(e.run(`executeBlocks([createSprite('P'),phaseInSprite('P',1),setVar('after phase',1),uiGlassPanel('card',0,0,100,50),tween('card','y',100,.5,'linear',false),setVar('after tween',1)],createScriptContext())`));
+    assert.equal(e.run('ENGINE.variables["after phase"]'),1);assert.equal(e.run('ENGINE.variables["after tween"]'),1);
+    assert.ok(e.run('ENGINE.sprites.P.effects.ghost')>50);assert.ok(e.run('ENGINE.sprites["ui-card"].y')<100);
+    for(let i=0;i<80;i++)await e.tick();
+    assert.equal(e.run('ENGINE.sprites.P.effects.ghost'),0);assert.equal(e.run('ENGINE.sprites["ui-card"].y'),100);
+    await e.settle(e.run(`executeBlocks([tween('card','size',2,.3,'easeOut',true),setVar('size after',sizeOfSprite('card'))],createScriptContext())`));
+    assert.equal(e.run('ENGINE.variables["size after"]'),2);
+    await e.settle(e.run(`executeBlocks([phaseOutSprite('P',0)],createScriptContext())`));assert.equal(e.run('ENGINE.sprites.P.effects.ghost'),100);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('click hats hit the topmost sprite, and sliders, toggles and key hats respond to input',async()=>{
+    const e=engine();
+    e.run(`whenClicked('btn',changeVarBy('clicks',1));whenKeyPressed('space',changeVarBy('jumps',1));whenKeyPressed('any',changeVarBy('keys',1));`);
+    await e.settle(e.run(`executeBlocks([uiGlassButton('btn',0,0,100,40,'Go')],createScriptContext())`));e.run('render();getMousePosition({clientX:320,clientY:180})');
+    e.run('uiPress()');await e.settle(Promise.resolve());await e.tick();assert.equal(e.run('ENGINE.variables.clicks'),1);
+    await e.tick();assert.equal(e.run('ENGINE.sprites["ui-btn"]._uiSnapshot.values._hover'),1);
+    await e.settle(e.run(`executeBlocks([uiBox('cover',0,0,300,300),spriteLayer('cover',5)],createScriptContext())`));e.run('render()');
+    e.run('uiPress()');await e.tick();assert.equal(e.run('ENGINE.variables.clicks'),1);assert.equal(e.run('MLGame.UI.pointerTarget().name'),'ui-cover');
+    await e.settle(e.run(`executeBlocks([deleteSprite('cover'),uiSlider('vol',0,60,200,'Volume',0,100,1),uiToggle('music',0,-60,'Music On','Music')],createScriptContext())`));e.run('render()');
+    e.run('getMousePosition({clientX:320,clientY:120});uiPress()');assert.equal(e.run('ENGINE.variables.Volume'),50);
+    e.run('getMousePosition({clientX:302,clientY:240});uiPress()');assert.equal(e.run('ENGINE.variables["Music On"]'),true);
+    e.run('uiPress()');assert.equal(e.run('ENGINE.variables["Music On"]'),false);
+    e.run(`uiKeyDown({key:' '});uiKeyDown({key:'x'});uiKeyDown({key:' ',repeat:true})`);await e.tick();
+    assert.equal(e.run('ENGINE.variables.jumps'),1);assert.equal(e.run('ENGINE.variables.keys'),2);
+    e.run('getMousePosition({clientX:320,clientY:180})');assert.equal(e.run(`resolveValue(spriteHovered('btn'))`),true);assert.equal(e.run(`resolveValue(spriteHovered('music'))`),false);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('text inputs, ask and dialogs collect text and wait for the player',async()=>{
+    const e=engine();e.run('getMousePosition({clientX:320,clientY:180})');
+    e.run(`whenKeyPressed('any',changeVarBy('keys',1))`);
+    await e.settle(e.run(`executeBlocks([uiTextInput('name',0,0,220,'Player Name','Name')],createScriptContext())`));e.run('render();uiPress()');
+    assert.equal(e.run('MLGame.UI.focus?.name'),'ui-name');e.run(`MLGame.UI.type('Avery');uiKeyDown({key:'a'})`);
+    assert.equal(e.run('ENGINE.variables["Player Name"]'),'Avery');assert.equal(e.run('ENGINE.variables.keys'),undefined);
+    e.run('MLGame.UI.submit()');assert.equal(e.run('MLGame.UI.focus'),null);
+    const asked=e.run(`executeBlocks([ask('Who?'),setVar('got',answer())],createScriptContext())`);
+    for(let i=0;i<3;i++)await e.tick();assert.equal(e.run('MLGame.UI.focus?.name'),'ui-ask-input');assert.equal(e.run('ENGINE.variables.got'),undefined);
+    e.run(`MLGame.UI.type('Kenny');MLGame.UI.submit()`);await e.settle(asked);
+    assert.equal(e.run('ENGINE.variables.got'),'Kenny');assert.equal(e.run('ENGINE.sprites["ui-ask"]'),undefined);
+    const talking=e.run(`executeBlocks([uiDialog('d','Avery','Hi there',' ',0),setVar('talked',1)],createScriptContext())`);
+    for(let i=0;i<3;i++)await e.tick();assert.equal(e.run('ENGINE.variables.talked'),undefined);assert.equal(e.run('ENGINE.sprites["ui-d"].coordinateMode'),'screen');
+    e.run('uiPress()');await e.settle(talking);assert.equal(e.run('ENGINE.variables.talked'),1);assert.equal(e.run('ENGINE.sprites["ui-d"]'),undefined);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('speech bubbles follow their sprite, tooltips and timers work, and arrange lines sprites up',async()=>{
+    const e=engine();
+    await e.settle(e.run(`executeBlocks([createSprite('Hero'),moveTo('Hero',40,10),say('Hero','Hi!')],createScriptContext())`));e.run('render()');
+    assert.equal(e.run('ENGINE.sprites["ui-bubble-Hero"].text'),'Hi!');assert.ok(e.run('ENGINE.sprites["ui-bubble-Hero"].y')>10);
+    assert.equal(e.run('ENGINE.sprites["ui-bubble-Hero"].layer'),.5);
+    await e.settle(e.run(`executeBlocks([moveTo('Hero',-100,0)],createScriptContext())`));await e.tick();assert.ok(e.run('ENGINE.sprites["ui-bubble-Hero"].x')<-50);
+    await e.settle(e.run(`executeBlocks([say('Hero','')],createScriptContext())`));assert.equal(e.run('ENGINE.sprites["ui-bubble-Hero"]'),undefined);
+    await e.settle(e.run(`executeBlocks([sayFor('Hero','Bye',.1),setVar('said',1)],createScriptContext())`));assert.equal(e.run('ENGINE.sprites["ui-bubble-Hero"]'),undefined);
+    await e.settle(e.run(`executeBlocks([uiGlassButton('a',0,0,40,20),uiGlassButton('b',0,0,60,20),uiGlassButton('c',0,0,40,20),uiArrange(['a','b','c'],'row',0,0,10,3),uiTooltip('b','Tip')],createScriptContext())`));
+    assert.equal(e.run('ENGINE.sprites["ui-b"].x'),60);assert.equal(e.run('ENGINE.sprites["ui-c"].x'),120);
+    e.run('render();getMousePosition({clientX:380,clientY:180})');await e.tick();assert.equal(e.run('ENGINE.sprites["ui-tooltip"].visible'),true);assert.equal(e.run('ENGINE.sprites["ui-tooltip"].text'),'Tip');
+    for(let i=0;i<30;i++)await e.tick();assert.ok(e.run('resolveValue(timer())')>.3);
+    await e.settle(e.run(`executeBlock(resetTimer(),createScriptContext())`));assert.ok(e.run('resolveValue(timer())')<.05);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('coordinate plane middle measures from the center on both axes and survives resize, motion and clones',async()=>{
+    const e=engine({logicalWidth:540,innerWidth:1080,innerHeight:720});
+    await e.settle(e.run(`executeBlocks([uiBox('M',0,0,20,10),spriteCoordinateMode('M','screen'),coordinatePlane('M','middle','middle'),moveTo('M',10,20)],createScriptContext())`));
+    const area=()=>e.run('JSON.stringify(stageVisibleArea())'),pos=()=>e.run('JSON.stringify(spriteCanvasPosition(ENGINE.sprites["ui-M"]))');
+    let a=JSON.parse(area());assert.deepEqual(JSON.parse(pos()),{x:a.left+a.width/2+10,y:a.height/2-20});
+    e.sandbox.innerWidth=360;e.sandbox.innerHeight=720;e.run('resizeGame()');a=JSON.parse(area());assert.deepEqual(JSON.parse(pos()),{x:a.left+a.width/2+10,y:a.height/2-20});
+    assert.ok(e.run(`(()=>{const s=ENGINE.sprites["ui-M"],p=getSpriteWorldGeometry(s),back=worldPointForSprite(s,p.x,p.y);return Math.abs(back.x-10)<1e-8&&Math.abs(back.y-20)<1e-8;})()`));
+    const before=JSON.parse(pos());await e.settle(e.run(`executeBlocks([moveBy('M',5,5),makeClone('M')],createScriptContext())`));
+    const after=JSON.parse(pos());assert.equal(after.x-before.x,5);assert.equal(after.y-before.y,-5);
+    assert.equal(e.run('ENGINE.clones.at(-1).coordinateVertical'),'middle');
+    await e.settle(e.run(`executeBlock(coordinatePlane('M','center','bottom'),createScriptContext())`));assert.equal(e.run('ENGINE.sprites["ui-M"].coordinateHorizontal'),'middle');
+    await e.settle(e.run(`executeBlock(coordinatePlane('M','up','bottom'),createScriptContext())`));assert.match(e.run('ENGINE.errors.at(-1).message'),/left\/middle\/right/);
 });

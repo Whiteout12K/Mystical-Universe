@@ -7,7 +7,8 @@ const ENGINE={
     running:true,lastTime:0,deltaTime:0,camera:{x:0,y:0},scripts:[],program:[],startScripts:[],broadcasts:Object.create(null),blocks:Object.create(null),
     mobile:false,buildingBlock:false,_blockId:0,audioContext:null,audioUnlocked:false,audioPending:[],
     masterGain:null,backgroundEffectCanvas:null,backgroundEffectCacheKey:null,fps:60,frameInterval:1000/60,
-    lastRender:0,spriteOrderDirty:true,spriteOrder:[],resizeCanvas:null,resizeFrame:null,cloneId:0
+    lastRender:0,spriteOrderDirty:true,spriteOrder:[],resizeCanvas:null,resizeFrame:null,cloneId:0,
+    hats:Object.create(null),frameHooks:[],resetHooks:[]
 };
 
 const canvas=document.getElementById("game-canvas"),ctx=canvas.getContext("2d",{alpha:false});
@@ -75,10 +76,15 @@ function resolveSpriteName(name,c=null){
     return n;
 }
 
+// Named original sprite, falling back to its "ui-" UI sprite when no ordinary sprite has the name.
+function spriteByName(name){const n=String(name??"");return ENGINE.sprites[n]||(n&&!/^ui-/i.test(n)?ENGINE.sprites["ui-"+n]:null)||null;}
 function getContextSprite(name,c=null,prepare=true){
     const target=resolveSpriteName(name,c);
     if(target?.isClone){if(prepare)target.prepareFrame?.();return target;}
-    const sprite=ENGINE.sprites[target]||(String(target).includes("#")?ENGINE.clones.find(s=>!s.deleted&&s.cloneIdName===target):null);
+    const find=name=>ENGINE.sprites[name]||(String(name).includes("#")?ENGINE.clones.find(s=>!s.deleted&&s.cloneIdName===name):null);
+    // UI sprites are named "ui-…"; a plain name falls back to its UI sprite when no ordinary sprite has it.
+    let sprite=find(target);
+    if(!sprite&&typeof target==="string"&&target&&!/^ui-/i.test(target))sprite=find("ui-"+target);
     if(prepare)sprite?.prepareFrame?.();return sprite||null;
 }
 
@@ -101,8 +107,11 @@ function spriteCanvasHalfExtents(sprite){
 }
 function spriteCanvasPosition(sprite){
     const area=spriteCanvasArea(sprite);
-    return {x:area.left+(sprite.coordinateHorizontal==="right"?area.width-sprite.x:sprite.x),
-        y:sprite.coordinateVertical==="bottom"?area.height-sprite.y:sprite.y};
+    // left/top: distance in from that edge; right/bottom: distance in from that edge;
+    // middle: offset from the center (x positive right, y positive up, like world space).
+    const h=sprite.coordinateHorizontal,v=sprite.coordinateVertical;
+    return {x:area.left+(h==="right"?area.width-sprite.x:h==="middle"?area.width/2+sprite.x:sprite.x),
+        y:v==="bottom"?area.height-sprite.y:v==="middle"?area.height/2-sprite.y:sprite.y};
 }
 function getSpriteWorldGeometry(sprite){
     sprite.prepareFrame?.();
@@ -117,17 +126,18 @@ function worldPointForSprite(sprite,x,y){
     const px=((x-ENGINE.camera.x)*ENGINE.unitScale+canvas.width/2)/ENGINE.baseUnitScale;
     const py=(-(y-ENGINE.camera.y)*ENGINE.unitScale+canvas.height/2)/ENGINE.baseUnitScale;
     const area=spriteCanvasArea(sprite),localX=px-area.left;
-    return {x:sprite.coordinateHorizontal==="right"?area.width-localX:localX,
-        y:sprite.coordinateVertical==="bottom"?area.height-py:py};
+    const h=sprite.coordinateHorizontal,v=sprite.coordinateVertical;
+    return {x:h==="right"?area.width-localX:h==="middle"?localX-area.width/2:localX,
+        y:v==="bottom"?area.height-py:v==="middle"?area.height/2-py:py};
 }
 function spriteTargetPosition(sprite,target){const p=getSpriteWorldGeometry(target);return worldPointForSprite(sprite,p.x,p.y);}
 function spriteMotionToWorld(sprite,x,y){
     const fixed=isCanvasSprite(sprite),f=fixed?ENGINE.baseUnitScale/ENGINE.unitScale:1;
-    return {x:x*f*(fixed&&sprite.coordinateHorizontal==="right"?-1:1),y:y*f*(fixed&&sprite.coordinateVertical!=="bottom"?-1:1)};
+    return {x:x*f*(fixed&&sprite.coordinateHorizontal==="right"?-1:1),y:y*f*(fixed&&sprite.coordinateVertical==="top"?-1:1)};
 }
 function spriteMotionFromWorld(sprite,x,y){
     const fixed=isCanvasSprite(sprite),f=fixed?ENGINE.unitScale/ENGINE.baseUnitScale:1;
-    return {x:x*f*(fixed&&sprite.coordinateHorizontal==="right"?-1:1),y:y*f*(fixed&&sprite.coordinateVertical!=="bottom"?-1:1)};
+    return {x:x*f*(fixed&&sprite.coordinateHorizontal==="right"?-1:1),y:y*f*(fixed&&sprite.coordinateVertical==="top"?-1:1)};
 }
 function markSpriteDeleted(sprite){
     if(!sprite||sprite.deleted)return;
@@ -952,6 +962,8 @@ function updateSpriteOrder(){
 }
 
 function render(){
+    // Per-frame helpers (UI hover, dragging, speech bubbles, tooltips) run before sprites prepare.
+    for(const hook of ENGINE.frameHooks){try{hook();}catch(error){reportRuntimeError(error,null,{scriptName:"Frame update"});}}
     for(const name in ENGINE.sprites)ENGINE.sprites[name].prepareFrame?.();
     for(const sprite of ENGINE.clones)if(!sprite.deleted)sprite.prepareFrame?.();
     updateCamera();
@@ -1057,6 +1069,7 @@ function stopRuntime(){
     window.dispatchEvent(new CustomEvent('mlgame-state',{detail:'stopped'}));
 }
 function resetRuntime(){
+    for(const hook of ENGINE.resetHooks)hook();
     if(typeof ML_UI!=='undefined'){uiClearElements();ML_UI.nextId=1;}
     if(typeof SENSING!=='undefined'){SENSING.keys={};SENSING.leftClick=false;SENSING.rightClick=false;}
     if(typeof setTouchControls==='function')setTouchControls('off');
@@ -1157,7 +1170,10 @@ function defineJScratchBlock(definition,execute){
         if(d.kind==="reporter")return createReporter(d.name,data);
         if(d.variadic)data._args=args.slice(d.params.length);
         if(d.kind==="container"){data.blocks=args.slice(d.params.length);ENGINE.absorbBlocks(data.blocks);}
-        return ENGINE.recordBlock(createBlock(d.name,data));
+        const block=ENGINE.recordBlock(createBlock(d.name,data));
+        // Event hats register once, like whenBroadcast, and never run as part of the main program.
+        if(d.hat){ENGINE.removeTopLevelBlock(block);(ENGINE.hats[d.name]??=[]).push(block);}
+        return block;
     };
     if(d.kind==="reporter")registerReporter(d.name,execute);else registerBlock(d.name,execute);
     window[d.name]=constructor;

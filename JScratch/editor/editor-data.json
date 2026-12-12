@@ -8,6 +8,11 @@
       "World"
     ],
     "[\"variable\",\"\"]": [
+      "HP",
+      "Level",
+      "MP",
+      "Max HP",
+      "Max MP",
       "Menu Ready",
       "Scene"
     ],
@@ -21,7 +26,9 @@
       "Sprite",
       "Start Button",
       "Torch",
-      "self"
+      "self",
+      "ui-hp",
+      "ui-mp"
     ],
     "[\"costume\",\"BG\"]": [
       "images/menu/BG1-1.svg"

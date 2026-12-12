@@ -2,8 +2,11 @@ import {parse} from './vendor/acorn.mjs';
 export function stringLiteral(source){
     try{const ast=parse('('+source+'\n)',{ecmaVersion:'latest'}),node=ast.body[0].expression;return node.type==='Literal'&&typeof node.value==='string'?node.value:null;}catch{return null;}
 }
+// Blocks that create a UI sprite: their name field must pick a new, unique "ui-" name.
+export const UI_CREATORS=new Set(['uiText','uiPanel','uiBox','uiLine','uiCircle','uiProgressBar','uiBar','uiButton','uiImage','uiHealthBar','uiManaBar','uiGlassPanel','uiGlassButton','uiSkillButton','uiSlider','uiToggle','uiTextInput','uiLabel','uiNineSlice','uiDialog']);
+export const uiName=value=>{const text=String(value??'').trim();return !text?'':/^ui-/i.test(text)?'ui-'+text.slice(3):'ui-'+text;};
 const VARS=new Set(['makeVar','setVar','getVar','changeVarBy','deleteVar']);
-const ENUMS={spriteCoordinateMode:{1:['world','canvas','screen']},coordinatePlane:{1:['left','right'],2:['top','bottom']},facing:{1:['left','right','up','down']},spriteEffect:{1:['brightness','ghost','color']},spriteChangeEffect:{1:['brightness','ghost','color']},keyPressed:{0:['w','a','s','d','uparrow','downarrow','leftarrow','rightarrow','space','enter','escape','leftclick','rightclick']}};
+const ENUMS={spriteCoordinateMode:{1:['world','canvas','screen']},coordinatePlane:{1:['left','middle','right'],2:['top','middle','bottom']},facing:{1:['left','right','up','down']},spriteEffect:{1:['brightness','ghost','color']},spriteChangeEffect:{1:['brightness','ghost','color']},keyPressed:{0:['w','a','s','d','uparrow','downarrow','leftarrow','rightarrow','space','enter','escape','leftclick','rightclick']}};
 export function argumentPicker(def,index,read,cloneOwner=null,functionOwner=null){
     const param=def.params[index],name=param?.name,fn=def.name;
     const ownerIndex=typeof param?.owner==='string'?def.params.findIndex(p=>p.name===param.owner):0;
@@ -25,7 +28,7 @@ export function argumentPicker(def,index,read,cloneOwner=null,functionOwner=null
     if(fn==='canvasCostume'&&index===0)return {kind:'costume',scope:'@stage'};
     if(name==='spriteName'||['sprite','sprite2'].includes(name))return {kind:'sprite',scope:''};
     if(['sprite','motion','camera','clone','solid'].includes(def.category)&&['name','target'].includes(name))return {kind:'sprite',scope:''};
-    if(def.category==='ui'&&name==='id')return {kind:'sprite',scope:''};
+    if(def.category==='ui'&&name==='id')return {kind:'sprite',scope:'',ui:true,creates:UI_CREATORS.has(fn)};
     if(def.category==='lists'&&name==='name')return {kind:'list',scope:''};
     if(def.category==='sound'&&name==='name')return {kind:'sound',scope:''};
     if(def.category==='json'&&name==='name')return {kind:'json',scope:''};

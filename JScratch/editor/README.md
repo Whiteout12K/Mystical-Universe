@@ -157,3 +157,9 @@ All coordinate-plane offsets now measure from the chosen reference sides to the 
 Press **Run**, then click a value or Boolean reporter in the workspace. The editor asks the current preview for a one-time value and displays it beside the block. Click again to refresh. The input decoder accepts literal values and connected supported reporters. A raw JavaScript expression, random reporter, or a parameter that needs a particular script invocation has no live preview. Sprite and clone snapshots remain independent of reporter inspection. This feature lives entirely inside the editor folder.
 
 The key fields on `getData`, `updateData` and `changeDataBy` search the signed-in player's save, including nested objects and array indices. Pending browser changes take priority. Use **Use text** for a new key or **Expression…** for a computed key. These choices are loaded when the picker opens and stay out of project metadata.
+
+## Block help and name fields
+
+Click (without dragging) any block in the palette to open a help card: what the block does, each input explained, and its JavaScript form. Text lives in [help.mjs](help.mjs) (`BLOCK_HELP`, `PARAM_HELP`); [block-help.mjs](block-help.mjs) shows it from the palette's CLICK events. Add an entry for every new block — a test checks that none are missing.
+
+Sprite and UI name fields are dark with white text, and an empty one shows a dim "Sprite" placeholder, so you can tell at a glance which inputs name a sprite. UI blocks list only `ui-` names; typing a new name adds the prefix. Blocks that create a UI refuse a name that is already used elsewhere, because each UI needs a unique name. `whenClicked`/`whenKeyPressed` are hat blocks (`hat:true` metadata).

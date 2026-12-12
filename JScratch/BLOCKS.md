@@ -79,6 +79,10 @@ Block inputs use inline layout; the renderer wraps whole arguments at an 800 wor
 
 Use editor/labels.mjs for shared display abbreviations such as var, val/val2, width/height/radius, bg/fg and prop. Metadata/API parameter keys remain descriptive and unchanged. Labels and search may use abbreviations, but generated code and authored values must round-trip unchanged.
 
+## Event hats
+
+Set `hat:true` on a `container` definition for an event that starts its own scripts (see `whenClicked`/`whenKeyPressed`). The constructor removes it from the main program and stores it in `ENGINE.hats[name]`; a runtime dispatcher launches `hat.blocks` with `launchScript(blocks, createScriptContext(clone))`. The editor draws hats without a previous connection. The execute handler is never called.
+
 ## Picker metadata
 
 New definitions can opt into smart fields directly in parameter metadata:

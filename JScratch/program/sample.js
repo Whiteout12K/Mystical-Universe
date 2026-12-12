@@ -417,91 +417,129 @@ volumeOfSound("Sound"); // Returns the volume of a particular sound.
 
 // <----- UI Blocks ----->
 // UI creates procedural sprites with no costume required. World space is the default.
+// UI names start with "ui-" so they are easy to spot; "Title" is stored as "ui-Title" automatically.
+// Names are unique: re-running the same kind of UI block updates it, a different kind with the same name is an error.
 // Use ordinary sprite blocks with these IDs; canvas mode keeps an element browser-fixed.
 
-uiText("Title", "World", 0, 120, 24, "#fff"); // Id, text, x, y, font size, color.
+uiText("ui-Title", "World", 0, 120, 24, "#fff"); // Id, text, x, y, font size, color.
 
-uiPanel("Panel", 0, 0, 220, 100, "rgba(0,0,0,.6)", 10); // Id, x, y, width, height, fill, radius.
+uiPanel("ui-Panel", 0, 0, 220, 100, "rgba(0,0,0,.6)", 10); // Id, x, y, width, height, fill, radius.
 
-uiBox("Box", 0, 0, 40, 40, "#a33", 4); // Rectangular panel with the same parameter order.
+uiBox("ui-Box", 0, 0, 40, 40, "#a33", 4); // Rectangular panel with the same parameter order.
 
-uiLine("Line", -30, 0, 30, 0, 2, "#fff"); // Id, center x/y, local line vector x/y, stroke width, color.
+uiLine("ui-Line", -30, 0, 30, 0, 2, "#fff"); // Id, center x/y, local line vector x/y, stroke width, color.
 
-uiCircle("Circle", 0, 0, 20, "#fff"); // Id, center x/y, radius, color.
+uiCircle("ui-Circle", 0, 0, 20, "#fff"); // Id, center x/y, radius, color.
 
-uiProgressBar("HP", 0, -100, 200, 20, 75, 100, "#333", "#2b5"); // Id, x/y, width/height, value/max, background/foreground.
+uiProgressBar("ui-HP", 0, -100, 200, 20, 75, 100, "#333", "#2b5"); // Id, x/y, width/height, value/max, background/foreground.
 
-uiBar("Mana", 0, -125, 200, 20, 40, 100, "#333", "#58f"); // Equivalent progress-bar constructor.
+uiBar("ui-Mana", 0, -125, 200, 20, 40, 100, "#333", "#58f"); // Equivalent progress-bar constructor.
 
-uiButton("Start", 0, -50, 140, 45, "Start", "#444", "#fff"); // Id, x/y, width/height, label, fill, text color.
-// Use touchingMouse("Start") and keyPressed("leftclick") for input, just like a sprite.
-uiImage("Portrait", "/images/character_art/pixel_art/c1_costume/costume1_idle1.gif", 0, 0, 48, 96); // Id, path, x/y, width/height.
+uiButton("ui-Start", 0, -50, 140, 45, "Start", "#444", "#fff"); // Id, x/y, width/height, label, fill, text color.
+// Use touchingMouse("ui-Start") and keyPressed("leftclick") for input, just like a sprite.
+uiImage("ui-Portrait", "/images/character_art/pixel_art/c1_costume/costume1_idle1.gif", 0, 0, 48, 96); // Id, path, x/y, width/height.
 
-uiSetText("Title", join("Score: ", getVar("Score"))); // Set text using current reporter values.
+uiSetText("ui-Title", join("Score: ", getVar("Score"))); // Set text using current reporter values.
 
-uiSetPosition("Title", 0, 100); // Position in this object's coordinate mode.
+uiSetPosition("ui-Title", 0, 100); // Position in this object's coordinate mode.
 
-uiMove("Title", 5, 0); // Add x/y offsets.
+uiMove("ui-Title", 5, 0); // Add x/y offsets.
 
-uiSetSize("Panel", 240, 110); // Width, height.
+uiSetSize("ui-Panel", 240, 110); // Width, height.
 
-uiSetColor("Box", "#35a"); // Fill/color (advanced foreground/background fields use uiRun()).
+uiSetColor("ui-Box", "#35a"); // Fill/color (advanced foreground/background fields use uiRun()).
 
-uiSetOpacity("Panel", .8); // Visual opacity 0..1.
+uiSetOpacity("ui-Panel", .8); // Visual opacity 0..1.
 
-uiSetVisible("Panel", true); // Boolean visibility.
+uiSetVisible("ui-Panel", true); // Boolean visibility.
 
-uiShow("Title"); // Visible=true.
+uiShow("ui-Title"); // Visible=true.
 
-uiHide("Title"); // Visible=false.
+uiHide("ui-Title"); // Visible=false.
 
-uiSetLayer("Title", 5); // Shared sprite layer; UI and ordinary sprites use the same ordering.
+uiSetLayer("ui-Title", 5); // Shared sprite layer; UI and ordinary sprites use the same ordering.
 
-uiSetRotation("Title", 10); // Degrees.
+uiSetRotation("ui-Title", 10); // Degrees.
 
-uiSetScale("Title", 1.2); // Generated sprite scale; world-mode UI also follows camera zoom.
+uiSetScale("ui-Title", 1.2); // Generated sprite scale; world-mode UI also follows camera zoom.
 
-uiBringToFront("Title"); // Above other sprites and UI elements.
+uiBringToFront("ui-Title"); // Above other sprites and UI elements.
 
-uiSendToBack("Panel"); // Below other sprites and UI elements in the shared layer order.
+uiSendToBack("ui-Panel"); // Below other sprites and UI elements in the shared layer order.
 
-uiExists("Title"); // Does this UI id exist?
+uiExists("ui-Title"); // Does this UI id exist?
 
-uiGet("Title", "text"); // Get one current UI property.
+uiGet("ui-Title", "text"); // Get one current UI property.
 
 uiRun("uiSetColor", {id:"HP", foreground:"#f44", background:"#222"}); // Advanced constructor: registered UI type + fields.
 
 // UI objects are real Sprite subclasses and need no image costume.
 // Visual reporter inputs stay live: score/health changes update the generated pixels automatically.
-uiText("Scoreboard", join("Score: ", getVar("Score")), 0, 120, 24, "#fff");
+uiText("ui-Scoreboard", join("Score: ", getVar("Score")), 0, 120, 24, "#fff");
 
-uiProgressBar("Health", 0, 100, 200, 20, getVar("Health"), getVar("Max Health"), "#333", "#2b5");
+uiProgressBar("ui-Health", 0, 100, 200, 20, getVar("ui-Health"), getVar("Max Health"), "#333", "#2b5");
 
-uiSetValue("Health", getVar("Health")); // Sets or rebinds a bar's live numeric value.
+uiSetValue("ui-Health", getVar("ui-Health")); // Sets or rebinds a bar's live numeric value.
 
-uiSetMax("Health", getVar("Max Health")); // Sets or rebinds its live maximum.
+uiSetMax("ui-Health", getVar("Max Health")); // Sets or rebinds its live maximum.
 
-uiSet("Scoreboard", "weight", "bold"); // Generic UI style/property setter.
+uiSet("ui-Scoreboard", "weight", "bold"); // Generic UI style/property setter.
 
-uiBind("Scoreboard", "x", spriteX("Player1")); // Binds a shared sprite property to a live reporter.
+uiBind("ui-Scoreboard", "x", spriteX("Player1")); // Binds a shared sprite property to a live reporter.
 
-uiUnbind("Scoreboard", "x"); // Keeps the current value and removes the live binding.
+uiUnbind("ui-Scoreboard", "x"); // Keeps the current value and removes the live binding.
 // Use uiUnbind(id,"text"/"value") to freeze a constructor's live visual value too.
 
-moveBy("Health", 10, 0); // Standard sprite movement also targets UI names.
+moveBy("ui-Health", 10, 0); // Standard sprite movement also targets UI names.
 
-spriteEffect("Scoreboard", "ghost", 50); // UI gets ordinary sprite effects, rotation, flips and scale.
+spriteEffect("ui-Scoreboard", "ghost", 50); // UI gets ordinary sprite effects, rotation, flips and scale.
 
-setSpriteVar("Health", "Owner", "Player1"); // UI objects have their own sprite variables.
+setSpriteVar("ui-Health", "Owner", "Player1"); // UI objects have their own sprite variables.
 
-spriteCoordinateMode("Scoreboard", "canvas"); // Opt into a browser-fixed scoreboard.
+spriteCoordinateMode("ui-Scoreboard", "canvas"); // Opt into a browser-fixed scoreboard.
 
-moveTo("Scoreboard", 100, 30); // Sprite center at 100 logical stage units from left, 30 from top, independent of camera.
+moveTo("ui-Scoreboard", 100, 30); // Sprite center at 100 logical stage units from left, 30 from top, independent of camera.
 
-uiDelete("Title"); // Remove one UI element.
+uiDelete("ui-Title"); // Remove one UI element.
 
 uiClear(); // Remove all UI elements.
 // UI is generated sprite scenery; the same sprite motion, effects, variables, clones and opt-in solids work.
+
+// <----- Glass UI widgets ----->
+// Light glass/holographic HUD style. Value and text inputs stay live: pass getVar(...) to track a variable.
+uiHealthBar("ui-hp", 0, -150, 240, 6, getVar("HP"), getVar("Max HP"), "{value} / {max}", "#97d23c", "Lv.70"); // Thin flat bar, small centered number, "Lv.70" tag on the left; turns yellow ≤50%, orange ≤30%, red ≤15%.
+uiManaBar("ui-mp", 0, -165, 240, 4, getVar("MP"), 100, "{value}", "#5ab8ff", ""); // Same animated bar without low-value colors.
+uiSet("ui-hp", "criticalAt", .2); // Extra bar fields: lowAt, warnAt, criticalAt, lowColor, warnColor, criticalColor, trailColor, track, textSize, animate, speed.
+uiGlassPanel("ui-card", 0, 0, 260, 140, 14); // Frosted translucent panel with a bright edge.
+uiGlassButton("ui-play", 0, -40, 160, 44, "Play"); // Pill button; brightens on hover and dips when pressed.
+uiSkillButton("ui-skill-e", 220, -130, 64, "/images/mlg-assets/mlg-logo.png", "E", getVar("Cooldown"), 8, getVar("Energy"), 60); // Round skill button: white glyph icon, key hint, cooldown sweep + seconds, energy ring (max 0 = none).
+uiSet("ui-skill-e", "iconTint", ""); // Show the icon in its own colors instead of a white glyph.
+uiIconButton("ui-jump", 250, -60, 56, "/images/mlg-assets/mlg-logo.png"); // Round HUD button (jump, sprint, chat…).
+uiSlider("ui-volume", 0, 60, 200, "Volume", 0, 100, 1); // Drag to set the global variable "Volume".
+uiToggle("ui-music", 0, 20, "Music On", "Music"); // Click to flip the global variable "Music On" between true/false.
+uiTextInput("ui-name", 0, -10, 220, "Player Name", "Type your name…"); // Click, then type; Enter finishes. Game keys pause while typing.
+uiLabel("ui-story", 0, 100, 240, "Long text wraps inside this width.", 16, "left", "#ffffff"); // Word-wrapped text.
+uiNineSlice("ui-frame", "images/menu/BG1-5.png", 0, 0, 200, 100, 16); // Stretch an image without stretching its 16-unit border.
+uiDialog("ui-dialog", "Avery", "Hello! Click or press Enter to continue.", "", 40); // Typewriter dialog; waits until the player continues.
+uiArrange(["ui-play", "ui-music", "ui-volume"], "column", 0, 40, 12, 3); // Line up sprites/UI in a row, column or grid.
+uiTooltip("ui-skill-e", "Elemental skill — 8s cooldown"); // Shows a small glass tooltip while hovering. "" removes it.
+
+// <----- Click/key events, hover, tweens and bubbles ----->
+whenClicked("ui-play", broadcast("Start Game")); // Runs when the player clicks/taps the topmost sprite or UI with this name.
+whenKeyPressed("space", changeVarBy("Jumps", 1)); // Runs once per key press ("any" matches every key).
+spriteHovered("ui-play"); // Is the pointer over this sprite (and nothing in front of it)?
+spritePressed("ui-play"); // Is it hovered while the mouse/finger is down?
+tween("ui-card", "y", 20, .5, "easeOut", true); // Animate x/y/size/rotation/opacity/ghost/brightness/color/width/height/value. wait=false continues immediately.
+phaseInSprite("Player", .3); // Fade in one sprite without waiting; the next block runs at once.
+phaseOutSprite("Player", .3); // Fade out one sprite without waiting.
+say("Player", "Hi!"); // Speech bubble that follows the sprite. say("Player","") removes it.
+think("Player", "Hmm…"); // Thought bubble.
+sayFor("Player", "Let's go!", 2); // Say, wait the seconds, then remove the bubble.
+timer(); // Seconds since the game started or since resetTimer().
+resetTimer(); // Restart the timer at 0.
+ask("What's your name?"); // Glass question box with a text field; waits for Enter.
+answer(); // The most recent ask() answer.
+
 
 
 // Others
@@ -613,6 +651,7 @@ canvasHeight(); // Declared logical height. Canvas-mode sizes and edge gaps scal
 
 // Canvas anchors follow the full declared box; screen anchors follow visible edges.
 coordinatePlane("HUD", "right", "bottom"); // Select sides; starts in canvas mode.
+coordinatePlane("ui-hp", "middle", "bottom"); // "middle" measures from the center (x right, y up), so x 0 stays centered.
 spriteCoordinateMode("HUD", "screen"); // Follow cropped screen edges, but never anchor beyond the declared box on widescreens.
 moveTo("HUD", 10, 12); // Gaps in stage units, scaled by screen height, independent of camera.
 screenWidth(); // Visible horizontal span in logical stage units, independent of camera zoom.

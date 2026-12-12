@@ -11,7 +11,7 @@ export function installBlocks(Blockly,catalog,options={}){
     const defs=new Map(),colours=accents;let functions=[];
     const parameters=installParameters(Blockly);
     const type=d=>'js_'+d.name+(d.reporter?'_value':'');
-    const hat=d=>['whenStart','whenBroadcast','whenClone','defineFunction'].includes(d.name);
+    const hat=d=>!!d.hat||['whenStart','whenBroadcast','whenClone','defineFunction'].includes(d.name);
     Blockly.Blocks.js_expression={init(){this.appendDummyInput().appendField(new ValueField('0'),'VALUE');this.setOutput(true,'Value');this.setStyle("js_value");this.setTooltip('A JavaScript value: text, a number, an array, or an expression. Use Boolean blocks for conditions.');}};
     Blockly.Blocks.js_boolean_expression={init(){this.appendDummyInput('TITLE').appendField(new ValueField('false'),'VALUE');this.setOutput(true,'Boolean');this.setStyle('js_operator');this.setTooltip('A Boolean condition: true / false, or an advanced JavaScript expression.');}};
     Blockly.Blocks.js_boolean_test={init(){this.appendDummyInput('TITLE').appendField('test');this.appendValueInput('VALUE');this.setOutput(true,'Boolean');this.setInputsInline(true);this.setStyle('js_operator');this.setTooltip('Test whether a variable or value is truthy.');},saveExtraState(){return {legacy:!!this.legacyCondition};},loadExtraState(state){this.legacyCondition=!!state.legacy;}};

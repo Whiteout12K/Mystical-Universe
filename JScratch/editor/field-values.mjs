@@ -26,6 +26,7 @@ export function valueFieldClass(Blockly,Base,catalog){
             }
             return super.doClassValidation_(value);
         }
-        getText(){return stringLiteral(this.getValue())===''?'':super.getText();}
+        // Empty fields stay blank, except sprite name fields which show a dim "Sprite" placeholder.
+        getText(){return stringLiteral(this.getValue())===''?(this.emptyText?.()??''):super.getText();}
     };
 }

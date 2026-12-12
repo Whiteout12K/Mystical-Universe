@@ -53,9 +53,9 @@
         }
       ],
       "view": {
-        "scale": 0.684,
-        "scrollX": -898,
-        "scrollY": 59
+        "scale": 0.344,
+        "scrollX": -102,
+        "scrollY": -75
       }
     },
     "world.js": {
@@ -63,12 +63,17 @@
         {
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
-          "fingerprint": null,
+          "fingerprint": "17113:4fe5bbfa:e06dc6ce",
           "index": 0,
           "x": 48,
           "y": 48
         }
-      ]
+      ],
+      "view": {
+        "scale": 0.906,
+        "scrollX": 215,
+        "scrollY": -401
+      }
     },
     "sample.js": {
       "positions": [
