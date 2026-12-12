@@ -46,9 +46,15 @@ local D1 Admin signs in.
 
 ## Game access
 
-`JScratch/canvas.html` opts into `js/player-gate.js`. Gameplay requires a signed-in
-D1 session or an active signed-in browser profile for offline play. Signed-out
-visitors see an Account link; signing out in another tab stops the game. The
+`JScratch/canvas.html` opts into `js/player-gate.js`. Signed-in players (a D1
+session or an active signed-in browser profile for offline play) start straight
+away. Signed-out visitors first see a warning page that asks them to create an
+account to save progress, with Create Account, Sign In and Continue as Guest.
+Guests play from `createInitialData()` (`data/player-registration.mjs`, the data a
+new account starts with), held in memory only: data blocks read and change it for
+that visit, nothing reaches localStorage or D1, `getLoggedIn()` stays false,
+`getUsername()` is "Guest", and `saveToD1` refuses. A refresh asks again and starts
+over. Signing out in another tab stops a signed-in game and shows the same page. The
 shared engine remains usable without the gate in other projects. Save uploads
 require a server session. Account settings and `/api/me` now require a real
 session rather than a username cookie alone; legacy save-edit routes require the

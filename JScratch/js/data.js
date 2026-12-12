@@ -11,6 +11,24 @@ const createDataBlock=(type,data={})=>{
     return b;
 };
 
+// Guests (signed out, chose "Continue as Guest" in js/player-gate.js) play from the
+// data a new account starts with. It lives only in memory, so a refresh starts over.
+const GUEST_ACCOUNT={mode:"guest",id:"guest",username:"Guest"};
+let guestStartData=null,guestData=null;
+async function loadGuestData(){
+    if(guestData)return guestData;
+    try{
+        guestStartData??=import("/data/player-registration.mjs").then(m=>m.createInitialData());
+        guestData=JSON.parse(JSON.stringify(await guestStartData));
+    }catch(error){
+        // Outside the website (other JScratch projects) there is no starter data.
+        console.warn("New-player data is unavailable. The guest starts empty.",error);
+        guestData={};
+    }
+    return guestData;
+}
+const isGuest=()=>window.MLGameGuest===true&&!PlayerStore.localAccount();
+
 let playerLoadRun=-1;
 async function _loadPlayerData(c=createScriptContext()){
     if(PLAYER.loading&&playerLoadRun===c.runId)return PLAYER.loading;
@@ -31,6 +49,10 @@ async function _loadPlayerData(c=createScriptContext()){
             }
         }catch(error){
             if(contextActive(c)&&snapshot.account)console.warn("D1 is unavailable. Using the browser save.",error);
+        }
+        if(!snapshot.account&&isGuest()){
+            const data=await loadGuestData();
+            Object.assign(snapshot,{account:GUEST_ACCOUNT,username:GUEST_ACCOUNT.username,loggedIn:false,guest:true,data});
         }
         if(contextActive(c))PLAYER=snapshot;
         return snapshot;
@@ -54,6 +76,7 @@ registerBlock("loadPlayerData",async(b,c)=>{await _loadPlayerData(c);});
 
 function activePlayer(){
     const account=PLAYER.account;
+    if(PLAYER.loaded&&PLAYER.guest&&account===GUEST_ACCOUNT)return isGuest()?account:null;
     if(!PLAYER.loaded||!PLAYER.loggedIn||!account)return null;
     const active=PlayerStore.localAccount();
     if(active?.id!==account.id||active.mode!==account.mode)return null;
@@ -63,7 +86,7 @@ function activePlayer(){
 function syncPlayerRecord(){
     try{
         const account=activePlayer();
-        if(account)PLAYER.data=PlayerStore.record(account)?.data??PLAYER.data;
+        if(account&&account!==GUEST_ACCOUNT)PLAYER.data=PlayerStore.record(account)?.data??PLAYER.data;
         return account;
     }catch(error){
         console.warn("Unable to read player save:",error);
@@ -72,7 +95,7 @@ function syncPlayerRecord(){
 }
 
 registerReporter("getUsername",()=>syncPlayerRecord()?PLAYER.username:"");
-registerReporter("getLoggedIn",()=>Boolean(syncPlayerRecord()));
+registerReporter("getLoggedIn",()=>{const account=syncPlayerRecord();return Boolean(account)&&account!==GUEST_ACCOUNT;});
 
 registerReporter("getData",(b,c)=>{
     if(!syncPlayerRecord())return 0;
@@ -163,6 +186,11 @@ function savePlayerChange(block, change){
     }
     const path=String(block.data).trim();
     if(!parseDataPath(path).length)throw new Error("A player data name is required.");
+    if(account===GUEST_ACCOUNT){
+        // Guest changes last for this visit only and are never stored.
+        setNestedData(PLAYER.data,path,change(getNestedData(PLAYER.data,path)));
+        return true;
+    }
     const saved=PlayerStore.record(account);
     const data=JSON.parse(JSON.stringify(saved?.data??PLAYER.data));
     setNestedData(data,path,change(getNestedData(data,path)));
@@ -206,6 +234,7 @@ registerPlayerWrite("changeDataBy",b=>savePlayerChange(b,previous=>{
 function addPlayerDataField(path,value){
     const account=activePlayer();
     if(!account)return false;
+    if(account===GUEST_ACCOUNT)return PlayerStore.addMissingField(PLAYER.data,path,value);
     const saved=PlayerStore.record(account);
     const data=JSON.parse(JSON.stringify(saved?.data??PLAYER.data));
     if(!PlayerStore.addMissingField(data,path,value))return false;
@@ -217,6 +246,7 @@ async function uploadPlayerSave(c){
     try{
         const account=activePlayer();
         if(!account)throw new Error("Sign in and load player data before uploading.");
+        if(account===GUEST_ACCOUNT)throw new Error("Guests have no save. Create an account to save progress.");
         const isLocal=account.mode==="local";
         const cloud=await fetchPlayerSave(c);
         if(!contextActive(c))return false;

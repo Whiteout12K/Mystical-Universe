@@ -83,14 +83,20 @@ test('offline profiles support email recovery and preserve their game saves',asy
  await assert.rejects(store.signInOffline('Avery','password1'));await store.signInOffline('Avery','newpass1');assert.equal(store.record(account).data.coins,99);
 });
 
-test('website game gate blocks signed-out play and permits active offline profiles',async()=>{
- const listeners={},nodes=[],node=()=>({style:{},append(){},remove(){}});
- let account=null,stops=0;
- const context=vm.createContext({AbortSignal,document:{createElement:node,body:{append:n=>nodes.push(n)}},
+test('website game gate warns signed-out players and lets them continue as guests',async()=>{
+ const listeners={},nodes=[];
+ const node=()=>{const handlers={};return {style:{},handlers,setAttribute(){},append(){},remove(){},focus(){},addEventListener:(name,fn)=>handlers[name]=fn};};
+ const made=[];let account=null,stops=0,starts=0;
+ const context=vm.createContext({AbortSignal,document:{createElement:()=>{const n=node();made.push(n);return n;},body:{append:n=>nodes.push(n)}},
   PlayerStore:{isSignedOut:()=>!account,localAccount:()=>account,activateCloud(){}},
-  fetch:async()=>{throw Error('offline');},window:{addEventListener:(name,fn)=>listeners[name]=fn,MLGame:{stop:()=>stops++}}});
+  fetch:async()=>{throw Error('offline');},window:{addEventListener:(name,fn)=>listeners[name]=fn,MLGame:{ENGINE:{running:false},stop:()=>stops++,start:()=>starts++}}});
  vm.runInContext(readFileSync('JScratch/js/player-gate.js','utf8'),context);
- assert.equal(await context.window.MLGamePlayerGate(),false);assert.equal(nodes.length,1);
- account={username:'offline',id:'local'};assert.equal(await context.window.MLGamePlayerGate(),true);
- account=null;listeners.storage();assert.equal(stops,1);assert.equal(nodes.length,2);
+ let settled=false;const gate=context.window.MLGamePlayerGate().then(v=>{settled=true;return v;});
+ await new Promise(r=>setTimeout(r,0));assert.equal(nodes.length,1);assert.equal(settled,false);
+ const guest=made.find(n=>n.textContent==='Continue as Guest');guest.handlers.click();
+ assert.equal(await gate,true);assert.equal(context.window.MLGameGuest,true);
+ assert.equal(await context.window.MLGamePlayerGate(),true);assert.equal(nodes.length,1);
+ listeners.storage();assert.equal(stops,0);
+ account={username:'offline',id:'local'};assert.equal(await context.window.MLGamePlayerGate(),true);assert.equal(context.window.MLGameGuest,false);
+ context.window.MLGame.ENGINE.running=true;account=null;listeners.storage();assert.equal(stops,1);assert.equal(nodes.length,2);
 });
