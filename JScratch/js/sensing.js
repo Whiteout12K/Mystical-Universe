@@ -377,10 +377,10 @@ registerReporter("deltaTime",()=>ENGINE.deltaTime);
 
 /* ON-SCREEN TOUCH CONTROLS */
 
-// Opt-in d-pad shown only on touch screens. It presses the arrow keys, so
-// existing keyPressed("leftarrow") scripts work unchanged. Its touches stop at
-// the pad: they never move the mouse or count as leftclick.
-const TOUCH_CONTROLS={mode:"off",element:null,knob:null,pointerId:null,rect:null,keys:new Set()};
+// Opt-in movement stick for touch screens. It presses the arrow keys, so
+// existing keyPressed("leftarrow") scripts work unchanged. Touches in its
+// lower-left zone stop there: they never move the mouse or count as leftclick.
+const TOUCH_CONTROLS={mode:"off",element:null,pad:null,knob:null,pointerId:null,rect:null,keys:new Set()};
 function touchScreen(){
     try{
         if(typeof window.matchMedia==="function")return window.matchMedia("(pointer: coarse)").matches;
@@ -399,36 +399,47 @@ function setTouchDirection(x,y){
     for(const key of next)SENSING.keys[key]=true;
     TOUCH_CONTROLS.keys=next;
 }
+// Floating stick: an invisible zone covers the lower-left of the screen. Pressing
+// anywhere in it shows the stick centred under that finger; lifting hides it.
+const TOUCH_STICK_RADIUS=66,TOUCH_KNOB_TRAVEL=38;
 function releaseTouchPad(){
     TOUCH_CONTROLS.pointerId=null;TOUCH_CONTROLS.rect=null;
     if(TOUCH_CONTROLS.knob)TOUCH_CONTROLS.knob.style.transform="";
+    if(TOUCH_CONTROLS.pad)TOUCH_CONTROLS.pad.style.display="none";
     setTouchDirection(0,0);
 }
 function buildTouchPad(){
-    const pad=document.createElement("div"),knob=document.createElement("div");
-    pad.id="jscratch-touch-dpad";pad.setAttribute("aria-hidden","true");
-    pad.style.cssText="position:fixed;z-index:9000;left:calc(20px + env(safe-area-inset-left, 0px));bottom:calc(20px + env(safe-area-inset-bottom, 0px));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
-    knob.style.cssText="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.38);pointer-events:none;will-change:transform";
-    pad.append(knob);
+    const zone=document.createElement("div"),pad=document.createElement("div"),knob=document.createElement("div");
+    zone.id="jscratch-touch-zone";zone.setAttribute("aria-hidden","true");
+    zone.style.cssText="position:fixed;z-index:9000;left:0;bottom:0;width:calc(min(50vw, 420px) + env(safe-area-inset-left, 0px));height:calc(min(50vh, 380px) + env(safe-area-inset-bottom, 0px));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
+    pad.id="jscratch-touch-dpad";
+    pad.style.cssText=`position:fixed;display:none;left:0;top:0;width:${TOUCH_STICK_RADIUS*2}px;height:${TOUCH_STICK_RADIUS*2}px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.084);border:2px solid rgba(255,255,255,.21);pointer-events:none`;
+    knob.style.cssText="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.266);pointer-events:none;will-change:transform";
+    pad.append(knob);zone.append(pad);
     const own=event=>event.pointerId===TOUCH_CONTROLS.pointerId;
     const move=event=>{
-        const r=TOUCH_CONTROLS.rect||=pad.getBoundingClientRect(),radius=r.width/2||1;
-        let x=(event.clientX-r.left-radius)/radius,y=(event.clientY-r.top-radius)/radius;
+        const center=TOUCH_CONTROLS.rect;if(!center)return;
+        let x=(event.clientX-center.x)/TOUCH_STICK_RADIUS,y=(event.clientY-center.y)/TOUCH_STICK_RADIUS;
         const length=Math.hypot(x,y);if(length>1){x/=length;y/=length;}
-        knob.style.transform=`translate(${x*38}px,${y*38}px)`;setTouchDirection(x,y);
+        knob.style.transform=`translate(${x*TOUCH_KNOB_TRAVEL}px,${y*TOUCH_KNOB_TRAVEL}px)`;setTouchDirection(x,y);
     };
     const end=event=>{if(!own(event))return;event.stopPropagation();releaseTouchPad();};
-    pad.addEventListener("pointerdown",event=>{
+    zone.addEventListener("pointerdown",event=>{
         event.stopPropagation();event.preventDefault();
         if(TOUCH_CONTROLS.pointerId!==null)return;
-        TOUCH_CONTROLS.pointerId=event.pointerId;TOUCH_CONTROLS.rect=null;
-        try{pad.setPointerCapture(event.pointerId);}catch{}
+        TOUCH_CONTROLS.pointerId=event.pointerId;
+        // Keep the whole stick on screen when pressing right at an edge.
+        const margin=TOUCH_STICK_RADIUS+4,width=window.innerWidth||0,height=window.innerHeight||0;
+        const x=clamp(event.clientX,margin,Math.max(margin,width-margin)),y=clamp(event.clientY,margin,Math.max(margin,height-margin));
+        TOUCH_CONTROLS.rect={x,y};
+        pad.style.left=(x-TOUCH_STICK_RADIUS)+"px";pad.style.top=(y-TOUCH_STICK_RADIUS)+"px";pad.style.display="block";
+        try{zone.setPointerCapture(event.pointerId);}catch{}
         unlockAudio();move(event);
     });
-    pad.addEventListener("pointermove",event=>{if(own(event)){event.stopPropagation();move(event);}});
-    for(const type of ["pointerup","pointercancel","lostpointercapture"])pad.addEventListener(type,end);
-    pad.addEventListener("contextmenu",event=>event.preventDefault());
-    TOUCH_CONTROLS.knob=knob;return pad;
+    zone.addEventListener("pointermove",event=>{if(own(event)){event.stopPropagation();move(event);}});
+    for(const type of ["pointerup","pointercancel","lostpointercapture"])zone.addEventListener(type,end);
+    zone.addEventListener("contextmenu",event=>event.preventDefault());
+    TOUCH_CONTROLS.knob=knob;TOUCH_CONTROLS.pad=pad;return zone;
 }
 function setTouchControls(mode){
     mode=String(mode??"").trim().toLowerCase();

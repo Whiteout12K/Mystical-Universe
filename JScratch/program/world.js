@@ -4,7 +4,7 @@ whenBroadcast(
     "World",
     setVar("Scene", "World"),
     touchControls("dpad"),
-    // On-screen d-pad on touch screens; it presses the arrow keys used below.
+    // Touch screens: pressing the lower-left shows a movement stick that presses the arrow keys used below.
     canvasCostume("", 1),
     canvasColor("#202833"),
     createSprite("Player"),

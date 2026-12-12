@@ -274,7 +274,7 @@ keyPressed("space"); // Checks event key pressed and returns true if so.
 //    Mouse: "leftclick", "rightclick"
 //    Other: "shift"
 
-touchControls("dpad"); // Touch screens only: on-screen d-pad that presses the arrow keys. "off" hides it.
+touchControls("dpad"); // Touch screens only: press anywhere in the lower-left to show a movement stick there; it presses the arrow keys. "off" turns it off.
 
 mouseX(); // Gets current mouse coordinate location in game units.
 mouseY();
