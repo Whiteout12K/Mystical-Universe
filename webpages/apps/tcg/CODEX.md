@@ -115,3 +115,54 @@ Run `node scripts/tcg-balance-audit.mjs /tmp/tcg-codex-balance.json`.
 `tests/fixtures/tcg-codex-ui.html` tests the real editor control, Mage resolution
 and resumed Crit UI. Its Restore Previous Local Save button restores the saved
 local test profile. Keep fixtures and temporary releases out of production assets.
+
+## Finding and editing every bracketed effect
+
+`shared/effect-directory.js` indexes named statuses, card reactions (including
+construct reactions), generated elemental modifiers, custom stat labels and
+bracketed wording. Effects & Abilities uses that index and links each entry to
+its source card/ability. Status steps in an individual card editor also have an
+**Edit [Name] definition** button. Searching includes the source card names.
+
+A **named status** has shared stats, duration and automatic abilities. Use
+**Apply a Status → [Name]** to apply its complete behavior. A Change Stats label
+only names that particular stat modifier; it does not grant a status's abilities.
+Unconfigured brackets are shown as **Wording only**, with a Create named effect
+button. Brackets never infer or execute arbitrary instructions from prose.
+
+Named effect abilities can use **When … gains or refreshes an effect**, or check
+**Also when this effect is applied or refreshed** alongside another trigger.
+That checkbox uses the same ability ID/use limit for both events. The **While
+resting** setting is honored for statuses too. Enlightened uses a ready ability
+while resting, on application or rest, once per turn **per affected card**.
+Reapplying the effect does not reset that limit. Its stat bonuses stay separate
+from this allowance and refresh rather than adding duplicate modifiers.
+
+All gameplay status application paths dispatch `on-status-applied` through the
+shared engine. Status-owned abilities execute as their holder, for that holder's
+controller; each step's recipient override (including `event-target`) is respected.
+Named definitions rebuild the normalized name lookup on edits/renames/deletions.
+The editor reuses formatted text while typing ordinary wording and clears that
+cache when shared effect definitions/explanations change.
+
+Regression coverage: `tests/test-tcg-effect-lifecycle.mjs` checks holder ownership,
+recipient-specific limits, application/rest timing, stat bonuses/expiry, directory
+coverage, construct references and lookup invalidation using temporary fixtures.
+
+## Invisible and targeting protection
+
+`[Invisible]` is a buff with two editable While Active steps:
+**Cannot Be Targeted by Opponents** (`prevent-targeting`) and
+**Cannot Be Returned to Hand** (`prevent-return-hand`). It defaults to two turns
+and has no strength/stacks. Both protections can be reused on other named effects.
+
+Opponent-chosen attacks, abilities and independently chosen effect steps exclude
+the protected card. Allied support and choosing your own blocker remain legal.
+Area/random effects and automatic event recipients are not chosen targets. Return
+protection applies to both players, including group returns and returns with all
+attachments. Selection helpers and the shared interpreter enforce these rules,
+so AI, forecasts and online commands use the same legality checks.
+
+`tests/test-tcg-invisible.mjs` covers target lists, illegal commands, allied support,
+step targets, both return variants, group return protection, blocking, area hits
+and expiry with temporary card fixtures.

@@ -192,7 +192,7 @@
   "U1": {
     "name": "Limitless Light Beam",
     "type": "Ultimate Skill",
-    "description": "{{nickname}}’s body begins to glow with immense light. {{Subject}} shoots a beam of laser that can be directed towards opponents for a short duration dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"light\">[Light]</b> ranged damage per second. The rate increases to per half-second when hitting a single target.",
+    "description": "{{nickname}}’s body begins to glow with immense light. {{Subject}} shoots a beam of laser that can be directed towards opponents for a short duration, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"light\">[Light]</b> ranged damage per second. The rate increases to per half-second when hitting a single target.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Hit opponents receive the <b class=\"blind\">[Blind]</b> effect. Upon activation, allies and self receive the buff <b class=\"enlightened\">[Enlightened]</b>.",
@@ -325,7 +325,7 @@
         "style": {"paddingLeft": 15, "paddingTop": 3, "fontSize": 8}},
       {"text": "Mana Cost: 25 seconds",
         "style": {"fontSize": 8, "paddingTop": -3, "paddingLeft": 15, "paddingBottom": 5}},
-      {"text": "Lynnhera’s damage will always be an elemental advantage over opponents (indicated in pink numbers). An additional ability lets&nbsp;<span class=\"skill-static\">her</span>&nbsp;or {{nickname}} switch to the active user, which can be controlled.&nbsp;In so doing, the other will remain on the field as an ally.",
+      {"text": "Lynnhera’s damage will always be an elemental advantage over opponents (indicated in pink numbers). An additional ability lets&nbsp;<span class=\"skill-static\">her</span>&nbsp;or {{nickname}} switch to the active user, which can be controlled.&nbsp;In doing so, the other will remain on the field as an ally.",
         "style": {"paddingTop": 7}},
       {"text": "Using this skill again while active will release&nbsp;Lynnhera's astral projection&nbsp;for {{nickname}} to gain the buff <b class=\"magni-mage\">[The Magni Mage]</b>. If&nbsp;<span class=\"skill-static\">she</span>&nbsp;is defeated in the current battle instead, Lynnhera&nbsp;will grant {{nickname}} the buff permanently and cannot be re-summoned. If {{nickname}} is defeated, {{subject}} will disappear instead, and&nbsp;<span class=\"skill-static\">she</span>&nbsp;remains as the main character.",
         "style": {"paddingTop": 7}},

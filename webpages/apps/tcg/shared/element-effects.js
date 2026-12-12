@@ -1,3 +1,4 @@
+import {elements} from './elements.js';
 import {nameCase} from './name-case.js';
 // Positive authored amounts; the type defines whether the modifier helps or harms.
 export const elementEffectTypes=['element-buff','element-weaken','element-vulnerable','element-resistance'];
@@ -30,4 +31,12 @@ export function hasCardEffect(card,name){
   if(m.kind==='element-defense')return m.amount<0&&key==='vulnerable';
   return false;
  });
+}
+
+// Generated field labels use the same explanations as their underlying actions.
+export function elementEffectInfo(name){
+ const match=String(name).trim().match(/^(\w+) (Boost|Weakened|Vulnerable)$/i);
+ if(!match||!elements.includes(match[1].toLowerCase()))return null;
+ const affinity=match[1].toLowerCase(),kind=match[2].toLowerCase(),type={boost:'element-buff',weakened:'element-weaken',vulnerable:'element-vulnerable'}[kind];
+ return {name:nameCase(affinity)+' '+nameCase(kind),description:kind==='boost'?'Deal X more ['+nameCase(affinity)+'] attack damage.':kind==='weakened'?'Deal X less ['+nameCase(affinity)+'] attack damage.':'Take X more damage from ['+nameCase(affinity)+'] attacks.',type,affinity};
 }

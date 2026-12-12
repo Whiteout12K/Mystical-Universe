@@ -64,6 +64,8 @@ Damage from an attack is its damage minus the recipient’s DEF (never below zer
 
 Targeted attacks ("to a non-leader enemy you choose") skip blocking: the attacker picks one enemy character or location and the hit lands at once. Leaders and districts can never be targeted.
 
+[Invisible]: opponents cannot choose the affected card for a targeted attack or ability. Neither player can return it to hand. Allies may still choose it for support, it can still block, and untargeted area or random effects still hit it. It lasts 2 turns unless the source says otherwise.
+
 [Marked]: while a character or location is [Marked], an incoming attack must hit it first, before any other card it could reach. It works as a taunt on your own card, or as a way to choose which enemy your next hit lands on. Targeted attacks must also pick a [Marked] card if there is one. Leaders and districts are never forced this way; only an [Unblockable] effect could send damage straight to them.
 
 Area attacks hit every marked recipient without blockers; random patterns choose their recipients when declared. [Crit] attacks roll a visible die and add the result. Overcharge pays extra mana for extra damage, and Resonance adds damage when you follow one element with another in the same turn.

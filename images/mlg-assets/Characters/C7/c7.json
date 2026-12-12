@@ -71,9 +71,9 @@
     "additional": [
       {"text": "When holding skill, consume a portion of mana to deal the same damage but shoot a single fireball as ranged damage.",
         "style": {"paddingTop": 7}},
-      {"text": "After gaining <b class=\"inferno\">[Inferno]</b> for the first time, instead, {{nickname}} will sacrifice all of {{possessive}} health, reducing to 1 health and gaining <b class=\"indestructible\">[Indestructible]</b>, and change Ultimate Skill slot to Ultimate Skill: Hellflame Meteor which has a single use.",
+      {"text": "<span>After gaining&nbsp;<strong class=\"inferno\">[Inferno]</strong>&nbsp;for the first time,&nbsp;</span><span>{{nickname}} will instead sacrifice all of his health, reducing it to 1, and gain&nbsp;<strong class=\"indestructible\">[Indestructible]</strong>, and change the Ultimate Skill slot to Ultimate Skill: Hellflame Meteor, which is single-use</span><span>.</span>",
         "style": {"paddingTop": 7}},
-      {"text": "<u>Ultimate Skill: Hellflame Meteor</u> - Mustering mana, a ginormous meteor of gigantic proportions is summed and hurled towards the field directly before {{nickname}}, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"fire\">[Fire]</b> large AoE damage plus the value of <b class=\"shield\">[Shield]</b> on self added to base damage. This Skill requires a filled meter of “Fighting Spirit” to additionally activate. Every hit from attacks by the team (on-field or off-field) contributes to filling the meter.",
+      {"text": "<u>Ultimate Skill: Hellflame Meteor</u> - Mustering mana, a ginormous meteor of gigantic proportions is summoned and hurled towards the field directly before {{nickname}}, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"fire\">[Fire]</b> large AoE damage plus the value of <b class=\"shield\">[Shield]</b> on self added to base damage. This Skill requires a filled meter of “Fighting Spirit” to additionally activate. Every hit from attacks by the team (on-field or off-field) contributes to filling the meter.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"text": "{{effect:indestructible}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -129,7 +129,7 @@
     "description": "<u>Ability</u>: Even weaknesses can be overcome by sheer unwavering will. {{nickname}} reduces the opponent’s attack potency.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "{{nickname}} slashes with a deadly blow, dealing <b class=\"normal\">normal</b> damage equal to 330% of attack that ignores all of the opponent's defense, inflicting <b class=\"weakened\">[Weakened]</b>. The damage increases by the value of <b class=\"shield\">[Shield]</b> on {{nickname}}, added to base damage. Skill’s damage will increase by +10% for each level of equipped Basic Skill.",
+      {"text": "{{nickname}} slashes with a deadly blow, dealing <b class=\"normal\">normal</b> damage equal to 330% of attack, ignoring all of the opponent's defense, and inflicting <b class=\"weakened\">[Weakened]</b>. The damage increases by the value of <b class=\"shield\">[Shield]</b> on {{nickname}}, added to base damage. Skill’s damage will increase by +10% for each level of equipped Basic Skill.",
         "style": {"paddingTop": 7}},
       {"text": "A certain power lies dormant.",
         "style": {"paddingTop": 7}},
@@ -155,11 +155,11 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
       {"level": 1,
-        "text": "When using the Dash Skill during the <b class=\"inferno\">[Inferno]</b> state, additionally leave a wide trail of flames behind distance traveled, lasting the duration of the battle, that will deal continuous <b class=\"fire\">[Fire]</b> damage equal to 100% of self’s attack per second (can crit) and decrease opponent movement speed by -25%.",
+        "text": "When using the Dash Skill during the <b class=\"inferno\">[Inferno]</b> state, additionally leave a wide trail of flames behind the distance traveled, lasting the duration of the battle, that will deal continuous <b class=\"fire\">[Fire]</b> damage equal to 100% of self’s attack per second (can crit) and decrease opponent movement speed by -25%.",
         "style": {"paddingTop": 5}},
 
       {"level": 2,
-        "text": "After obtaining base MP stat from the <b class=\"inferno\">[Inferno]</b> effect, regain 3 MP for each successful Basic Skill stage hit. The trail of flames from dashing will now be considered Basic Skill damage and become larger.",
+        "text": "After obtaining the base MP stat from the <b class=\"inferno\">[Inferno]</b> effect, regain 3 MP for each successful Basic Skill stage hit. The trail of flames from dashing will now be considered Basic Skill damage and will become larger.",
         "style": {"paddingTop": 5}},
 
       {"level": 3,
@@ -173,7 +173,7 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
       {"level": 5,
-        "text": "The <b class=\"burn\">[Burn]</b> effect will be enhanced to <b class=\"burn\">[Burn II]</b>. It cannot be removed using regular debuff clearing effects. Skills deal +130% more damage on opponents with the debuff <b class=\"electrocute\">[Electrocute]</b>.",
+        "text": "The <b class=\"burn\">[Burn]</b> effect will be enhanced to <b class=\"burn\">[Burn II]</b>. It cannot be removed using regular debuff-clearing effects. Skills deal +130% more damage to opponents with the debuff <b class=\"electrocute\">[Electrocute]</b>.",
         "style": {"paddingTop": 5}},
       {"text": "{{effect:burn2}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},

@@ -277,3 +277,12 @@ body[data-editor-locked]>.editor-app{display:none}.editor-access-message{max-wid
 .editor-playtest-row{margin:3px 0;font-size:13px;line-height:1.45}.editor-playtest-row strong{color:#d9cfbd}
 .editor-playtest-games{margin-top:10px;font-size:13px}.editor-playtest .is-error{color:#ff9a8a}
 .editor-playtest>.editor-row-actions{justify-content:flex-end;margin-top:16px}
+
+/* Compact inline paragraph moves, shared by ability, attack and reaction boxes. */
+.editor-paragraph-move{min-width:0;text-align:left}
+.editor-paragraph-move>summary{font-size:11px;padding:6px;cursor:pointer}
+.editor-paragraph-move[open]{width:min(300px,calc(100vw - 64px));padding:8px;background:#17202b;border:1px solid #c5a56a66;border-radius:8px;box-shadow:0 6px 18px #0005;position:relative;z-index:2}
+.editor-paragraph-move .editor-field{display:grid;gap:5px;margin:4px 0}
+.editor-paragraph-move select{width:100%;min-width:0;font-size:12px}
+.editor-paragraph-move .editor-note{white-space:normal;line-height:1.45;margin:6px 0}
+.editor-paragraph-move button{width:100%}

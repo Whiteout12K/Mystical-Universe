@@ -37,6 +37,8 @@ const definitions=[
  ['ignore-defense','Attacks Ignore Its DEF','While active',{}],
  ['prevent-damage','Prevent All Damage','While active',{}],
  ['prevent-destroy','Cannot Be Destroyed','While active',{}],
+ ['prevent-targeting','Cannot Be Targeted by Opponents','While active',{}],
+ ['prevent-return-hand','Cannot Be Returned to Hand','While active',{}],
  ['crit-roll','Roll a Crit Die on Attacks','While active',{}],
  ['attack-applies','Its Attacks Apply an Effect','While active',{affinity:'',id:'midnight-frost',turns:1}],
  ['transform','Turn Into Another Effect When Hit','While active',{affinity:'water',id:'frozen',turns:1}],
@@ -47,7 +49,7 @@ const definitions=[
  ['stat-aura','Stat Aura (always on)','While active',{stats:{atk:1},filter:{minStats:{int:5}}}]
 ];
 // Allowed only under 'While this effect is active' (element bonus works both ways).
-export const passiveEffectTypes=['must-be-hit-first','prevent-actions','attack-damage-taken','ignore-defense','prevent-damage','prevent-destroy','crit-roll','attack-applies','transform','grow','keep-effects','stat-aura'];
+export const passiveEffectTypes=['must-be-hit-first','prevent-actions','attack-damage-taken','ignore-defense','prevent-damage','prevent-destroy','prevent-targeting','prevent-return-hand','crit-roll','attack-applies','transform','grow','keep-effects','stat-aura'];
 // Allowed on a card's own 'While this card is in play' abilities.
 export const cardWhileActiveEffectTypes=['stat-aura'];
 export const whileActiveEffectTypes=[...passiveEffectTypes.filter(t=>t!=='stat-aura'),'element-buff'];

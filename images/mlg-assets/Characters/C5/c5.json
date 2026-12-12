@@ -207,13 +207,13 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
       {"level": 1,
-        "text": "When max MP to less than 5%, gain the effect <b class=\"mana-recovery\">[Mana Recovery]</b>.",
+        "text": "When max MP is less than 5%, gain the effect <b class=\"mana-recovery\">[Mana Recovery]</b>.",
         "style": {"paddingTop": 5}},
       {"text": "{{effect:mana-recovery}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
       {"level": 2,
-        "text": "When obtaining <b class=\"overwhelming-mana\">[Overwhelming Mana]</b>, gain two instances instead of one. <span class=\"undim\">Gaining a stack increases {{possessive}} and allies’ MP regen by +1%, up to +50%.</span> Effect scales proportionally to the number of stacks {{subject}} has and is infinite so long as {{subject}} has a stack.",
+        "text": "When obtaining <b class=\"overwhelming-mana\">[Overwhelming Mana]</b>, gain two instances instead of one. <span class=\"undim\">Gaining a stack increases {{possessive}} and allies’ MP regen by +1%, up to +50%.</span>&nbsp;The effect scales proportionally to the number of stacks {{subject}} has and is infinite so long as {{subject}} has a stack.",
         "style": {"paddingTop": 5}},
 
       {"level": 3,
@@ -221,11 +221,11 @@
         "style": {"paddingTop": 5}},
 
       {"level": 4,
-        "text": "{{nickname}}’s Special Skill cooldowns are permanently decreased by 3 seconds. The Special Skill: Water Ball consumes a single instance of <b class=\"overwhelming-mana\">[Overwhelming Mana]</b> which increases the size of the AoE to a larger field range and self gains +10% damage increase. The rate continues to increase incrementally when the skill is used repeatedly in short succession and resets when ending repeated skill use and having mana depleted.",
+        "text": "{{nickname}}’s Special Skill cooldowns are permanently decreased by 3 seconds.&nbsp;<span>The Special Skill: Water Ball consumes a single instance of&nbsp;<strong class=\"overwhelming-mana\">[Overwhelming Mana]</strong>, increasing the AoE to a larger field range and granting the user +10% damage.</span>&nbsp;The rate increases incrementally with repeated use in quick succession and resets when repeated use ends and mana is depleted.",
         "style": {"paddingTop": 5}},
 
       {"level": 5,
-        "text": "<b class=\"overwhelming-mana\">[Overwhelming Mana]</b> gain enhances even further, up to three stacks are gained instead of one. Each stack will increase {{nickname}}’s Basic Skill damage by +2%. Whenever one is consumed, heal 2% of max health and recover 17 MP for self and all allies.",
+        "text": "<span><strong class=\"overwhelming-mana\">[Overwhelming Mana]</strong>&nbsp;gain is further enhanced; you gain up to three stacks instead of one.</span>&nbsp;Each stack will increase {{nickname}}’s Basic Skill damage by +2%. Whenever one is consumed, heal 2% of max health and recover 17 MP for self and all allies.",
         "style": {"paddingTop": 5}}
     ]
   }

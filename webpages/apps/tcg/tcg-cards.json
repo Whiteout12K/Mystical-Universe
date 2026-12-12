@@ -133,13 +133,13 @@
     "001":{"id":"001","card_number":"001 S1","sample":false,"name":"Avery Obtainia","rarity":"LR","art":"/images/ai_ML/avery1.jpeg","role":"/images/mlg-assets/Characters/c-roles/c1_role.svg","category":"Character","stats":{"hp":15,"attack":2,"defense":3,"intelligence":5},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-angelor\">Angelor</span> / <span class=\"box;species-waterspirit\">Water Spirit</span> / Mystical Legends / Tempest Aquia","design":{"art_position":"center 50%","full_art_rules":true},"flavor":"“The heaven’s will, made mine.”","character_tags":["C1"],
       "additional":[
         {"text":"<b class=\"box box1\">On Summon</b>&nbsp;You may search deck for an&nbsp;equipment and put your hand, then shuffle.","style":{"paddingTop":5},"generated":false,"abilityId":"summon-attachment"},
-        {"text":"Rest self: create 2 [Light] mana, restore 2 HP to self and one ally. While resting: other allies get +1 ATK and +2 DEF; after an ally attacks, you may pay 1 [Light] to draw 1 card. Can block while resting: −1 damage once per turn, +1 DP while blocking.","generated":false,"ruleTags":["While Resting"],"cardFields":["restBlock","restDP","allyBlockDraw"],"abilityIds":["channel","heavens-mandate","rallying-faith"]},
+        {"text":"Rest self: create 2 [Light] mana, restore 2 HP to self and one ally. While resting: other allies get +1 ATK and +2 DEF; after an ally attacks, you may pay 1 [Light] to draw 1 card. Can block while resting, +1 DP while blocking.","generated":false,"ruleTags":["While Resting"],"cardFields":["restDP","allyBlockDraw"],"abilityIds":["channel","heavens-mandate","rallying-faith"]},
         {"text":"<span class=\"flavor\">“Heaven’s will, made mine.”</span>","style":{"paddingTop":5},"generated":false}
       ],
-      "game":{"id":"avery","type":"character","affinity":"light","cost":{"colorless":2,"water":1,"light":1},"passive":"","useAuthoredRules":true,"restBlock":1,"restDP":1,"allyBlockDraw":false,"artFallback":"/images/character_art/avery_obtainia_winged.png","canBlockResting":true,
+      "game":{"id":"avery","type":"character","affinity":"light","cost":{"water":2,"light":3},"passive":"","useAuthoredRules":true,"restBlock":1,"restDP":1,"allyBlockDraw":false,"artFallback":"/images/character_art/avery_obtainia_winged.png","canBlockResting":true,
         "abilities":[
           {"id":"summon-attachment","name":"Lux Conjure","trigger":"on-summon","limit":"summon","effects":[{"type":"search","filter":{"type":"equipment"},"destination":"hand"}]},
-          {"id":"channel","name":"Mythical Heal","trigger":"activated","limit":"turn","cost":{},"effects":[{"type":"mana","amounts":{"light":2}},{"type":"heal","amount":2}],"exhaust":true,"target":"self-and-ally","text":"Rest self: create {{effects.0.amounts.light}} [Light] mana and restore {{effects.1.amount}} HP to self and up to one other ally."},
+          {"id":"channel","name":"Mythical Heal","trigger":"activated","limit":"none","cost":{},"effects":[{"type":"mana","amounts":{"light":2}},{"type":"heal","amount":2}],"exhaust":true,"target":"self-and-ally","text":"Rest self: create {{effects.0.amounts.light}} [Light] mana and restore {{effects.1.amount}} HP to self and up to one other ally."},
           {"id":"rallying-faith","name":"Rallying Light","trigger":"on-attack","triggerScope":"ally","target":"self","limit":"none","condition":{"not":{"subject":"event","filter":{"id":"avery"}}},"cost":{"light":1},"effects":[{"type":"draw","amount":1}],"text":"After another ally attacks, you may pay {{cost.light}} [Light] to draw {{effects.0.amount}} card.","resting":"only"},
           {"id":"heavens-mandate","name":"Heaven’s Mandate","trigger":"while-active","target":"ally","limit":"none","condition":{"left":{"of":"self","stat":"rested"},"operator":"gte","right":1},"effects":[{"type":"stat-aura","stats":{"atk":1,"def":2},"filter":{}}]}
         ]
@@ -147,13 +147,13 @@
     },
     "002":{"id":"002","card_number":"002 S1","sample":false,"name":"Kiara Katzol","rarity":"UR","art":"/images/ai_ML/kiara1.jpeg","role":"/images/mlg-assets/Characters/c-roles/c10_role.svg","category":"Character","stats":{"hp":9,"attack":3,"intelligence":4,"defense":2},"labels":{"hp":"HP","attack":"ATK","defense":"DEF","intelligence":"INT"},"subtype":"<span class=\"box;species-felior\">Felior</span> / Mystical Legends / District 10 / Deity Contract","design":{"art_position":"center 30%","full_art_rules":true},"flavor":"“Devouring claw!”","character_tags":["C10"],
       "additional":[
-        {"text":"Pay&nbsp;1 [Shadow]&nbsp;and rest self: deal&nbsp;INT −1 damage to all enemies; apply 2 [Charged]: at 5 stacks, the next [Water] attack deals +5 damage and clears them; Once per turn.","abilityId":"electrostasis-pulse","generated":false},
+        {"text":"Pay&nbsp;1 [Shadow]&nbsp;and rest self: deal&nbsp;DEF −1 damage to all enemies; apply 2 [Charged]: at 5 stacks, the next [Water] attack deals +5 damage and clears them; Once per turn.","abilityId":"electrostasis-pulse","generated":false},
         {"text":"Discard 1&nbsp;any card to return a skill from discard to hand and may attach to self.&nbsp;","generated":false,"abilityId":"soul-corridor"},
         {"text":"<span class=\"flavor\">“Devouring claw!”</span>","generated":false}
       ],
       "game":{"id":"kiara","type":"character","affinity":"wind","cost":{"colorless":1,"water":0,"wind":1,"shadow":1},"artFallback":"/images/character_art/kiara_katzol_cultivator.png","useAuthoredRules":true,
         "abilities":[
-          {"id":"electrostasis-pulse","name":"Electrostasis Pulse","trigger":"activated","limit":"turn","cost":{"wind":0,"shadow":1},"effects":[{"type":"damage","amount":{"of":"self","stat":"int","multiplier":1,"add":-1,"min":1,"max":3}},{"type":"status","id":"charged","amount":2}],"target":"all-enemies","exhaust":true,"text":"Pay {{cost.wind}} [Wind] + {{cost.shadow}} [Shadow] and rest self: deal (½ INT −1) damage to all enemies (min {{effects.0.amount.min}}, max {{effects.0.amount.max}}). Give each {{effects.1.amount}} [Charged]. At 5 stacks, the next [Water] attack deals +5 damage and clears them. Once per turn."},
+          {"id":"electrostasis-pulse","name":"Electrostasis Pulse","trigger":"activated","limit":"turn","cost":{"wind":0,"shadow":1},"effects":[{"type":"damage","amount":{"of":"self","stat":"def","multiplier":1,"add":-1,"min":1,"max":3}},{"type":"status","id":"charged","amount":2}],"target":"all-enemies","exhaust":true,"text":"Pay {{cost.wind}} [Wind] + {{cost.shadow}} [Shadow] and rest self: deal (½ INT −1) damage to all enemies (min {{effects.0.amount.min}}, max {{effects.0.amount.max}}). Give each {{effects.1.amount}} [Charged]. At 5 stacks, the next [Water] attack deals +5 damage and clears them. Once per turn."},
           {"id":"soul-corridor","name":"Soul Reap","trigger":"activated","limit":"none","cost":{"shadow":0,"water":0,"wind":0},"effects":[{"type":"recover","filter":{"type":"skill"},"destination":"hand"},{"type":"attach","cardTypes":["skill"]}],"discardCost":{"amount":1,"filter":{}}}
         ]
       }
@@ -161,7 +161,7 @@
     "003":{"id":"003","card_number":"003 S1","sample":false,"name":"Pyrus Bourn","rarity":"SSR","art":"/images/character_art/Sketches/pyrus.png","role":"/images/mlg-assets/Characters/c-roles/c7_role.svg","category":"Character","stats":{"hp":10,"attack":4,"intelligence":7,"defense":1},"labels":{"hp":"HP","attack":"ATK","intelligence":"INT"},"subtype":"<span class=\"box;species-larvan\">Larvan</span> / <span class=\"box;species-none\">Non-Mystical</span> / Villain / District 3","design":{"art_position":"center 30%","full_art_rules":true},"character_tags":["C7"],
       "additional":[
         {"text":"<b class=\"box box1\">On Summon</b> May search your deck for a District 3&nbsp;character and put into play, then shuffle.","abilityId":"district-recruit","generated":false},
-        {"text":"<b class=\"box box1\">Attack</b> Deal ATK +1 to up to 2&nbsp;recipients. Then rest self. After dealing damage, [Burn]: deal 1 damage at the start of each of the target’s next 2 turns.","abilityId":"@printed-inferno-raine","generated":false},
+        {"text":"<b class=\"box box1\">Attack</b> Deal ATK +1 to up to 2&nbsp;recipients. After dealing damage, apply&nbsp;[Burn]: deal 1 damage on target’s turn for&nbsp;2 turns.","abilityId":"@printed-inferno-raine","generated":false},
         {"text":"<span class=\"flavor\">\"The World shall be mine for the taking!\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"pyrus","type":"character","affinity":"fire","cost":{"colorless":2,"fire":2},"artFallback":"/images/character_art/pyrus_bourn_full.png","useAuthoredRules":true,
@@ -191,7 +191,7 @@
     "ted":{"id":"ted","card_number":"005 S1","sample":false,"name":"Teddric Tech","rarity":"SSR","category":"Character","art":"/images/ai_ML/ted1.jpeg","stats":{"hp":10,"attack":3,"defense":2,"intelligence":6},"design":{"full_art_rules":true},"character_tags":["C3"],
       "additional":[
         {"text":"","abilityId":"channel","generated":true},
-        {"text":"","abilityId":"workshop-search","generated":true},
+        {"text":"Pay 1 [Earth]; Search your deck for an&nbsp;equipment and put it into your hand; Once per turn.","abilityId":"workshop-search","generated":false},
         {"text":"","abilityId":"field-survey","generated":true}
       ],
       "game":{"id":"ted","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"passive":"","onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
@@ -413,9 +413,8 @@
     },
     "lucy":{"id":"lucy","card_number":"007 S1","sample":false,"name":"Lucy Terner","rarity":"SR","category":"Character","art":"/images/ai_ML/lucy1.jpg","stats":{"hp":10,"attack":3,"defense":1,"intelligence":4},"character_tags":["C15"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"Rest self: create 1 [Wind] mana and +1 ATK for all allies for one turn.","generated":false,"abilityIds":["channel","covert-exchange"]},
-        {"text":"Pay 1 [Wind]: add a Skill from your deck to hand, then shuffle. Once per turn.","style":{"paddingTop":5},"generated":false},
-        {"text":"","generated":true,"abilityId":"@printed-static-snipe"},
+        {"text":"Rest self: create 1 [Wind] mana and +1 ATK for all allies for one turn. Pay 1 [Wind]: add a Skill from your deck to hand, then shuffle. Once per turn.","generated":false,"abilityIds":["channel","covert-exchange"]},
+        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Wind]: deal [Wind] ATK -1 to a non-leader&nbsp;target of choice. On hit, apply 1 [Charged] (max 5).","generated":false,"abilityId":"@printed-static-snipe"},
         {"text":"<span class=\"flavor\">\"Secretly an assassin.\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"lucy","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"summonDraw":0,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
@@ -424,14 +423,13 @@
           {"id":"covert-exchange","name":"Flash Gain","trigger":"activated","limit":"turn","cost":{"wind":1},"effects":[{"type":"search","filter":{"type":"skill"},"destination":"hand"}],"exhaust":false,"text":"Pay {{cost.wind}} [Wind] and rest self: add a Skill from your deck to hand, then shuffle. Once per turn."}
         ],
         "attacks":[
-          {"id":"static-snipe","name":"Static Snipe","affinity":"wind","bonus":0,"targeted":true,"attackCost":{"wind":1},"onHit":[{"type":"status","id":"charged","amount":1}]}
+          {"id":"static-snipe","name":"Static Snipe","affinity":"wind","bonus":-1,"targeted":true,"attackCost":{"wind":1},"onHit":[{"type":"status","id":"charged","amount":1}]}
         ]
       }
     },
     "atlas":{"id":"atlas","card_number":"008 S1","sample":true,"name":"Atlas Aquia","rarity":"SSR","category":"Character","art":"/images/ai_ML/atlas1.jpeg","stats":{"hp":14,"attack":4,"defense":3,"intelligence":4},"character_tags":["C6"],"design":{"full_art_rules":true},"role":"/images/mlg-assets/Characters/c-roles/c6_role.svg",
       "additional":[
-        {"text":"Pay 2 [Water]; Give an ally 5 Shield&nbsp;for 1&nbsp;turn. When an ally is attacked, pay 1 [Water], draw 1&nbsp;card and give them +1 DEF&nbsp;permanently.","generated":false,"abilityIds":["aquia-barrier","ability-mxgobm5b"]},
-        {"text":"Take 1 less damage while defending.","generated":false,"ruleTag":"Guard","cardFields":["guard"]},
+        {"text":"Take 1 less damage when blocking. Pay 2 [Water]; Give an ally 5 Shield&nbsp;for 1&nbsp;turn. When an ally is attacked, pay 1 [Water], draw 1&nbsp;card, and give them +1 DEF&nbsp;permanently.","generated":false,"abilityIds":["aquia-barrier","ability-mxgobm5b"],"cardFields":["guard"],"ruleTags":["Guard"]},
         {"text":"","generated":true,"abilityId":"@printed-tidebreaker-lance"}
       ],
       "game":{"id":"atlas","type":"character","affinity":"water","cost":{"colorless":3,"water":1},"summonDraw":0,"onAttackHeal":0,"guard":1,"affinityAttack":0,"useAuthoredRules":true,
@@ -547,7 +545,6 @@
     "carla":{"id":"carla","card_number":"011 S2","name":"Carla Storm","rarity":"SR","art":"/images/ai_ML/carla1.jpeg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"attack":3,"defense":1,"intelligence":5},"storySource":"images/mlg-assets/data-character.json#c9","character_tags":["C9"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"Rest&nbsp;self and pay 2 [Wind],&nbsp;place the top 1&nbsp;card from deck facedown as a&nbsp;wind current (5 HP / 0 DEF / 1 ATK) with an AoE attack. Max 3&nbsp;constructs and once per turn.","abilityId":"gale-scouts","generated":false},
-        {"text":"Pay 1 [Wind],&nbsp;one enemy gains [Vulnerable]:&nbsp;taking +2 [Wind] attack damage for 1&nbsp;turn; Once per turn.","generated":false,"abilityId":"pressure-front"},
         {"text":"","generated":true,"abilityId":"@printed-gale-burst"}
       ],
       "game":{"id":"carla","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,
@@ -614,14 +611,14 @@
     },
     "lux":{"id":"lux","card_number":"016 S2","name":"Lux Luces","rarity":"SSR","art":"/images/ai_ML/lux1.jpg","category":"Character","subtype":"<span class=\"box;species-angelor\">Angelor</span> / Nuntios / Demoness Trio","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":3,"defense":2,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c20","character_tags":["C20"],"design":{"full_art_rules":true},"role":"/images/mlg-assets/Characters/c-roles/c20_role.svg",
       "additional":[
-        {"text":"Pay 1 [Colorless] + 2 [Light]; Place the top 2 cards of deck facedown as Light Avatars (2 HP, 0 DEF and 3 ATK) with basic attack. Once per turn.","abilityId":"afterimage","generated":false},
+        {"text":"Pay 1 [Colorless] + 2 [Light]; Place the top 2 cards of deck facedown as Light Avatars (4 HP, 1 DEF and 3 ATK) with basic attack. Once per turn.","abilityId":"afterimage","generated":false},
         {"text":"<b class=\"box box1\">On Heal</b> Any ally healed gets&nbsp;[Enlightened]: un-rest&nbsp;if rested (once per turn),&nbsp;+1 ATK and +1 DEF&nbsp;for&nbsp;2&nbsp;turns.","generated":false,"abilityId":"enlightenment"},
         {"text":"<span class=\"flavor\">\"Our little secret.\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"lux","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"attacks":[],
         "abilities":[
-          {"id":"afterimage","name":"Light Dilation","trigger":"activated","limit":"turn","cost":{"colorless":1,"light":2},"effects":[{"type":"summon-minions","amount":2,"hp":2,"def":0,"atk":3,"attacks":[{"id":"construct-strike","name":"Light Strike","affinity":"light","bonus":0,"pattern":"single"}],"name":"Light Avatar"}]},
-          {"id":"enlightenment","name":"Enlightenment","trigger":"on-heal","limit":"none","target":"event-target","cost":{},"effects":[{"type":"buff","label":"Enlightened","stats":{"atk":1,"def":1},"duration":{"turns":2}}],"text":"When any ally is healed, give them [Enlightened], +{{effects.0.stats.atk}} ATK and +{{effects.0.stats.def}} DEF until your next turn. Once per turn.","exhaust":false,"triggerScope":"ally"}
+          {"id":"afterimage","name":"Light Dilation","trigger":"activated","limit":"turn","cost":{"colorless":1,"light":2},"effects":[{"type":"summon-minions","amount":2,"hp":4,"def":1,"atk":3,"attacks":[{"id":"construct-strike","name":"Light Strike","affinity":"light","bonus":0,"pattern":"single"}],"name":"Light Avatar"}]},
+          {"id":"enlightenment","name":"Enlightenment","trigger":"on-heal","limit":"none","target":"event-target","cost":{},"effects":[{"type":"status","id":"enlightened","amount":1,"turns":2}],"text":"When any ally is healed, give them [Enlightened] for 2 turns.","exhaust":false,"triggerScope":"ally"}
         ]
       }
     },
@@ -641,14 +638,13 @@
     },
     "marin":{"id":"marin","card_number":"018 S2","name":"Marin Kne","rarity":"SSR","art":"/images/ai_ML/marin1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":16,"attack":4,"defense":0,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c22","character_tags":["C22"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"armor-piercer","generated":true},
-        {"text":"","abilityId":"ability-mxgoov0q","generated":true},
-        {"text":"","abilityId":"@printed-strike","generated":true}
+        {"text":"Pay 1 [Fire]; Remove all Shield from an enemy character&nbsp;and apply&nbsp;[Vulnerable]: take&nbsp;+2 [Fire] attack damage for 1&nbsp;turn; Once per turn.","abilityId":"armor-piercer","generated":false},
+        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Fire]: deal [Fire] ATK + 2 to a non-leader&nbsp;target of choice. Apply 1 [Bleed] to all enemy characters for 1 turn.","generated":false,"abilityIds":["@printed-strike","ability-mxgoov0q"]}
       ],
       "game":{"id":"marin","type":"character","affinity":"fire","cost":{"colorless":2,"fire":2},"useAuthoredRules":true,
         "abilities":[
           {"id":"armor-piercer","name":"Armor Piercer","trigger":"activated","limit":"turn","cost":{"fire":1},"effects":[{"type":"shield-break"},{"type":"element-vulnerable","affinity":"fire","amount":2,"duration":"next-turn"}],"target":"enemy-character"},
-          {"id":"ability-mxgoov0q","trigger":"on-attack","target":"all-enemies","limit":"none","effects":[{"type":"status","id":"bleed","amount":1,"turns":1}],"name":"Open Wounds"}
+          {"id":"ability-mxgoov0q","trigger":"on-attack","target":"all-enemies","limit":"none","effects":[{"type":"status","id":"bleed","amount":1,"turns":1}],"name":"Hawk Eye"}
         ],
         "attacks":[
           {"id":"strike","name":"Strike","bonus":2,"affinity":"fire","pattern":"single","targeted":true,"attackCost":{"fire":1}}
@@ -1024,7 +1020,7 @@
       "additional":[
         {"text":"","abilityId":"channel","generated":true},
         {"text":"","abilityId":"forbidden-memory","generated":true},
-        {"text":"","abilityId":"grim-tithe","generated":true}
+        {"text":"<b class=\"box box1\">On Defeat</b> When an ally is defeated: Give self +1 ATK permanently.","abilityId":"grim-tithe","generated":false}
       ],
       "game":{"id":"new-character-078","type":"character","affinity":"shadow","cost":{"colorless":1,"shadow":2},"summonDraw":0,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
@@ -1048,7 +1044,7 @@
     },
     "080":{"id":"080","card_number":"022 S1","name":"Ceresara","rarity":"SSR","category":"Character","art":"/images/ai_ML/ceresara1.jpg","stats":{"hp":12,"attack":2,"defense":1,"intelligence":6},"character_tags":["C20"],"design":{"full_art_rules":true},"subtype":"","role":"/images/mlg-assets/Characters/c-roles/c20_role.svg","character_variant":"alter",
       "additional":[
-        {"text":"","abilityId":"purification-circle","generated":true},
+        {"text":"Pay 1 [Light] + 1 [Wind] and rest self: cleanse self and one ally, restoring 2 HP to each; Once per turn.","abilityId":"purification-circle","generated":false},
         {"text":"<b class=\"box box1\">On Heal</b> When an ally is healed, create 1 [Wind] mana,&nbsp;+1 HP added, and unrest them; Once per turn.","abilityId":"divine-touch","generated":false},
         {"text":"<span class=\"flavor\">\"Touch the wheat, and you die.\"</span>","style":{"paddingTop":5},"generated":false}
       ],
@@ -1316,5 +1312,5 @@
     }
   },
   "decks":[{"id":"starter","name":"Radiant Vanguard","description":"Light / Water / Fire with a small Wind splash · Heal and purify allies, tutor equipment, and turn coordinated attacks into card draw.","leader":"avery","district":"regnum","deck":["avery","lux","lux","josh","pyrus","river","river","raymond","marin","ceresara","ceresara","site-light","site-water","site-fire","skill-radiance","site-training","site-training","site-purification","site-purification","skill-dazzling-flare","awakening-enlightened","skill-frost","skill-ascending-flame","skill-inferno","mage-scholars-horizon","skill-ember-mark","skill-dawnfire","skill-undertow-relay","skill-purifying-gale","skill-world-ripple","weapon-sword","josh","artifact-aegis","mage-angel-benediction","artifact-scroll","skill-light-compression","weapon-lucis","mage-dispel-convergence","artifact-dawn-lens"]},{"id":"frozen-watch","name":"Tempest Constructs","description":"Water / Wind / Shadow · Maintain a bounded construct screen, recycle surplus equipment, and convert Charged setups into repeated attacks.","leader":"kaden","district":"agency","deck":["kaden","kiara","kiara","lucy","lucy","charlotte","raymond","atlas","atlas","mage-soul-sever","alteria","site-water","site-wind","site-wind","site-shadow","site-shadow","site-mirror","skill-gale","site-reclamation","skill-black-ice-seal","skill-frost","awakening-ice-prince","skill-riptide-sigil","skill-shadow","skill-shadow-ice","skill-tempest-cascade","skill-storm-conductor","skill-storm-conductor","skill-undertow-relay","weapon-staff","carla","skill-shadow","mage-complete-recall","awakening-lightning-god","artifact-seal-ring","weapon-storm-rod","weapon-storm-rod","weapon-staff","weapon-breaker"]}],
-  "statusDefinitions":{"charged":{"description":"Stacks to five; the next [Water] attack discharges for +5 damage.","rules":{"maxStacks":5,"duration":"permanent"}},"light-aura":{"name":"Light Aura","description":"A lingering aura from a previous [Light] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"water-aura":{"name":"Water Aura","description":"A lingering aura from a previous [Water] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"wind-aura":{"name":"Wind Aura","description":"A lingering aura from a previous [Wind] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"earth-aura":{"name":"Earth Aura","description":"A lingering aura from a previous [Earth] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"fire-aura":{"name":"Fire Aura","description":"A lingering aura from a previous [Fire] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"shadow-aura":{"name":"Shadow Aura","description":"A lingering aura from a previous [Shadow] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"enlightened":{"description":"Un-rest the character and gain +1 ATK and +1 DEF.","abilities":[{"trigger":"on-rest","target":"self","limit":"turn","effects":[{"type":"ready"}],"id":"extra-mxihhbub"}]}}
+  "statusDefinitions":{"charged":{"description":"Stacks to five; the next [Water] attack discharges for +5 damage.","rules":{"maxStacks":5,"duration":"permanent"}},"light-aura":{"name":"Light Aura","description":"A lingering aura from a previous [Light] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"water-aura":{"name":"Water Aura","description":"A lingering aura from a previous [Water] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"wind-aura":{"name":"Wind Aura","description":"A lingering aura from a previous [Wind] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"earth-aura":{"name":"Earth Aura","description":"A lingering aura from a previous [Earth] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"fire-aura":{"name":"Fire Aura","description":"A lingering aura from a previous [Fire] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"shadow-aura":{"name":"Shadow Aura","description":"A lingering aura from a previous [Shadow] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"enlightened":{"description":"Gain +1 ATK and +1 DEF per stack. Once per turn, un-rest when this effect is applied to a rested character or when the affected character rests.","abilities":[{"trigger":"on-rest","target":"self","limit":"turn","effects":[{"type":"ready"}],"id":"extra-mxihhbub","onApply":true,"resting":"only"}]}}
 }

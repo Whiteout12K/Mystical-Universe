@@ -29,6 +29,8 @@ export function statusAbilityError(list,known=null){
   if(!passive&&(!automaticTriggers.includes(a.trigger)||a.trigger==='on-element-hit'))throw Error('Additional effects need an automatic trigger, such as turn start or when attacked.');
   if(a.triggerScope!==undefined&&!['self','ally','opponent','any'].includes(a.triggerScope))throw Error('Choose who can set the additional effect off.');
   if(a.target!==undefined&&!targetOptions.includes(a.target))throw Error('Choose a supported target for the additional effect.');
+  if(a.onApply!==undefined&&(typeof a.onApply!=='boolean'||passive))throw Error('Only automatic effect abilities can also run when applied.');
+  if(a.resting!==undefined&&!['only','never'].includes(a.resting))throw Error('Choose whether the affected card must be resting.');
   if(a.limit!==undefined&&!['turn','none'].includes(a.limit))throw Error('Additional effects run every time or once per turn.');
   if(a.cost||a.discardCost||a.additionalCosts||a.exhaust)throw Error('Additional effects of a named effect cannot have costs.');
   const filterError=triggerFilterError(a);if(filterError)throw Error(filterError);

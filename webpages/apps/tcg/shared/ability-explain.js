@@ -20,11 +20,11 @@ export const triggerGroups=[
  ['You choose',[['activated','During your turn (you activate it)'],['on-summon','When this character is summoned'],['on-play','When this card is played']]],
  ['Turn timing',[['turn-start','At the start of a turn'],['turn-end','At the end of a turn']]],
  ['Combat',[['on-attack','When … declares an attack'],['after-attack','After … finishes an attack'],['on-incoming-attack','When an attack targets your side'],['on-block','When … blocks'],['on-damage','When … takes damage'],['on-defeat','When … is defeated'],['on-element-reaction','When … causes an element reaction'],['on-element-hit','When this character’s hit causes a reaction']]],
- ['Healing, resting & cards',[['on-heal','When … is healed'],['on-rest','When … rests'],['on-equip','When … is equipped'],['on-card-play','When … plays a card'],['on-draw','When … draws cards']]]
+ ['Healing, resting & cards',[['on-heal','When … is healed'],['on-status-applied','When … gains or refreshes an effect'],['on-rest','When … rests'],['on-equip','When … is equipped'],['on-card-play','When … plays a card'],['on-draw','When … draws cards']]]
 ];
 
 const playerEvents=new Set(['on-card-play','on-draw']);
-const eventVerbs={'on-attack':'declares an attack','after-attack':'finishes an attack','on-block':'blocks','on-damage':'takes damage','on-heal':'is healed','on-rest':'rests','on-equip':'is equipped','on-defeat':'is defeated','on-element-reaction':'causes an element reaction'};
+const eventVerbs={'on-attack':'declares an attack','after-attack':'finishes an attack','on-block':'blocks','on-damage':'takes damage','on-status-applied':'gains or refreshes an effect','on-heal':'is healed','on-rest':'rests','on-equip':'is equipped','on-defeat':'is defeated','on-element-reaction':'causes an element reaction'};
 export const manualTriggers=new Set(['activated','on-summon','on-play']);
 
 // Who can set the ability off, for the scope selector and summaries.
@@ -39,7 +39,10 @@ export function initiatorText(ability,{status=false}={}){
 }
 
 // “When any ally is healed”, “At the start of the opponent’s turn”, …
-export function triggerSentence(ability,{status=false}={}){
+export function triggerSentence(ability,options={}){
+ return baseTriggerSentence(ability,options)+(options.status&&ability.onApply&&ability.trigger!=='on-status-applied'?' or when this effect is applied':'');
+}
+function baseTriggerSentence(ability,{status=false}={}){
  const trigger=ability.trigger||'activated',scope=ability.triggerScope||'self';
  const self=status?'the affected card':'this card';
  if(trigger==='activated')return 'You choose when to use it during your turn';
@@ -104,6 +107,7 @@ export function effectTargetInfo(effect,ability,options={}){
 }
 
 export const effectPurposes={
+ 'prevent-targeting':'Stops opponents from choosing the affected card for attacks or abilities. It may still block and be hit by area effects.','prevent-return-hand':'Stops either player returning the affected card to hand, including with group effects.',
  mana:'Adds mana to your pool.','remove-status':'Removes named effects: one you choose, random ones, a specific one, or all of a kind (buffs, debuffs, markers). Works on permanent effects too.',buff:'Raises or lowers ATK, DEF, INT or HP for a while.',heal:'Restores HP, up to the card’s maximum.',draw:'Draws cards from your deck.',shield:'Adds a Shield that absorbs damage first.','element-buff':'Adds damage to attacks of one element.','element-weaken':'Lowers the damage of attacks of one element.','element-resistance':'Reduces incoming damage of one element.','element-vulnerable':'Increases incoming attack damage of one element.','reduce-damage':'Reduces the damage of the attack being resolved.',damage:'Deals damage directly, ignoring DEF.',cleanse:'Removes harmful statuses and debuffs.',status:'Applies a named effect such as [Burn] or [Charged].',search:'Finds a matching card in your deck.',recover:'Returns a matching card from your discard.',discard:'Discards cards from a hand.',attach:'Attaches a Skill or Equipment for free.','summon-minions':'Creates facedown constructs from your deck.',ready:'Lets a rested character act again.',mill:'Moves cards from the top of a deck to its discard.','mana-drain':'Removes mana from the opponent’s pool.','return-hand':'Returns a card to its owner’s hand.','return-all-hand':'Returns a card and its attachments to hand.',destroy:'Defeats a non-leader card.',exile:'Removes a non-leader card from the match.','shield-break':'Removes all Shield from a card.'
 ,'stat-aura':'Always on while this card is in play: changes ATK, DEF or INT of every matching card. Use the filter for ranks, such as allies with 5+ INT.'};
 // In a named effect, “self” is the card carrying it.

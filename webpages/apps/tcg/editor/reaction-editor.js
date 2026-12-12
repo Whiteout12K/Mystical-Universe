@@ -9,7 +9,7 @@ const field=(host,label,control)=>{const row=el('label','editor-field');row.appe
 export const reactionRefs=row=>Array.isArray(row?.reactionIds)?row.reactionIds:[];
 export function placeReaction(row,id){row.reactionIds=[...new Set([...reactionRefs(row),id])];}
 export function unplaceReaction(entry,id){for(const row of entry.additional){if(!row.reactionIds)continue;row.reactionIds=row.reactionIds.filter(x=>x!==id);if(!row.reactionIds.length)delete row.reactionIds;}}
-export function reactionPanel(entry,a,changed,{onRemove=null,onUnplace=null}={}){
+export function reactionPanel(entry,a,changed,{onRemove=null,onUnplace=null,moveControl=null}={}){
  const key=entry.game.id+':'+a.id,section=el('details','editor-effect-panel editor-link editor-reaction-panel'),summary=el('summary');
  section.open=opened.has(key);section.addEventListener('toggle',()=>section.open?opened.add(key):opened.delete(key));
  const title=el('h3','',reactionName(a.elementReaction));summary.append(title,el('span','editor-reaction-tag','Reaction'));section.append(summary);
@@ -27,6 +27,7 @@ export function reactionPanel(entry,a,changed,{onRemove=null,onUnplace=null}={})
  const description=formattedInput(a.elementReaction.description||'','Reaction Description (Explanation Only)',v=>{a.elementReaction.description=v;update(false);},{placeholder:'Optional explanation, e.g. Gain 1 ATK and apply [Glass].'});field(outcome,'Description · explanation only',description);
  arrayForm(outcome,'effects',a.effects,update,{target:a.target,allowed:reactionOutcomeTypes});section.append(outcome);
  const tools=el('div','editor-row-actions');
+ if(moveControl)tools.append(moveControl);
  if(onUnplace)tools.append(button('Move out of this section',onUnplace));
  tools.append(button('Remove Reaction',()=>{entry.game.abilities=entry.game.abilities.filter(x=>x!==a);unplaceReaction(entry,a.id);for(const row of entry.additional)setLinks(row,links(row).filter(id=>id!==a.id));onRemove?.();changed(true);}));
  section.append(tools);return section;

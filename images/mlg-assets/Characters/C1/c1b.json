@@ -8,7 +8,7 @@
     "additional": [
       {"text": "Upon activation, converts the Basic Skill into special ranged orbs of light, dealing 270% of attack as small AoE damage. This state lasts 10 seconds and attacks at 90% of Basic Skill attack speed.",
         "style": {"paddingTop": 7}},
-      {"text": "Orbs undergo elemental change to a random element among the unique elements represented by the active team. Each orb inflicts random debuffs and applies buffs to self and allies based on its element.",
+      {"text": "Orbs change to a random element from the unique elements represented by the active team. Each orb inflicts random debuffs and applies buffs to itself and allies based on its element.",
         "style": {"paddingTop": 7}},
       {"text": "When {{nickname}} is off-field and the active character uses a Basic Skill Stage, 2 orbs rain down from the air at 1-second intervals, dealing {{possessive}} Basic Skill staged damage and conditions.",
         "style": {"paddingTop": 7}},

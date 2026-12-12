@@ -40,9 +40,9 @@
     "description": "{{nickname}} creates a circle of four pillars of ice around {{object}} that shoot from the ground, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Holding the skill will summon one pillar at a time that can be aimed towards a specific direction. The skill has four charges and all are consumed to summon remaining pillars when skill is tapped.",
+      {"text": "Holding the skill summons one pillar at a time, which can be aimed in a specific direction. The skill has four charges, and tapping it consumes all charges to summon the remaining pillars.",
         "style": {"paddingTop": 7}},
-      {"text": "Summoned pillars remain active for 15 seconds and act as destructible barriers. They remain in resonance with each other, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage which is multiplied by the number of pillars present, up to 4.",
+      {"text": "Summoned pillars remain active for 15 seconds and act as destructible barriers. They remain in resonance with each other, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage, which is multiplied by the number of pillars present, up to 4.",
         "style": {"paddingTop": 7}},
       {"text": "When destroyed by any character or opponent, they explode for AoE <b class=\"water\">[Water]</b> <span class=\"empowered\">empowered</span> damage equal to <b><span data-dmg=\"value3\"></span>%</b> of attack and inflict <b class=\"blind\">[Blind]</b> and <b class=\"freeze\">[Freeze]</b> on anyone who is not {{nickname}} {{reflexive}}.",
         "style": {"paddingTop": 7}},
@@ -109,7 +109,7 @@
   "S3": {
     "name": "Cubic Trinity",
     "type": "Special Skill",
-    "description": "{{nickname}} summons three cubes that swirl around {{object}}, lasting a brief time, and will implode upon contact with an opponent, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as AoE <b class=\"water\">[Water]</b> <span class=\"empowered\">empowered</span> damage. The cubes can remain even when {{nickname}} is off-field.",
+    "description": "<span>{{nickname}} summons three cubes that swirl around him for a brief time and will implode upon contact with an opponent, dealing&nbsp;<strong><span data-dmg=\"value1\"></span>%</strong>&nbsp;of attack as AoE&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;empowered damage.</span>&nbsp;The cubes can remain even when {{nickname}} is off-field.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "For each cube imploded, {{subject}} will gain a stack, up to three stacks, of the buff <b class=\"ice-prince\">[Ice Prince]</b>. After each cube implodes, they remain for 10 seconds on-field, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as AoE <b class=\"water\">[Water]</b> damage per second.",
@@ -136,10 +136,10 @@
   "U1": {
     "name": "Limitless Ice Beam",
     "type": "Ultimate Skill",
-    "description": "{{nickname}} charges up a stronger ice beam, gaining high range, that {{subject}} blasts in two directions from {{possessive}} hands, dealing continuous <b class=\"water\">[Water]</b> damage per half-second equal to <b><span data-dmg=\"value1\"></span>%</b> of attack for 7 seconds.",
+    "description": "{{nickname}} charges up a stronger ice beam<span>&nbsp;with long range, which he blasts in two directions from his hands, dealing continuous&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;damage every half-second equal to&nbsp;<strong><span data-dmg=\"value1\"></span>%</strong>&nbsp;of his&nbsp;</span>attack for 7 seconds.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Hit opponents will gain the <b class=\"freeze\">[Freeze]</b> debuff and any subsequent hits during this state will increase their damage taken by +100%. The hit opponents will also gain debuff immunity reduction of -30% for the duration of skill.",
+      {"text": "<span>Hit opponents will gain the&nbsp;<strong class=\"freeze\">[Freeze]</strong>&nbsp;debuff, and any subsequent hits during this state will increase the damage they take by +100%.</span>&nbsp;Hit opponents will also gain a -30% debuff immunity reduction for the duration of the skill.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:freeze}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
@@ -162,9 +162,9 @@
     "description": "Mustering the very limits of {{possessive}} ice magic, {{nickname}} unleashes a storm of ice particles and erupts a large ice spike from the ground, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> AoE damage.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "An ice rink will form after the attack that will continuously apply <b class=\"freeze\">[Freeze]</b> to opponents when they are hit with <b class=\"water\">[Water]</b> element attacks from any source, lasting 16 seconds.",
+      {"text": "An ice rink will form after the attack<span>, continuously applying&nbsp;<strong class=\"freeze\">[Freeze]</strong>&nbsp;to opponents when they are hit by&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;element attacks from any source for</span>&nbsp;16 seconds.",
         "style": {"paddingTop": 7}},
-      {"text": "During the effect, all other elements in the party will decrease in effectiveness by -100%. <b class=\"water\">[Water]</b> and <b class=\"dark\">[Dark]</b> damage will, however, increase by +70%.",
+      {"text": "During the effect, all other elements in the party will have their effectiveness reduced by 100%. <b class=\"water\">[Water]</b> and <b class=\"dark\">[Dark]</b> damage will, however, increase by +70%.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:freeze}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},

@@ -152,7 +152,7 @@ test('markers do nothing by themselves, and Remove Named Effects removes chosen,
  configureStatuses({...(cardDatabase.statusDefinitions||{}),...marker});
  const host=characters[0],saved=structuredClone({abilities:host.abilities,attacks:host.attacks});
  try{
-  const buffs=statusIds.filter(id=>statusCodex[id].kind==='buff').slice(0,3),debuff=statusIds.find(id=>statusCodex[id].kind==='debuff');
+  const buffs=statusIds.filter(id=>statusCodex[id].kind==='buff'&&!statusPassives({id}).some(e=>e.type==='prevent-targeting')).slice(0,3),debuff=statusIds.find(id=>statusCodex[id].kind==='debuff');
   const setup=()=>{const g=fresh(),enemy=g.players[1].characters[0];enemy.hp=99;for(const id of [...buffs,debuff,'live-test-mark'])addStatus(enemy,{id,amount:1,turns:3},g.players[0].characters[0]);return {g,enemy};};
   // Cleanse keeps markers; a marker alone changes nothing.
   {const {g,enemy}=setup(),hp=enemy.hp;endTurn(g);endTurn(g);assert(enemy.statuses.some(s=>s.id==='live-test-mark'));assert(enemy.hp<=hp);}

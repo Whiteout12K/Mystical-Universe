@@ -191,7 +191,7 @@
     "additional": [
       {"text": "Active character will continuously gain the effect <b class=\"hyped\">[Hyped]</b> while elemental ring is active.",
         "style": {"paddingTop": 7}},
-      {"text": "<b>[Hyped]</b> Buff: Basic Skill will only perform Stage 3 when attacking, skipping prior stages, lasting 5 seconds.",
+      {"text": "<b class=\"hyped\">[Hyped]</b> Buff: Basic Skill will only perform Stage 3 when attacking, skipping prior stages, lasting 5 seconds.",
         "style": {"paddingTop": 7}},
       {"text": "Cooldown: 10 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
@@ -265,9 +265,9 @@
         "style": {"paddingTop": 7}},
 
       {"level": 2,
-        "text": "When the other subordinates attack from the cumulative rage meter, inflict the <b>[Debuff Contagion]</b> effect on opponents. Increases energy gauge gain by +2% for every stack in the rage meter.",
+        "text": "When the other subordinates attack from the cumulative rage meter, inflict the <b class=\"debuff-contagion\">[Debuff Contagion]</b> effect on opponents. Increases energy gauge gain by +2% for every stack in the rage meter.",
         "style": {"paddingTop": 7}},
-      {"text": "<b>[Debuff Contagion]</b> Debuff: Opponents’ resistance to debuffs are decreased by -50% for 9 seconds.",
+      {"text": "<b class=\"debuff-contagion\">[Debuff Contagion]</b> Debuff: Opponents’ resistance to debuffs are decreased by -50% for 9 seconds.",
         "style": {"paddingTop": 7}},
 
       {"level": 3,
@@ -275,11 +275,11 @@
         "style": {"paddingTop": 7}},
 
       {"level": 4,
-        "text": "Status effects that deal damage over time, like <b class=\"burn\">[Burn]</b> or <b class=\"poison\">[Poison]</b>, will deal more damage to enemies with resistance reduction of any element, the damage scaling increases as a percentage equal to the highest percentage of resistance reduction on the opponent. Such applied debuff effects will have a duration increase of +30%.",
+        "text": "<span>Status effects that deal damage over time, like&nbsp;<strong class=\"burn\">[Burn]</strong>&nbsp;or&nbsp;<strong class=\"poison\">[Poison]</strong>, will deal more damage to enemies with resistance reduction of any element; the damage scaling increases by a percentage equal to the highest percentage of resistance reduction on the opponent.</span>&nbsp;Such applied debuff effects will have a duration increase of +30%.",
         "style": {"paddingTop": 7}},
 
       {"level": 5,
-        "text": "The combat rage meter can accumulate stacks while the subordinates are off-field when the current active character attacks with Basic Skill hits. All three subordinates will then attack with Stage 2 Basic Skill attacks randomly every 3 seconds. The damage will increase by +30% when the subordinates are off-field for more than 5 seconds and effect will end when they come back on-field.",
+        "text": "The combat rage meter can accumulate stacks while subordinates are off-field when the current active character lands Basic Skill hits. All three subordinates will then attack with Stage 2 Basic Skill attacks randomly every 3 seconds. Damage increases by +30% when the subordinates are off-field for more than 5 seconds, and the effect ends when they return to the field.",
         "style": {"paddingTop": 7}}
     ]
   }

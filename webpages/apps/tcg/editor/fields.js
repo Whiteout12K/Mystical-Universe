@@ -2,7 +2,7 @@ import {reactionElements,reactionAbility,reactionOutcomeTypes,reactionName} from
 import {restingCondition} from '../shared/condition-display.js';
 import {subElements} from '../shared/advanced-elements.js';
 import {identityVocabulary} from '../shared/identity-tags.js';
-import {statusCodex,statusIds,statusRules,statusDuration,statusKeptIds} from '../shared/status-codex.js';
+import {statusCodex,statusIds,statusIdFromName,statusRules,statusDuration,statusKeptIds} from '../shared/status-codex.js';
 import {effectText} from '../shared/effect-text.js';
 import {attackPatterns,damageSources} from '../shared/attack-patterns.js';
 import {modifierConditionNames} from '../shared/element-effects.js';
@@ -117,6 +117,7 @@ function settings(host,obj,changed,kind,exclude,render,advanced){
  if(removable.length){const remove=el('div','editor-add-option'),chooser=select(removable,removable[0],'Remove '+(kind||'Field')+' Setting',()=>{});remove.append(chooser,button('Remove Setting',()=>{delete obj[chooser.value];changed(true);}));more.append(remove);}
 }
 export function recordForm(host,obj,changed,{kind='',exclude=[],allowedEffects=null,statusAbility=false}={}){
+ if(statusAbility)exclude=[...exclude,'onApply'];
  if(kind==='ability'&&obj.elementReaction)exclude=[...exclude,'name'];
  if(kind==='card'&&obj.spellMode)exclude=[...exclude,'pattern','damageFormula','scaling','crit','ignoreDefense','bonus','maxTargets','pierceInt','pierceDefense','onHit','attackHeal','attackMana',...(obj.spellMode==='mage'?['sageAura']:[])];
  if(measureKinds.has(kind)){measureForm(host,obj,changed,kind);return;}
@@ -144,7 +145,7 @@ export function recordForm(host,obj,changed,{kind='',exclude=[],allowedEffects=n
   }
  };
  let stackRow=null;if(kind==='effect'&&statusAbility){exclude=[...exclude,'perStack'];if(typeof obj.amount==='number'){const toggle=input(!!obj.perStack,'Multiply by stacks',v=>{if(v)obj.perStack=true;else delete obj.perStack;changed(true);},'checkbox');stackRow=el('label','editor-field editor-stack-toggle');stackRow.append(toggle,el('span','',' Multiply the amount by the effect’s stacks (X)'));}}
- if(kind==='effect'||kind==='onHit'){const key=obj.type==='status'?'status:'+obj.id:obj.type;if(key!=='leader-heal'){const note=el('p','editor-note editor-effect-purpose');formatText(note,obj.type==='status'?'['+(statusCodex[obj.id]?.name||obj.id)+']: '+(statusCodex[obj.id]?.description||''):effectPurposes[obj.type]||effectDescription(key));grid.append(note);}if(obj.type==='status'){exclude=[...exclude,'id',...(statusRules(obj.id).noStacks?['amount']:[]),'turns'];
+ if(kind==='effect'||kind==='onHit'){const key=obj.type==='status'?'status:'+obj.id:obj.type;if(key!=='leader-heal'){const note=el('p','editor-note editor-effect-purpose');formatText(note,obj.type==='status'?'['+(statusCodex[obj.id]?.name||obj.id)+']: '+(statusCodex[obj.id]?.description||''):effectPurposes[obj.type]||effectDescription(key));grid.append(note);if(obj.type==='status'){const edit=button('Edit ['+statusCodex[obj.id].name+'] definition',()=>host.dispatchEvent(new CustomEvent('editor-open-effect',{bubbles:true,detail:obj.id})),'editor-small');grid.append(edit);}else if(obj.type==='buff'&&statusCodex[statusIdFromName(obj.label)])grid.append(el('p','editor-note','Effect Name is a display label only. Choose Apply ['+statusCodex[statusIdFromName(obj.label)].name+'] to use its stats and triggered abilities.'));}if(obj.type==='status'){exclude=[...exclude,'id',...(statusRules(obj.id).noStacks?['amount']:[]),'turns'];
   // Each named effect has its own duration; a card can still choose its own turns.
   const duration=statusDuration(obj.id),row=el('div','editor-property editor-status-duration');row.dataset.field='turns';
   if(duration==='permanent'){delete obj.turns;row.append(el('p','editor-note','Lasts: permanent until another effect removes it. Change this on the effect’s page.'));}
@@ -220,13 +221,13 @@ export function recordForm(host,obj,changed,{kind='',exclude=[],allowedEffects=n
    const groups=[...(status?[statusTriggerGroup]:[cardAuraGroup]),...triggerGroups.map(([group,items])=>[group,items.filter(([id])=>!status||!manualTriggers.has(id)&&id!=='on-element-hit')])].filter(([,items])=>items.length),known=new Set(groups.flatMap(([,items])=>items.map(([id])=>id)));
    const choices=[...groups.flatMap(([group,items])=>items.map(([id,label])=>[id,label,group])),...triggerOptions.filter(id=>!known.has(id)&&(!status||!manualTriggers.has(id)&&id!=='on-element-hit')).map(id=>[id,choiceLabel(id),'Other'])];
    if(status&&manualTriggers.has(obj.trigger||'activated'))obj.trigger='turn-start';
-   field(triggerRow,'Trigger',select(choices,obj.trigger||'activated','Trigger',v=>{if(v==='on-element-hit'){obj.elementReaction=structuredClone(reactionAbility('true-light').elementReaction);obj.target='self';obj.limit='none';}else delete obj.elementReaction;const wasPassive=obj.trigger==='while-active';if(!elementTriggers.includes(v))delete obj.triggerElement;if(v!=='on-damage'){delete obj.damageSource;delete obj.minDamage;delete obj.triggerStatus;}if(v==='while-active'&&!status){obj.target='all-allies';obj.limit='none';delete obj.triggerScope;delete obj.cost;delete obj.exhaust;delete obj.resting;obj.effects=[effectTemplate('stat-aura')];}else if(v==='while-active'){obj.target='self';obj.limit='none';delete obj.triggerScope;obj.effects=(obj.effects||[]).filter(e=>whileActiveEffectTypes.includes(e.type)).map(e=>{const{duration,...rest}=e;return rest;});if(!obj.effects.length)obj.effects=[effectTemplate('prevent-actions')];}else if(wasPassive){obj.effects=(obj.effects||[]).filter(e=>!passiveEffectTypes.includes(e.type));if(!status&&obj.target==='all-allies')obj.target='self';if(!obj.effects.length)obj.effects=[effectTemplate('damage')];}obj.trigger=v;if(manualTriggers.has(v))delete obj.triggerScope;if(['on-summon','on-play'].includes(v))obj.limit='summon';changed(true);}));
+   field(triggerRow,'Trigger',select(choices,obj.trigger||'activated','Trigger',v=>{if(v==='on-element-hit'){obj.elementReaction=structuredClone(reactionAbility('true-light').elementReaction);obj.target='self';obj.limit='none';}else delete obj.elementReaction;const wasPassive=obj.trigger==='while-active';if(!elementTriggers.includes(v))delete obj.triggerElement;if(v!=='on-damage'){delete obj.damageSource;delete obj.minDamage;delete obj.triggerStatus;}if(v==='while-active'&&!status){obj.target='all-allies';obj.limit='none';delete obj.triggerScope;delete obj.cost;delete obj.exhaust;delete obj.resting;obj.effects=[effectTemplate('stat-aura')];}else if(v==='while-active'){obj.target='self';obj.limit='none';delete obj.triggerScope;delete obj.onApply;delete obj.resting;obj.effects=(obj.effects||[]).filter(e=>whileActiveEffectTypes.includes(e.type)).map(e=>{const{duration,...rest}=e;return rest;});if(!obj.effects.length)obj.effects=[effectTemplate('prevent-actions')];}else if(wasPassive){obj.effects=(obj.effects||[]).filter(e=>!passiveEffectTypes.includes(e.type));if(!status&&obj.target==='all-allies')obj.target='self';if(!obj.effects.length)obj.effects=[effectTemplate('damage')];}obj.trigger=v;if(manualTriggers.has(v))delete obj.triggerScope;if(['on-summon','on-play'].includes(v))obj.limit='summon';changed(true);}));
    if(!manualTriggers.has(obj.trigger||'activated')&&!['on-element-hit','on-incoming-attack','while-active'].includes(obj.trigger)){
     const scope=select(scopeChoices.map(([id,label])=>[id,status&&id==='self'?'The affected card':label]),obj.triggerScope||'self','Who sets it off',v=>{if(v==='self')delete obj.triggerScope;else obj.triggerScope=v;changed(true);});
     field(triggerRow,'Who sets it off?',scope);
    }
   }
-  if(!status&&!obj.elementReaction&&obj.trigger!=='while-active')field(triggerRow,'While resting',select(restingChoices,obj.resting||'','While Resting',v=>{if(v)obj.resting=v;else delete obj.resting;changed(true);}));
+  if(!obj.elementReaction&&obj.trigger!=='while-active')field(triggerRow,'While resting',select(restingChoices,obj.resting||'','While Resting',v=>{if(v)obj.resting=v;else delete obj.resting;changed(true);}));
   // Narrow combat triggers: which element, where damage came from, how much.
   if(elementTriggers.includes(obj.trigger)&&!obj.elementReaction){
    const filters=el('div','editor-when-row editor-trigger-filters');when.append(filters);
@@ -238,6 +239,7 @@ export function recordForm(host,obj,changed,{kind='',exclude=[],allowedEffects=n
    }
   }
   const sentence=el('p','editor-plain-sentence');when.append(sentence);
+  if(status&&!passive&&obj.trigger!=='on-status-applied'){const apply=el('label','editor-field');apply.append(input(!!obj.onApply,'Also when applied',v=>{if(v)obj.onApply=true;else delete obj.onApply;changed(true);},'checkbox'),el('span','','Also when this effect is applied or refreshed (shares its use limit)'));when.append(apply);}
   const paintSentence=()=>{sentence.replaceChildren(el('strong','','▶ '+triggerSentence(obj,{status})),el('span','',' · Started by: '+initiatorText(obj,{status})));};paintSentence();
   const limits=el('div','editor-when-row');if(!passive)when.append(limits);render(limits,'limit',obj.limit||(['on-summon','on-play'].includes(obj.trigger)?'summon':status?'none':defaults.limit));
   if(passive){}else if(obj.condition)render(when,'condition',obj.condition);else when.append(button('+ Only if… (condition)',()=>{obj.condition={all:[]};changed(true);},'editor-soft'));
@@ -263,7 +265,7 @@ export function recordForm(host,obj,changed,{kind='',exclude=[],allowedEffects=n
   const result=el('div','editor-result-preview');grid.append(result);
   const paintResult=()=>{result.replaceChildren(el('span','editor-result-label',status?'Explanation reads':'Card reads'));const p=el('p','editor-effect-sentence tcg-inspect-actions');formatText(p,status?triggerSentence(obj,{status})+': '+statusWording(abilityText(obj)):abilityText(obj));result.append(p);};paintResult();
   const notify=changed;changed=structural=>{paintResult();paintSentence();paintHeader();notify(structural);};
-  for(const key of visible)if(!['elementReaction','name','trigger','triggerScope','triggerElement','damageSource','minDamage','triggerStatus','condition','limit','cost','discardCost','additionalCosts','exhaust','effects','target','targetFilter'].includes(key))render(who,key,obj[key]);
+  for(const key of visible)if(!['elementReaction','name','trigger','triggerScope','triggerElement','damageSource','minDamage','triggerStatus','condition','limit','cost','discardCost','additionalCosts','exhaust','effects','target','targetFilter','resting'].includes(key))render(who,key,obj[key]);
  }else for(const key of visible)render(grid,key,obj[key]);
  if(stackRow)grid.append(stackRow);
  settings(host,obj,changed,kind,exclude,render,advanced);

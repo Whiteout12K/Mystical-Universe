@@ -11,6 +11,7 @@ const rows=[
  ['charged','Charged','Stacks to five; the next [Water] attack discharges for +5 damage.','debuff'],
  ['electrocute','Electrocute','Lose X HP each turn; a [Water] hit converts this to [Frozen].','debuff'],
  ['scorch','Scorch','Lose X HP at the start of each affected turn, then increase the next tick by 1 (maximum 4).','debuff'],
+ ['invisible','Invisible','Opponents cannot choose this card as a target. It cannot be returned to hand by either player. Allies may still target it, it can still block, and untargeted area effects still affect it.','buff'],
  ['blind','Blind','Cannot declare attacks; can still block and use abilities.','debuff'],
  ['midnight-frost','Midnight Frost','Cannot block. Attacks and abilities remain available.','debuff'],
  ['angel-touch',"Angel’s Touch",'Gain +X ATK and heal X HP when declaring an attack.','buff',{atk:1}],
@@ -54,6 +55,7 @@ const behaviour={
  burn:{rules:{expires:'start'},abilities:[tick('burn-tick',{type:'damage',amount:1,perStack:true,affinity:'fire'})]},
  electrocute:{rules:{expires:'start'},abilities:[tick('shock-tick',{type:'damage',amount:1,perStack:true,affinity:'wind'}),passive('shock-freeze',{type:'transform',affinity:'water',id:'frozen',turns:1})]},
  scorch:{rules:{expires:'start'},abilities:[tick('scorch-tick',{type:'damage',amount:1,perStack:true,affinity:'fire'}),passive('scorch-grow',{type:'grow',amount:1,max:4})]},
+ invisible:{color:'#cdb5f2',rules:{noStacks:true},abilities:[passive('invisible-protection',{type:'prevent-targeting'},{type:'prevent-return-hand'})]},
  frozen:{rules:{noStacks:true},abilities:[passive('frozen-stop',{type:'prevent-actions',actions:['attack','abilities']})]},
  blind:{rules:{noStacks:true},abilities:[passive('blind-stop',{type:'prevent-actions',actions:['attack']})]},
  'midnight-frost':{rules:{noStacks:true},abilities:[passive('frost-stop',{type:'prevent-actions',actions:['block']})]},
@@ -111,20 +113,21 @@ export function migrateStatusDefinition(definition){
 export const builtinStatuses=Object.fromEntries(rows.map(([id,name,description,kind,stats])=>[id,{id,name,description,kind,stats:stats||{},rules:{},abilities:[],...structuredClone(behaviour[id]||{})}]));
 export const statusCodex={};
 export const statusIds=[];
+const statusAliases=new Map();
+const statusSlug=value=>String(value||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 export function configureStatuses(definitions={}){
  for(const key of Object.keys(statusCodex))delete statusCodex[key];
  Object.assign(statusCodex,structuredClone(builtinStatuses));
  for(const [id,d]of Object.entries(definitions||{})){if(d?.removed){delete statusCodex[id];continue;}statusCodex[id]={...statusCodex[id],...migrateStatusDefinition(d),id};}
  for(const d of Object.values(statusCodex)){d.rules??={};d.abilities??=[];d.stats??={};}
  statusIds.splice(0,statusIds.length,...Object.keys(statusCodex));
+ statusAliases.clear();for(const d of Object.values(statusCodex))for(const name of [d.id,d.name])statusAliases.set(statusSlug(name),d.id);
 }
 configureStatuses(database.statusDefinitions);
 export const hasStatus=(card,id)=>(card?.statuses||[]).some(s=>s.id===id);
 export const statusAmount=(card,id)=>(card?.statuses||[]).find(s=>s.id===id)?.amount||0;
 export function statusStats(card){const stats={};for(const s of card.statuses||[])for(const [key,ratio]of Object.entries(statusCodex[s.id]?.stats||{}))stats[key]=(stats[key]||0)+ratio*s.amount;return stats;}
-const statusSlug=value=>String(value||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const statusAliases=Object.fromEntries(Object.values(statusCodex).flatMap(d=>[[statusSlug(d.id),d.id],[statusSlug(d.name),d.id]]));
-export const statusIdFromName=value=>Object.values(statusCodex).find(d=>statusSlug(d.name)===statusSlug(value)||d.id===statusSlug(value))?.id||statusAliases[statusSlug(value)]||'';
+export const statusIdFromName=value=>statusAliases.get(statusSlug(value))||'';
 // Basic settings (strength, duration) live in rules; behaviour lives in abilities.
 export const statusRules=id=>statusCodex[id]?.rules||{};
 const stacksOf=s=>Number(s?.amount)||0;

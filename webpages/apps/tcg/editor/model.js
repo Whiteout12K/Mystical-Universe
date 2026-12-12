@@ -22,6 +22,28 @@ export const ruleTagFor=(entry,key)=>key==='production'&&entry.game.type==='dist
 const heading=ruleHeading;
 export const links=row=>[...new Set([row.abilityId,...(row.abilityIds||[])].filter(Boolean))];
 export function setLinks(row,ids){delete row.abilityId;delete row.abilityIds;if(ids.length===1)row.abilityId=ids[0];else if(ids.length)row.abilityIds=ids;}
+// Move only the paragraph reference, never duplicate or recreate game mechanics.
+export function moveParagraphEffect(entry,fromIndex,destination,id){
+ const rows=entry.additional,source=rows[fromIndex],reaction=id.startsWith('reaction:'),ref=reaction?id.slice(9):id;
+ const refs=row=>reaction?row.reactionIds||[]:links(row);
+ if(!source||!refs(source).includes(ref))throw Error('This effect is no longer in that paragraph.');
+ if(destination!=='new'&&(!Number.isInteger(destination)||!rows[destination]))throw Error('Choose an existing paragraph.');
+ if(destination===fromIndex)return fromIndex;
+ let target;
+ if(destination==='new'){
+  target={text:'',generated:!reaction};
+  const splash=rows.findIndex(row=>/class=["'][^"']*\bflavor\b/.test(row.text||''));
+  rows.splice(splash<0?rows.length:splash,0,target);
+ }else target=rows[destination];
+ if(reaction){source.reactionIds=refs(source).filter(value=>value!==ref);if(!source.reactionIds.length)delete source.reactionIds;target.reactionIds=[...new Set([...refs(target),ref])];}
+ else{
+  setLinks(source,links(source).filter(value=>value!==ref));setLinks(target,[...new Set([...links(target),ref])]);
+  // Empty generated rows must not retain a stale rendered copy or implicit heading link.
+  if(source.generated){source.text='';if(!links(source).length){delete source.ruleTag;delete source.ruleIndex;if(source.cardFields?.length)source.ruleTags=[...new Set([...(source.ruleTags||[]),...source.cardFields.map(key=>ruleTagFor(entry,key)).filter(Boolean)])];}}
+  if(!String(target.text||'').replace(/<[^>]*>|&nbsp;/g,'').trim())target.generated=true;
+ }
+ return rows.indexOf(target);
+}
 export function synchronize(entry){
  entry.additional=cardParagraphs(entry);
  const rendered=normalizeCard(entry).print.additional||[];for(const [index,row]of (entry.additional||[]).entries())if(row.generated)row.text=rendered[index]?.text||row.text;

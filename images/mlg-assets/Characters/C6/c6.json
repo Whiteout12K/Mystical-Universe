@@ -7,10 +7,10 @@
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Water compresses into droplets and are hurled towards opponents, dealing <b><span data-dmg=\"value1\"></span>%</b> of defense as damage.",
+        "text": "Water compresses into droplets and is hurled towards opponents, dealing <b><span data-dmg=\"value1\"></span>%</b> of defense as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "A spiral of water that pinpoints on nearby opponents and strangles them, dealing <b><span data-dmg=\"value2\"></span>%</b> of defense as damage and inflicting the <b class=\"slowness\">[Slowness]</b> effect.",
+        "text": "A spiral of water that pinpoints nearby opponents and strangles them, dealing <b><span data-dmg=\"value2\"></span>%</b> of their defense as damage and inflicting the <b class=\"slowness\">[Slowness]</b> effect.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
         "text": "Slams an orb of water on the ground in front, dealing <b><span data-dmg=\"value3\"></span>%</b> of defense as small AoE damage and inflicting <b class=\"dazed\">[Dazed]</b>.",
@@ -31,7 +31,7 @@
     "level_multiplier": 0.1,
     "dynamic_values": {
       "value1": {"order": 1, "base": 30, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
-      "value2": {"order": 2, "base": 45, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 45, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"target","measure":"unspecified"}, "affected_stats": []},
       "value3": {"order": 3, "base": 85, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
     }
   },
@@ -39,10 +39,10 @@
   "S1": {
     "name": "Reflection Counter",
     "type": "Special Skill",
-    "description": "{{nickname}} counters incoming attacks by raising a compressed water wall, dealing the damage that an incoming attack would deal back at the opponents as <b class=\"water\">[Water]</b> damage. This wall will remain even when {{nickname}} is off-field and stays for <b><span data-dmg=\"value1\"></span></b> seconds. AoE attacks will not be completely deflected.",
+    "description": "{{nickname}} counters incoming attacks by raising a compressed water wall that deals back to opponents the damage an incoming attack would deal as <b class=\"water\">[Water]</b> damage. This wall remains even when {{nickname}} is off-field and lasts&nbsp;for <b><span data-dmg=\"value1\"></span></b> seconds. AoE attacks will not be completely deflected.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "The repelled attack can crit, in fact, the crit chance and damage increases by <b>+<span data-dmg=\"value2\"></span>%</b> for every 100 MP depleted from max MP overall (not just from this skill).",
+      {"text": "<span>The repelled attack can crit; in fact, the crit chance and damage increase by&nbsp;<strong>+<span data-dmg=\"value2\"></span>%</strong>&nbsp;for every 100 MP depleted from max MP overall (not just from this skill).</span>",
         "style": {"paddingTop": 7}},
       {"text": "Whoever the shield is not repelling an attack, every second, a refund of MP will be given to {{nickname}} equal to <b><span data-dmg=\"value3\"></span></b>.",
         "style": {"paddingTop": 7}},
@@ -71,7 +71,7 @@
     "description": "Throw quick, rapid magically imbued fist and compressed water projectile strikes, dealing <b><span data-dmg=\"value1\"></span>%</b> of defense as <b class=\"water\">[Water]</b> damage per strike, up to 15 strikes when this skill button is held down.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "When this skill ends, {{nickname}}’ Basic Skill is greatly enhanced by an aura of blue mana, increasing {{possessive}} attack speed by +50% and initial damage increase of <b>+<span data-dmg=\"value2\"></span>%</b>, consuming 15 MP per second and increasing damage increase by <b>+<span data-dmg=\"value3\"></span>%</b> per second also. The enhancement ends when no MP remains or when another Special Skill is used (not including this Special Skill).",
+      {"text": "<span>When this skill ends, {{nickname}}’ Basic Skill is greatly enhanced by an aura of blue mana, increasing his attack speed by +50% and initial damage by&nbsp;<strong>+<span data-dmg=\"value2\"></span>%</strong>, consuming 15 MP per second and increasing damage by&nbsp;<strong>+<span data-dmg=\"value3\"></span>%</strong>&nbsp;per second.</span>&nbsp;The enhancement ends when no MP remains or when another Special Skill is used (not including this Special Skill).",
         "style": {"paddingTop": 7}},
       {"text": "Cooldown: 14 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
@@ -95,16 +95,16 @@
   "U1": {
     "name": "Sage Cloud Surfer",
     "type": "Ultimate Skill",
-    "description": "{{nickname}} forms a transfiguration circle called Elevator of Heaven and summons a floating sage circle where {{subject}} stands superior to {{possessive}} opponents until {{possessive}} mana is completely drained or when this skill button is pressed again.",
+    "description": "{{nickname}} forms a transfiguration circle called Elevator of Heaven and summons a floating sage circle, in which he stands superior to his opponents, until his mana is completely drained or the&nbsp;skill button is pressed again.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Whilst standing high, {{subject}} gains +75% dodge chance and 100% increased movement speed. {{Subject}} loses -3% of max MP per second.",
         "style": {"paddingTop": 7}},
-      {"text": "All attacks from skills {{subject}} uses become ranged attacks that ignore 40% of the opponent’s defense.",
+      {"text": "All attacks from his skills&nbsp;become ranged attacks that ignore 40% of the opponent’s defense.",
         "style": {"paddingTop": 7}},
       {"text": "When this mode ends, either through mana depletion or Ultimate Skill press, {{nickname}} slams down onto the ground, sending a wave in all directions, dealing <b><span data-dmg=\"value1\"></span>%</b> of defense as <b class=\"water\">[Water]</b> AoE damage.",
         "style": {"paddingTop": 7}},
-      {"text": "If MP is less than 10% when this skill activates, instead, restore <b><span data-dmg=\"value2\"></span>%</b> of max MP back and gain the effect <b class=\"magic-amplification\">[Magic Amplification]</b>.",
+      {"text": "If MP is less than 10% when this skill activates, instead, restore <b><span data-dmg=\"value2\"></span>%</b> of max MP and gain the effect <b class=\"magic-amplification\">[Magic Amplification]</b>.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:magic-amplification}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
@@ -126,10 +126,10 @@
   "T1": {
     "name": "Tempest Aquia",
     "type": "Technical Skill",
-    "description": "<u>Ability</u>: <span class=\"undim\">Plants a banner on the ground equal to 200% of defense which boosts all <b class=\"tempest-aquia\">Tempest Aquia</b> cohort members until it is destroyed.</span>",
+    "description": "<u>Ability</u>: <span class=\"undim\">Plants a banner on the ground equal to 200% of defense, which boosts all <b class=\"tempest-aquia\">Tempest Aquia</b> cohort members until it is destroyed.</span>",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "<span class=\"undim\">> +15% damage increase for each same cohort member in the party (max 3 stacks).</span>",
+      {"text": "<span class=\"undim\">&gt; +15% damage increase for each same-cohort member in the party (max 3 stacks).</span>",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"text": "<span class=\"undim\">> Gain the <b class=\"resistance\">[Resistance]</b> effect.</span>",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
@@ -147,7 +147,7 @@
   },
 
   "Dupes": {
-    "description": "Every time a Special Skill is used, recover 150 stamina points, and every time the Dash Skill is used, instantly recovers 50 MP.",
+    "description": "Every time a Special Skill is used, recover 150 stamina points, and every time the Dash Skill is used, instantly recover 50 MP.",
     "additional": [
       {"text": "{{nickname}} gains +3% piercing for each percentage of damage increase from {{possessive}} skills or any buffs (any mentioned elemental damage increase does not apply towards the count).",
         "style": {"paddingTop": 5}},
@@ -155,7 +155,7 @@
       {"level": 1,
         "text": "Incoming attacks are converted into <b class=\"shield\">[Shield]</b> equivalent to 25% of defense plus 10% of the incoming attack's damage value before the attack’s damage takes effect.",
         "style": {"paddingTop": 5}},
-      {"text": "When {{nickname}} dashes, {{possessive}} interruption resistance is increased and {{subject}} will deal 40% of {{possessive}} defense as damage to nearby opponents as short range <b class=\"water\">[Water]</b> projectile needles that automatically hones in on them. Summons 3 at a time. A trail of water is left behind {{object}}.",
+      {"text": "<span>When {{nickname}} dashes, his interruption resistance increases, and he deals 40% of his defense as damage to nearby opponents with short-range&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;projectile needles that automatically home in on them.</span>&nbsp;Summons 3 at a time. He leaves a trail of water behind {{object}}.",
         "style": {"paddingTop": 5}},
       {"text": "{{effect:shield}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -163,23 +163,23 @@
       {"level": 2,
         "text": "The Basic Skill permanently becomes +20% faster. Adds a fourth stage to the Basic Skill of the following:",
         "style": {"paddingTop": 5}},
-      {"text": "<u>Stage 4</u>: Form a vortex of water to swish opponents vigorously, dealing 130% of defense as AoE <b class=\"water\">[Water]</b> damage and restoring 40 MP per opponent hit. Increase damage by an additional +40% for opponents inflicted with a debuff. The damage increases by +10% for each level of the equipped Basic Skill, not counted as damage increase.",
+      {"text": "<u>Stage 4</u>: Form a water vortex to vigorously swish opponents, dealing 130% of defense as AoE <b class=\"water\">[Water]</b> damage and restoring 40 MP per opponent hit. Increase damage by an additional +40% for opponents afflicted with a debuff. Damage increases by +10% for each level of the equipped Basic Skill; this does not count as a damage increase.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
 
       {"level": 3,
-        "text": "Increases the damage of Special Skills by +15%. This is considered a damage increase and will count for the piercing bonus.",
+        "text": "Increases the damage of Special Skills by +15%. This is considered a damage increase and will count toward the piercing bonus.",
         "style": {"paddingTop": 5}},
 
       {"level": 4,
-        "text": "When {{nickname}}’ MP reaches below 15 points, automatically activate Special Skill: Reflection Counter even if it is not equipped. The skill will mimic the same level as the level of the owned skill itself.",
+        "text": "When {{nickname}}’ MP falls below 15 points, automatically activate Special Skill: Reflection Counter even if it is not equipped. The skill will mimic the level of the owned skill.",
         "style": {"paddingTop": 5}},
-      {"text": "When dashing, restore +30 more MP and summon an additional 6 water projectile needles. The needles become denser and will penetrate through multiple opponents before shattering.",
+      {"text": "When dashing, restore an additional 30 MP and summon 6 more water projectile needles. The needles become denser and will penetrate through multiple opponents before shattering.",
         "style": {"paddingTop": 5}},
 
       {"level": 5,
-        "text": "Using two Special Skills in a brief moment will instantly charge the energy gauge by +20% and consume 130 MP. Also, the first Special Skill turns into Ultimate Skill: Black Hole Water Detonation which can be activated at any time if sufficient energy gauge is present.",
+        "text": "Using two Special Skills in quick succession instantly charges the energy gauge by +20% and consumes 130 MP. Also, the first Special Skill becomes the Ultimate Skill: Black Hole Water Detonation, which can be activated at any time if the energy gauge has enough charge.",
         "style": {"paddingTop": 5}},
-      {"text": "<u>Ultimate Skill: Black Hole Water Detonation</u> - {{nickname}} creates a vortex of compressed energy that sucks mana particles and then collapses in a wide AoE, dealing 450% of defense as <b class=\"water\">[Water]</b> damage and makes own buffs and debuffs applied stay for twice as long as its current duration remaining. Requires having 35% of energy gauge to activate. The skill’s damage increases by +10% per level of equipped Ultimate Skill, not counted as normal damage increase.",
+      {"text": "<span><u>Ultimate Skill: Black Hole Water Detonation</u>&nbsp;- {{nickname}} creates a vortex of compressed energy that sucks in mana particles and then collapses in a wide AoE, dealing 450% of defense as&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;damage and making its own buffs and debuffs applied stay for twice as long as their current duration remaining.</span>&nbsp;Requires having 35% of the energy gauge to activate. The skill’s damage increases by +10% per level of equipped Ultimate Skill, not counted as a normal damage increase.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ]
   }

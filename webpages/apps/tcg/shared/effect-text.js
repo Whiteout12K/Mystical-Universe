@@ -34,6 +34,8 @@ export function effectText(effect,defaultTarget='self',repeated=''){
   if(effect.type==='must-be-hit-first')lines.push('Incoming attacks must hit it before any other card.');
   if(effect.type==='prevent-damage')lines.push('It takes no damage.');
   if(effect.type==='prevent-destroy')lines.push('It cannot be destroyed.');
+  if(effect.type==='prevent-targeting')lines.push('Opponents cannot choose it as a target; allies, blocking and untargeted area effects are unaffected.');
+  if(effect.type==='prevent-return-hand')lines.push('Neither player can return it to hand.');
   if(effect.type==='crit-roll')lines.push('Its attacks roll a Crit die and add the result.');
   if(effect.type==='attack-applies')lines.push('Its '+element(effect.affinity)+'attacks apply '+effectName(effect.id)+' for '+turnsText(effect.turns)+'.');
   if(effect.type==='transform')lines.push('When '+(effect.affinity?'a '+element(effect.affinity).trim():'an')+' attack damages it, this becomes '+effectName(effect.id)+' for '+turnsText(effect.turns)+'.');

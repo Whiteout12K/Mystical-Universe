@@ -1,3 +1,4 @@
+import {effectDirectory} from '../shared/effect-directory.js';
 import {formatText} from '../shared/formatter.js';
 import {el,button,select,recordForm,triggerChip,targetChip} from './fields.js';
 import {statusCodex,builtinStatuses,statusRuleText,configureStatuses,statusDuration} from '../shared/status-codex.js';
@@ -10,7 +11,6 @@ import {effectPurposes,triggerSentence,statusWording} from '../shared/ability-ex
 // its automatic additional effects, plus card abilities and the action vocabulary.
 import {elementsColorlessLast} from '../shared/elements.js';
 const explanation=text=>{const p=el('p','editor-note');formatText(p,text);return p;};
-const extras=['Element Resistance','Element Boost','Weakened','Vulnerable','Grounded','Regrowth','Bastion','True Light','Lightning','Glass','Ice','Plant'];
 const elements=elementsColorlessLast;
 const title=value=>value[0].toUpperCase()+value.slice(1);
 const field=(host,label,value,multi=false)=>{const wrap=el('label','editor-field'),control=el(multi?'textarea':'input');wrap.append(el('span','',label),control);control.value=value??'';if(multi)control.rows=4;host.append(wrap);return control;};
@@ -32,12 +32,13 @@ function statusUses(database,id){
  const found=new Set(),walk=(value,owner)=>{if(Array.isArray(value)){for(const item of value)walk(item,owner);return;}if(!value||typeof value!=='object')return;if(['status','remove-status','attack-applies','transform'].includes(value.type)&&value.id===id||value.type==='keep-effects'&&value.ids?.includes(id)||value.status===id||Array.isArray(value.statuses)&&value.statuses.includes(id))found.add(owner);for(const item of Object.values(value))walk(item,owner);};
  for(const c of Object.values(database.cards||{}))walk(c.game,c.name);
  for(const [other,d]of Object.entries(statusCodex))if(other!==id)walk(d.abilities,'['+d.name+']');
+ for(const ref of effectDirectory(database.cards).find(e=>e.id===id)?.uses||[])found.add(ref.cardName);
  return [...found];
 }
-export function openEffectManager({database,changed,openAbility}){
+export function openEffectManager({database,changed,openAbility,initial=''}){
  const dialog=el('dialog','editor-modal editor-effect-manager'),heading=el('div','editor-effect-manager-heading'),tabs=el('div','editor-row-actions'),body=el('div'),search=el('input'),notice=el('p','editor-status');
  search.type='search';search.placeholder='Search effects, descriptions or cards…';search.setAttribute('aria-label','Search All Effects');notice.setAttribute('role','status');
- heading.append(el('h2','','Effects & Abilities'),button('Close',()=>dialog.close()));dialog.append(heading,tabs,search,notice,body);let tab='named';
+ heading.append(el('h2','','Effects & Abilities'),button('Close',()=>dialog.close()));dialog.append(heading,tabs,search,notice,body);let tab='named',directory=effectDirectory(database().cards);
  const announce=(text,error=false)=>{notice.textContent=text;notice.classList.toggle('is-error',error);};
  function save(edit,after=paint){
   try{
@@ -45,7 +46,7 @@ export function openEffectManager({database,changed,openAbility}){
    if(next.statusDefinitions&&!Object.keys(next.statusDefinitions).length)delete next.statusDefinitions;
    validateEffectCustomization(next,builtinStatuses);
    const db=database();for(const key of ['statusDefinitions','effectDescriptions']){if(next[key]===undefined)delete db[key];else db[key]=next[key];}
-   configureStatuses(db.statusDefinitions);changed();announce('Updated in your draft. Use Save Changes to save the card library.');after();return true;
+   configureStatuses(db.statusDefinitions);changed();directory=effectDirectory(database().cards);announce('Updated in your draft. Use Save Changes to save the card library.');after();return true;
   }catch(error){announce(error.message,true);return false;}
  }
  // Only the parts that differ from the built-in version are stored.
@@ -106,6 +107,11 @@ export function openEffectManager({database,changed,openAbility}){
   body.append(actions);paintPreview();
  }
  function descriptionForm(name){const entry=glossaryEntry(name);body.replaceChildren();search.hidden=true;const form=el('section','editor-link');form.append(el('h3','','['+entry.name+']'));const input=field(form,'Explanation',entry.description,true);form.append(el('p','editor-note','This edits the shared explanation. Set the actual element, amount, cost and duration on each card.'),button('Apply explanation',()=>save(db=>{db.effectDescriptions??={};db.effectDescriptions[entry.name.toLowerCase()]=input.value.trim();}),'editor-primary'),button('Back',paint));body.append(form);}
+ function sources(host,refs){
+  if(!refs.length)return;
+  const box=el('details','editor-properties');box.append(el('summary','','Used on '+new Set(refs.map(r=>r.cardId)).size+' card(s)'));
+  for(const ref of refs){const row=el('div','editor-row-actions'),ability=database().cards[ref.cardId]?.game?.abilities?.find(a=>a.id===ref.abilityId);row.append(el('span','editor-note',ref.cardName+(ability?.name?' · '+ability.name:'')),button('Edit on card',()=>{dialog.close();openAbility(ref.cardId,ref.abilityId,ref.abilityId?null:'view-card');}));box.append(row);}host.append(box);
+ }
  function paint(){
   body.replaceChildren();search.hidden=false;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
   const q=search.value.toLowerCase(),matches=text=>text.toLowerCase().includes(q);
@@ -113,8 +119,21 @@ export function openEffectManager({database,changed,openAbility}){
    body.append(el('p','editor-note','Named effects appear on cards as [Name]. Open one to change its stats, rules, timing and automatic effects. Cards decide the strength and how many turns it lasts.'));
    const tools=el('div','editor-row-actions');tools.append(button('+ New named effect',()=>namedForm(null),'editor-primary'));body.append(tools);
    const grid=el('div','editor-effect-grid');
-   for(const d of Object.values(statusCodex)){if(!matches(d.name+' '+d.description))continue;const card=el('section','editor-effect-card');card.dataset.kind=d.kind;const heading=el('h3');formatText(heading,'['+d.name+']');card.append(heading);const desc=el('p');formatText(desc,d.description);card.append(desc);const tags=[d.kind==='buff'?'Buff':d.kind==='neutral'?'Marker':'Debuff',Object.entries(d.stats||{}).filter(([,v])=>v).map(([k,v])=>(v>0?'+':'')+v+' '+k.toUpperCase()+'/stack').join(', '),statusDuration(d.id)==='permanent'?'Permanent':statusDuration(d.id)+' turn'+(statusDuration(d.id)===1?'':'s'),d.abilities?.length?d.abilities.length+' abilit'+(d.abilities.length===1?'y':'ies'):'',database().statusDefinitions?.[d.id]&&builtinStatuses[d.id]?'Edited':''].filter(Boolean).join(' · ');card.append(el('p','editor-note',tags));const actions=el('div','editor-row-actions');actions.append(button('Edit',()=>namedForm(d.id)),button('Add to current card',()=>{dialog.close();openAbility(null,null,'status:'+d.id);}));card.append(actions);grid.append(card);}
-   for(const name of extras){const d=glossaryEntry(name);if(!d||statusCodex[name.toLowerCase().replace(/ /g,'-')]||!matches(d.name+' '+d.description))continue;const card=el('section','editor-effect-card');const heading=el('h3');formatText(heading,'['+d.name+']');card.append(heading);const desc=el('p');formatText(desc,d.description);card.append(desc);const actions=el('div','editor-row-actions');actions.append(button('Edit explanation',()=>descriptionForm(name)));const action={'Element Resistance':'element-resistance','Element Boost':'element-buff',Weakened:'element-weaken',Vulnerable:'element-vulnerable'}[name];if(action)actions.append(button('Add to current card',()=>{dialog.close();openAbility(null,null,action);}));card.append(actions);grid.append(card);}
+   for(const d of Object.values(statusCodex)){if(!matches(d.name+' '+d.description+' '+(directory.find(e=>e.id===d.id)?.uses||[]).map(r=>r.cardName).join(' ')))continue;const card=el('section','editor-effect-card');card.dataset.kind=d.kind;const heading=el('h3');formatText(heading,'['+d.name+']');card.append(heading);const desc=el('p');formatText(desc,d.description);card.append(desc);const tags=[d.kind==='buff'?'Buff':d.kind==='neutral'?'Marker':'Debuff',Object.entries(d.stats||{}).filter(([,v])=>v).map(([k,v])=>(v>0?'+':'')+v+' '+k.toUpperCase()+'/stack').join(', '),statusDuration(d.id)==='permanent'?'Permanent':statusDuration(d.id)+' turn'+(statusDuration(d.id)===1?'':'s'),d.abilities?.length?d.abilities.length+' abilit'+(d.abilities.length===1?'y':'ies'):'',database().statusDefinitions?.[d.id]&&builtinStatuses[d.id]?'Edited':''].filter(Boolean).join(' · ');card.append(el('p','editor-note',tags));const actions=el('div','editor-row-actions');actions.append(button('Edit',()=>namedForm(d.id)),button('Add to current card',()=>{dialog.close();openAbility(null,null,'status:'+d.id);}));card.append(actions);sources(card,directory.find(e=>e.id===d.id)?.uses||[]);grid.append(card);}
+   for(const d of directory){
+    if(d.kind==='status'&&!d.reactions.length||!matches(d.name+' '+d.description+' '+d.uses.map(r=>r.cardName).join(' ')))continue;
+    const card=el('section','editor-effect-card'),heading=el('h3');formatText(heading,'['+d.name+']');card.append(heading);
+    card.append(el('p','editor-note',d.reactions.length?'Card reaction · conditions and outcomes belong to each source card':d.kind==='wording'?'Wording only · no named effect or reaction is configured':'Modifier · values and duration belong to its source card'));
+    card.append(explanation(d.description||d.reactions[0]?.description||'Create a named effect or open its source card to configure what happens.'));
+    const actions=el('div','editor-row-actions');
+    if(d.kind==='wording')actions.append(button('Create named effect',()=>namedForm(null,{name:d.name,description:'',kind:'neutral',stats:{},rules:{},abilities:[]})));
+    else if(d.kind==='modifier'&&glossaryEntry(d.name))actions.append(button('Edit explanation',()=>descriptionForm(d.name)));
+    if(d.template)actions.append(button('Add to current card',()=>{dialog.close();openAbility(null,null,d.template);}));
+    card.append(actions);
+    const refs=d.reactions.length?d.reactions:d.uses;
+    for(const ref of refs){const row=el('div','editor-row-actions');row.append(el('span','editor-note',ref.cardName),button(d.reactions.length?'Edit reaction':'Edit on card',()=>{dialog.close();openAbility(ref.cardId,ref.abilityId,ref.abilityId?null:'view-card');}));card.append(row);}
+    grid.append(card);
+   }
    if(!grid.children.length)grid.append(el('p','editor-note','No matching effects.'));body.append(grid);
    const removed=Object.entries(database().statusDefinitions||{}).filter(([,d])=>d.removed);
    if(removed.length){const box=el('details','editor-properties');box.append(el('summary','','Deleted built-in effects · '+removed.length));for(const [id]of removed)box.append(button('Restore ['+builtinStatuses[id].name+']',()=>save(db=>{delete db.statusDefinitions[id];})));body.append(box);}
@@ -128,5 +147,6 @@ export function openEffectManager({database,changed,openAbility}){
   }
  }
  for(const [value,label]of [['named','Named effects'],['abilities','Card abilities'],['actions','Effect actions']]){const b=button(label,()=>{tab=value;paint();});b.dataset.tab=value;tabs.append(b);}search.oninput=paint;
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();paint();search.focus();
+ dialog.addEventListener('editor-open-effect',e=>{e.stopPropagation();if(statusCodex[e.detail])namedForm(e.detail);});
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();if(initial&&statusCodex[initial])namedForm(initial);else{search.value=initial;paint();search.focus();}
 }

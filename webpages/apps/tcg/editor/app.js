@@ -16,10 +16,10 @@ import {recipes,addRecipe} from './effect-library.js';
 import {hydrateCardArt} from '../shared/card-art.js';
 import {cardDatabase,normalizeCard} from '../shared/cards.js';
 import {cardFace} from '../shared/card-face.js';
-import {rich,formatText} from '../shared/formatter.js';
+import {clearFormatCache,rich,formatText} from '../shared/formatter.js';
 import {abilityText,attackText,triggerLabel,abilitySequenceText} from '../shared/abilities.js';
 import {triggerSentence} from '../shared/ability-explain.js';
-import {prepareDatabase,compactDatabase,validateDatabase,newCard,setSkillMode,links,setLinks,synchronize,types,effectTemplate,cardRuleTags,ruleTagFor} from './model.js';
+import {prepareDatabase,compactDatabase,validateDatabase,newCard,setSkillMode,links,setLinks,moveParagraphEffect,synchronize,types,effectTemplate,cardRuleTags,ruleTagFor} from './model.js';
 import {CardStorage,download,CARD_FILE_PATH} from './storage.js';
 import {el,button,select,input,recordForm,title,targetChip,triggerChip,attackKeys,attackChips} from './fields.js';
 const $=id=>document.getElementById(id),storage=new CardStorage(),DRAFT='mystical-tcg-card-draft';
@@ -43,7 +43,8 @@ function renderDiagnostics(){
 }
 function controls(){renderDiagnostics();const changed=dirty();$('save').disabled=saving||!changed;$('save').textContent=saving?'Saving…':'Save Changes';$('save-state').textContent=changed?'Unsaved':'Saved';$('undo').disabled=position===0;$('redo').disabled=position===revisions.length-1;}
 function draft(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{if(dirty())localStorage.setItem(DRAFT,JSON.stringify({base:JSON.stringify(disk),data:db,active}));else localStorage.removeItem(DRAFT);}catch{status('Browser draft storage is unavailable. Save or download your changes.');}},400);}
-function applyEffectLibrary(){configureStatuses(db.statusDefinitions);configureEffectDescriptions(db.effectDescriptions);configureReactionIndex(db.cards);}
+let effectLibraryKey='';
+function applyEffectLibrary(){const key=JSON.stringify([db.statusDefinitions,db.effectDescriptions]);if(key!==effectLibraryKey){effectLibraryKey=key;clearFormatCache();configureStatuses(db.statusDefinitions);configureEffectDescriptions(db.effectDescriptions);}configureReactionIndex(db.cards);}
 function commit(structural=false,{typing=false}={}){
  applyEffectLibrary();
  searchIndex=null;
@@ -119,6 +120,20 @@ function renderInspector(){const host=$('card-properties'),c=card(),propertiesOp
  for(const [label,obj,kind]of [['Printed Stats',c.stats,'printedStats'],[(['character','skill'].includes(c.game.type)?'Mana Cost & Element Identity':'Mana Cost'),c.game.cost||{},'cost']]){const f=el('fieldset','editor-group');f.append(el('legend','',label));details.append(f);recordForm(f,obj,structural=>{if(kind==='cost')c.game.cost=obj;commit(structural);},{kind});}
  const rules=el('details','editor-properties');rules.dataset.cardRules='';rules.open=rulesOpen;rules.append(el('summary','','Card-wide rules · production, auras, equipment bonuses'));host.append(rules);recordForm(rules,c.game,commit,{kind:'card',exclude:['id','type','affinity','cost','subtype','abilities','attacks','useAuthoredRules','artFallback','spellMode','identity',...(c.game.type==='skill'&&!c.game.spellMode?attackKeys:[])]});renderParagraphInspector();
 }
+function paragraphMoveControl(id){
+ const control=el('details','editor-paragraph-move'),sourceIndex=paragraph;
+ control.append(el('summary','','Move to paragraph…'));
+ const choices=card().additional.flatMap((p,index)=>index===sourceIndex?[]:[[String(index),'Paragraph '+(index+1)+' · '+(strip(p.text).trim().slice(0,65)||'Empty paragraph')]]);
+ choices.push(['new','+ New paragraph']);
+ const destination=select(choices,choices[0][0],'Destination paragraph',()=>{});
+ const label=el('label','editor-field');label.append(el('span','','Move effect to'),destination);control.append(label);
+ control.append(el('p','editor-note','Moves the linked effect. Custom paragraph wording stays unchanged; use Rules Text to regenerate it.'),button('Move',()=>{
+  flushEditing();const c=card();
+  try{paragraph=moveParagraphEffect(c,sourceIndex,destination.value==='new'?'new':Number(destination.value),id);effectDisclosure.set(active+':'+paragraph+':'+id,true);if(id.startsWith('reaction:'))focusReaction(c,id.slice(9));commit(true);renderPreview();status('Effect moved to paragraph '+(paragraph+1)+'.');}
+  catch(error){status(error.message,true);}
+ },'editor-primary'));
+ return control;
+}
 function renderParagraphInspector(){const host=$('paragraph-editor'),c=card(),p=row();host.replaceChildren();if(!p)return;host.append(el('span','editor-step','SECTION '+(paragraph+1)+' / '+c.additional.length),el('h2','','Wording & effects'),el('p','editor-note','Each section is one paragraph on the card. Write it yourself, or link an effect below and choose “Use Rules Text” so the wording always matches the mechanics.'));
  const wording=el('details','editor-wording');wording.open=!p.generated;wording.append(el('summary','',p.generated?'Auto-written from effects':'Custom paragraph wording'));const copy=el('div','editor-paragraph-copy');rich(copy,normalizeCard(c).print.additional[paragraph]?.text||p.text);bindEditable(copy,paragraph);wording.append(copy);host.append(wording);
  const quick=el('details','editor-recipe-picker');quick.append(el('summary','','+ Start from an effect recipe'));const recipeGroups=el('div','editor-recipe-groups');for(const group of [...new Set(recipes.map(r=>r.group))]){const section=el('section');section.append(el('h4','',group));for(const recipe of recipes.filter(r=>r.group===group))section.append(button(recipe.name,()=>{flushEditing();addRecipe(c,p,recipe.id);commit(true);renderPreview();}));recipeGroups.append(section);}quick.append(recipeGroups);host.append(quick);
@@ -145,12 +160,12 @@ function renderParagraphInspector(){const host=$('paragraph-editor'),c=card(),p=
  const tools=el('div','editor-row-actions');tools.append(button('Use Rules Text',()=>{flushEditing();if(!links(p).length&&!p.cardFields?.length){status('Add an effect to this section first.');return;}p.generated=true;commit(true);renderPreview();}),button('Unlink Mechanics',()=>{flushEditing();setLinks(p,[]);delete p.cardFields;delete p.ruleTags;p.generated=false;commit(true);renderPreview();}));const wordingMode=el('span','editor-wording-mode',p.generated?'Synced With Mechanics':'Custom Wording');wordingMode.id='wording-mode';tools.append(wordingMode);if(links(p).length||p.cardFields?.length){const manage=el('details','editor-manage-links');manage.append(el('summary','','Wording tools'),tools);host.append(manage);}else host.append(tools);
  for(const id of links(p)){
   const attack=id.startsWith('@printed-'),item=attack?(c.game.attacks||[]).find(a=>'@printed-'+a.id===id):c.game.abilities.find(a=>a.id===id);if(!item)continue;
-  const {panel:section,heading}=effectPanel(active+':'+paragraph+':'+id,attack?(item.name||'Attack'):(item.name||triggerLabel(item.trigger)),links(p).indexOf(id));const more=el('details','editor-inline-more');more.append(el('summary','','⋯'));section.append(more);more.append(button('Unlink',()=>{setLinks(p,links(p).filter(value=>value!==id));commit(true);}));host.append(section);
+  const {panel:section,heading}=effectPanel(active+':'+paragraph+':'+id,attack?(item.name||'Attack'):(item.name||triggerLabel(item.trigger)),links(p).indexOf(id));const more=el('details','editor-inline-more');more.append(el('summary','','⋯'));section.append(more);more.append(paragraphMoveControl(id),button('Unlink',()=>{setLinks(p,links(p).filter(value=>value!==id));commit(true);}));host.append(section);
   const interpretation=el('p','editor-rule-preview tcg-inspect-actions'),interaction=el('p','editor-effect-interaction'),explanation=el('div','editor-effect-summary'),chips=el('div','editor-panel-chips');heading.append(chips,interpretation);const paintChips=()=>{chips.replaceChildren(...(attack?attackChips(item,c.game.affinity):[triggerChip(item),targetChip(item.target||'self',{trigger:item.trigger})]));};paintChips();explanation.append(interaction);section.append(explanation);const explain=()=>{const summary=effectSummary(item,{attack});interpretation.replaceChildren();formatText(interpretation,attack?summary.text:triggerSentence(item)+': '+abilitySequenceText({...item,text:''}));interaction.textContent=summary.interaction.replace(' Resolve steps from top to bottom; an effect target override applies only to that step.','');};explain();let initial=item.id;recordForm(section,item,structural=>{paintChips();if(!structural){explain();heading.querySelector('h3').textContent=attack?(item.name||'Attack'):(item.name||triggerLabel(item.trigger));}if(item.id!==initial){for(const paragraph of c.additional)setLinks(paragraph,links(paragraph).map(link=>link===(attack?'@printed-'+initial:initial)?(attack?'@printed-'+item.id:item.id):link));initial=item.id;}commit(structural);},{kind:attack?'attack':'ability'});
  }
  if(showsAttack(p)){const key=active+':'+paragraph+':@skill-attack';const {panel:section,heading}=effectPanel(key,'Attack',links(p).length);const chips=el('div','editor-panel-chips');chips.append(...attackChips(c.game,c.game.affinity));heading.append(chips);const more=el('details','editor-inline-more');more.append(el('summary','','⋯'));more.append(button('Remove attack',()=>{if(!confirm('Remove '+c.name+'’s own attack? Its other effects stay.'))return;for(const key of attackKeys)delete c.game[key];c.game.noAttack=true;for(const row of c.additional){if(row.ruleTag==='Attack')delete row.ruleTag;if(row.ruleTags){row.ruleTags=row.ruleTags.filter(t=>t!=='Attack');if(!row.ruleTags.length)delete row.ruleTags;}if(row.cardFields){row.cardFields=row.cardFields.filter(k=>!attackKeys.includes(k));if(!row.cardFields.length)delete row.cardFields;}}commit(true);}));more.append(button('Unlink',()=>{if(p.ruleTag==='Attack')delete p.ruleTag;if(p.ruleTags){p.ruleTags=p.ruleTags.filter(t=>t!=='Attack');if(!p.ruleTags.length)delete p.ruleTags;}if(p.cardFields){p.cardFields=p.cardFields.filter(k=>!(attackKeys.includes(k)&&ruleTagFor(c,k)==='Attack'));if(!p.cardFields.length)delete p.cardFields;}commit(true);}));section.append(more);recordForm(section,c.game,structural=>{chips.replaceChildren(...attackChips(c.game,c.game.affinity));commit(structural);},{kind:'skill-attack'});host.append(section);}
  for(const key of p.cardFields||[]){if(!Object.hasOwn(c.game,key))continue;if(showsAttack(p)&&attackKeys.includes(key))continue;const {panel:section,heading}=effectPanel(active+':'+paragraph+':'+key,title(key),links(p).length+p.cardFields.indexOf(key));const more=el('details','editor-inline-more');more.append(el('summary','','⋯'));section.append(more);more.append(button('Unlink Rule',()=>{p.cardFields=p.cardFields.filter(k=>k!==key);p.ruleTags=(p.ruleTags||[]).filter(tag=>p.cardFields.some(k=>ruleTagFor(c,k)===tag));commit(true);}));const proxy={[key]:c.game[key]};recordForm(section,proxy,structural=>{if(Object.hasOwn(proxy,key))c.game[key]=proxy[key];else{delete c.game[key];p.cardFields=p.cardFields.filter(k=>k!==key);}commit(structural);});host.append(section);}
- for(const id of reactionRefs(p)){const a=c.game.abilities.find(x=>x.id===id&&x.elementReaction);if(a)host.append(reactionPanel(c,a,commit,{onUnplace:()=>{unplaceReaction(c,a.id);commit(true);}}));}
+ for(const id of reactionRefs(p)){const a=c.game.abilities.find(x=>x.id===id&&x.elementReaction);if(a)host.append(reactionPanel(c,a,commit,{moveControl:paragraphMoveControl('reaction:'+id),onUnplace:()=>{unplaceReaction(c,a.id);commit(true);}}));}
  host.append(add);
  const unplaced=c.game.abilities.filter(a=>a.elementReaction&&!c.additional.some(row=>reactionRefs(row).includes(a.id)));
  if(unplaced.length){const box=el('details','editor-properties');box.append(el('summary','','Reactions not shown in any section · '+unplaced.length));for(const a of unplaced)box.append(button('Show ['+reactionName(a.elementReaction)+'] in this section',()=>{placeReaction(p,a.id);focusReaction(c,a.id);commit(true);}),button('Delete ['+reactionName(a.elementReaction)+']',()=>{c.game.abilities=c.game.abilities.filter(x=>x!==a);commit(true);}));host.append(box);}
@@ -188,13 +203,16 @@ async function writeConfirmedSave(text,expected){
  finally{saving=false;controls();}
 }
 function importDatabase(source){validateDatabase(prepareDatabase(source));db=prepareDatabase(source);disk=structuredClone(source);baseline=compactDatabase(db);active=db.cards[active]?active:db.default_card||Object.keys(db.cards)[0];paragraph=0;revisions=[JSON.stringify(db)];position=0;editing=null;renderAll();status('Imported card library. Further edits can be saved to the connected Mystical-Universe folder.');}
-$('effect-manager').onclick=()=>{flushEditing();openEffectManager({database:()=>db,changed:()=>{commit(true);renderAll();},openAbility:(cardId,abilityId,type)=>{
+function showEffectManager(initial=''){flushEditing();openEffectManager({initial,database:()=>db,changed:()=>{commit(true);renderAll();},openAbility:(cardId,abilityId,type)=>{
  if(cardId)active=cardId;
+ if(type==='view-card'){paragraph=0;renderAll();return;}
  if(abilityId&&card().game.abilities.find(a=>a.id===abilityId)?.elementReaction){let index=card().additional.findIndex(row=>reactionRefs(row).includes(abilityId));if(index<0){placeReaction(row(),abilityId);index=paragraph;}paragraph=index;focusReaction(card(),abilityId);commit(true);renderAll();$('paragraph-editor').scrollIntoView({block:'start',behavior:'smooth'});return;}
- if(!abilityId){const ability={id:'effect-'+Date.now().toString(36),trigger:'activated',target:'self',limit:'turn',effects:[effectTemplate(type||'heal')]};card().game.abilities.push(ability);abilityId=ability.id;card().additional.push({text:'',generated:true,abilityId});}
+ if(!abilityId){const ability={id:'effect-'+Date.now().toString(36),trigger:'activated',target:'self',limit:'turn',effects:[type&&typeof type==='object'?structuredClone(type):effectTemplate(type||'heal')]};card().game.abilities.push(ability);abilityId=ability.id;card().additional.push({text:'',generated:true,abilityId});}
  paragraph=card().additional.findIndex(row=>links(row).includes(abilityId));if(paragraph<0){card().additional.push({text:'',generated:true,abilityId});paragraph=card().additional.length-1;}
  effectDisclosure.set(active+':'+paragraph+':'+abilityId,true);commit(true);renderAll();$('paragraph-editor').scrollIntoView({block:'start',behavior:'smooth'});
- }});};
+ }});}
+$('effect-manager').onclick=()=>showEffectManager();
+document.addEventListener('editor-open-effect',e=>showEffectManager(e.detail));
 $('search').oninput=renderLibrary;$('type-filter').onchange=renderLibrary;$('new-card').onclick=newCardDialog;$('save').onclick=reviewSave;$('undo').onclick=()=>undo(-1);$('redo').onclick=()=>undo(1);$('library-toggle').onclick=()=>$('library-panel').classList.toggle('is-open');
 $('connect').onclick=async()=>{try{await storage.connect();status('Mystical-Universe connected. Use Save Changes → Confirm Save to update the card file.');}catch(e){status(e.name==='AbortError'?'Folder selection canceled.':e.message,true);}};
 $('download').onclick=()=>{flushEditing();try{validateDatabase(db);download(compactDatabase(db));status('Downloaded the complete card library.');}catch(e){status(e.message,true);}};

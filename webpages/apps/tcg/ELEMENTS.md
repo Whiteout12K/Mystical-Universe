@@ -24,8 +24,9 @@ Each modifier records its caster's turn ownership; `turn` expires at that turn's
 caster's next turn. Permanent effects do not expire.
 
 For named stat buffs/debuffs, choose Change Stats and set its optional Effect Name:
-for example `Enlightened` with +1 ATK/+1 DEF, or `Weakened` with -2 ATK. Names are
-display labels; the configured effects supply the actual rules. Stat debuffs must
+for example `Regrowth` with +1 DEF. Names are display labels; the configured
+effects supply the actual rules. For a shared status such as `[Enlightened]`, use
+Apply a Status instead, so its stat bonuses and triggered abilities both apply. Stat debuffs must
 use negative stats; elemental debuffs use positive amounts with their debuff type.
 Cleanse removes harmful statuses and harmful stat/element modifiers while preserving helpful buffs and shields.
 
@@ -44,7 +45,7 @@ master formatter colors element-prefixed brackets by element across all surfaces
 | River | First allied heal grants its recipient a Water damage boost |
 | Ted | Grounding Array grants DEF |
 | Josh | Hold the Line grants Shield |
-| Lux | Enlightenment gives ATK and DEF until the next turn |
+| Lux | Healing applies Enlightened: ATK/DEF bonuses and a once-per-turn ready for each recipient |
 | Carla | Pressure Front exposes one target to Wind attacks |
 | Raymond | Optional paid attack-window protection for a chosen ally using Shield |
 | Marin | Armor Piercer breaks shields and creates Fire vulnerability |

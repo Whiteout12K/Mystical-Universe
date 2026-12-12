@@ -7,8 +7,11 @@ import {prepareDatabase,validateDatabase,compactDatabase} from '../webpages/apps
 const game=()=>createGame([{leader:'avery',district:'regnum'},{leader:'kaden',district:'agency'}],()=>.4);
 const rich=p=>p.mana=Object.fromEntries(manaElements.map(e=>[e,50]));
 
-test('Avery has two colorless, one Water and one Light with both colored identities',()=>{
- assert.deepEqual(catalog.avery.cost,{colorless:2,water:1,light:1});assert.deepEqual(manaIdentity(catalog.avery),['light','water']);assert.equal(Object.values(catalog.avery.cost).reduce((a,b)=>a+b,0),4);
+test('mixed colored costs retain both identities alongside a generic cost',()=>{
+ const character={type:'character',affinity:'light',cost:{colorless:2,water:1,light:1}};
+ assert.deepEqual(manaIdentity(character),['light','water']);
+ assert(canAttachSkill({type:'skill',cost:{light:1,water:1}},character));
+ assert(!canAttachSkill({type:'skill',cost:{fire:1}},character));
 });
 test('every subset of skill elements requires all of its colored elements in the character cost',()=>{
  const colors=manaElements.filter(c=>c!=='colorless');

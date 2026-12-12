@@ -3,7 +3,7 @@
   "B1": {
     "name": "Meteor Bash",
     "type": "Basic Skill",
-    "description": "{{nickname}} sends heavy kicks of metal-enhanced moves against opponents, dealing <b class=\"earth\">[Earth]</b> damage. The damage dealt becomes <b class=\"shield\">[Shield]</b> for self equal to <b><span data-dmg=\"value1\"></span>%</b> of its value dealt.",
+    "description": "{{nickname}} sends heavy kicks with metal-enhanced moves against opponents, dealing <b class=\"earth\">[Earth]</b> damage. The damage dealt becomes <b class=\"shield\">[Shield]</b> for self equal to <b><span data-dmg=\"value1\"></span>%</b> of the damage dealt.",
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
@@ -29,7 +29,7 @@
     "max_level": 10,
     "level_multiplier": 0.1,
     "dynamic_values": {
-      "value1": {"order": 1, "base": 15, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value1": {"order": 1, "base": 15, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"damage","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value2": {"order": 2, "base": 40, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value3": {"order": 3, "base": 65, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value4": {"order": 4, "base": 80, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
@@ -39,10 +39,10 @@
   "S1": {
     "name": "Metal Barrier",
     "type": "Special Skill",
-    "description": "{{nickname}} creates a large destructible metal barrier in front of {{object}} with health and defense equal to <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} own defense stat for its toughness to deflect incoming attacks and endure damage. {{Subject}} then gives <b class=\"shield\">[Shield]</b> equal to <b><span data-dmg=\"value2\"></span>%</b> of defense to self and allies.",
+    "description": "{{nickname}} creates a large<span>, destructible metal barrier in front of him, with health and defense equal to&nbsp;<strong><span data-dmg=\"value1\"></span>%</strong>&nbsp;of his defense stat,</span>&nbsp;to deflect incoming attacks and endure damage. {{Subject}} then gives <b class=\"shield\">[Shield]</b> equal to <b><span data-dmg=\"value2\"></span>%</b> of&nbsp;<span class=\"skill-dynamic\">{{possessive}}</span>&nbsp;defense to&nbsp;<span class=\"skill-dynamic\">{{reflexive}}</span>&nbsp;and allies.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "If <b class=\"invention\">[Invention]</b> is active upon using this skill, instead, give <b class=\"shield\">[Shield]</b> equal to an additional <b><span data-dmg=\"value3\"></span>%</b> of defense to self and allies and the metal barrier gains twice {{possessive}} defense instead. If an attack hits the barrier, the attacker has an all element resistance reduction of -20%. Clear a stack of <b class=\"invention\">[Invention]</b>.",
+      {"text": "<span>If&nbsp;<strong class=\"invention\">[Invention]</strong>&nbsp;is active when using this skill, instead,&nbsp;</span><span>grant&nbsp;<strong class=\"shield\">[Shield]</strong>&nbsp;equal to&nbsp;<strong><span data-dmg=\"value3\"></span>%</strong>&nbsp;of your defense to yourself and allies, and the metal barrier gains twice your defense</span><span>.</span>&nbsp;If an attack hits the barrier, the attacker has an all-element resistance reduction of -20%. Clear a stack of <b class=\"invention\">[Invention]</b>.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:shield}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
@@ -59,7 +59,7 @@
     "max_level": 10,
     "level_multiplier": 0.1,
     "dynamic_values": {
-      "value1": {"order": 1, "base": 150, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value1": {"order": 1, "base": 150, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value2": {"order": 2, "base": 200, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value3": {"order": 3, "base": 150, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
     }
@@ -73,7 +73,7 @@
     "additional": [
       {"text": "If <b class=\"invention\">[Invention]</b> is active, several more beams (+3 more of them) will be shot out, dealing the same damage. Clear a stack of <b class=\"invention\">[Invention]</b>.",
         "style": {"paddingTop": 7}},
-      {"text": "If Ted’s Ultimate Skill: Metal Mode is active, the shot beams Nate much greater in size, AoE, and +100% damage. Inflicts <b class=\"knockback\">[Knockback III]</b> on hit and sending them airborne.",
+      {"text": "If {{nickname}}’s Ultimate Skill: Metal Mode is active, the shot beams Nate much greater in size, AoE, and +100% damage.&nbsp;<span>It inflicts&nbsp;<strong class=\"knockback\">[Knockback III]</strong>&nbsp;on hit and sends them airborne.</span>",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:dazed}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
@@ -100,13 +100,13 @@
     "description": "Stands still for 5 seconds to load and charge a firearm cannon, absorbing the element affinities in the party into charged shells. Once cannon is loaded, it will be a summon with health and defense equal to <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}’s defense stat.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "While {{nickname}} is on-field, {{subject}} can ride the cannon, gaining +50% damage reduction, and hold this skill to charge up <span class=\"empowered\">empowered</span> shots. When holding, a stack of <b class=\"letm-cook\">[Let’m Cook]</b> is consumed every half-second, up to a max of 6. Up to 3 of these shots can be fired. Releasing skill will trigger the following conditions:",
+      {"text": "While {{nickname}} is on the field, {{subject}} can ride the cannon, gaining +50% damage reduction, and hold this skill to charge up <span class=\"empowered\">empowered</span> shots. When holding, a stack of <b class=\"letm-cook\">[Let’m Cook]</b> is consumed every half-second, up to a maximum of 6. Up to 3 of these shots can be fired. Releasing the skill will trigger the following conditions:",
         "style": {"paddingTop": 7}},
-      {"text": "Less than 6 stacks - Shoot a compiled bullet at aimed direction, dealing <b class=\"earth\">[Earth]</b> AoE <span class=\"empowered\">empowered</span> damage equal to <b><span data-dmg=\"value2\"></span>%</b> of defense multiplied by the number of each consumed stack.",
+      {"text": "Less than 6 stacks - Shoot a compiled bullet in an aimed direction, dealing <b class=\"earth\">[Earth]</b> AoE <span class=\"empowered\">empowered</span> damage equal to <b><span data-dmg=\"value2\"></span>%</b> of defense multiplied by the number of each consumed stack.",
         "style": {"paddingTop": 7, "paddingLeft": 15}},
-      {"text": "At 6 stacks - Shoot an overpowering bullet at aimed direction, dealing <b><span data-dmg=\"value3\"></span>%</b> of defense as a large AoE <span class=\"empowered\">super empowered</span> <b class=\"earth\">[Earth]</b> element, and the encompassing elements of the team, damage, applying all auras at once. If <b class=\"invention\">[Invention]</b> is active, consume a stack and a secondary shell is quickly fired, dealing 120% of the previous’ damage.",
+      {"text": "<span>At 6 stacks - Shoot an overpowering bullet in the aimed direction, dealing&nbsp;<strong><span data-dmg=\"value3\"></span>%</strong>&nbsp;of defense as a large AoE <span class=\"empowered\">super empowered</span>&nbsp;<strong class=\"earth\">[Earth]</strong>&nbsp;element, and damage to the encompassing elements of the team, applying all auras at once.</span>&nbsp;If <b class=\"invention\">[Invention]</b> is active, consume a stack and a secondary shell is quickly fired, dealing 120% of the previous damage.",
         "style": {"paddingTop": 7, "paddingLeft": 15}},
-      {"text": "When {{nickname}} is off-field, the cannon will aim and periodically shoot mixed-element bullets, dealing <b><span data-dmg=\"value4\"></span>%</b> of defense as <b class=\"earth\">[Earth]</b> damage. Cannon shoots every 2 seconds. 50% chance of the bullet being infused with one other element of the team. If a <b class=\"mystical-legends\">Mystical Legends</b> ally is on-field, the interval of attack decreases to 1 second and an element is always infused.",
+      {"text": "When {{nickname}} is off-field, the cannon aims and periodically fires<span>&nbsp;mixed-element bullets that deal&nbsp;<strong><span data-dmg=\"value4\"></span>%</strong>&nbsp;of the target's&nbsp;</span>defense as <b class=\"earth\">[Earth]</b> damage. The cannon shoots every 2 seconds. There is a 50% chance the bullet is infused with one other element on the team.&nbsp;<span>If a&nbsp;<b class=\"mystical-legends\">Mystical Legends</b>&nbsp;ally is on the field, the attack interval decreases to 1 second, and the bullet is always infused with an element.</span>",
         "style": {"paddingTop": 7}},
       {"text": "If the skill is used while a summon is present, its health will be restored and no charging is necessary. New shells are also provided.",
         "style": {"paddingTop": 7}},
@@ -127,14 +127,14 @@
       "value1": {"order": 1, "base": 120, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"defense","owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
       "value2": {"order": 2, "base": 50, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value3": {"order": 3, "base": 400, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
-      "value4": {"order": 4, "base": 190, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
+      "value4": {"order": 4, "base": 190, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"target","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
   "U1": {
     "name": "Metal Mode",
     "type": "Ultimate Skill",
-    "description": "{{nickname}} will encase metal armor around {{reflexive}} to gain extra defense and outward fighting power, lasting for 16 seconds.",
+    "description": "{{nickname}} will encase&nbsp;<span class=\"skill-dynamic\">{{reflexive}}</span>&nbsp;in metal armor to gain extra defense and offensive&nbsp;power, lasting for 16 seconds.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "Upon activation, {{nickname}} will gain +100% movement speed and +20% damage reduction.",
@@ -143,7 +143,7 @@
         "style": {"paddingTop": 7}},
       {"text": "<b>Model B</b>: If off-field, the metal armor will dissipate and form into 2 hovering robotic turret drones that will blast energy pulses towards nearby opponents, dealing <b><span data-dmg=\"value3\"></span>%</b> of defense as <b class=\"earth\">[Earth]</b> damage per blast.",
         "style": {"paddingTop": 7}},
-      {"text": "If two or more stacks of <b class=\"invention\">[Invention]</b> are active, instead, gain +50% damage reduction, +150% movement speed, and <b>+<span data-dmg=\"value4\"></span>%</b> skill damage for Model A. Summon an extra drone for Model B and the active character gains +30% damage reduction. Clear all stacks of <b class=\"invention\">[Invention]</b>.",
+      {"text": "If two or more stacks of <b class=\"invention\">[Invention]</b> are active,&nbsp;<span>Model A gains +50% damage reduction, +150% movement speed, and&nbsp;<strong>+<span data-dmg=\"value4\"></span>%</strong>&nbsp;skill damage. Model B summons an extra drone</span>, and the active character gains +30% damage reduction. Clear all stacks of <b class=\"invention\">[Invention]</b>.",
         "style": {"paddingTop": 7}},
       {"text": "Energy Gauge: 100%",
         "style": {"paddingTop": 15, "fontSize": 7}}
@@ -170,13 +170,13 @@
     "description": "<u>Ability</u>: Upon using this skill, various effects will activate upon having varying stacks of <b class=\"invention\">[Invention]</b>:",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "1 stack, gain the effect <b class=\"gamer\">[Gamer]</b>. 2 stacks, gain the effect <b class=\"tinkering\">[Tinkering]</b>. 3+ stacks, turn into Special Skill: Hoverboard which may be used anytime. Stacks do not get consumed when counting and using this skill.",
+      {"text": "<span>1 stack: gain the effect&nbsp;<strong class=\"gamer\">[Gamer]</strong>. 2 stacks: gain the effect&nbsp;<strong class=\"tinkering\">[Tinkering]</strong>.</span>&nbsp;3+ stacks: turn into the Special Skill: Hoverboard, which may be used anytime. Stacks are not consumed when counting or using this skill.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:gamer}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
       {"text": "{{effect:tinkering}}",
         "style": {"paddingLeft": 15, "paddingTop": 4}},
-      {"text": "<u>Special Skill: Hoverboard</u> - {{nickname}} jumps onto a hoverboard, hovers in the air for a moment with short invulnerability, and crashes {{possessive}} way through {{possessive}} opponents, dealing 325% of attack and 275% of defense as <b class=\"fire\">[Fire]</b> and <b class=\"earth\">[Earth]</b> AoE damage. The damage scales by +10% for each level of the equipped Basic Skill.",
+      {"text": "<u>Special Skill: Hoverboard</u> - {{nickname}} jumps onto a hoverboard, hovers in the air for a moment with brief invulnerability, and crashes through {{possessive}} opponents, dealing 325% of attack and 275% of defense as <b class=\"fire\">[Fire]</b> and <b class=\"earth\">[Earth]</b> AoE damage. The damage scales by +10% for each level of the equipped Basic Skill.",
         "style": {"paddingLeft": 20, "paddingTop": 12}},
       {"text": "Cooldown: 15 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
@@ -202,7 +202,7 @@
         "style": {"paddingTop": 5}},
 
       {"level": 2,
-        "text": "<span class=\"undim\">Gain a <b class=\"shield\">[Super Shield]</b> for self equal to 150% of defense after using any Special Skills, the effect is shared amongst the party.</span> Whenever the Dash Skill is used, gain a stack of <b class=\"letm-cook\">[Let'm Cook]</b> (Cooldown: 2 seconds).",
+        "text": "<span class=\"undim\">Gain a <b class=\"shield\">[Super Shield]</b> for self equal to 150% of defense after using any Special Skills; the effect is shared amongst the party.</span> Whenever the Dash Skill is used, gain a stack of <b class=\"letm-cook\">[Let'm Cook]</b> (Cooldown: 2 seconds).",
         "style": {"paddingTop": 5}},
       {"text": "The inflicted debuff <b class=\"attack-down\">[Attack Down I]</b> is enhanced to <b class=\"attack-down\">[Attack Down III]</b> and an additional debuff <b class=\"crit-down\">[Crit Down II]</b> is inflicted.",
         "style": {"paddingTop": 5}},
@@ -222,7 +222,7 @@
         "style": {"paddingTop": 5}},
 
       {"level": 5,
-        "text": "Rapidly consuming all Dash Skills will automatically give {{nickname}} the effect <b class=\"gamer\">[Gamer]</b> and <b class=\"tinkering\">[Tinkering]</b>. These effects are considered effects from a Technical Skill. Whenever either of these effects end, {{nickname}}’s Special Skill cooldowns will reset and {{subject}} gains 2 stacks of <b class=\"invention\">[Invention]</b>. {{Subject}} gains twice as many stacks of <b class=\"letm-cook\">[Let’m Cook]</b>.",
+        "text": "Rapidly consuming all Dash Skills will automatically give {{nickname}} the effects <b class=\"gamer\">[Gamer]</b> and <b class=\"tinkering\">[Tinkering]</b>. These effects are considered effects from a Technical Skill.&nbsp;<span>Whenever either effect ends, {{nickname}}’s Special Skill cooldowns reset, and&nbsp;</span><span class=\"skill-dynamic\">{{subject}}</span><span>&nbsp;gains 2 stacks of&nbsp;<strong class=\"invention\">[Invention]</strong>.</span>&nbsp;{{Subject}} gains twice as many stacks of <b class=\"letm-cook\">[Let’m Cook]</b>.",
         "style": {"paddingTop": 5}},
       {"text": "{{effect:gamer}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},

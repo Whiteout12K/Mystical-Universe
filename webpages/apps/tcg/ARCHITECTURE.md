@@ -132,7 +132,7 @@ browser <──── projected view for this seat (own hand, public board, lega
 
 - `app.js`: document state, undo/redo (50 revisions), save review, library list, preview.
 - `fields.js`: the ability editor (When does it happen? / What does it cost? / Who does it affect? / What happens?) and attack panels.
-- `effect-manager.js`: the Effects & Abilities manager for named effects.
+- `effect-manager.js`: the Effects & Abilities manager, backed by `shared/effect-directory.js` for statuses, source card abilities, reactions and named modifiers.
 - `model.js`: templates and compact serialisation; `validation.js`: diagnostics shown while editing.
 - `storage.js`: saves the file through the browser's folder permission, or downloads it.
 - **Quick Playtest** (toolbar): plays 4–10 AI-vs-AI games with the draft library, unsaved edits included, in a module worker (`game/balance-worker.js`), then shows the balance report.

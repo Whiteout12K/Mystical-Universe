@@ -59,6 +59,8 @@ test('AI prepares equipment and equips it instead of wasting an otherwise useful
  const {cardAbilities}=await import('../webpages/apps/tcg/shared/abilities.js');
  const g=createGame(configs(),()=>.4),p=g.players[g.active];
  for(const card of [p.district,...p.characters])for(const ability of cardAbilities(catalog[card.id]))card.abilityUses[ability.id]=ability.limit==='turn'?g.turn:true;
+ // Unlimited rest abilities ignore abilityUses; keep them unavailable in this equipment-only scenario.
+ for(const card of [p.district,...p.characters])card.rested=true;
  p.hand=['weapon-axe'];p.mana={colorless:4,light:1,water:1};
  const first=chooseAIAction(g);assert.equal(first.kind,'play');applyAIAction(g,first);
  const second=chooseAIAction(g);assert.equal(second.kind,'equip');applyAIAction(g,second);

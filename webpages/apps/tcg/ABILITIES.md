@@ -12,6 +12,8 @@ New Card offers Avery (`001`) as the character template and existing cards as te
 
 All cards retain the `001` structure: printed metadata, `additional` paragraphs and a `game` object. Custom paragraphs keep their text. Generated paragraphs store an empty `text`, `generated:true`, and references (`abilityId`, `abilityIds`, `ruleTag`, `ruleIndex`, or `ruleTags`) so generated descriptions are not duplicated in JSON. `cardFields` links passive controls to the paragraph. Rendering derives generated text from the same live mechanics used by the game. Keep IDs stable when editing the source directly.
 
+Effect and printed-attack boxes offer **⋯ → Move to paragraph…**. Choose an existing paragraph or **+ New paragraph**, then Move. Reactions offer the same control. This transfers the existing reference without cloning mechanics and supports Undo. New paragraphs are inserted before splash text; generated wording follows the mechanics, while custom wording stays unchanged. Implementation: `moveParagraphEffect` in `editor/model.js`; regression coverage: `tests/test-tcg-paragraph-moves.mjs`.
+
 Edit the `game.abilities` array on a card in `tcg-cards.json`. The same data generates its rule text, trigger heading, target field, Activate button, and gameplay effect. Each ability gets its own section. No custom button name or character-specific menu code is needed.
 
 ```json

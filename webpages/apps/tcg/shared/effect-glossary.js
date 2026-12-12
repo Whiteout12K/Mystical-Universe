@@ -1,3 +1,4 @@
+import {elementEffectInfo} from './element-effects.js';
 import {reactionDescriptions} from './reaction-descriptions.js';
 import {findReaction,reactionSources} from './reaction-index.js';
 import database from '../tcg-cards.json' with {type:'json'};
@@ -6,6 +7,7 @@ import {subElements} from './advanced-elements.js';
 import {abilityText} from './abilities.js';
 import {triggerSentence,statusWording} from './ability-explain.js';
 const extra={
+ bastion:['Bastion','A named stat buff. Its source card sets the stat changes and duration.'],
  'element resistance':['Element Resistance','Reduce incoming damage of the specified element by X, to a minimum of zero. Other elements are unaffected. The source card sets the element, amount and duration.'],
  'element boost':['Element Boost','Increases attack damage only for the element named by the source card. The source states the amount and duration.'],
  weakened:['Weakened','Reduces attack damage only for the named element. The source states the amount and duration.'],
@@ -13,6 +15,7 @@ const extra={
  grounded:['Grounded','A named defense buff. Read the source card for its DEF bonus and duration.'],
  regrowth:['Regrowth','A named healing and defense effect. Read the source card for its values and duration.'],
 };
+export const extraEffectNames=Object.values(extra).map(d=>d[0]);
 export const effectGlossaryNames=[...new Set([...Object.values(statusCodex).map(d=>d.name),...Object.keys(statusCodex).map(id=>id.replace(/-/g,' ')),...Object.values(subElements).map(d=>d.name),...Object.values(extra).map(d=>d[0])])];
 const descriptions={...database.effectDescriptions};
 export function configureEffectDescriptions(value={}){for(const key of Object.keys(descriptions))delete descriptions[key];Object.assign(descriptions,value);}
@@ -24,6 +27,7 @@ function baseEntry(text){
  const name=String(text).match(/\[([^\]]+)\]/)?.[1]||String(text),key=name.trim().toLowerCase(),id=statusIdFromName(key),status=statusCodex[id];
  if(status)return {name:status.name,description:status.description+(addedStatusAbilities(status.id).length?' '+addedStatusAbilities(status.id).map(a=>triggerSentence(a,{status:true})+': '+statusWording(abilityText(a))).join(' '):'')};
  const sub=subElements[key.replace(/ /g,'-')];if(sub)return {name:sub.name,description:sub.name+' is a sub-element of ['+sub.parent+']. It uses that element’s mana, attachment identity and attack modifiers. '+(sub.auraBonus?'Deal +1 damage to a target carrying Burn, Scorch, Charged, Electrocute, Frozen or Midnight Frost.':sub.heal?'Restore 1 HP to self when declaring this attack.':sub.selfShield?'After dealing damage, apply 1 [Marked] and gain 1 Shield until your next turn. Following a Wind attack can trigger its printed Element Resonance.':sub.status==='charged'?'After dealing damage, apply 1 [Charged], or 2 when this attack activates Water-to-Wind Element Resonance.':'After dealing damage, apply [Midnight Frost] for 2 turns.')};
+ const modifier=elementEffectInfo(name);if(modifier)return modifier;
  if(extra[key])return {name:extra[key][0],description:extra[key][1]};return null;
 }
 const effectContexts=new WeakMap();
