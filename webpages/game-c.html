@@ -115,6 +115,17 @@ body{
   transform:scale(1.01);
 }
 
+.splash-art.splash-art-toggle{
+  cursor:pointer;
+  touch-action:manipulation;
+  user-select:none;
+}
+
+.splash-art.splash-art-toggle:focus-visible{
+  outline:2px solid var(--character-button-color,#f0ca69);
+  outline-offset:4px;
+}
+
 #character-info{
   padding:30px;
   color:var(--fantasy-text);
@@ -633,6 +644,7 @@ hr.my-4{
 let activeSkillVariant=0;
 let characterRoster=null;
 let characterData=null,skills=[],activeSkillIndex=-1,skillLoadToken=0,skillResizeObserver=null,pendingSkillIframe=null,requestedSkillIndex=-1;
+let splashToggleEvents=null;
 const TRANSITION_DURATION=250,MIN_SKILL_HEIGHT=120,SKILL_VIEW_PATH="/webpages/apps/skill.html";
 const $=id=>document.getElementById(id);
 
@@ -1150,23 +1162,95 @@ async function loadCharacterTeams(){
    Character
 --------------------------------------------------------- */
 
+function setupCharacterSplash(splash,character,characterId){
+  splashToggleEvents?.abort();
+  const wingedArt=characterId==="c1"?character.winged_splash_image:null;
+  splash.src=character.splash_image;
+  splash.alt=`${character.name} Splash`;
+  splash.loading="eager";
+  splash.decoding="async";
+  if(character.splash_color)splash.style.filter=character.splash_color;
+
+  splash.classList.toggle("splash-art-toggle",Boolean(wingedArt));
+  if(!wingedArt){
+    for(const attribute of ["role","tabindex","aria-label","aria-pressed","title","draggable"]){
+      splash.removeAttribute(attribute);
+    }
+    return;
+  }
+
+  splash.setAttribute("role","button");
+  splash.tabIndex=0;
+  splash.setAttribute("aria-label",`${character.name} winged splash art`);
+  splash.setAttribute("aria-pressed","false");
+  splash.title="Double-click or double-tap to switch splash art";
+  splash.draggable=false;
+
+  splashToggleEvents=new AbortController();
+  const options={signal:splashToggleEvents.signal};
+  const doubleTapDelay=350,tapDistance=28;
+  let winged=false,lastInput=null,touchStart=null,lastTap=null;
+
+  function toggleArt(){
+    winged=!winged;
+    lastTap=null;
+    splash.src=winged?wingedArt:character.splash_image;
+    splash.alt=winged?`${character.name} Winged Splash`:`${character.name} Splash`;
+    splash.setAttribute("aria-pressed",String(winged));
+  }
+
+  splash.addEventListener("pointerdown",event=>{
+    lastInput=event.pointerType;
+    if(event.pointerType==="touch"&&event.isPrimary){
+      touchStart=event;
+    }else{
+      touchStart=lastTap=null;
+    }
+  },options);
+  splash.addEventListener("pointercancel",()=>{
+    touchStart=lastTap=null;
+  },options);
+  splash.addEventListener("pointerup",event=>{
+    if(!touchStart||event.pointerId!==touchStart.pointerId)return;
+    const start=touchStart;
+    touchStart=null;
+    if(event.timeStamp-start.timeStamp>doubleTapDelay||
+      Math.hypot(event.clientX-start.clientX,event.clientY-start.clientY)>tapDistance){
+      lastTap=null;
+      return;
+    }
+    if(lastTap&&event.timeStamp-lastTap.timeStamp<=doubleTapDelay&&
+      Math.hypot(event.clientX-lastTap.clientX,event.clientY-lastTap.clientY)<=tapDistance){
+      toggleArt();
+    }else{
+      lastTap=event;
+    }
+  },options);
+  splash.addEventListener("dblclick",()=>{
+    // A touch double tap can also emit a compatibility mouse event.
+    if(lastInput!=="touch")toggleArt();
+  },options);
+  splash.addEventListener("keydown",event=>{
+    if(event.key!=="Enter"&&event.key!==" ")return;
+    event.preventDefault();
+    if(!event.repeat)toggleArt();
+  },options);
+  splash.addEventListener("click",event=>{
+    if(event.detail===0)toggleArt();
+  },options);
+}
+
 function setupCharacter(character){
   characterData=character;
-  $("characterTcgSection").dataset.character=getSelectedCharacterId();
+  const characterId=getSelectedCharacterId();
+  $("characterTcgSection").dataset.character=characterId;
   document.dispatchEvent(new CustomEvent('tcg-character-change'));
   activeSkillIndex=-1;
   createCharacterFormSelector();
   document.title=`MLG - ${character.name}`;
   $("page-heading").textContent=" ";
 
-  const splash=$("character-splash");
-  splash.src=character.splash_image;
-  splash.alt=`${character.name} Splash`;
-  splash.loading="eager";
-  splash.decoding="async";
-
-  if(character.splash_color)
-    splash.style.filter=character.splash_color;
+  setupCharacterSplash($("character-splash"),character,characterId);
 
   if(character.button_color){
     document.documentElement.style.setProperty(
