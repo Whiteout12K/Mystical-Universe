@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.7602" height="15.7602" viewBox="0 0 15.7602 15.7602">
+  <title>Negative Shield</title>
+  <defs>
+    <radialGradient id="negative-shield">
+      <stop offset="0" stop-color="#7050ac"/>
+      <stop offset="1" stop-color="#351c75"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="14.7602" height="14.7602" fill="url(#negative-shield)" stroke="#fff"/>
+  <path d="M7.9 2.4c1.5 1.2 3 1.8 4.7 2.2l-.6 3.8c-.4 2-1.9 3.5-4.1 5-2.2-1.5-3.7-3-4.1-5l-.6-3.8c1.7-.4 3.2-1 4.7-2.2zm-2 4.7v1.5h4V7.1z" fill="#e8d9ff" fill-rule="evenodd"/>
+</svg>

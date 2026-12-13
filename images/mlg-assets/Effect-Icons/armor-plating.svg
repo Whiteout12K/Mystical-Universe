@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.7602" height="15.7602" viewBox="0 0 15.7602 15.7602">
+  <title>Armor Plating</title>
+  <defs>
+    <radialGradient id="plate">
+      <stop offset="0" stop-color="#6f9ea5"/>
+      <stop offset="1" stop-color="#314c58"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="14.7602" height="14.7602" fill="url(#plate)" stroke="#fff"/>
+  <path d="M7.9 2.6q2 1.4 4.6 1.9l-.7 3.9q-.7 2.7-3.9 4.8Q4.6 11.1 4 8.4l-.7-3.9q2.6-.5 4.6-1.9Z" fill="#e0f4f5"/>
+  <path d="M5.3 6.2h5.2v1.1H5.3Zm.5 2.2H10v1.1H5.8Z" fill="#527c85"/>
+</svg>

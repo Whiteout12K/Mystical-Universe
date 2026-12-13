@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.7602" height="15.7602" viewBox="0 0 15.7602 15.7602">
+  <title>Transparency</title>
+  <defs>
+    <radialGradient id="water">
+      <stop offset="0" stop-color="#4f8cdb"/>
+      <stop offset="1" stop-color="#203f77"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="14.7602" height="14.7602" fill="url(#water)" stroke="#fff"/>
+  <path d="M7.9 2.2C6.9 4.7 4 6.8 4 9.3a3.9 3.9 0 0 0 7.8 0c0-2.5-2.9-4.6-3.9-7.1Zm0 2.7c1.1 1.9 2.5 3 2.5 4.4a2.5 2.5 0 1 1-5 0c0-1.4 1.4-2.5 2.5-4.4Z" fill="#dcf5ff" fill-rule="evenodd"/>
+  <path d="M6 9.8c1.2-1.2 2.6.9 3.9-.4-.1 1.2-1.1 2-2.1 2-.8 0-1.5-.5-1.8-1.6Z" fill="#9ac5fa"/>
+</svg>

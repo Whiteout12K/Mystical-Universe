@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.7602" height="15.7602" viewBox="0 0 15.7602 15.7602">
+  <title>Poison</title>
+  <defs>
+    <radialGradient id="violet">
+      <stop offset="0" stop-color="#9e55cf"/>
+      <stop offset="1" stop-color="#46216e"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="14.7602" height="14.7602" fill="url(#violet)" stroke="#fff"/>
+  <path d="M5.7 2.6h4.4v1.5h-.7v2.2l2.8 4.1c.8 1.1.1 2.6-1.4 2.6H5c-1.5 0-2.2-1.5-1.4-2.6l2.8-4.1V4.1h-.7Zm1.8 4-1.6 2.5h4L8.3 6.6V4.1h-.8Z" fill="#f4ddff" fill-rule="evenodd"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.7602" height="15.7602" viewBox="0 0 15.7602 15.7602">
+  <title>Hyped</title>
+  <defs>
+    <radialGradient id="gold">
+      <stop offset="0" stop-color="#d6a81c"/>
+      <stop offset="1" stop-color="#66420e"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="14.7602" height="14.7602" fill="url(#gold)" stroke="#fff"/>
+  <path d="M3 7.4 7.9 2.8 12.8 7.4 11.6 8.7 7.9 5.2 4.2 8.7Zm0 4.7 4.9-4.6 4.9 4.6-1.2 1.3-3.7-3.5-3.7 3.5Z" fill="#fff0bd"/>
+</svg>

@@ -3,48 +3,48 @@
   "B1": {
     "name": "Flash Rejuvenate",
     "type": "Basic Skill",
-    "description": "{{nickname}} slices the air to create lightning that {{subject}} controls, its diverse intensity able to harm and heal, having <b class=\"wind\">[Wind]</b> element.",
+    "description": "{{nickname}} slices the air to conjure lightning that can heal allies or deal <b class=\"wind\">[Wind]</b> damage.",
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Claps lightning between {{possessive}} hands and heals the ally with the lowest health by <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} own max health. Attacks opponents in the blast for that amount of health amount as damage.",
+        "text": "Claps lightning between {{possessive}} hands, healing the ally with the lowest health by <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} max health. Deals the same amount as damage to opponents caught in the blast.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Clutch a lightning orb and release it forward rapidly, becoming able to absorb and reflect a single incoming attack for its duration. This can also work with AoE attacks.",
+        "text": "Clutches a lightning orb and sends it forward. The orb can absorb and reflect one incoming attack before it dissipates, including an AoE attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "Directs a surge of lightning around {{object}} that inflicts <b class=\"knockback\">[Knockback]</b>, damaging and converting <b><span data-dmg=\"value2\"></span>x</b> random debuff on self or allies into an applicable buff. Hit opponents are dealt damage equal to <b><span data-dmg=\"value3\"></span>%</b> of {{possessive}} health. Skill upgrades can increase the debuff conversion number by a percentage, acting as a percentage rate.",
+        "text": "Sends a surge of lightning outward, dealing damage equal to <b><span data-dmg=\"value2\"></span>%</b> of {{possessive}} health and applying <b class=\"knockback\">[Knockback]</b>. A randomly selected <b><span data-dmg=\"value3\"></span>%</b> of eligible debuffs on {{nickname}} and allies are converted into buffs.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
-      {"text": "<u>Applicable Buff</u>: Any debuff that reduces a certain stat or modifier (element resistance) will be converted to their reciprocal at the same value and duration. Drain debuffs remain the same but also reversed in effect.",
+      {"text": "<u>Applicable Buff</u>: A debuff that lowers a stat or modifier, such as elemental resistance, is converted into the corresponding increase with the same magnitude and duration. Drain effects reverse direction.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:knockback}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}}
     ],
-    "base_damage": {
-      "value1": 4,
-      "value2": 1,
-      "value3": 6
-    },
     "max_level": 10,
     "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 4,
+      "value2": 6,
+      "value3": 60
+    },
     "dynamic_values": {
       "value1": {"order": 1, "base": 4, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
-      "value2": {"order": 2, "base": 1, "unit": "", "type": "value", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
-      "value3": {"order": 3, "base": 6, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []}
+      "value2": {"order": 2, "base": 6, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 60, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
   "S1": {
     "name": "One-Tap Megavolt",
     "type": "Special Skill",
-    "description": "Become still and summon a sphere of electricity that has a stability meter which records the amount of absorbed elemental attacks from opponents. Can take a bulk amount before being destroyed. Opponents nearby will take <b class=\"knockback\">[Knockback]</b>. Most enemies will prioritize attacking the sphere with elemental attacks.",
+    "description": "{{nickname}} stops moving to summon an electric sphere. Its stability meter records the elemental attacks it absorbs and determines when it is destroyed. Nearby opponents suffer <b class=\"knockback\">[Knockback]</b>, and most enemies prioritize the sphere with elemental attacks.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "When the electric sphere is on-field, this skill button can be spammed to raise its charge meter. When the charge meter is filled, the electric sphere will implode and send a shockwave that reduces self, allies, and all opponents’ health within a medium range, dealing 2 instances of <b class=\"wind\">[Wind]</b> <span class=\"empowered\">super empowered</span> damage.",
+      {"text": "While the sphere is on the field, repeatedly press the skill to fill its charge meter. Once fully charged, it spends 20% of the energy gauge to implode, hitting {{nickname}}, allies, and opponents within medium range twice with <span class=\"empowered\">super empowered</span> <b class=\"wind\">[Wind]</b> damage.",
         "style": {"paddingTop": 7}},
-      {"text": "The amount of damage per target per hit is equal to <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}’s max health, being able to reduce at max 90% of a target character’s health. The damage is tripled on bosses. After 4 seconds, if any character has buffs, they immediately recover their lost health. ",
+      {"text": "Each hit deals damage equal to <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}’s max health, tripled against bosses. The blast can remove up to 90% of a target’s health. After 4 seconds, each affected character who has a buff immediately recovers the health they lost to the blast.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:knockback}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -55,41 +55,41 @@
       {"text": "Energy Gauge: 20% to detonate",
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
     "base_damage": {
       "value1": 100
     },
-    "max_level": 10,
-    "level_multiplier": 0.1,
     "dynamic_values": {
-      "value1": {"order": 1, "base": 100, "unit": "%", "type": "count", "scaling": "skill-level", "basis": {"stat":"health","owner":"unspecified","measure":"maximum"}, "affected_stats": []}
+      "value1": {"order": 1, "base": 100, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"health","owner":"unspecified","measure":"maximum"}, "affected_stats": []}
     }
   },
 
   "S2": {
     "name": "Electrostatic Engage",
     "type": "Special Skill",
-    "description": "A wave of electricity is expanded outward around {{nickname}}, inflicting the <b class=\"freeze\">[Freeze]</b> debuff on opponents in range. The wave inflicts an effect that transfers buffs from them to self. The amount of buffs is dependent on their debuff resistance. Up to <b><span data-dmg=\"value1\"></span>x</b> of 5 buffs can be transferred (above 100% increases the number of buffs even more).",
+    "description": "{{nickname}} sends an electric wave outward, applying <b class=\"freeze\">[Freeze]</b> to opponents in range and transferring their buffs to {{reflexive}}. The number of buffs transferred depends on the opponents’ debuff resistance, up to <b><span data-dmg=\"value1\"></span>%</b> of a five-buff baseline.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "The buffs transferred go in a time-frozen state in which they do not activate nor tick down their duration. Stolen <b class=\"shield\">[Shield]</b> and the related will take effect and will not be time-frozen. Each buff gained on self will heal self and allies by <b><span data-dmg=\"value2\"></span>%</b> of {{possessive}} max health. ",
+      {"text": "Transferred buffs are frozen in time. Their effects and durations pause until released. Stolen <b class=\"shield\">[Shield]</b> and similar effects activate immediately. For each buff gained this way, {{nickname}} heals {{reflexive}} and allies by <b><span data-dmg=\"value2\"></span>%</b> of {{possessive}} max health.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:freeze}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
       {"text": "{{effect:shield}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
-      {"text": "Cooldown: 11 seconds per charge",
+      {"text": "Cooldown: 11 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
       {"text": "Mana Cost: 250 MP",
         "style": {"paddingTop": 2, "fontSize": 7}}
     ],
-    "base_damage": {
-      "value1": 1,
-      "value2": 1
-    },
     "max_level": 10,
     "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 150,
+      "value2": 1
+    },
     "dynamic_values": {
-      "value1": {"order": 1, "base": 1, "unit": "", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value1": {"order": 1, "base": 150, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
       "value2": {"order": 2, "base": 1, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []}
     }
   },
@@ -97,23 +97,29 @@
   "U1": {
     "name": "Electric Force",
     "type": "Ultimate Skill",
-    "description": "{{nickname}} gathers lightning into {{possessive:c10}} palm and lets it free to implode the space around {{object:c10}}.",
+    "description": "{{nickname}} conducts an electric current that exposes opponents and protects allies by releasing buffs frozen in time and sharing {{possessive}} buffs with the party.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "The lightning will send a high current in a wide AoE, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"wind\">[Wind]</b> damage.",
+      {"text": "Each buff on {{nickname}} has a <b><span data-dmg=\"value1\"></span>%</b> chance to spread to allies at twice its original duration. {{Subject}} releases any buffs frozen in time and heals {{reflexive}} and allies for <b><span data-dmg=\"value2\"></span>%</b> of {{possessive}} health per buff on {{object}}. {{nickname}} and allies gain <b class=\"surge\">[Surge]</b>.",
         "style": {"paddingTop": 7}},
-      {"text": "If {{subject}} has an active power meter, consumes 9 points and the AoE is increased further and, upon use, gains 30% of energy gauge back.",
+      {"text": "When the active character attacks while under <b class=\"surge\">[Surge]</b>, {{nickname}} sends a separate strike that ignores the opponent’s defense and deals <b><span data-dmg=\"value3\"></span>%</b> of {{possessive}} max health as <b class=\"wind\">[Wind]</b> damage. The strike can occur once every 0.5 seconds, including while {{nickname}} is off-field.",
         "style": {"paddingTop": 7}},
+      {"text": "{{effect:surge}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
       {"text": "Energy Gauge: 100%",
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
-    "base_damage": {
-      "value1": 1100
-    },
     "max_level": 10,
     "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 30,
+      "value2": 3,
+      "value3": 8
+    },
     "dynamic_values": {
-      "value1": {"order": 1, "base": 1100, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+      "value1": {"order": 1, "base": 30, "unit": "%", "type": "chance", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 3, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 8, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []}
     }
   },
 
@@ -123,25 +129,22 @@
     "description": "When {{nickname}} heals and the entire team is at max health, fill a health meter with the excess health points. All <b class=\"black-rampart\">Black Rampart</b> members that have <b class=\"surge\">[Surge]</b> will have every stat scaled and increased by +0.005% for each point of additional health in the health meter. Excess health will be depleted before regular health when taking damage and is shared between all characters in the party. The health meter stays indefinitely.",
     "description_style": {"paddingTop": 7},
     "additional": [
+      {"text": "{{effect:surge}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
       {"text": "<b>Resonance</b>: No additional effects.",
         "style": {"paddingTop": 15}}
     ]
   },
 
   "Dupes": {
-    "description": "{{nickname:c10}}’s movement speed is inversely related to {{possessive:c10}} health where every 1% of health missing from max will increase {{possessive:c10}} movement speed by +1%. Skill damage will increase by each percentage of crit rate over 100% at a 1-to-1 rate. Whenever {{nickname:c10}} damages an opponent with an uninfused skill, {{subject:c10}} applies <b class=\"claw-mark\">[Claw Mark]</b> effect on them.",
+    "description": "While {{nickname}} is on-field, opponents entering combat are zapped and lose 10% of their own max health. While {{nickname}} is in the party, {{subject}} and allies gain +30% debuff resistance, giving incoming debuffs a 30% chance to fail.",
     "additional": [
-      {"text": "{{effect:claw-mark}}",
-        "style": {"paddingLeft": 15, "paddingTop": 5}},
-      {"text": "When the party consists only of <b class=\"wind\">[Wind]</b> and <b class=\"water\">[Water]</b> elements, the opponent’s resistance to those elements are reduced by -25% within battle proximity.",
-        "style": {"paddingTop": 7}},
-
       {"level": 1,
-        "text": "Every 200 points of attack stat {{nickname:c10}} has will increase {{possessive:c10}} crit rate by +1%. {{Possessive:c10}} piercing stat increases by +1% for every 5% of crit rate.",
+        "text": "Whenever {{nickname}} gains a buff, {{subject}} heals {{reflexive}} and allies for 0.5% of {{possessive}} max health per second remaining on that buff at the moment it is applied.",
         "style": {"paddingTop": 5}},
 
       {"level": 2,
-        "text": "The power meter from Special Skill: Lightning God Mode will start with 150 points. Each point missing from the meter when a Basic Skill is used will increase damage by +1%. {{Possessive}} attack speed increases by +0.2% per point on the meter.",
+        "text": "Whenever a buff is transferred to {{nickname}} or shared by {{object}} with allies, it has a 30% chance to apply twice, allowing an additional stack.",
         "style": {"paddingTop": 5}},
 
       {"level": 3,
@@ -149,18 +152,16 @@
         "style": {"paddingTop": 5}},
 
       {"level": 4,
-        "text": "Opponent’s resistance to <b class=\"wind\">[Wind]</b> and <b class=\"water\">[Water]</b> elements are further reduced by an additional -25% for the party consisting of only those affinities.",
+        "text": "Stage 3 of Flash Rejuvenate applies <b class=\"negative-shield\">[Negative Shield]</b> to opponents hit, equal to 3% of {{nickname}}’s max health. While {{nickname}} has <b class=\"surge\">[Surge]</b>, the active character’s Stage 3 Basic Skill hits apply the effect.",
         "style": {"paddingTop": 5}},
-      {"text": "<u>Extra Life</u>: When {{nickname:c10}} would be defeated by a lethal attack, {{subject:c10}} gains immunity and restores 9% of {{possessive:c10}} health. {{Subject:c10}} additionally gains the effect <b class=\"invincibility\">[Invincibility]</b>. This effect occurs only once per battle.",
-        "style": {"paddingTop": 5}},
-      {"text": "{{effect:invincibility}}",
+      {"text": "{{effect:negative-shield}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
       {"level": 5,
-        "text": "Increase <b class=\"lightning\">[Lightning Element]</b> damage for self and allies by +40%.",
+        "text": "Each heal that adds overhealing to the Black Rampart health meter grants <b class=\"mana-recovery\">[Mana Recovery]</b> to {{nickname}} and allies. The chance for transferred or shared buffs to apply twice increases from 30% to 60%.",
         "style": {"paddingTop": 5}},
-      {"text": "The Technical Skill: Lightning Discharge is improved: Having <b class=\"lightning\">[Lightning Element]</b> aura and next damaged by <b class=\"water\">[Water]</b> attacks will increase the instance of hits by +1 for each party member of the inflictor with an element aura on themselves on the battlefield (each element and person is counted once). Having <b class=\"water\">[Water]</b> aura and being hit by <b class=\"lightning\">[Lightning Element]</b> attack will increase instances based on {{nickname:c10}}’s power meter where every 10 points missing increases the hit instance by +1.",
-        "style": {"paddingTop": 5}}
+      {"text": "{{effect:mana-recovery}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}}
     ]
   }
 

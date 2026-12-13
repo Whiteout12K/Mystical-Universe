@@ -1166,6 +1166,126 @@
   },
 
 
+  "armor-piercing": {
+    "name": "Armor Piercing",
+    "class": "armor-piercing",
+    "icon": "/images/mlg-assets/Effect-Icons/armor-piercing.svg",
+    "type": "Debuff",
+    "description": "Reduces the target’s defense by 30% per stack for 8 seconds. Normally applies one stack. Elmor’s 5th Gold Star lets him apply up to two stacks.",
+    "stat_modifiers": [
+      {
+        "stat": "defense",
+        "operation": "percent",
+        "value": -30,
+        "per_stack": true
+      }
+    ],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "armor-plating": {
+    "name": "Armor Plating",
+    "class": "armor-plating",
+    "icon": "/images/mlg-assets/Effect-Icons/armor-plating.svg",
+    "type": "Buff",
+    "description": "Each stack grants +10% defense and makes incoming piercing 10% less effective by reducing the attack’s piercing stat by 20 points. Lasts 8 seconds and stacks up to 3 times. A new stack refreshes the duration.",
+    "stat_modifiers": [
+      {
+        "stat": "defense",
+        "operation": "percent",
+        "value": 10,
+        "per_stack": true
+      }
+    ],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "hyped": {
+    "name": "Hyped",
+    "class": "hyped",
+    "icon": "/images/mlg-assets/Effect-Icons/hyped.svg",
+    "type": "Buff",
+    "description": "For 5 seconds, using the Basic Skill goes directly to Stage 3, as if the earlier stages had been used.",
+    "stat_modifiers": [],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "debuff-contagion": {
+    "name": "Debuff Contagion",
+    "class": "debuff-contagion",
+    "icon": "/images/mlg-assets/Effect-Icons/debuff-contagion.svg",
+    "type": "Debuff",
+    "description": "Reduces the target’s debuff resistance by 50 percentage points for 9 seconds.",
+    "stat_modifiers": [],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "poison": {
+    "name": "Poison",
+    "class": "poison",
+    "icon": "/images/mlg-assets/Effect-Icons/poison.svg",
+    "type": "Debuff",
+    "description": "Deals damage equal to 60% of the affected target’s defense every second for 4 seconds.",
+    "stat_modifiers": [],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "surge": {
+    "name": "Surge",
+    "class": "surge",
+    "icon": "/images/mlg-assets/Effect-Icons/surge.svg",
+    "type": "Buff",
+    "description": "Increases the recipient’s damage by +3% for each buff on them. The damage bonus stacks and lasts for 35 seconds.",
+    "stat_modifiers": [],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "negative-shield": {
+    "name": "Negative Shield",
+    "class": "negative-shield",
+    "icon": "/images/mlg-assets/Effect-Icons/negative-shield.svg",
+    "type": "Debuff",
+    "description": "Locks a portion of the target’s health equal to the effect’s applied value. Locked health cannot be restored and is excluded from stat calculations. The effect clears when the target gains <b class=\"shield\">[Shield]</b> greater than the amount of health locked.",
+    "stat_modifiers": [],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "transparency": {
+    "name": "Transparency",
+    "class": "transparency",
+    "icon": "/images/mlg-assets/Effect-Icons/transparency.svg",
+    "type": "Buff",
+    "description": "Increases defense by +5% per stack. Has no stack limit.",
+    "stat_modifiers": [
+      {
+        "stat": "defense",
+        "operation": "percent",
+        "value": 5,
+        "per_stack": true
+      }
+    ],
+    "description_style": {"paddingTop": 3}
+  },
+
+
+  "broken-shard": {
+    "name": "Broken Shard",
+    "class": "broken-shard",
+    "icon": "/images/mlg-assets/Effect-Icons/broken-shard.svg",
+    "type": "Debuff",
+    "description": "For 8 seconds, incoming damage has a 20% chance to hit a second time for the original damage. The chance increases by +5% for each active glass shard of any type on the battlefield and is 100% if the attack is glass-based.",
+    "description_style": {"paddingTop": 3},
+    "stat_modifiers": []
+  },
+
+
   "vulnerable": {
     "name": "Vulnerable",
     "class": "vulnerable",

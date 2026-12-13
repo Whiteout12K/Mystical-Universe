@@ -38,13 +38,17 @@
 .wind { color: #d5a106; }
 .earth { color: #6aa84f; }
 .lightning, .lightning-element { color: #9173eb; }
-.plant-element { color: #06560e; }
+.plant-element { color: #38761d; }
+.glass-element { color: #f9cb9c; }
 
 /* Mystical Legends Game Effect Types */
 
 /* Buffs */
 .buff { color: #969595ad; }
+.armor-plating { color: #a2c4c9; }
+.hyped { color: #f1c232; }
 .shield { color: #6fa8dc; }
+.transparency { color: #3c78d8; }
 .enlightened { color: #ea9999; }
 .embrace-goddess { color: #bf7171; }
 .magni-mage { color: #ea9999; }
@@ -85,6 +89,9 @@
 
 /* Debuffs */
 .debuff { color: #969595ad; }
+.armor-piercing { color: #666666; }
+.debuff-contagion { color: #274e13; }
+.poison { color: #9900ff; }
 .knockback { color: #bf9000; }
 .blind { color: #45818e; }
 .burn { color: #fb4e2f; }
@@ -100,6 +107,8 @@
 .life-drain { color: #9e55cf; }
 .charged { color: #e69138; }
 .claw-mark { color: #498794; }
+.broken-shard { color: #76a5af; }
+.negative-shield { color: #351c75; }
 .midnight-frost { color: #45818e; }
 
 .assassins-touch { color: #c29adc; }

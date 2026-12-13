@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.7602" height="15.7602" viewBox="0 0 15.7602 15.7602">
+  <title>Surge</title>
+  <defs>
+    <radialGradient id="surge">
+      <stop offset="0" stop-color="#4a86e8"/>
+      <stop offset="1" stop-color="#24396d"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="14.7602" height="14.7602" fill="url(#surge)" stroke="#fff"/>
+  <path d="m8.8 2.2-5 6.3h3.4l-.8 5 5.7-7H8.5z" fill="#ebf7ff"/>
+  <path d="m3.7 4.2.6 1.1-1.6.8-.6-1.1zm8.5 5.1 1.4-.7.6 1.1-1.4.7z" fill="#96c9ff"/>
+</svg>

@@ -1,0 +1,149 @@
+{
+
+  "B1": {
+    "name": "Glass Manifestation",
+    "type": "Basic Skill",
+    "description": "{{nickname}} twists glass into blades and disks to quickly overwhelm opponents, dealing <b class=\"water\">[Water]</b> damage.",
+    "description_style": {"paddingTop": 7},
+    "stages": [
+      {"name": "Stage 1",
+        "text": "Throws a storm of glass spikes forward, dealing damage equal to <b><span data-dmg=\"value1\"></span>%</b> of defense.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+      {"name": "Stage 2",
+        "text": "Swoops up on a platform and blasts the surrounding area with glass knives, dealing AoE damage equal to <b><span data-dmg=\"value2\"></span>%</b> of defense.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+      {"name": "Stage 3",
+        "text": "Forms a large glass pane and slams opponents in front, dealing damage equal to <b><span data-dmg=\"value3\"></span>%</b> of defense and applying <b class=\"knockback\">[Knockback]</b>.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}}
+    ],
+    "additional": [
+      {"text": "{{effect:knockback}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 65,
+      "value2": 90,
+      "value3": 115
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 65, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 90, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 115, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "S1": {
+    "name": "Glass Transposition",
+    "type": "Special Skill",
+    "description": "Hold the skill to aim toward a shard, then teleport through it to the next furthest shard in that direction. If no shard is present, travel a large distance in that direction and create a new shard at the destination.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "If the skill is glass-based, the shards along the path shatter, dealing <b><span data-dmg=\"value1\"></span></b> times their original damage in a huge AoE.",
+        "style": {"paddingTop": 7}},
+      {"text": "Cooldown: 6 seconds",
+        "style": {"paddingTop": 15, "fontSize": 7}},
+      {"text": "Mana Cost: 70 MP",
+        "style": {"paddingTop": 2, "fontSize": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 3
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 3, "unit": "", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "S2": {
+    "name": "Reflect Ray-Frame",
+    "type": "Special Skill",
+    "description": "Hold the skill to position a glass disk shard in the facing direction. The disk lasts for 10 seconds, records damage dealt to it without breaking, and offers no protection from incoming attacks. It applies <b class=\"water\">[Water]</b> aura every second.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "Tap the skill to summon the same glass shard in the direction of opponents.",
+        "style": {"paddingTop": 7}},
+      {"text": "When the disk expires, it reflects the highest damage it recorded from an opponent or the party to the active character as an incoming <b class=\"water\">[Water]</b> attack.",
+        "style": {"paddingTop": 7}},
+      {"text": "<b>Auxiliary Passive</b>: During battle, {{nickname}}’s Gauge Gain increases by <b>+<span data-dmg=\"value1\"></span>%</b>, charging {{possessive}} Ultimate Skill faster. Once {{possessive}} energy gauge is full, surplus energy continues to accumulate and is shared with the active character.",
+        "style": {"paddingTop": 7}},
+      {"text": "Cooldown: 13 seconds",
+        "style": {"paddingTop": 15, "fontSize": 7}},
+      {"text": "Mana Cost: 160 MP",
+        "style": {"paddingTop": 2, "fontSize": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 50
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 50, "unit": "%", "type": "value", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "U1": {
+    "name": "Crystala Dévier",
+    "type": "Ultimate Skill",
+    "description": "{{nickname}} summons a glass shard that floats beside the active character and absorbs all incoming damage until it shatters. The shard records all absorbed damage, including the full damage of the hit that shatters it.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "The shard can absorb damage up to <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}’s defense.",
+        "style": {"paddingTop": 7}},
+      {"text": "When it shatters, the shard deals <b><span data-dmg=\"value2\"></span></b> times the recorded damage to nearby opponents as AoE <b class=\"water\">[Water]</b> damage, which can crit. The active character gains <b class=\"shield\">[Shield]</b> equal to the damage dealt. If the skill is glass-based, the damage increases by +50%.",
+        "style": {"paddingTop": 7}},
+      {"text": "This skill has 2 charges, and up to 5 summoned shards can persist at once.",
+        "style": {"paddingTop": 7}},
+      {"text": "{{effect:shield}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+      {"text": "Energy Gauge: 50%",
+        "style": {"paddingTop": 15, "fontSize": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 2500,
+      "value2": 1
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 2500, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 1, "unit": "", "type": "count", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "T1": {
+    "name": "Glass Discharge",
+    "type": "Technical Skill",
+    "description": "When the inflictor hits an opponent with <b class=\"wind\">[Wind]</b> aura using <b class=\"water\">[Water]</b> damage, it creates a <b class=\"glass-element\">[Glass Element]</b> discharge. The opponent gains <b class=\"broken-shard\">[Broken Shard]</b>.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "<b class=\"glass-element\">[Glass Element]</b>: When prime elements mix, glass begins forming on the battlefield. Each additional trigger creates a glass shard near the inflictor.",
+        "style": {"paddingTop": 15}},
+      {"text": "The shards block movement, spread across a wider area as they accumulate, and have no maximum count. A single full attack from anyone shatters a shard, dealing <b class=\"water\">[Water]</b> damage to anyone nearby equal to 200% of the inflictor’s defense. This counts as the inflictor’s damage and can trigger Glass Discharge again.",
+        "style": {"paddingTop": 7}},
+      {"text": "While the field is active, {{nickname}}’s applicable skills become glass-based and gain their additional effects.",
+        "style": {"paddingTop": 7}},
+      {"text": "Shard damage increases by +20% for each level of the inflictor’s equipped Ultimate Skill.",
+        "style": {"paddingTop": 7}},
+      {"text": "{{effect:broken-shard}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+      {"text": "<b>Resonance</b>: No additional effects.",
+        "style": {"paddingTop": 15}}
+    ]
+  },
+
+  "Dupes": {
+    "description": "Each of {{nickname}}’s summoned shards counts as an active summon, except for those created by Technical Skill: Glass Discharge. These summons count as team members and can receive buffs from other team members. Their damage counts as Ultimate Skill damage.",
+    "additional": [
+      {"text": "For each shard {{nickname}} summons, including shards created by Glass Discharge, {{possessive}} defense increases by +3%. Other team members gain 30% of this total buff as attack.",
+        "style": {"paddingTop": 7}},
+
+      {"level": 3,
+        "text": "Increases the damage of Special Skills by +15%.",
+        "style": {"paddingTop": 5}}
+    ]
+  }
+
+}

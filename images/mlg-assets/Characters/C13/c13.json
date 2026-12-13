@@ -1,0 +1,178 @@
+{
+
+  "B1": {
+    "name": "Wind Discharge",
+    "type": "Basic Skill",
+    "description": "{{nickname}} gathers wind in {{possessive}} palms and sends it toward opponents, dealing ranged <b class=\"wind\">[Wind]</b> damage.",
+    "description_style": {"paddingTop": 7},
+    "stages": [
+      {"name": "Stage 1",
+        "text": "Throws small wind orbs that explode, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as damage.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+      {"name": "Stage 2",
+        "text": "Sweeps {{possessive}} hand forward to release a gust, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as damage.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+      {"name": "Stage 3",
+        "text": "Shapes the wind into weapons and strikes, dealing <b><span data-dmg=\"value3\"></span>%</b> of attack as damage.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 80,
+      "value2": 125,
+      "value3": 150
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 80, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 125, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 150, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "S1": {
+    "name": "Wind Emperor’s Blade",
+    "type": "Special Skill",
+    "description": "{{nickname}} compresses the air into a wind blade. For 12 seconds, {{possessive}} Basic Skill becomes a melee attack and deals <b>+<span data-dmg=\"value1\"></span>%</b> damage. Every third Basic Skill hit applies <b class=\"armor-piercing\">[Armor Piercing]</b> to the opponent hit.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "If {{nickname}} has at least 3 of {{possessive}} own silver swords from Emperor’s Blade, Equinox when casting, {{subject}} refines them. After 2 seconds on-field, the refined swords merge into a claymore and strike the ground, dealing super empowered AoE <b class=\"wind\">[Wind]</b> damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack. The strike consumes the swords and ends Wind Emperor’s Blade.",
+        "style": {"paddingTop": 7}},
+      {"text": "Switching out before the claymore strikes cancels the strike and returns the swords to their regular orbit for their remaining duration.",
+        "style": {"paddingTop": 7}},
+      {"text": "{{effect:armor-piercing}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+      {"text": "Cooldown: 22 seconds",
+        "style": {"paddingTop": 15, "fontSize": 7}},
+      {"text": "Mana Cost: 250 MP",
+        "style": {"paddingTop": 2, "fontSize": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 35,
+      "value2": 650
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 35, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 650, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "S2": {
+    "name": "Dome Gale Barrier",
+    "type": "Special Skill",
+    "description": "{{nickname}} condenses wind into a dome that absorbs damage up to <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} attack. The dome uses <b><span data-dmg=\"value2\"></span>%</b> of {{possessive}} attack as its own defense when calculating incoming damage.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "The dome lasts up to 12 seconds or until destroyed. The active character remains stationary inside it but gains <b>+<span data-dmg=\"value3\"></span>%</b> ranged damage.",
+        "style": {"paddingTop": 7}},
+      {"text": "While protected by the dome, the active character gains +30% energy gauge gain, and their skill cooldowns count down twice as fast. The dome persists when {{nickname}} switches out, and these effects apply to the ally taking the field inside it.",
+        "style": {"paddingTop": 7}},
+      {"text": "Cooldown: 30 seconds",
+        "style": {"paddingTop": 15, "fontSize": 7}},
+      {"text": "Mana Cost: 140 MP",
+        "style": {"paddingTop": 2, "fontSize": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 3000,
+      "value2": 120,
+      "value3": 30
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 3000, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 120, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 30, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "U1": {
+    "name": "Soundless Wind Bullet",
+    "type": "Ultimate Skill",
+    "description": "{{nickname}} loads 8 shots of condensed wind. Aim and press the Ultimate Skill to fire one shot at a time. {{Possessive}} energy gauge begins refilling after the last shot is spent.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "Each bullet travels in a line through multiple opponents and deals empowered ranged <b class=\"wind\">[Wind]</b> damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack. The damage bypasses <b class=\"shield\">[Shield]</b>. Each opponent hit has 3 seconds added to each of their Special Skills that is already on cooldown.",
+        "style": {"paddingTop": 7}},
+      {"text": "{{effect:shield}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+      {"text": "Energy Gauge: 100%",
+        "style": {"paddingTop": 15, "fontSize": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 525
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 525, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "T1": {
+    "name": "Emperor’s Blade, Equinox",
+    "type": "Technical Skill",
+    "description": "When {{nickname}} hits an opponent with <b class=\"wind\">[Wind]</b> damage from another attack, {{subject}} creates one silver wind sword per hit, up to 3 swords at once. Each sword lasts 15 seconds.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "The swords orbit the active character, including while {{nickname}} is off-field. Each sword hits independently for <b class=\"wind\">[Wind]</b> Basic Skill damage equal to 170% of {{nickname}}’s attack. The active character’s movement speed determines how quickly the swords orbit and how often they hit.",
+        "style": {"paddingTop": 7}},
+      {"text": "Sword damage increases by +10% per level of Wind Emperor’s Blade. Casting that skill with at least 3 of {{nickname}}’s own swords refines them. Existing swords cannot generate new swords, and generation pauses while Wind Emperor’s Blade is active.",
+        "style": {"paddingTop": 7}},
+      {"text": "<b>Resonance</b>: Any character that hits with <b class=\"wind\">[Wind]</b> damage can generate swords under the same cap. Each sword uses the creator’s attack and scales with their first equipped Special Skill. Only {{nickname}} can refine swords, using the ones {{subject}} created.",
+        "style": {"paddingTop": 15}}
+    ]
+  },
+
+  "Dupes": {
+    "description": "For each other <b>Mystic Cohort</b> member in the party, all of {{nickname}}’s stats increase by +10% and {{possessive}} off-field damage increases by +25%.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "Once per battle, the first of {{nickname}}’s Special Skills to finish its cooldown is replaced by <u>Special Skill: Mystic</u>. After Mystic is cast, the original skill returns ready to use.",
+        "style": {"paddingTop": 7}},
+      {"text": "<u>Special Skill: Mystic</u>: {{nickname}} raises a windbreak, granting the active character <b class=\"shield\">[Shield]</b> equal to 200% of {{possessive}} attack for 8 seconds and applying <b class=\"knockback\">[Knockback]</b> to nearby opponents. Mystic costs no MP.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+      {"text": "{{effect:shield}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+      {"text": "{{effect:knockback}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+
+      {"level": 1,
+        "text": "While {{nickname}} is in the party, all party members deal +20% elemental damage. {{Possessive}} off-field damage gains another +15% per other Mystic Cohort member.",
+        "style": {"paddingTop": 5}},
+      {"text": "When another party member is active, {{nickname}} takes 50% of the damage they would receive from an incoming attack. For that redirected damage, {{possessive}} defense is increased by an amount equal to 300% of {{possessive}} attack.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 2,
+        "text": "When {{nickname}} or the active character uses a Special Skill, the caster recovers 5 MP for each second cleared from their other skill cooldowns that were already running when the Special Skill was cast.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 3,
+        "text": "Increases the damage of Special Skills by +15%.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 4,
+        "text": "Increases the maximum number of silver swords from Emperor’s Blade, Equinox to 4. The stat bonus from each other Mystic Cohort member increases to +20%.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 5,
+        "text": "For each second of cooldown that triggers the Gold Star 2 effect, {{nickname}} and allies also gain <b class=\"shield\">[Shield]</b> equal to 25% of {{nickname}}’s attack.",
+        "style": {"paddingTop": 5}},
+      {"text": "When {{nickname}} applies <b class=\"armor-piercing\">[Armor Piercing]</b>, it applies 2 stacks instead of 1, up to 2 stacks. Each hit from {{nickname}} removes 10% of an affected opponent’s remaining <b class=\"shield\">[Shield]</b>. This can occur while {{nickname}} is off-field.",
+        "style": {"paddingTop": 5}},
+      {"text": "When an opponent gains <b class=\"shield\">[Shield]</b> or has it broken, {{nickname}} applies <b class=\"armor-piercing\">[Armor Piercing]</b> to them. When a party member gains <b class=\"shield\">[Shield]</b> or has it broken, {{subject}} applies it to the nearest opponent to that party member. With each stack applied, {{nickname}} and allies gain a stack of <b class=\"armor-plating\">[Armor Plating]</b> for the same duration.",
+        "style": {"paddingTop": 5}},
+      {"text": "{{effect:armor-piercing}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+      {"text": "{{effect:armor-plating}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+
+      {"level": 6,
+        "text": "{{nickname}}’s Basic Skill hits add 0.5 seconds to the opponent’s Special Skills that are on cooldown. Each hit also extends the party’s active buffs and the debuffs it has inflicted on opponents by 0.5 seconds.",
+        "style": {"paddingTop": 5}}
+    ]
+  }
+
+}

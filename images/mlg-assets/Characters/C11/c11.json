@@ -3,17 +3,17 @@
   "B1-1": {
     "name": "Fighting For His Boss (Earth Discharge)",
     "type": "Basic Skill",
-    "description": "{{nickname}} unleashes {{possessive}} hammer of rock and pounds around, dealing <b class=\"earth\">[Earth]</b> damage and <b class=\"knockback\">[Knockback]</b>.",
+    "description": "{{nickname}} pounds the ground with {{possessive}} stone hammer. Each stage deals <b class=\"earth\">[Earth]</b> damage and applies <b class=\"knockback\">[Knockback]</b>.",
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Smash in front, dealing AoE empowered damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack.",
+        "text": "Smashes the ground ahead, dealing empowered AoE damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Swing hammer in an arc in front, dealing AoE damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack.",
+        "text": "Swings the hammer in a forward arc, dealing AoE damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "Smash around three times, forming large craters, dealing AoE empowered damage equal to <b><span data-dmg=\"value3\"></span>%</b> of attack. Opponents touching craters get the debuff <b class=\"dazed\">[Dazed]</b>.",
+        "text": "Smashes the ground three times, dealing empowered AoE damage equal to <b><span data-dmg=\"value3\"></span>%</b> of attack and forming craters. Opponents that touch a crater gain <b class=\"dazed\">[Dazed]</b>.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
@@ -39,21 +39,21 @@
   "B1-2": {
     "name": "Lightning Rondo (Electricity Discharge)",
     "type": "Basic Skill",
-    "description": "{{nickname}} coats {{possessive}} body in lightning and charges forward, dealing <b class=\"fire\">[Fire]</b> damage and applying <b class=\"electrocute\">[Electrocute]</b> per hit.",
+    "description": "{{nickname}} coats {{reflexive}} in lightning and charges forward. Each hit deals <b class=\"fire\">[Fire]</b> damage and applies <b class=\"electrocute\">[Electrocute]</b>.",
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Shoot small bolts ahead, dealing damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack.",
+        "text": "Fires small bolts forward, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Throw a condensed whip of lightning, dealing damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack.",
+        "text": "Lashes out with a whip of condensed lightning, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "<b>Charged Basic Skill:</b> Costing -5% of energy gauge, charge up an ultra-sized ball of lightning, taking 3 seconds, increasing movement speed by +150% during its charge. When charged, it will be tossed forward, dealing AoE ranged damage equal to <b><span data-dmg=\"value3\"></span>%</b> of attack. This stage will be skipped if the energy gauge is empty.",
+        "text": "<b>Charged Basic Skill</b>: Spends 5% of the energy gauge to charge a large lightning orb over 3 seconds, gaining +150% movement speed while charging. Throws the orb forward, dealing ranged AoE damage equal to <b><span data-dmg=\"value3\"></span>%</b> of attack. Reaching Stage 3 through the combo skips the charge and deals 70% of that damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
-      {"text": "Can activate Stage 3 by holding Basic Skill.",
+      {"text": "Hold the Basic Skill to start Stage 3 directly and charge for full damage. Stage 3 requires enough energy to pay its cost.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:electrocute}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -77,21 +77,21 @@
   "B1-3": {
     "name": "Tornado Engulfment (Wind Discharge)",
     "type": "Basic Skill",
-    "description": "{{nickname}} conjures wind around {{object}} that bends to {{possessive}} will, dealing <b class=\"wind\">[Wind]</b> damage.",
+    "description": "{{nickname}} shapes the air around {{object}} into attacks that deal <b class=\"wind\">[Wind]</b> damage. Each stage that hits heals {{nickname}} and allies for 20% of the damage dealt.",
     "description_style": {"paddingTop": 7},
     "stages": [
       {"name": "Stage 1",
-        "text": "Wields a wind blade and swipes quickly, dealing damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack.",
+        "text": "Slashes quickly with a blade of wind, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 2",
-        "text": "Send a gust of wind that bewilders opponents, dealing damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack.",
+        "text": "Sends a gust forward, dealing <b><span data-dmg=\"value2\"></span>%</b> of attack as damage.",
         "style": {"paddingLeft": 15, "paddingTop": 7}},
       {"name": "Stage 3",
-        "text": "Costing -3% of energy gauge, summons a mini-tornado in front, dealing <b><span data-dmg=\"value3\"></span>%</b> of attack as damage. The tornado will linger for 5 seconds and absorb the next attack (from self or ally) and buff its damage by +20% (<b class=\"fire\">[Fire]</b> getting +40% instead). This stage will be skipped if the energy gauge is empty.",
+        "text": "Spends 3% of the energy gauge to create a small tornado ahead, dealing <b><span data-dmg=\"value3\"></span>%</b> of attack as damage. The tornado lingers for 5 seconds.",
         "style": {"paddingLeft": 15, "paddingTop": 7}}
     ],
     "additional": [
-      {"text": "Every stage hit will heal self and allies for 30% of the damage dealt.",
+      {"text": "The lingering tornado absorbs the next attack from {{nickname}} or an ally that reaches it, increasing that attack’s damage by +20%, or +40% for a <b class=\"fire\">[Fire]</b> attack. Stage 3 requires enough energy to pay its cost.",
         "style": {"paddingTop": 7}}
     ],
     "base_damage": {
@@ -111,7 +111,7 @@
   "S1-1": {
     "name": "Mound Defense",
     "type": "Special Skill",
-    "description": "{{nickname}} becomes fired up (only temporarily as {{subject}} is lazy often, but chooses to act for {{possessive}} boss). {{Subject}} grants a <b class=\"shield\">[Shield]</b> to allies and self equal to <b><span data-dmg=\"value1\"></span>%</b> of max health if any ally has their health at or below 30%.",
+    "description": "When any ally is at or below 30% health, {{nickname}} rallies for {{possessive}} boss and grants {{reflexive}} and allies <b class=\"shield\">[Shield]</b> equal to <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} max health.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "{{effect:shield}}",
@@ -132,12 +132,12 @@
   },
 
   "S1-2": {
-    "name": "Mana Zone - Eletrostep Overdrive",
+    "name": "Mana Zone - Electrostep Overdrive",
     "type": "Special Skill",
-    "description": "Gathering the surrounding mana, {{nickname}} will gain an enhanced electricity state that will increase {{possessive}} Basic Skill damage by <b><span data-dmg=\"value1\"></span>%</b> for 15 seconds. {{Possessive}} steps become a blur of lightning, increasing movement speed by an additional +1% for each extra point of movement speed above 100.",
+    "description": "{{nickname}} gathers nearby mana and enters an enhanced lightning state for 15 seconds. {{Possessive}} Basic Skill damage increases by <b><span data-dmg=\"value1\"></span>%</b>, and each point of {{possessive}} movement speed above 100 grants an additional +1% movement speed.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "In the state, {{possessive}} interruption resistance will increase and {{subject}} can pass through opponents, inflicting <b class=\"electrocute\">[Electrocute]</b>.",
+      {"text": "While in this state, {{nickname}} gains interruption resistance and can pass through opponents, applying <b class=\"electrocute\">[Electrocute]</b> to them.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:electrocute}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -154,17 +154,17 @@
     "max_level": 10,
     "level_multiplier": 0.1,
     "dynamic_values": {
-      "value1": {"order": 1, "base": 20, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]}
+      "value1": {"order": 1, "base": 20, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
   "S1-3": {
     "name": "Towering Tornado",
     "type": "Special Skill",
-    "description": "Summon a larger swirling tornado for 5 seconds that gathers opponents together, a range of 20 meters, and flattens them, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"wind\">[Wind]</b> damage.",
+    "description": "{{nickname}} summons a tornado for 5 seconds. It gathers opponents from up to 20 meters away and slams them down, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"wind\">[Wind]</b> damage.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Each opponent gathered will struggle, unable to escape easily for the tornado’s duration, and heal self and allies for <b><span data-dmg=\"value2\"></span>%</b> of max health for each opponent gathered.",
+      {"text": "Gathered opponents struggle to escape while the tornado lasts. For each opponent gathered, {{nickname}} heals {{reflexive}} and allies by <b><span data-dmg=\"value2\"></span>%</b> of {{possessive}} max health.",
         "style": {"paddingTop": 7}},
       {"text": "Cooldown: 15 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
@@ -186,13 +186,13 @@
   "S2": {
     "name": "Prepare to Fight!",
     "type": "Special Skill",
-    "description": "Gather elemental power together and create a ring around self with the respective active subordinate’s element, absorbing <b><span data-dmg=\"value1\"></span>%</b> of incoming damage, an additional +10% for projectiles, for 10 seconds.",
+    "description": "The active subordinate creates a ring of their element that follows the party’s active character for 10 seconds. It absorbs <b><span data-dmg=\"value1\"></span>%</b> of incoming damage, with 10 additional percentage points of absorption against projectiles.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Active character will continuously gain the effect <b class=\"hyped\">[Hyped]</b> while elemental ring is active.",
+      {"text": "While the ring is active, it continually refreshes <b class=\"hyped\">[Hyped]</b> on the current active character, including after switching characters.",
         "style": {"paddingTop": 7}},
-      {"text": "<b class=\"hyped\">[Hyped]</b> Buff: Basic Skill will only perform Stage 3 when attacking, skipping prior stages, lasting 5 seconds.",
-        "style": {"paddingTop": 7}},
+      {"text": "{{effect:hyped}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
       {"text": "Cooldown: 10 seconds",
         "style": {"paddingTop": 15, "fontSize": 7}},
       {"text": "Mana Cost: 90 MP",
@@ -204,25 +204,25 @@
     "max_level": 10,
     "level_multiplier": 0.1,
     "dynamic_values": {
-      "value1": {"order": 1, "base": 18, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"damage_received","owner":"self","measure":"unspecified"}, "affected_stats": []}
+      "value1": {"order": 1, "base": 18, "unit": "%", "type": "duration", "scaling": "skill-level", "basis": {"stat":"damage_received","owner":"self","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
   "U1": {
     "name": "A Kick, a Punch, and… Serious",
     "type": "Ultimate Skill",
-    "description": "If the character’s health is above 40%, perform the skill as titled, otherwise, when below, transform to Ultimate Skill: Mountain Truck Rampage.",
+    "description": "If the active subordinate is above 40% health when casting, use <u>A Kick, a Punch, and…</u>. At 40% health or below, use <u>Mountain Truck Rampage</u>.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "<u>Ultimate Skill: A Kick, a Punch, and…</u> - The current subordinate proves their worth to their boss with exclusive talent. Throw a series of fast close-quarters punches via the Basic Skill, imbued with the damage and element of the subordinate’s Stage 3. The state lasts for 15 seconds and will add a rage to the tri-node rage meter per hit, dispersing a shockwave and resistance shred at its prescribed intervals.",
+      {"text": "<u>A Kick, a Punch, and…</u>: For 15 seconds, the active subordinate’s Basic Skill becomes a rapid series of close-range punches using the damage and element of their Stage 3. While Attack Unison is equipped, each punch that hits adds a point to its three-point meter and can trigger its shockwave and resistance reduction.",
         "style": {"paddingTop": 7}},
-      {"text": "<u>Ultimate Skill: Mountain Truck Rampage</u> - The other two subordinates arrive on the scene and the trio will hop into the newly summoned vehicle, a truck. The vehicle can be controlled and will deal active member’s elemental damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack when ramming any number of enemies. The vehicle gains +20% of speed stat and lasts for 13 seconds.",
+      {"text": "<u>Mountain Truck Rampage</u>: The other two subordinates join the active subordinate in a truck for 13 seconds. The truck can be steered, moves +20% faster, and deals <b><span data-dmg=\"value1\"></span>%</b> of the active subordinate’s attack as their elemental damage to opponents it rams.",
         "style": {"paddingTop": 7}},
-      {"text": "During the duration, gain 15 combat rage points and other subordinates will perform their Stage 3 Basic Skill attacks per stack, depleting a stack per attack. If {{nickname:c7}} is an ally, {{subject:c7}} will also join the ride and attack with {{possessive:c7}} Stage 3 Basic Skill, consuming a stack. All who can attack will attack every 2 seconds.",
+      {"text": "The trio gains 15 combat rage points for the ride. Every 2 seconds, the other two subordinates use their respective Stage 3 Basic Skills, spending one point per attack. If {{nickname:c7}} is in the party, {{subject:c7}} also rides and uses {{possessive:c7}} own Stage 3 under the same rules.",
         "style": {"paddingTop": 7}},
-      {"text": "For self and {{nickname:c7}}, heal <b>+<span data-dmg=\"value2\"></span>%</b> of health per second on the ride’s duration.",
+      {"text": "During the ride, the active subordinate and {{nickname:c7}}, if present, each recover health every second equal to <b><span data-dmg=\"value2\"></span>%</b> of the active subordinate’s health.",
         "style": {"paddingTop": 7}},
-      {"text": "Energy Gauge: 130% (Requires overflow energy as indicated by a secondary gauge on the Ultimate Skill button)",
+      {"text": "Energy Gauge: 130% (requires overflow energy, shown by the secondary Ultimate Skill gauge)",
         "style": {"paddingTop": 15, "fontSize": 7}}
     ],
     "base_damage": {
@@ -232,55 +232,57 @@
     "max_level": 10,
     "level_multiplier": 0.1,
     "dynamic_values": {
-      "value1": {"order": 1, "base": 380, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
-      "value2": {"order": 2, "base": 4, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"self","measure":"unspecified"}, "affected_stats": []}
+      "value1": {"order": 1, "base": 380, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 4, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"health","owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
   "T1": {
     "name": "Attack Unison - All for One!",
     "type": "Technical Skill",
-    "description": "When stamina is reduced to less than 5%, rotate to the next subordinate in the order: {{nickname:c11:0}}, {{nickname:c11:2}}, {{nickname:c11:1}} (Cooldown: 20 seconds). Restore 30% stamina upon switching.",
+    "description": "When the active subordinate’s stamina falls below 5%, rotate to the next member in this order: {{nickname:c11:0}}, {{nickname:c11:2}}, {{nickname:c11:1}}. The incoming member restores 30% stamina. This automatic switch has a 20-second cooldown.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "When switching, the next character will come in and deal 350% of attack as their respective elemental damage and apply a -15% resistance reduction to that element to hit opponents for 25 seconds.",
+      {"text": "On entry, the incoming subordinate deals 350% of their attack as damage of their element and reduces hit opponents’ resistance to that element by 15 percentage points for 25 seconds.",
         "style": {"paddingTop": 7}},
-      {"text": "A special tri-node rage meter will record the instance of each rotation. At three points, a shockwave will hit nearby opponents for the same damage and an additional elemental resistance reduction of -25% will be applied to those that have one for a new duration of 40 seconds (costs -15% of energy gauge to apply).",
+      {"text": "The three-point meter gains one point per automatic rotation. At three points, it releases a shockwave that repeats the entry damage around the active subordinate. Spend 15% of the energy gauge to apply an additional 25-percentage-point resistance reduction to opponents hit by the shockwave who already have an entry resistance reduction, renewing it for 40 seconds.",
         "style": {"paddingTop": 7}},
-      {"text": "The damage each subordinate deals upon entry and the damage of the shockwave is further amplified by +10% per level of the highest Special Skill equipped.",
+      {"text": "Entry damage and shockwave damage increase by +10% for each level of the highest-level equipped Special Skill.",
         "style": {"paddingTop": 7}},
-      {"text": "<b>Resonance:</b> No additional effects.",
-        "style": {"paddingTop": 15}}
+      {"text": "<b>Resonance</b>: No additional effects.",
+        "style": {"paddingTop": 15}},
+      {"text": "Unlocked in a later chapter",
+        "style": {"paddingTop": 2, "fontSize": 7}}
     ]
   },
 
   "Dupes": {
-    "description": "{{nickname:c11:0}} will receive a defense bonus of +30%, {{nickname:c11:2}} gains +50% piercing, and {{nickname:c11:1}} receives +20% attack speed and movement speed. The subordinates’ energy gauge accumulation is -20% less effective as other characters but they can gain a max of 200% of energy instead of 100%.",
+    "description": "{{nickname:c11:0}} gains +30% defense, {{nickname:c11:2}} gains +50% piercing, and {{nickname:c11:1}} gains +20% attack speed and movement speed. The trio gains energy 20% less effectively and can hold up to 200% energy.",
     "additional": [
-      {"text": "A main individual can be chosen out of the trio to be the first summoned when in a party selection.",
+      {"text": "Choose which subordinate enters first when selecting the party.",
         "style": {"paddingTop": 7}},
 
       {"level": 1,
-        "text": "Obtain a combat rage meter that stores the number of successive Basic Skill stage hits (max 25), deteriorating one stack per 2 seconds when reaching 10 stacks. While rage meter is active, it will cause the other two subordinates not active to attack with their respective Stage 1 Basic Skills randomly every 3 seconds. This can occur even when the active subordinate is off-field.",
-        "style": {"paddingTop": 7}},
+        "text": "Each successive Basic Skill stage that hits adds 1 point to the combat rage meter, up to 25 points. Once the meter reaches 10 points, it starts losing 1 point every 2 seconds. While the meter holds rage, one of the two reserve subordinates is chosen at random to perform their Stage 1 Basic Skill every 3 seconds. Those attacks can continue while the trio is off-field.",
+        "style": {"paddingTop": 5}},
 
       {"level": 2,
-        "text": "When the other subordinates attack from the cumulative rage meter, inflict the <b class=\"debuff-contagion\">[Debuff Contagion]</b> effect on opponents. Increases energy gauge gain by +2% for every stack in the rage meter.",
-        "style": {"paddingTop": 7}},
-      {"text": "<b class=\"debuff-contagion\">[Debuff Contagion]</b> Debuff: Opponents’ resistance to debuffs are decreased by -50% for 9 seconds.",
-        "style": {"paddingTop": 7}},
+        "text": "Attacks triggered by the combat rage meter apply <b class=\"debuff-contagion\">[Debuff Contagion]</b> to hit opponents. Each point in the meter increases the trio’s energy gauge gain by +2%.",
+        "style": {"paddingTop": 5}},
+      {"text": "{{effect:debuff-contagion}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
 
       {"level": 3,
         "text": "Increases the damage of Special Skills by +15%.",
-        "style": {"paddingTop": 7}},
+        "style": {"paddingTop": 5}},
 
       {"level": 4,
-        "text": "<span>Status effects that deal damage over time, like&nbsp;<strong class=\"burn\">[Burn]</strong>&nbsp;or&nbsp;<strong class=\"poison\">[Poison]</strong>, will deal more damage to enemies with resistance reduction of any element; the damage scaling increases by a percentage equal to the highest percentage of resistance reduction on the opponent.</span>&nbsp;Such applied debuff effects will have a duration increase of +30%.",
-        "style": {"paddingTop": 7}},
+        "text": "The trio’s damage-over-time debuffs, such as <b class=\"burn\">[Burn]</b> or <b class=\"poison\">[Poison]</b>, last 30% longer. Against an opponent with reduced elemental resistance, these debuffs gain a damage bonus equal to that opponent’s largest elemental resistance reduction percentage.",
+        "style": {"paddingTop": 5}},
 
       {"level": 5,
-        "text": "The combat rage meter can accumulate stacks while subordinates are off-field when the current active character lands Basic Skill hits. All three subordinates will then attack with Stage 2 Basic Skill attacks randomly every 3 seconds. Damage increases by +30% when the subordinates are off-field for more than 5 seconds, and the effect ends when they return to the field.",
-        "style": {"paddingTop": 7}}
+        "text": "While the trio is off-field, Basic Skill hits from the active character can add combat rage. When the meter triggers an attack, a random member of the trio performs Stage 2 instead of Stage 1. These attacks deal +30% damage once the trio has been off-field for more than 5 seconds. The off-field bonuses end when a subordinate returns to the field.",
+        "style": {"paddingTop": 5}}
     ]
   }
 

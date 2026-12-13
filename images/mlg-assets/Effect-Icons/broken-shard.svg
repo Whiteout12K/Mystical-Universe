@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.7602" height="15.7602" viewBox="0 0 15.7602 15.7602">
+  <title>Broken Shard</title>
+  <defs>
+    <radialGradient id="shard">
+      <stop offset="0" stop-color="#547f91"/>
+      <stop offset="1" stop-color="#304752"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="14.7602" height="14.7602" fill="url(#shard)" stroke="#fff"/>
+  <path d="M3.5 7.9 7.6 2.6l3.5 3-2.5.9-.6 1.9-2.7.6ZM6.2 10l2.9-.6.6-1.9 2.3-.8.7.7-4.7 5.7Z" fill="#a9d6dc"/>
+</svg>

@@ -1,0 +1,178 @@
+{
+
+  "B1": {
+    "name": "Vine Discharge",
+    "type": "Basic Skill",
+    "description": "{{nickname}} twirls vines around {{reflexive}} and lashes at opponents. Both {{possessive}} strikes and summoned vines deal <b class=\"earth\">[Earth]</b> damage.",
+    "description_style": {"paddingTop": 7},
+    "stages": [
+      {"name": "Stage 1",
+        "text": "Vines lash out in arcs beside {{nickname}}, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as damage.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+      {"name": "Stage 2",
+        "text": "Thorny stems erupt around {{nickname}}, dealing damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack in a small AoE.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+      {"name": "Stage 3",
+        "text": "Summons a vine coil ahead that deals AoE damage equal to <b><span data-dmg=\"value3\"></span>%</b> of attack on entry. Up to 3 coils can be active at once. A new coil replaces the oldest if all 3 slots are occupied.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}}
+    ],
+    "additional": [
+      {"text": "A vine coil lasts for 20 seconds and inherits <b><span data-dmg=\"value4\"></span>%</b> of {{nickname}}’s max health and <b><span data-dmg=\"value5\"></span>%</b> of {{possessive}} defense. It stays on the field after {{nickname}} switches out.",
+        "style": {"paddingTop": 7}},
+      {"text": "Every second, each coil attacks a nearby opponent for <b><span data-dmg=\"value6\"></span>%</b> of {{nickname}}’s attack as <b class=\"earth\">[Earth]</b> damage, spending 3 of {{possessive}} MP per attack.",
+        "style": {"paddingTop": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 65,
+      "value2": 85,
+      "value3": 115,
+      "value4": 12,
+      "value5": 90,
+      "value6": 70
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 65, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 85, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 115, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value4": {"order": 4, "base": 12, "unit": "%", "type": "duration", "scaling": "skill-level", "basis": {"stat":"health","owner":"unspecified","measure":"maximum"}, "affected_stats": []},
+      "value5": {"order": 5, "base": 90, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value6": {"order": 6, "base": 70, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"attack","owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "S1": {
+    "name": "Plum Lotus Spreading",
+    "type": "Special Skill",
+    "description": "{{nickname}} plants a large spore ahead of {{object}}. It swells and opens into a lotus, then sprays the nearest opponent with a projectile every second, dealing <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} attack as <b class=\"earth\">[Earth]</b> damage per hit.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "The lotus lasts for 20 seconds and inherits <b><span data-dmg=\"value2\"></span>%</b> of {{nickname}}’s max health and <b><span data-dmg=\"value3\"></span>%</b> of {{possessive}} defense. It continues attacking while {{nickname}} is off-field.",
+        "style": {"paddingTop": 7}},
+      {"text": "The lotus deals +25% damage to opponents with <b class=\"water\">[Water]</b> affinity.",
+        "style": {"paddingTop": 7}},
+      {"text": "Cooldown: 20 seconds",
+        "style": {"paddingTop": 15, "fontSize": 7}},
+      {"text": "Mana Cost: 80 MP",
+        "style": {"paddingTop": 2, "fontSize": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 160,
+      "value2": 16,
+      "value3": 120
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 160, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 16, "unit": "%", "type": "duration", "scaling": "skill-level", "basis": {"stat":"health","owner":"unspecified","measure":"maximum"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 120, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "S2": {
+    "name": "Spores of Deadly Poison",
+    "type": "Special Skill",
+    "description": "{{nickname}} throws a spread of spores forward. Direct hits deal <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} attack as <b class=\"earth\">[Earth]</b> damage and apply <b class=\"poison\">[Poison]</b>.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "Spores that miss and land nearby leave puddles until this skill comes off cooldown. The puddles can apply <b class=\"poison\">[Poison]</b> to allies and opponents who touch them.",
+        "style": {"paddingTop": 7}},
+      {"text": "{{effect:poison}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}},
+      {"text": "Cooldown: 10 seconds",
+        "style": {"paddingTop": 15, "fontSize": 7}},
+      {"text": "Mana Cost: 90 MP",
+        "style": {"paddingTop": 2, "fontSize": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 240
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 240, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "U1": {
+    "name": "False Flourishing Flowerbed",
+    "type": "Ultimate Skill",
+    "description": "{{nickname}} grows a field of plants, trees, and vines that lasts for 12 seconds and remains after {{subject}} switches out. Each second, opponents in the field take <b class=\"earth\">[Earth]</b> damage equal to <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} attack.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "{{nickname}} and allies inside the field gain <b>+<span data-dmg=\"value2\"></span>%</b> defense. For each point of health they would lose from an incoming attack, there is a <b><span data-dmg=\"value3\"></span>%</b> chance to prevent that point of loss and restore health equal to <b><span data-dmg=\"value4\"></span>%</b> of its value.",
+        "style": {"paddingTop": 7}},
+      {"text": "{{nickname}}’s plant summons become immune to destruction and deal +50% damage while the field is active. Summons whose timers run out during the field remain until it ends.",
+        "style": {"paddingTop": 7}},
+      {"text": "Energy Gauge: 100%",
+        "style": {"paddingTop": 15, "fontSize": 7}}
+    ],
+    "max_level": 10,
+    "level_multiplier": 0.1,
+    "base_damage": {
+      "value1": 380,
+      "value2": 200,
+      "value3": 15,
+      "value4": 150
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 380, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 200, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 15, "unit": "%", "type": "chance", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value4": {"order": 4, "base": 150, "unit": "%", "type": "healing", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
+  },
+
+  "T1": {
+    "name": "Nature’s Gift of Wrath",
+    "type": "Technical Skill",
+    "description": "Hit an opponent with <b class=\"water\">[Water]</b> aura using <b class=\"earth\">[Earth]</b> damage, or with <b class=\"earth\">[Earth]</b> aura using <b class=\"water\">[Water]</b> damage, to trigger <b class=\"plant-element\">[Plant Element]</b> discharge. The character applying the final element is the inflictor. The character who applied the aura is the contributor.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "<b class=\"plant-element\">[Plant Element]</b>: A pair of vines grows around the opponent with health equal to 10% of the <b class=\"earth\">[Earth]</b> applier’s health. Until the vines are destroyed, they reduce the ensnared opponent’s movement speed by 60% and drain 0.1% of that opponent’s max health per second.",
+        "style": {"paddingTop": 15}},
+      {"text": "Further triggers on the ensnared opponent slightly enlarge the vines and add health equal to 50% of the triggering hit’s damage. The drain damage increases by +10% for every 100 points of the inflictor’s defense.",
+        "style": {"paddingTop": 7}},
+      {"text": "<b>Resonance</b>: Any <b class=\"earth\">[Earth]</b>-affinity character with plant-based attacks can enable this discharge.",
+        "style": {"paddingTop": 15}}
+    ]
+  },
+
+  "Dupes": {
+    "description": "While a plant summoned by {{nickname}} is on the field, allies’ second Special Skill slots are locked. During this time, {{nickname}} and allies gain +20 percentage points of crit rate and crit damage, +20% movement speed, and resistance to <b class=\"poison\">[Poison]</b>.",
+    "description_style": {"paddingTop": 7},
+    "additional": [
+      {"text": "When the active character is within 3 meters of one of {{nickname}}’s summoned plants, the nearest plant absorbs up to 50% of the incoming damage on their behalf.",
+        "style": {"paddingTop": 7}},
+
+      {"level": 1,
+        "text": "All party members gain +15% elemental damage while {{nickname}} is in the party. Each Stage 3 hit of Vine Discharge extends the duration of {{possessive}} plant summons by 5 seconds.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 2,
+        "text": "Each ally can replace their locked Special Skill slot with Cactus Viridescence after the summons land 20 hits or the slot has been locked for 10 seconds, whichever comes first. Each ally tracks their own progress and can hold one use at a time. After use, their slot locks again and their hit count and timer restart.",
+        "style": {"paddingTop": 5}},
+      {"text": "<u>Special Skill: Cactus Viridescence</u>: A cactus explodes, dealing AoE <b class=\"earth\">[Earth]</b> damage equal to 500% of the caster’s attack or defense, whichever is higher before buffs. This attack gains +20 percentage points of crit damage. The cactus lingers for 4 seconds, applying <b class=\"earth\">[Earth]</b> aura every second.",
+        "style": {"paddingLeft": 15, "paddingTop": 7}},
+
+      {"level": 3,
+        "text": "Increases the damage of Special Skills by +15%.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 4,
+        "text": "Projectiles carrying <b class=\"poison\">[Poison]</b> that strike {{nickname}}’s summoned plants infuse their attacks with <b class=\"poison\">[Poison]</b> for the rest of their time on the field. Each plant also gains defense equal to an additional 150% of {{nickname}}’s defense.",
+        "style": {"paddingTop": 5}},
+      {"text": "When a plant expires or is destroyed, it bursts at its former location for AoE <b class=\"earth\">[Earth]</b> damage equal to 300% of {{nickname}}’s attack. The burst always crits and its damage scales with the level of {{possessive}} equipped Basic Skill.",
+        "style": {"paddingTop": 5}},
+
+      {"level": 5,
+        "text": "Summoned plants can receive <b class=\"shield\">[Shield]</b>, applicable buffs, and healing from effects that target all allies. Their initial durations and any duration extensions applied by {{nickname}} increase by 30%. New plants inherit eligible buffs from existing plants with their remaining durations.",
+        "style": {"paddingTop": 5}},
+      {"text": "{{effect:shield}}",
+        "style": {"paddingLeft": 15, "paddingTop": 5}}
+    ]
+  }
+
+}

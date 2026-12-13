@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15.7602" height="15.7602" viewBox="0 0 15.7602 15.7602">
+  <title>Debuff Contagion</title>
+  <defs>
+    <radialGradient id="green">
+      <stop offset="0" stop-color="#609840"/>
+      <stop offset="1" stop-color="#274e13"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="14.7602" height="14.7602" fill="url(#green)" stroke="#fff"/>
+  <path d="m7.9 7.6-4-3m4 3 3.9-3m-3.9 3v4.1" fill="none" stroke="#dff6cb" stroke-width="1.35"/>
+  <g fill="#dff6cb">
+    <circle cx="7.9" cy="7.6" r="2.15"/>
+    <circle cx="3.9" cy="4.6" r="1.35"/>
+    <circle cx="11.8" cy="4.6" r="1.35"/>
+    <circle cx="7.9" cy="11.7" r="1.35"/>
+  </g>
+</svg>
