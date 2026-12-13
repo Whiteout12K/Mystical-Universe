@@ -140,6 +140,8 @@ whenClone(
 whenStart(
     canvasSize(640, 360),
     loadPlayerData(),
+    loadActiveTeamStats(),
+    setVar("Team Stats Ready", true),
     makeVar("Menu Ready"),
     setVar("Menu Ready", false),
     makeVar("Scene"),

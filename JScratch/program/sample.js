@@ -675,3 +675,19 @@ characterStat("C1", "health"); // The calculated final value (unchanged), e.g. m
 characterInfo("C1", "level"); // Saved level (also "name" or "rarity").
 activeTeamCharacter("main 1"); // Character in a team slot: "main 1"-"main 3" or "support 1" -> "C1".
 resetCharacterStats("C1"); // Refill C1's active variables from the final stats (full heal).
+activeTeamStats("health", "active"); // Current HP of P1, or the first main team member before P1 is set.
+activeTeamStats("max_health", "active"); // Maximum HP with effects.
+teamStats("defense", "active"); // Level and gear defense used as the reference for stat modifiers.
+
+// Effects use aliases like "Enlightened" or IDs like "enlightened". Use 0 for the catalog duration.
+mlApplyEffect("enlightened", activeTeamCharacter("main 1"), 20, "", {}); // +15% ATK and damage reduction.
+mlApplyEffect("shield", "C1", "i", "C2", {stat:"defense", percent:50, basis:"source"}); // Half of C2’s defense, until absorbed or removed.
+mlRemoveEffect("enlightened", "C1"); // Clear one effect.
+mlEffectStacks("enlightened", "C1"); // 0 while absent.
+mlEffectiveStat("attack", "C1"); // Reads attack with the actor's current status effects.
+mlBindEffectBar("ui-hp", getVar("P1"), "Player"); // Follow P1 across swaps and use Player for world interactions.
+mlChangeResource("mana", "C1", -15, "cost"); // Spend mana, respecting free-cost and mana-lock effects.
+mlDealDamage(50, "Enemy", "C1", {element:"fire", skill:"basic", crit:false}); // Run the hit through combat effects.
+mlAction("movement", "C1"); // Movement multiplier, including Freeze and Marked.
+mlMove("C1", "Player", 3, 0); // Move with solids and tether restrictions. Pass scaled steps.
+mlSkillEvent("dash", "C1", {amount:100, targets:["Enemy"]}); // Inferno dash damage on enemies hit by the flames.

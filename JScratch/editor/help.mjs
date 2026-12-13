@@ -116,7 +116,19 @@ export const BLOCK_HELP={
     resetCharacterStats:'Puts a character\'s active variables ("C1 health", "C1 attack", …) back to their calculated final values — for example a full heal. Load the character first.',
     characterStat:'The calculated final value of one stat (it never changes during play), such as the max health to use next to the changing "C1 health" variable. Load the character first.',
     characterInfo:'A loaded character\'s level (from the save), name or rarity.',
+    activeTeamStats:'Reports a live team stat. Health, mana, stamina and energy give current amounts. Use max_health, max_mana, max_stamina or max_energy for effect-adjusted maxima. Attack and other combat stats include active effects. The default actor follows P1.',
+    teamStats:'Reports the saved level and equipment stat used as the basis for effect modifiers and stat-based scaling. The result stays the same when an actor takes damage or gains a temporary effect. The default actor follows P1.',
     activeTeamCharacter:'Which character is in a slot of the player\'s active team: "main 1", "main 2", "main 3" or "support 1". Gives a name like "C1" that you can pass to the other ML Game blocks.',
+    mlApplyEffect:'Applies a Mystical Legends status and starts its timer. Applying it again refreshes the timer and gains a stack when the effect supports stacking.',
+    mlRemoveEffect:'Clears a status and its stacks. Infinity Beans is permanent.',
+    mlEffectStacks:'Reports the number of active stacks. A missing effect has zero stacks.',
+    mlEffectiveStat:'Reads a current combat stat with active effects applied. For health, mana, stamina and energy it gives the effective maximum.',
+    mlBindEffectBar:'Draws the target’s effect icons above a health bar. Shield capacity overlays the bar in light blue and is added to the displayed health value. Icons start at the left, fill to the right, and wrap above earlier rows. Link a live character reporter to follow swaps.',
+    mlChangeResource:'Restores or drains a current resource. Use cost for skill costs and direct for effects such as healing or resource drain. Use ML damage for hits and shields.',
+    mlDealDamage:'Processes a hit using the attacker’s effects and the target’s shields, vulnerability and other defenses. The amount is pre-effect damage.',
+    mlAction:'Reads how effects change an action. Movement returns a multiplier, including 0 while frozen and a negative value while reversed. Basic stage returns 3 while Hyped and 0 otherwise.',
+    mlMove:'Attempts a relative move with collision, Freeze and tether checks. Multiply the steps by the movement action value first to apply speed and reversed controls.',
+    mlSkillEvent:'Reports a dash, swap out, Light Finishing or Lux Bind to the effect engine. The combat script supplies the damage scaling and targets hit.',
     // Lists, JSON, sound, data, collision, custom
     makeList:'Creates a list with starting items.',setList:'Replaces a list\'s items.',addToList:'Adds an item to the end of a list.',insertInList:'Inserts an item at a position.',replaceInList:'Replaces the item at a position.',deleteFromList:'Removes the item at a position.',clearList:'Empties a list.',deleteList:'Deletes a list.',
     getList:'The whole list.',listItem:'The item at a position.',listLength:'How many items the list has.',listContains:'True if the list has this item.',
@@ -130,7 +142,20 @@ export const BLOCK_HELP={
 export function blockHelp(definition,title=definition.name){
     let text=BLOCK_HELP[definition.name]??(definition.reporter?'Reports a value you can drop into other blocks.':'Runs a command when the script reaches it.');
     if(styleable(definition))text+=' Click the ⚙ on the block to add text on top or change the text outline, shadow, border, colors and layer — no extra blocks needed.';
-    const params=definition.params.map(p=>({name:p.label??p.name,text:PARAM_HELP[p.name]??'A value for this block. Reporters can be dropped in.'}));
+    const effectInputs=definition.name.startsWith('ml')?{
+        target:'A loaded character such as C1, an active-team reporter, a sprite name, or self in a clone script.',
+        effect:'Choose an effect ID, or type its catalog name. The Effect guide explains each effect.',
+        seconds:'Use a positive number for a custom duration, 0 for the catalog duration, or i for indefinite.',
+        source:'The actor applying this effect or attacking. Needed for knockback direction, drains, and attack triggers.',
+        details:'Optional JavaScript object. Named effect fields write here. Use {amount: 100} for a flat value or {stat: "defense", percent: 50, basis: "source"} for scaling. Hit examples include {element: "water", skill: "basic", backside: true}.',
+        query:'The action or property to report, such as movement, can_attack, basic_stage or can_special.',
+        bar:'The health bar created by the UI health bar block.',
+        resource:'The current health, mana, stamina or energy pool.',
+        mode:'Choose direct for resource changes or cost for a skill’s resource cost.',
+        event:'The combat event to run. Supply the affected sprites in details.targets and the damage in details.amount when applicable.',
+        amount:'Damage to deal or a signed amount to add to the resource.'
+    }:{};
+    const params=definition.params.map(p=>({name:p.label??p.name,text:effectInputs[p.name]??PARAM_HELP[p.name]??'A value for this block. Reporters can be dropped in.'}));
     const kind=definition.hat?'Event — starts a script':definition.reporter?(definition.output==='boolean'?'True/false reporter':'Reporter — gives a value'):definition.container?'Holds blocks inside':'Command';
     return {title,kind,text,params};
 }

@@ -106,3 +106,40 @@ defineJScratchBlock({name:"characterInfo",kind:"reporter",label:"character info"
     const result=ML_GAME.final[mlCharacterKey(resolveValue(b.character,c))],field=String(resolveValue(b.field,c));return result?.[field]??"";
 });
 defineJScratchBlock({name:"activeTeamCharacter",kind:"reporter",label:"active team",category:"mlgame",params:[{name:"slot",default:"main 1",options:["main 1","main 2","main 3","support 1"]}]},(b,c)=>mlTeamSlot(resolveValue(b.slot,c)));
+defineJScratchBlock({name:"activeTeamStats",kind:"reporter",label:"active team stats",category:"mlgame",params:[{name:"stat",default:"health",options:["health","max_health","attack","defense","mana","max_mana","mana_regen","stamina","max_stamina","stamina_regen","energy","max_energy","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red"]},{name:"target",label:"of",default:"active"}]},(b,c)=>
+    mlActiveTeamStat(mlEffectTarget(b.target,c),mlStatKey(resolveValue(b.stat,c))));
+defineJScratchBlock({name:"teamStats",kind:"reporter",label:"team stats",category:"mlgame",params:[{name:"stat",default:"health",options:["health","attack","defense","mana","mana_regen","stamina","stamina_regen","energy","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red"]},{name:"target",label:"of",default:"active"}]},(b,c)=>
+    mlTeamBaseStat(mlEffectTarget(b.target,c),mlStatKey(resolveValue(b.stat,c))));
+
+// <----- Mystical Legends effects. Rules and timing live in effects.js. ----->
+defineJScratchBlock({name:"mlApplyEffect",kind:"command",label:"apply ML effect",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"to",default:"C1"},{name:"seconds",label:"seconds",default:0},{name:"source",label:"from",default:""},{name:"details",default:{}}]},async(b,c)=>{
+    const target=mlEffectTarget(b.target,c),source=mlEffectTarget(b.source,c);
+    const effect=resolveValue(b.effect,c),seconds=resolveValue(b.seconds,c),details=mlEffectOptions(b.details,c);
+    await mlLoadEffects();
+    if(!contextActive(c))return;
+    const id=mlEffectId(effect);
+    if(!mlEffectDefinition(id))throw new Error("Unknown Mystical Legends effect: "+effect);
+    mlApplyStatus(target,id,seconds,source,details);
+});
+defineJScratchBlock({name:"mlRemoveEffect",kind:"command",label:"remove ML effect",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"from",default:"C1"}]},(b,c)=>mlClearStatus(mlEffectTarget(b.target,c),mlEffectId(resolveValue(b.effect,c))));
+defineJScratchBlock({name:"mlEffectStacks",kind:"reporter",label:"ML effect stacks",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"on",default:"C1"}]},(b,c)=>mlStacks(mlEffectTarget(b.target,c),mlEffectId(resolveValue(b.effect,c))));
+defineJScratchBlock({name:"mlEffectiveStat",kind:"reporter",label:"ML effective stat",category:"mlgame",params:[{name:"stat",default:"attack"},{name:"target",label:"of",default:"C1"}]},(b,c)=>mlEffectStat(mlEffectTarget(b.target,c),mlStatKey(resolveValue(b.stat,c))));
+defineJScratchBlock({name:"mlBindEffectBar",kind:"command",label:"show ML effects above",category:"mlgame",params:[{name:"bar",default:"ui-hp",picker:"sprite"},{name:"target",label:"for",default:"C1"},{name:"sprite",label:"body sprite",default:"",picker:"sprite"}]},(b,c)=>{
+    const bar=uiGetElement(b.bar,c);
+    if(bar?.uiType==="health")mlEffectBindings.set(bar,{target:b.target,sprite:b.sprite,context:c});
+});
+defineJScratchBlock({name:"mlChangeResource",kind:"command",label:"change ML resource",category:"mlgame",params:[{name:"resource",default:"health",options:["health","mana","stamina","energy"]},{name:"target",label:"of",default:"C1"},{name:"amount",label:"by",default:10},{name:"mode",default:"direct",options:["direct","cost"]}]},(b,c)=>{
+    mlChangeEffectResource(mlEffectTarget(b.target,c),String(resolveValue(b.resource,c)),mlEffectNumber(resolveValue(b.amount,c)),resolveValue(b.mode,c));
+});
+defineJScratchBlock({name:"mlDealDamage",kind:"command",label:"deal ML damage",category:"mlgame",params:[{name:"amount",default:50},{name:"target",label:"to",default:"Enemy"},{name:"source",label:"from",default:"C1"},{name:"details",default:{}}]},(b,c)=>{
+    const details=mlEffectOptions(b.details,c);
+    if(Array.isArray(details.targets))details.targets=details.targets.map(value=>mlEffectTarget(value,c)).filter(Boolean);
+    mlEffectDamage(mlEffectTarget(b.target,c),mlEffectNumber(resolveValue(b.amount,c)),mlEffectTarget(b.source,c),details);
+});
+defineJScratchBlock({name:"mlAction",kind:"reporter",label:"ML action value",category:"mlgame",params:[{name:"query",default:"movement",options:["movement","can_move","can_attack","can_special","can_ultimate","can_spend_mana","basic_stage","attack_size","aura_duration","elemental_advantage","fire_infusion","extra_affinity","light_skill_ready","hidden"]},{name:"target",label:"of",default:"C1"}]},(b,c)=>mlActionValue(mlEffectTarget(b.target,c),String(resolveValue(b.query,c))));
+defineJScratchBlock({name:"mlMove",kind:"command",label:"move ML actor",category:"mlgame",params:[{name:"target",default:"C1"},{name:"sprite",label:"sprite",default:"Player",picker:"sprite"},{name:"x",label:"by x",default:0},{name:"y",label:"y",default:0}]},(b,c)=>{
+    mlMoveAffected(mlEffectTarget(b.target,c),getContextSprite(b.sprite,c),mlEffectNumber(resolveValue(b.x,c)),mlEffectNumber(resolveValue(b.y,c)),c);
+});
+defineJScratchBlock({name:"mlSkillEvent",kind:"command",label:"run ML skill event",category:"mlgame",params:[{name:"event",default:"dash",options:["dash","swap out","light finishing","lux bind"]},{name:"target",label:"for actor",default:"C1"},{name:"details",default:{}}]},(b,c)=>{
+    mlEffectEvent(mlEffectTarget(b.target,c),String(resolveValue(b.event,c)),mlEffectOptions(b.details,c),c);
+});

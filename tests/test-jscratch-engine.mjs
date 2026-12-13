@@ -13,21 +13,21 @@ function engine(overrides={}) {
         },{get:(target,key)=>key in target?target[key]:()=>{}});
         return {style:{},_width:640,_height:360,get width(){return this._width;},set width(v){stats.resizes++;this._width=v;},get height(){return this._height;},set height(v){stats.resizes++;this._height=v;},getContext:()=>context,addEventListener(){},getBoundingClientRect:()=>({left:0,top:0,width:640,height:360})};
     }
-    const canvas=makeCanvas();
+    const canvas=makeCanvas(),hud=overrides.effectHudLayer?makeCanvas():null;
     const sandbox={console:{error(){},warn(){},log(){}},performance:{now:()=>0},setTimeout,clearTimeout,AbortController,
         URLSearchParams,Uint8ClampedArray,TextEncoder,crypto:webcrypto,location:{hostname:'game.test'},
         localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),
             removeItem:key=>storage.delete(key)},
         CustomEvent:class {constructor(type,{detail}){this.type=type;this.detail=detail;}},
         requestAnimationFrame:()=>1,Image:class {constructor(){this.complete=true;this.naturalWidth=10;this.naturalHeight=10;}set src(v){this.path=v;queueMicrotask(()=>this.onload?.());}addEventListener(){}},
-        document:{getElementById:()=>canvas,createElement:makeCanvas,addEventListener(){}},
+        document:{getElementById:id=>id==='effect-hud-canvas'?hud:canvas,createElement:makeCanvas,addEventListener(){}},
         addEventListener(type,fn){events.set(type,fn);},dispatchEvent(){},innerWidth:640,innerHeight:360,devicePixelRatio:1,...overrides};
     canvas.parentElement={getBoundingClientRect:()=>sandbox.canvasRect??{left:0,top:0,width:sandbox.innerWidth,height:sandbox.innerHeight}};
     canvas.getBoundingClientRect=()=>{const p=canvas.parentElement.getBoundingClientRect(),w=parseFloat(canvas.style.width)||p.width,h=parseFloat(canvas.style.height)||p.height;return {left:p.left+(p.width-w)/2,top:p.top+(p.height-h)/2,width:w,height:h};};
     sandbox.window=sandbox;
     const context=vm.createContext(sandbox);
     vm.runInContext(fs.readFileSync(new URL('../JScratch/js/vendor/gifuct.js',import.meta.url),'utf8'),context);
-    for(const file of ['block-api','back-process','media','camera','ui','player-store','data','json','canvas','sensing','lists','solid','control','sprite','sound','motion','operator','clone','extensions'])
+    for(const file of ['block-api','back-process','media','camera','ui','player-store','data','json','canvas','sensing','lists','solid','control','sprite','sound','motion','operator','clone','effects','extensions'])
         vm.runInContext(fs.readFileSync(new URL(`../JScratch/js/${file}.js`,import.meta.url),'utf8'),context,{filename:file+'.js'});
     const run=source=>vm.runInContext(source,context);
     // Historical fixtures explicitly use 640x360; production startup defaults to 480x360.
@@ -292,7 +292,7 @@ test('a debugger step across loop-frame boundaries still runs only one command',
 });
 
 test('World uses c1 costume and supports normalized WASD/arrow movement off stage',async()=>{
-    const e=engine();e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
+    const e=effectsEngine();e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
     // Register custom blocks (such as "Game Setup: UI") the way startup does before the broadcast.
     e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]))');
     const ml=await useMLGameData(e);
@@ -302,6 +302,10 @@ test('World uses c1 costume and supports normalized WASD/arrow movement off stag
     assert.equal(e.run('ENGINE.variables.P1'),'C1');assert.equal(e.run('ENGINE.variables["C1 health"]'),c1.stats.health);
     assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values._text'),`${Math.round(c1.stats.health)} / ${Math.round(c1.stats.health)}`);assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values.label'),'Lv.'+c1.level);
     assert.equal(e.run('ENGINE.sprites["ui-hp"].coordinateMode'),'screen');assert.equal(e.run('ENGINE.sprites["ui-hp"].x'),0);assert.equal(e.run('ENGINE.sprites["ui-hp"].coordinateHorizontal'),'middle');
+    for(let i=0;i<50;i++)await e.tick(100);
+    // The World demo applies a high Fatigue stack count. Exercise plain movement
+    // after clearing it while leaving the authored demo intact.
+    await e.settle(e.run('executeBlock(mlRemoveEffect("fatigue",getVar("P1")),createScriptContext())'));
     e.run(`SENSING.keys={d:true}`);for(let i=0;i<10;i++)await e.tick();const straight=e.run('ENGINE.sprites.Player.x');assert.ok(straight>0);
     e.run(`ENGINE.sprites.Player.x=0;ENGINE.sprites.Player.y=0;SENSING.keys={w:true,d:true}`);for(let i=0;i<10;i++)await e.tick();const diagonal=e.run('Math.hypot(ENGINE.sprites.Player.x,ENGINE.sprites.Player.y)');assert.ok(Math.abs(straight-diagonal)<.001);
     e.run(`SENSING.keys={a:true,d:true,w:true,s:true}`);const x=e.run('ENGINE.sprites.Player.x'),y=e.run('ENGINE.sprites.Player.y');for(let i=0;i<5;i++)await e.tick();assert.equal(e.run('ENGINE.sprites.Player.x'),x);assert.equal(e.run('ENGINE.sprites.Player.y'),y);
@@ -1082,4 +1086,329 @@ test('older saves without an active team get the default team (C1, C2, C3 + C5) 
     cloud={...cloud,data:{coins:3,active_team:{main:['c4','c1','c2'],support:['c9']}},revision:'r3'};
     await e.settle(e.run('executeBlock(loadPlayerData(),createScriptContext())'));
     assert.equal(e.run('JSON.stringify(PLAYER.data.active_team)'),'{"main":["c4","c1","c2"],"support":["c9"]}');
+});
+
+const effectCatalog=JSON.parse(fs.readFileSync(new URL('../images/mlg-assets/data-effects.json',import.meta.url),'utf8'));
+function effectsEngine(catalog=effectCatalog){
+    return engine({fetch:async url=>{
+        assert.equal(url,'/images/mlg-assets/data-effects.json');
+        return {ok:true,json:async()=>catalog};
+    }});
+}
+
+test('ML effects read catalog modifiers, stay with a character after swapping, stack and expire on the game clock',async()=>{
+    const e=effectsEngine();
+    await useMLGameData(e);
+    await e.settle(e.run(`executeBlocks([
+        loadActiveTeamStats(),setVar("P1","C1"),uiHealthBar("hp"),mlBindEffectBar("hp",getVar("P1")),
+        mlApplyEffect("[Enlightened]",getVar("P1"),1),mlApplyEffect("flash",getVar("P1"),2),mlApplyEffect("flash",getVar("P1"),2),
+        setVar("boosted",mlEffectiveStat("attack",getVar("P1"))),setVar("P1","C2")
+    ],createScriptContext())`));
+    const base=e.run('ENGINE.variables["C1 attack"]');
+    assert.ok(Math.abs(e.run('ENGINE.variables.boosted')-base*1.17)<1e-8);
+    assert.equal(e.run('mlEffectBarTarget(ENGINE.sprites["ui-hp"])'),'c2');
+    assert.equal(e.run('resolveValue(mlEffectStacks("flash","C1"))'),2);
+    assert.equal(e.run('resolveValue(mlEffectStacks("flash","C2"))'),0);
+    e.run('ENGINE.clock+=1100;render()');
+    assert.equal(e.run('resolveValue(mlEffectStacks("enlightened","C1"))'),0);
+    e.run('ENGINE.clock+=1100;render()');
+    assert.equal(e.run('resolveValue(mlEffectiveStat("attack","C1"))'),base);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('ML hits absorb damage, Burn ticks to expiry, and statuses target clone instances independently',async()=>{
+    const e=effectsEngine();
+    await e.settle(e.run(`executeBlocks([
+        createSprite("Enemy"),setSpriteVar("Enemy","max_health",1000),setSpriteVar("Enemy","health",1000),
+        createSprite("Hero"),setSpriteVar("Hero","max_health",1000),
+        mlApplyEffect("shield","Enemy",5,"Hero",{amount:40}),mlDealDamage(60,"Enemy","Hero",{crit:false}),
+        mlApplyEffect("burn","Enemy",0,"Hero")
+    ],createScriptContext())`));
+    assert.equal(e.run('ENGINE.sprites.Enemy.variables.health'),980);
+    assert.equal(e.run('resolveValue(mlEffectStacks("shield","Enemy"))'),0);
+    e.run('ENGINE.clock+=5000;render()');
+    assert.equal(e.run('ENGINE.sprites.Enemy.variables.health'),970);
+    assert.equal(e.run('resolveValue(mlEffectStacks("burn","Enemy"))'),0);
+    const clone=e.run(`const enemyClone=new Sprite("Enemy",true);ENGINE.clones.push(enemyClone);enemyClone;`);
+    await e.settle(e.run('executeBlock(mlApplyEffect("freeze","self",2),createScriptContext(enemyClone))'));
+    assert.equal(clone.deleted,false);
+    assert.equal(e.run('resolveValue(mlAction("can_move","self"),createScriptContext(enemyClone))'),false);
+    assert.equal(e.run('resolveValue(mlAction("can_move","Enemy"))'),true);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('effect icons wrap left and upward, pulse before expiry, and compact after removal',async()=>{
+    const e=effectsEngine();
+    await e.settle(e.run(`executeBlocks([
+        createSprite("Enemy"),setSpriteVar("Enemy","max_health",100),
+        uiHealthBar("hp",0,0,33,5),mlBindEffectBar("hp","Enemy"),
+        mlApplyEffect("gamer","Enemy",3.25),mlApplyEffect("tinkering","Enemy"),
+        mlApplyEffect("slowness","Enemy"),mlApplyEffect("enlightened","Enemy",-1)
+    ],createScriptContext())`));
+    const draw=()=>JSON.parse(e.run(`JSON.stringify((()=>{
+        const draws=[],context={globalAlpha:.75,save(){this.savedAlpha=this.globalAlpha;},restore(){this.globalAlpha=this.savedAlpha;},
+            drawImage(image,x,y,width){draws.push([image.path.split("/").at(-1),x,y,width,this.globalAlpha]);}};
+        mlDrawEffectIcons(ENGINE.sprites["ui-hp"],context,1);
+        return draws;
+    })())`));
+    let rows=draw();
+    assert.deepEqual(rows.map(row=>row[0]),['gamer.svg','tinkering.svg','slowness.svg','enlightened.svg']);
+    assert.equal(rows[0][2],rows[2][2]);
+    assert.equal(rows[0][1],rows[3][1]);assert.ok(rows[3][2]<rows[0][2]);
+    assert.equal(rows[0][3],8.25);
+    assert.equal(-2.5-(rows[0][2]+rows[0][3]),4);
+    assert.equal(rows[0][4],.75);
+    const pulse=[];
+    for(const remaining of [3,2.5,2,1.5,1,.5]){
+        e.run(`ENGINE.clock=mlEffectEntry(ENGINE.sprites.Enemy,"gamer").expires-${remaining*1000}`);
+        const frame=draw();
+        pulse.push(frame[0][4]);
+        assert.equal(frame[3][4],.75);
+    }
+    assert.equal(pulse[0],.75);
+    for(let i=1;i<pulse.length;i+=2)assert.ok(pulse[i]<pulse[i-1]);
+    assert.ok(pulse[2]>pulse[1]&&pulse[4]>pulse[3]);
+    assert.ok(pulse[1]>pulse[3]&&pulse[3]>pulse[5]);
+    await e.settle(e.run('executeBlock(mlRemoveEffect("tinkering","Enemy"),createScriptContext())'));
+    rows=draw();assert.equal(rows.length,3);assert.equal(rows[0][2],rows[2][2]);
+});
+
+test('World applies its demo effects to P1 after the setup delay',async()=>{
+    const e=effectsEngine();
+    await useMLGameData(e);
+    e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
+    e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]))');
+    e.run('broadcastMessage("World")');await e.flush();
+    for(let i=0;i<10;i++)await e.tick(100);
+    assert.equal(e.run('resolveValue(mlEffectStacks("enlightened",getVar("P1")))'),0);
+    for(let i=0;i<38;i++)await e.tick(100);
+    assert.equal(e.run('resolveValue(mlEffectStacks("enlightened",getVar("P1")))'),1);
+    assert.equal(e.run('resolveValue(mlEffectStacks("super-shield",getVar("P1")))'),1);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('all catalog effects accept a timed application and effects without artwork still occupy a HUD slot',async()=>{
+    const catalog=structuredClone(effectCatalog);
+    catalog.marked.icon='';
+    catalog.blind.icon='  ';
+    catalog.valiant.icon=null;
+    delete catalog.vulnerable.icon;
+    const e=effectsEngine(catalog);
+    await e.settle(e.run('mlLoadEffects()'));
+    e.run('Math.random=()=>0');
+    for(const id of Object.keys(effectCatalog)){
+        const stacks=e.run('(()=>{ const target=new Sprite("Catalog enemy");target.variables.max_health=1000;'
+            +'target.variables.max_mana=100;target.variables.health=1000;target.variables.attack=20;'
+            +'mlApplyStatus(target,"fatigue",10,null,{stacks:4});'
+            +'if('+JSON.stringify(id)+'==="black-ice")mlApplyStatus(target,"icengon",5,null);'
+            +'mlApplyStatus(target,'+JSON.stringify(id)+',3,null);'
+            +'return mlStacks(target,'+JSON.stringify(id)+');})()');
+        assert.equal(stacks,id==='fatigue'?5:1,id);
+    }
+    await e.settle(e.run('executeBlocks([createSprite("Enemy"),uiHealthBar("fallback"),mlBindEffectBar("fallback","Enemy"),'
+        +'mlApplyEffect("marked","Enemy",3),mlApplyEffect("blind","Enemy",3),mlApplyEffect("valiant","Enemy",3),mlApplyEffect("vulnerable","Enemy",3)],createScriptContext())'));
+    e.run('render()');
+    const draws=JSON.parse(e.run('JSON.stringify((()=>{const slots=[];mlDrawEffectIcons(ENGINE.sprites["ui-fallback"],{globalAlpha:1,fillRect:(...args)=>slots.push(args),fillText:text=>slots.push(text),measureText:()=>({}),save(){},restore(){}},1);return slots;})())'));
+    assert.equal(draws[0][2],8.25);
+    assert.deepEqual(draws.filter(draw=>typeof draw==='string'),['M','B','V','V']);
+    assert.equal(e.run('mlEffectImages.size'),0);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('catalog scaling works with indefinite duration, source stats, legacy flat shields and periodic effects',async()=>{
+    const catalog=structuredClone(effectCatalog);
+    catalog.burn.jscratch={duration:7,interval:1,scale:{stat:'attack',percent:25,basis:'source'}};
+    const e=effectsEngine(catalog);
+    await e.settle(e.run('executeBlocks(['
+        +'createSprite("Target"),setSpriteVar("Target","max_health",1000),setSpriteVar("Target","health",1000),'
+        +'createSprite("Source"),setSpriteVar("Source","defense",200),setSpriteVar("Source","attack",80),'
+        +'mlApplyEffect("shield","Target"," I ","Source",{stat:"defense",percent:50,basis:"source"}),'
+        +'mlApplyEffect("plant-tether","Target","i")],createScriptContext())'));
+    assert.equal(e.run('mlEffectEntry(ENGINE.sprites.Target,"shield").capacity'),100);
+    assert.equal(e.run('mlEffectEntry(ENGINE.sprites.Target,"shield").expires'),Infinity);
+    assert.equal(e.run('mlEffectEntry(ENGINE.sprites.Target,"plant-tether").expires'),Infinity);
+    e.run('ENGINE.clock+=60000;render()');
+    assert.equal(e.run('mlStacks(ENGINE.sprites.Target,"shield")'),1);
+    await e.settle(e.run('executeBlocks([mlRemoveEffect("plant-tether","Target"),mlApplyEffect("shield","Target",-1,"Source",{amount:40}),'
+        +'mlDealDamage(45,"Target","Source",{crit:false}),mlApplyEffect("burn","Target",0,"Source")],createScriptContext())'));
+    assert.equal(e.run('ENGINE.sprites.Target.variables.health'),995);
+    assert.equal(e.run('mlEffectEntry(ENGINE.sprites.Target,"burn").expires-ENGINE.clock'),7000);
+    e.run('ENGINE.clock+=1000;render()');
+    assert.equal(e.run('ENGINE.sprites.Target.variables.health'),975);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('team stats use saved references while active team stats follow swaps, resources and effects',async()=>{
+    const e=effectsEngine();
+    await useMLGameData(e);
+    await e.settle(e.run('executeBlocks([loadActiveTeamStats(),setVar("P1","C1")],createScriptContext())'));
+    const base=e.run('resolveValue(teamStats("attack"))');
+    const max=e.run('resolveValue(teamStats("health"))');
+    const defense=e.run('resolveValue(teamStats("defense"))');
+    const crit=e.run('resolveValue(teamStats("crit_rate"))');
+    await e.settle(e.run('executeBlocks(['
+        +'changeVarBy("C1 health",-150),changeVarBy("C1 attack",100),'
+        +'mlApplyEffect("enlightened","active"),mlApplyEffect("gamer","active"),mlApplyEffect("ice-prince","active"),'
+        +'mlApplyEffect("shield","active",0,"C1",{stat:"defense",percent:50,basis:"source"})'
+        +'],createScriptContext())'));
+    assert.equal(e.run('resolveValue(teamStats("attack"))'),base);
+    assert.equal(e.run('resolveValue(teamStats("health"))'),max);
+    assert.equal(e.run('resolveValue(activeTeamStats("health"))'),max-150);
+    assert.equal(e.run('resolveValue(activeTeamStats("max_health"))'),max);
+    assert.ok(Math.abs(e.run('resolveValue(activeTeamStats("attack"))')-(base*1.15+100))<1e-8);
+    assert.ok(Math.abs(e.run('resolveValue(activeTeamStats("crit_rate"))')-(crit+defense*.005))<1e-8);
+    assert.equal(e.run('mlEffectEntry("c1","shield").capacity'),defense*.5);
+    e.run('ENGINE.variables.P1="C2"');
+    assert.equal(e.run('resolveValue(activeTeamStats("health"))'),e.run('resolveValue(teamStats("health","C2"))'));
+    assert.equal(e.run('resolveValue(activeTeamStats("health","C1"))'),max-150);
+    assert.equal(e.run('resolveValue(teamStats("health","C4"))'),e.run('ML_GAME.final.c4.stats.health'));
+    assert.equal(e.run('ENGINE.variables["C4 health"]'),undefined);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('health bar paints remaining shield over HP and outlines only the combined current value',async()=>{
+    const e=effectsEngine();
+    await e.settle(e.run('executeBlocks(['
+        +'createSprite("Enemy"),setSpriteVar("Enemy","max_health",200),setSpriteVar("Enemy","health",200),'
+        +'uiHealthBar("hp",0,0,100,6,getSpriteVar("Enemy","health"),200,"{value} / {max}","#97d23c","",{animate:false,border:0}),'
+        +'mlBindEffectBar("hp","Enemy"),mlApplyEffect("shield","Enemy",10,"",{amount:50})'
+        +'],createScriptContext())'));
+    const paint=()=>JSON.parse(e.run('JSON.stringify((()=>{render();const bar=ENGINE.sprites["ui-hp"],draws=[];'
+        +'const painter={save(){},restore(){},beginPath(){},roundRect(){},fill(){},clip(){},measureText:text=>({width:text.length}),'
+        +'fillRect(x,y,w,h){draws.push(["rectangle",this.fillStyle,x,w]);},fillText(text){draws.push(["text",this.fillStyle,text]);},'
+        +'strokeText(text){draws.push(["outline",this.strokeStyle,text]);}};'
+        +'const {values,width,height}=bar._uiSnapshot;uiPaintBar(painter,values,width,height);'
+        +'return {label:values._text,draws};})())'));
+    let frame=paint();
+    assert.equal(frame.label,'250 / 200');
+    assert.deepEqual(frame.draws.find(row=>row[0]==='rectangle'&&row[1]==='#9cddff'),['rectangle','#9cddff',1,24.5]);
+    assert.deepEqual(frame.draws.filter(row=>row[0]==='outline'&&row[1]==='#9cddff'),[['outline','#9cddff','250']]);
+    await e.settle(e.run('executeBlock(mlDealDamage(30,"Enemy"),createScriptContext())'));
+    frame=paint();
+    assert.equal(frame.label,'220 / 200');
+    assert.ok(Math.abs(frame.draws.find(row=>row[0]==='rectangle'&&row[1]==='#9cddff')[3]-9.8)<1e-8);
+    await e.settle(e.run('executeBlock(mlDealDamage(40,"Enemy"),createScriptContext())'));
+    frame=paint();
+    assert.equal(frame.label,'180 / 200');
+    assert.equal(frame.draws.some(row=>row[1]==='#9cddff'),false);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('max-resource effects preserve fill percentages when applied, refreshed and expired',async()=>{
+    const e=effectsEngine();
+    const run=source=>e.settle(e.run('executeBlocks(['+source+'],createScriptContext())'));
+    const stat=(key,actor)=>e.run('resolveValue(activeTeamStats('+JSON.stringify(key)+','+JSON.stringify(actor)+'))');
+    await run([
+        'createSprite("Full")','setSpriteVar("Full","max_health",1000)','setSpriteVar("Full","health",1000)',
+        'createSprite("Hurt")','setSpriteVar("Hurt","max_health",1000)','setSpriteVar("Hurt","health",950)',
+        'setSpriteVar("Hurt","max_mana",1000)','setSpriteVar("Hurt","mana",950)',
+        'mlApplyEffect("holy-aura","Full",2)','mlApplyEffect("holy-aura","Hurt",2)',
+        'mlApplyEffect("inferno","Hurt",1)'
+    ].join(','));
+    assert.equal(stat('max_health','Full'),1030);
+    assert.equal(stat('health','Full'),1030);
+    assert.equal(stat('max_health','Hurt'),1030);
+    assert.equal(stat('health','Hurt'),978.5);
+    assert.equal(stat('max_mana','Hurt'),2530);
+    assert.equal(stat('mana','Hurt'),2403.5);
+    await run('mlChangeResource("mana","Hurt",-253,"cost"),mlApplyEffect("inferno","Hurt",1)');
+    assert.equal(stat('mana','Hurt'),2150.5);
+    e.run('ENGINE.clock+=1100;render()');
+    assert.equal(stat('max_mana','Hurt'),1030);
+    assert.equal(stat('mana','Hurt'),875.5);
+    e.run('ENGINE.clock+=1000;render()');
+    assert.equal(stat('max_health','Full'),1000);
+    assert.equal(stat('health','Full'),1000);
+    assert.equal(stat('health','Hurt'),950);
+    assert.equal(stat('mana','Hurt'),850);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('a shield clearing Negative Shield unlocks capacity without adding health',async()=>{
+    const e=effectsEngine();
+    await e.settle(e.run('executeBlocks(['+
+        'createSprite("Target"),setSpriteVar("Target","max_health",1000),setSpriteVar("Target","health",900),'+
+        'mlApplyEffect("negative-shield","Target",0,"",{amount:200})],createScriptContext())'));
+    assert.equal(e.run('resolveValue(activeTeamStats("health","Target"))'),800);
+    await e.settle(e.run('executeBlock(mlApplyEffect("shield","Target",5,"",{amount:300}),createScriptContext())'));
+    assert.equal(e.run('resolveValue(activeTeamStats("max_health","Target"))'),1000);
+    assert.equal(e.run('resolveValue(activeTeamStats("health","Target"))'),800);
+});
+
+test('Super Shield paints an orange break gauge above both health and the regular shield',async()=>{
+    const e=effectsEngine();
+    const run=source=>e.settle(e.run('executeBlocks(['+source+'],createScriptContext())'));
+    await run([
+        'createSprite("Enemy")','setSpriteVar("Enemy","max_health",200)','setSpriteVar("Enemy","health",160)',
+        'uiHealthBar("hp",0,0,100,6,getSpriteVar("Enemy","health"),200,"{value} / {max}","#97d23c","",{animate:false,border:0})',
+        'mlBindEffectBar("hp","Enemy")','mlApplyEffect("shield","Enemy",0,"",{amount:40})',
+        'mlApplyEffect("super-shield","Enemy",0,"",{amount:80})'
+    ].join(','));
+    const paint=()=>JSON.parse(e.run('JSON.stringify((()=>{render();const bar=ENGINE.sprites["ui-hp"],draws=[];'
+        +'const painter={save(){},restore(){},beginPath(){},roundRect(...box){this.box=box;},fill(){},clip(){},measureText:text=>({width:text.length}),'
+        +'fillRect(x,y,w,h){draws.push(["fill",this.fillStyle,x,y,w,h]);},stroke(){draws.push(["edge",this.strokeStyle,...this.box]);},fillText(){},strokeText(){}};'
+        +'const {values,width,height}=bar._uiSnapshot;uiPaintBar(painter,values,width,height);'
+        +'return {label:values._text,draws};})())'));
+    let frame=paint();
+    const orange='rgba(255,152,62,0.66)';
+    const fills=frame.draws.filter(row=>row[0]==='fill');
+    assert.deepEqual(fills.map(row=>row[1]),['#97d23c','#9cddff',orange]);
+    assert.equal(fills[2][4],98);
+    assert.equal(fills[2][3],fills[0][3]);
+    assert.equal(fills[2][5],fills[0][5]);
+    assert.ok(frame.draws.some(row=>row[0]==='edge'&&row[1]==='#ff983e'&&row[2]<fills[2][2]));
+    assert.equal(frame.label,'200 / 200');
+
+    await run('mlDealDamage(40,"Enemy","","")');
+    frame=paint();
+    assert.equal(frame.draws.find(row=>row[1]===orange)[4],98);
+    assert.equal(frame.label,'190 / 200');
+
+    await run('mlDealDamage(40,"Enemy","",{empowered:true})');
+    frame=paint();
+    assert.equal(frame.draws.find(row=>row[1]===orange)[4],49);
+    assert.equal(frame.label,'190 / 200');
+
+    await run('mlDealDamage(40,"Enemy","",{empowered:true})');
+    frame=paint();
+    assert.equal(frame.draws.some(row=>row[1]===orange||row[1]==='#ff983e'),false);
+    assert.ok(frame.draws.some(row=>row[1]==='#9cddff'));
+    assert.equal(frame.label,'190 / 200');
+    assert.equal(e.run('resolveValue(mlEffectStacks("freeze","Enemy"))'),1);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('effect-bound health and its status icons render separately from the stage and stage color sampling',async()=>{
+    const e=engine({effectHudLayer:true,fetch:async()=>({ok:true,json:async()=>effectCatalog})});
+    await e.settle(e.run('executeBlocks([createSprite("Player"),spriteCostume("Player","player.png",1),'
+        +'setSpriteVar("Player","max_health",100),setSpriteVar("Player","health",100),'
+        +'uiHealthBar("hp",0,0,100,5,100,100),spriteCoordinateMode("ui-hp","screen"),'
+        +'mlBindEffectBar("hp","Player")],createScriptContext())'));
+    e.run('const stageFrames=[],hudFrames=[];'
+        +'ctx.drawImage=(source,...box)=>stageFrames.push({path:source.path??null,box});'
+        +'effectHudContext.drawImage=(source,...box)=>hudFrames.push({path:source.path??null,box});');
+    const frame=()=>JSON.parse(e.run('JSON.stringify((()=>{stageFrames.length=hudFrames.length=0;render();'
+        +'return {stage:stageFrames,hud:hudFrames,width:canvas.width,height:canvas.height,'
+        +'background:ENGINE.background,view:stageVisibleArea(),bar:spriteCanvasPosition(ENGINE.sprites["ui-hp"])};})())'));
+    const before=frame();
+    assert.equal(before.stage.length,1);
+    assert.equal(before.stage[0].path,'player.png');
+    assert.equal(before.hud.length,1);
+    await e.settle(e.run('executeBlocks([mlApplyEffect("shield","Player",-1),'
+        +'mlApplyEffect("super-shield","Player",-1),mlApplyEffect("enlightened","Player",-1)],createScriptContext())'));
+    // The first draw can use initials while icons load.
+    frame();await e.flush();
+    const after=frame();
+    assert.deepEqual(after.stage,before.stage);
+    for(const key of ['width','height','background','view','bar'])assert.deepEqual(after[key],before[key]);
+    assert.deepEqual(after.hud.slice(1).map(draw=>draw.path?.split('/').at(-1)),['shield.svg','super-shield.svg','enlightened.svg']);
+    e.run('resolveValue(touchingStageColor("Player","#97d23c"))');
+    assert.equal(e.run('"lastDraw" in stageColorCanvas.getContext("2d")'),false);
+
+    e.sandbox.innerWidth=480;e.sandbox.devicePixelRatio=2;
+    e.run('resizeGame();render()');
+    assert.equal(e.run('canvas.width'),960);
+    assert.equal(e.run('effectHudCanvas.width'),960);
+    assert.equal(e.run('effectHudCanvas.height'),e.run('canvas.height'));
+    assert.equal(e.run('ENGINE.errors.length'),0);
 });

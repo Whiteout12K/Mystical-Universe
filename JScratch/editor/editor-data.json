@@ -10,12 +10,8 @@
     "[\"variable\",\"\"]": [
       "Menu Ready",
       "P1",
-      "P1 HP",
-      "P1 Level",
-      "P1 MP",
-      "P1 Max HP",
-      "P1 Max MP",
-      "Scene"
+      "Scene",
+      "Team Stats Ready"
     ],
     "[\"sprite\",\"\"]": [
       "BG",
@@ -64,6 +60,7 @@
       "images/world/costume1_idle1.gif"
     ],
     "[\"spriteVar\",\"Player\"]": [
+      "Effect Movement",
       "Input X",
       "Input Y",
       "Move Step",

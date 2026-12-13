@@ -863,9 +863,18 @@ function renderEditor() {
     for(const event of ['focusin','pointerdown','click'])section.addEventListener(event,activate,true);
     if(equipmentMode()){renderEquipment(section,id);host.append(section);continue;}
     if(effectsMode()){
-      const image=el('img');image.className='effect-editor-image';image.alt='';image.src=data[id].icon||effectImage(data[id].class);image.onerror=()=>{image.hidden=true;};const frame=el('span',undefined,'effect-editor-image-frame');frame.append(image);section.append(frame);
+      const image=el('img');image.className='effect-editor-image';image.alt='';
+      const showIcon=icon=>{
+        const path=typeof icon==='string'?icon.trim():'';
+        image.hidden=!path;
+        if(path)image.src=path;
+        else image.removeAttribute('src');
+      };
+      image.onerror=()=>{image.hidden=true;};
+      showIcon(data[id].icon);
+      const frame=el('span',undefined,'effect-editor-image-frame');frame.append(image);section.append(frame);
       const fields=el('div',undefined,'field-row');
-      fields.append(inputField('Effect Name',data[id].name,value=>change(()=>{skill().name=value;})),inputField('Type',data[id].type,value=>change(()=>{skill().type=value;})),inputField('Class / Image Name',data[id].class,value=>{if(value&&!/^[a-z0-9][a-z0-9-]*$/.test(value))return;change(()=>{skill().class=value;skill().icon=effectImage(value);});image.hidden=false;image.src=effectImage(value);}));section.append(fields);
+      fields.append(inputField('Effect Name',data[id].name,value=>change(()=>{skill().name=value;})),inputField('Type',data[id].type,value=>change(()=>{skill().type=value;})),inputField('Class / Image Name',data[id].class,value=>{if(value&&!/^[a-z0-9][a-z0-9-]*$/.test(value))return;change(()=>{skill().class=value;skill().icon=effectImage(value);});showIcon(effectImage(value));}));section.append(fields);
       const descriptionKeys=Object.keys(data[id]).filter(key=>/^description\d*$/.test(key));
       for(const [index,key] of descriptionKeys.entries())renderBlock(section,key,()=>({text:skill()[key]||'',style:skill()[key+'_style']||{}}),value=>{skill()[key]=value.text;if(Object.keys(value.style||{}).length||Object.hasOwn(skill(),key+'_style'))skill()[key+'_style']=value.style;},{connected:true,first:index===0,last:index===descriptionKeys.length-1,
         move:delta=>change(()=>{current().data[id]=editEffectDescriptions(current().data[id],index,delta);},true),

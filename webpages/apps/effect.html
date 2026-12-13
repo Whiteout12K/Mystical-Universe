@@ -109,6 +109,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
 
   function renderEffect(effect){
     const effectClass=effect.class||effectId;
+    const iconPath=typeof effect.icon==="string"?effect.icon.trim():"";
     const type=String(effect.type||"").toLowerCase();
     const typeClass=type==="buff"?"buff":"debuff";
 
@@ -149,11 +150,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
 
     container.innerHTML=`
       <div class="effect">
-        <div class="effect-icon">
-          <img
-            src="${effect.icon||""}"
-            alt="${escapeHTML(effect.name||effectId)} Icon"
-          >
+        <div class="effect-icon${iconPath?"":" effect-icon-empty"}"${iconPath?"":' aria-hidden="true"'}>
+          ${iconPath?`<img src="${escapeHTML(iconPath)}" alt="${escapeHTML(effect.name||effectId)} Icon">`:""}
         </div>
 
         <div class="effect-info">

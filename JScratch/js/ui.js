@@ -173,6 +173,12 @@ class UISprite extends Sprite{
     copyUIStateTo(clone){
         clone.uiType=this.uiType;clone.uiCreatedAs=this.uiCreatedAs;clone.uiData={...this.uiData};if(ML_UI.interactive.has(this))ML_UI.interactive.add(clone);clone.uiContexts=new Map();clone.uiContext=createScriptContext(clone);clone.uiBindings=new Map([...this.uiBindings].map(([key,binding])=>[key,{value:binding.value,context:clone.uiContext}]));clone._uiKey=null;clone.prepareFrame();
     }
+    usesEffectHud(){
+        return this.uiType==="health"&&typeof mlEffectBarBound==="function"&&mlEffectBarBound(this);
+    }
+    drawOverlay(context,scale){
+        if(this.uiType==="health"&&typeof mlDrawEffectIcons==="function")mlDrawEffectIcons(this,context,scale);
+    }
     onDelete(){ML_UI.interactive.delete(this);ML_UI.bubbles.delete(this);uiForgetInput(this);if(ML_UI.elements[this.name]===this){delete ML_UI.elements[this.name];const i=ML_UI.order.indexOf(this.name);if(i>=0)ML_UI.order.splice(i,1);}}
 }
 for(const key of UI_VISUAL_FIELDS)Object.defineProperty(UISprite.prototype,key,{configurable:true,get(){return this.readVisual(key);},set(value){if(this.uiData){this.uiData[key]=value;this.uiContexts?.delete(key);}}});
@@ -212,7 +218,11 @@ function uiClearElements(){
     for(const sprite of getAllSprites())if(sprite.isUI){markSpriteDeleted(sprite);if(!sprite.isClone&&ENGINE.sprites[sprite.name]===sprite)delete ENGINE.sprites[sprite.name];}
     ENGINE.clones=ENGINE.clones.filter(sprite=>!sprite.deleted);ML_UI.order.length=0;ENGINE.spriteOrderDirty=true;releaseInactiveWaiters();
 }
-function renderUI(){for(const sprite of getAllSprites().filter(s=>s.isUI).sort((a,b)=>a.layer-b.layer))sprite.draw();} // Manual compatibility API only; normal render already draws UI once.
+function renderUI(){
+    for(const sprite of getAllSprites().filter(s=>s.isUI).sort((a,b)=>a.layer-b.layer)){
+        sprite.draw(spriteUsesEffectHud(sprite)?effectHudContext:ctx);
+    }
+} // Manual compatibility API only; normal render already draws UI once.
 
 /* Constructors keep their existing signatures. Visual reporters remain live. */
 const UI_KINDS={uiText:"text",uiPanel:"panel",uiBox:"box",uiLine:"line",uiCircle:"circle",uiProgressBar:"progress",uiBar:"bar",uiButton:"button",uiImage:"image"};
@@ -363,6 +373,8 @@ const UI_GLASS={tint:"rgba(120,160,255,.10)",accent:"#9be7ff"};
 let uiGlyphCanvas=null;
 const UI_INTERACTIVE=new Set(["glassButton","skill","iconButton","slider","toggle","input"]);
 const UI_BAR_DEFAULTS={width:240,height:6,value:100,max:100,text:"{value} / {max}",label:"",color:"#97d23c",textSize:9,labelSize:10,textColor:"#fff",lowColors:true,lowAt:.5,warnAt:.3,criticalAt:.15,lowColor:"#f2cf43",warnColor:"#f09a36",criticalColor:"#ec4c4c",trailColor:"rgba(205,208,216,.32)",track:"rgba(28,30,38,.32)",border:1,borderColor:"rgba(255,255,255,.14)",animate:true,speed:2.5};
+const UI_SHIELD_COLOR="#9cddff";
+const UI_SUPER_SHIELD_COLOR="#ff983e";
 const UI_EXTRA_DEFAULTS={
     health:UI_BAR_DEFAULTS,
     mana:{...UI_BAR_DEFAULTS,height:4,color:"#5ab8ff",lowColors:false},
@@ -484,7 +496,15 @@ function uiDerive(e,v){
         const round=n=>Math.round(n*1000)/1000;
         v._shown=round(a.shown);v._trail=round(a.trail);v._target=round(target);v._color=uiBarColor(v,target);
         v._pulse=uiTruthy(v.lowColors)&&target>0&&target<=Number(v.criticalAt)?Math.round((.5+.5*Math.sin(ENGINE.clock/170))*8)/8:0;
-        v._text=uiBarText(v.text,v.value,v.max,target);
+        const {shield,breakFraction}=type==="health"&&typeof mlEffectBarShields==="function"
+            ?mlEffectBarShields(e):{shield:0,breakFraction:0};
+        if(breakFraction>0)v._breakFill=breakFraction;
+        v._text=uiBarText(v.text,shield>0?value+shield:v.value,v.max,target);
+        if(shield>0){
+            v._shieldFill=max>0?clamp(shield/max,0,1):0;
+            v._shieldValue=uiFormatNumber(value+shield);
+            v._shieldText=String(v.text??"").split("{value}").map(part=>uiBarText(part,v.value,v.max,target));
+        }
     }else if(type==="slider"){
         const min=Number(v.min)||0,max=Number(v.max)||0,low=Math.min(min,max),high=Math.max(min,max);
         v._value=clamp(Number(ENGINE.variables[String(v.variable)])||0,low,high);v._ratio=max!==min?Math.round((v._value-min)/(max-min)*1000)/1000:0;
@@ -545,13 +565,44 @@ function uiPaintBar(context,v,w,h){
     if(v._target>v._shown){context.fillStyle=uiAlpha(color,.4);context.fillRect(x,y,width*v._target,barHeight);}
     if(v._trail>v._shown){context.fillStyle=v.trailColor;context.fillRect(x,y,width*v._trail,barHeight);}
     context.fillStyle=color;context.fillRect(x,y,width*v._shown,barHeight);
+    if(v._shieldFill>0){context.fillStyle=UI_SHIELD_COLOR;context.fillRect(x,y,width*v._shieldFill,barHeight);}
+    if(v._breakFill>0){
+        context.fillStyle=uiAlpha(UI_SUPER_SHIELD_COLOR,.66);
+        context.fillRect(x,y,width*v._breakFill,barHeight);
+    }
     context.restore();
     // Faint edge keeps the bar readable on any background (border 0 hides it); low health pulses it red.
     const border=Math.max(0,Number(v.border)||0);
     if(v._pulse||border){context.save();const line=Math.max(1,border);uiRounded(context,x+line/2,y+line/2,width-line,barHeight-line,r);context.lineWidth=line;context.strokeStyle=v._pulse?uiAlpha(v.criticalColor,.4+.6*v._pulse):v.borderColor;context.stroke();context.restore();}
+    if(v._breakFill>0){
+        context.save();uiRounded(context,x-.4,y-.4,width+.8,barHeight+.8,r+.4);
+        context.lineWidth=.8;context.strokeStyle=UI_SUPER_SHIELD_COLOR;context.stroke();context.restore();
+    }
     const soft={weight:"600",color:v.textColor||"#fff",outline:1,outlineColor:"rgba(0,0,0,.18)",shadow:true,shadowAlpha:.25,glyphCenter:true};
-    if(v._text)uiDrawText(context,v._text,w/2,y+barHeight/2,{...soft,size:Number(v.textSize)||9});
+    if(v._text)uiPaintBarReadout(context,v,w/2,y+barHeight/2,soft);
     const label=String(v.label??"");if(label)uiDrawText(context,label,side-6,y+barHeight/2,{...soft,size:Number(v.labelSize)||11,align:"right"});
+}
+function uiPaintBarReadout(context,v,x,y,style){
+    const size=Number(v.textSize)||9,soft={...style,size};
+    if(!v._shieldText||v._shieldText.length<2){
+        uiDrawText(context,v._text,x,y,soft);
+        return;
+    }
+    context.font=uiGlassFont(size,soft.weight);
+    const spans=v._shieldText.flatMap((part,index)=>index===0?[part]:[v._shieldValue,part]);
+    const widths=spans.map(text=>context.measureText(text).width);
+    let left=x-widths.reduce((sum,width)=>sum+width,0)/2;
+    for(const [index,span] of spans.entries()){
+        if(index%2===0)uiDrawText(context,span,left,y,{...soft,align:"left"});
+        else{
+            const override=UI_TEXT_OVERRIDE;
+            UI_TEXT_OVERRIDE=null;
+            try{
+                uiDrawText(context,span,left,y,{...soft,align:"left",color:"#122333",outlineColor:UI_SHIELD_COLOR,outline:Math.max(.8,size*.2),shadow:false});
+            }finally{UI_TEXT_OVERRIDE=override;}
+        }
+        left+=widths[index];
+    }
 }
 function uiPaintLines(context,lines,x,y,size,{color="#fff",align="left",weight="500",lineHeight=1.3,shadow=true,limit=Infinity}={}){
     let remaining=limit;

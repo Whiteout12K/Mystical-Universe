@@ -35,6 +35,9 @@ whenBroadcast(
                 changeSpriteVarBy("Player", "Input Y", -1),
             ),
             setSpriteVar("Player", "Move Step", mult(getSpriteVar("Player", "Speed"), deltaTime())),
+            setSpriteVar("Player", "Effect Movement", mlAction("movement", getVar("P1"))),
+            setSpriteVar("Player", "Input X", mult(getSpriteVar("Player", "Input X"), getSpriteVar("Player", "Effect Movement"))),
+            setSpriteVar("Player", "Input Y", mult(getSpriteVar("Player", "Input Y"), getSpriteVar("Player", "Effect Movement"))),
             // Normalize diagonal movement; opposite keys cancel each other out.
             ifBlock(
                 and(not(equal(getSpriteVar("Player", "Input X"), 0)), not(equal(getSpriteVar("Player", "Input Y"), 0))),
@@ -49,7 +52,7 @@ whenBroadcast(
                     facing("Player", "right"),
                 ),
             ),
-            moveBy("Player", mult(getSpriteVar("Player", "Input X"), getSpriteVar("Player", "Move Step")), mult(getSpriteVar("Player", "Input Y"), getSpriteVar("Player", "Move Step"))),
+            mlMove(getVar("P1"), "Player", mult(getSpriteVar("Player", "Input X"), getSpriteVar("Player", "Move Step")), mult(getSpriteVar("Player", "Input Y"), getSpriteVar("Player", "Move Step"))),
         ),
     ),
 );
@@ -57,21 +60,53 @@ whenBroadcast(
 defineFunction(
     "Game Setup: UI",
     [],
-    // Party: the player's saved active team (3 main + 1 support), e.g. C1, C2, C3 + C5.
-    // Loading it calculates each character's final stats from data-character.json and their saved level/equipment,
-    // and gives every character its own active variables: "C1 health", "C1 mana", "C1 attack", "C1 level", …
-    // Change those during play; "final stat of" keeps the calculated values (used as the max).
-    loadActiveTeamStats(),
+    // World can also be broadcast directly before the menu runs.
+    ifBlock(
+        not(equal(getVar("Team Stats Ready"), true)),
+        loadActiveTeamStats(),
+        setVar("Team Stats Ready", true),
+    ),
     // P1 is the character the player controls: the first main slot of the active team.
     setVar("P1", activeTeamCharacter("main 1")),
-    // HUD: thin health and mana bars at the bottom center. They track P1's active health/mana variables.
-    uiHealthBar("ui-hp", 0, 0, 100, 5, getVar(join(getVar("P1"), " health")), characterStat(getVar("P1"), "health"), "{value} / {max}", "#97d23c", join("Lv.", characterInfo(getVar("P1"), "level")), { textSize: 5, labelSize: 6, opacity: 0.75 }),
+    // HUD: thin health and mana bars at the bottom center. They track P1's live health and mana.
+    uiHealthBar("ui-hp", 0, 0, 100, 5, activeTeamStats("health", getVar("P1")), activeTeamStats("max_health", getVar("P1")), "{value} / {max}", "#97d23c", join("Lv.", characterInfo(getVar("P1"), "level")), { textSize: 5, labelSize: 6, opacity: 0.85 }),
+    mlBindEffectBar("ui-hp", getVar("P1"), "Player"),
     spriteCoordinateMode("ui-hp", "screen"),
     coordinatePlane("ui-hp", "middle", "bottom"),
     // Middle x: 0 stays centered at any window size.
     moveTo("ui-hp", 0, 30),
-    uiManaBar("ui-mp", 0, 0, 95, 3, getVar(join(getVar("P1"), " mana")), characterStat(getVar("P1"), "mana"), "{value} / {max}", "#88a1ff", "", { textSize: 5, opacity: 0.75 }),
+    uiManaBar("ui-mp", 0, 0, 95, 3, activeTeamStats("mana", getVar("P1")), activeTeamStats("max_mana", getVar("P1")), "{value} / {max}", "#88a1ff", "", { textSize: 5, opacity: 0.75 }),
     spriteCoordinateMode("ui-mp", "screen"),
     coordinatePlane("ui-mp", "middle", "bottom"),
     moveTo("ui-mp", 0, 24),
+);
+
+whenBroadcast(
+    "World",
+    wait(3),
+    ifBlock(
+        and(equal(getVar("Scene"), "World"), not(equal(getVar("P1"), ""))),
+        mlApplyEffect("enlightened", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("shield", getVar("P1"), "i", getVar("P1"), {stat: "health", percent: 40 }),
+        mlApplyEffect("angel-touch", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("angel-touch", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("infinity-beans", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("embrace-goddess", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("ice-prince", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("inferno", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("mana-recovery", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("invention", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("letm-cook", getVar("P1"), "i", getVar("P1")),
+        mlApplyEffect("super-shield", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("blind", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("charged", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("magni-mage", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("flash", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("bandage", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("fatigue", getVar("P1"), "i", getVar("P1"), {stacks: 99, percent: 5 }),
+        mlApplyEffect("icengon", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("rouge", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("jaune", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("vert", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+    ),
 );

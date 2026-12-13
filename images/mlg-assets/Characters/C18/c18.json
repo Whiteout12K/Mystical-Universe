@@ -70,8 +70,8 @@
     },
     "dynamic_values": {
       "value1": {"order": 1, "base": 220, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
-      "value2": {"order": 2, "base": 80, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
-      "value3": {"order": 3, "base": 85, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
+      "value2": {"order": 2, "base": 80, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 85, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"defense","owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
@@ -104,14 +104,14 @@
     },
     "dynamic_values": {
       "value1": {"order": 1, "base": 205, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
-      "value2": {"order": 2, "base": 110, "unit": "%", "type": "shield", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
+      "value2": {"order": 2, "base": 110, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
   "U1": {
     "name": "Sovereign Confluence",
     "type": "Ultimate Skill",
-    "description": "{{nickname}} sweeps {{possessive}} spear to gather opposing currents at a targeted location. The currents pull nearby opponents inward and collide, dealing <b><span data-dmg=\"value1\"></span>%</b> of defense as AoE <b class=\"water\">[Water]</b> damage. The field lasts for 10 seconds or until {{nickname}} switches out. It applies <b class=\"slowness\">[Slowness]</b> to each opponent caught in the initial pull or entering the field for the first time.",
+    "description": "{{nickname}} sweeps {{possessive}} spear to gather opposing currents at a targeted location. The currents pull nearby opponents inward and collide, dealing&nbsp;<span>AoE&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;damage equal to&nbsp;</span><span class=\"skill-dynamic\"><b><span data-dmg=\"value1\"></span></b></span><b>%</b><span class=\"skill-static\"></span><span>&nbsp;of their defense</span>. The field lasts for 10 seconds or until {{nickname}} switches out. It applies <b class=\"slowness\">[Slowness]</b> to each opponent caught in the initial pull or entering the field for the first time.",
     "description_style": {"paddingTop": 7},
     "additional": [
       {"text": "While {{nickname}} is inside the field, {{possessive}} Basic Skill attack speed increases by +25% and {{possessive}} crit damage increases by +35 percentage points.",
@@ -130,29 +130,25 @@
       "value2": 105
     },
     "dynamic_values": {
-      "value1": {"order": 1, "base": 420, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []},
-      "value2": {"order": 2, "base": 105, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
+      "value1": {"order": 1, "base": 420, "unit": "", "type": "damage", "scaling": "skill-level", "basis": {"stat":"defense","owner":"target","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 105, "unit": "%", "type": "stat_modifier", "scaling": "skill-level", "basis": {"stat":"defense","owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
   "T1": {
     "name": "The Heavy Impact of Oneself",
     "type": "Technical Skill",
-    "description": "While {{nickname}} has at least 1 stack of <b class=\"transparency\">[Transparency]</b>, damaging Basic and Special Skills used by {{object}} or <b class=\"tempest-aquia\">Tempest Aquia</b> allies gain bonus base damage equal to <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} maximum defense.",
+    "description": "While {{nickname}} has at least 2 stack of <b class=\"transparency\">[Transparency]</b>, damaging Basic and Special Skills used by {{object}} or <b class=\"tempest-aquia\">Tempest Aquia</b> allies gain bonus base damage equal to <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} maximum defense, becoming <span class=\"empowered\">empowered</span> for every other hit.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "The empowered attacks glow with water magic and apply <b class=\"water\">[Water]</b> aura. Both the damage bonus and the <b class=\"shield\">[Shield]</b> from this skill can trigger while {{nickname}} is off-field.",
+      {"text": "The <span class=\"empowered\">empowered</span> attacks glow with water magic and apply <b class=\"water\">[Water]</b> aura. Both the damage bonus and the <b class=\"shield\">[Shield]</b> from this skill can trigger while {{nickname}} is off-field.",
         "style": {"paddingTop": 7}},
-      {"text": "When a party member lands an empowered hit on a slowed opponent, {{nickname}} grants the attacker <b class=\"shield\">[Shield]</b> equal to <b><span data-dmg=\"value2\"></span>%</b> of {{possessive}} maximum defense for 6 seconds. If the attacker is an ally, {{nickname}} also gains that <b class=\"shield\">[Shield]</b>. This can occur once every 5 seconds per attacker.",
+      {"text": "When a party member lands an <span class=\"empowered\">empowered</span> hit on a slowed opponent, {{nickname}} grants them&nbsp;<b class=\"shield\">[Shield]</b> equal to <b><span data-dmg=\"value2\"></span>%</b> of {{possessive}}&nbsp;defense for 10 seconds, and if the ally is from the same affiliation,&nbsp;{{nickname}} also gains that <b class=\"shield\">[Shield]</b>. This can occur once every 5 seconds per ally.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:transparency}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
-      {"text": "{{effect:shield}}",
-        "style": {"paddingLeft": 15, "paddingTop": 5}},
-      {"text": "<b>Resonance</b>: The ally paired with {{nickname}} through Transformation Duplex also gains this skill’s damage and <b class=\"shield\">[Shield]</b> benefits, regardless of affiliation.",
-        "style": {"paddingTop": 15}},
-      {"text": "Unlocked in a later chapter",
-        "style": {"paddingTop": 15, "fontSize": 7}}
+      {"text": "<b>Resonance</b>: No additional changes.",
+        "style": {"paddingTop": 15}}
     ],
     "base_damage": {
       "value1": 120,
@@ -160,7 +156,7 @@
     },
     "dynamic_values": {
       "value1": {"order": 1, "base": 120, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"defense","owner":"self","measure":"maximum"}, "affected_stats": []},
-      "value2": {"order": 2, "base": 35, "unit": "%", "type": "shield", "scaling": "fixed", "basis": {"stat":"defense","owner":"self","measure":"maximum"}, "affected_stats": []}
+      "value2": {"order": 2, "base": 35, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":"defense","owner":"self","measure":"unspecified"}, "affected_stats": []}
     }
   },
 
@@ -170,7 +166,7 @@
     "additional": [
       {"text": "While dashing, {{nickname}} transforms into flowing water, gaining +20% movement speed and +30% damage reduction. The transformation ends when {{subject}} stops dashing or runs out of stamina.",
         "style": {"paddingTop": 7}},
-      {"text": "<b>Transformation Duplex</b>: If the party includes an ally with an elemental Transformation such as {{nickname:c1}}, {{nickname}} pairs with the first eligible ally in party order and gains 10% of that ally’s stats. When either partner deals damage with a skill from off-field, the other repeats their most recent damaging skill attack alongside it. The repeated attack consumes no resources, leaves cooldowns unchanged, and cannot trigger Transformation Duplex again.",
+      {"text": "<b>Transflow</b>: If the party includes an ally with a <b class=\"water\">[Water]</b>&nbsp;Transformation, such as {{nickname:c1}}, {{nickname}} pairs with them and gains 10% of that ally’s stats. When either deals damage with an off-field attack from an active skill, the other repeats their most recent damaging skill attack alongside it, even if one is on-field (Cooldown: 1 second).&nbsp;",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:transparency}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},

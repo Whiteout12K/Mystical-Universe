@@ -20,16 +20,44 @@ const {url:projectUrl,storagePath}=projectPaths(import.meta.url);
 try{migrateEditorStorage(localStorage,storagePath,location.pathname);}catch{}
 const baseCatalog=await fetch(projectUrl('editor/catalog.json')).then(r=>{if(!r.ok)throw new Error('Block catalog unavailable');return r.json();});
 const extensionSource=await fetch(projectUrl('js/extensions.js'),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Block extensions unavailable');return r.text();});
+const effectCatalogUrl=projectUrl('../images/mlg-assets/data-effects.json');
+const fetchEffects=()=>fetch(effectCatalogUrl,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+let effectsCatalog=await fetchEffects(),effectsSnapshot=JSON.stringify(effectsCatalog);
 const catalog=mergeDefinitions(baseCatalog,readBlockDefinitions(extensionSource));
+const effectParameters=catalog.filter(d=>['mlApplyEffect','mlRemoveEffect','mlEffectStacks'].includes(d.name))
+    .map(definition=>definition.params.find(param=>param.name==='effect'));
+function updateEffectChoices(){
+    for(const param of effectParameters)if(param)param.options=Object.keys(effectsCatalog??{});
+}
+updateEffectChoices();
 installRenderer(Blockly);
-let symbols=null;
-const bridge=installBlocks(Blockly,catalog,{library:()=>symbols});
+let symbols=null,blockHelp=null;
+const bridge=installBlocks(Blockly,catalog,{library:()=>symbols,showHelp:block=>blockHelp?.show(block),effectsCatalog:()=>effectsCatalog});
 let dark=true;try{dark=localStorage.getItem('jscratch-editor-theme')!=='light';}catch{}
 const theme=createEditorTheme(Blockly,dark);
 document.documentElement.dataset.theme=dark?'dark':'light';
 const workspace=Blockly.inject('workspace',{toolbox:bridge.toolbox(),plugins:palettePlugins(Blockly),theme,renderer:'jscratch',trashcan:false,grid:{spacing:24,length:2,colour:'#465571',snap:false},zoom:{controls:false,wheel:true,startScale:.8,maxScale:1.5,minScale:.2,scaleSpeed:1.12},move:{scrollbars:true,drag:true,wheel:true},sounds:false,collapse:true,comments:true,disable:true,maxInstances:{},media:projectUrl('editor/vendor/media/').href});
 const connectReporterPreview=setupReporterClick(Blockly,workspace,bridge,$('reporter-preview'));
-setupBlockHelp(Blockly,workspace,catalog);
+blockHelp=setupBlockHelp(Blockly,workspace,catalog,()=>effectsCatalog);
+let refreshingEffects=false;
+async function refreshEffects(){
+    if(document.hidden||refreshingEffects)return;
+    refreshingEffects=true;
+    try{
+        const latest=await fetchEffects(),snapshot=JSON.stringify(latest);
+        if(!latest||snapshot===effectsSnapshot)return;
+        effectsCatalog=latest;effectsSnapshot=snapshot;
+        updateEffectChoices();
+        const flyout=workspace.getFlyout?.()?.getWorkspace?.();
+        for(const surface of [workspace,flyout]){
+            for(const block of surface?.getAllBlocks(false)??[])block.refreshEffectInputs?.();
+        }
+        blockHelp.close();
+    }finally{refreshingEffects=false;}
+}
+window.addEventListener('focus',refreshEffects);
+document.addEventListener('visibilitychange',refreshEffects);
+setInterval(refreshEffects,30000);
 workspace.getToolbox().HtmlDiv.classList.add('jscratch-palette');
 new ResizeObserver(()=>Blockly.svgResize(workspace)).observe($('workspace'));
 const docs=new Map(),folders=new Set();let selectedFolder='',newKind='file',projectDirty=false;let current=null,muting=false,directory=null,editorDirectory=null,timer=null,captureTimer=null,codePending=false,noticeAction=null,savedDirectory=null;

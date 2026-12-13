@@ -52,3 +52,55 @@ test('UI blocks keep extra formatting in a ⚙ style object that round-trips as 
         try{Blockly.serialization.workspaces.load(state,copy);assert.equal(copy.getAllBlocks(false).find(b=>b.type==='js_uiText').styleEntries.textShadow,'0');}finally{copy.dispose();}
     }finally{ws.dispose();}
 });
+
+test('effect commands round-trip connected reporters and details without exporting the help control',()=>{
+    const bridge=installBlocks(Blockly,catalog,{showHelp(){}}),ws=new Blockly.Workspace();
+    try{
+        const source='whenKeyPressed("e", mlApplyEffect("shield", getVar("P1"), 5, "C2", { amount: mlEffectiveStat("defense", "C2") }));';
+        bridge.load(parseProgram(source,catalog),ws);
+        const block=ws.getAllBlocks(false).find(b=>b.type==='js_mlApplyEffect');
+        assert.ok(block.getField('HELP_ICON'));
+        assert.equal(block.getInputTargetBlock('ARG1').type,'js_getVar_value');
+        const generated=generateProgram(bridge.read(ws));
+        assert.match(generated,/mlApplyEffect\("shield", getVar\("P1"\), 5, "C2", \{ amount: mlEffectiveStat\("defense", "C2"\) \}\)/);
+        assert.doesNotMatch(generated,/HELP_ICON/);
+    }finally{ws.dispose();}
+});
+
+test('catalog-driven fields edit the options object, preserve expressions and show live catalog defaults',()=>{
+    const effects=JSON.parse(fs.readFileSync(new URL('../images/mlg-assets/data-effects.json',import.meta.url),'utf8'));
+    const bridge=installBlocks(Blockly,catalog,{effectsCatalog:()=>effects}),ws=new Blockly.Workspace();
+    try{
+        bridge.load(parseProgram('mlApplyEffect("shield", "C1", 0, "C2", { amount: getVar("Old"), /* keep */ percent: 30 });',catalog),ws);
+        const block=ws.getAllBlocks(false).find(b=>b.type==='js_mlApplyEffect');
+        const field=key=>block.effectInputFields.get(key);
+        assert.equal(field('stat').getValue(),'"health"');
+        assert.equal(field('percent').getValue(),'30');
+        block.getInputTargetBlock('ARG2').setFieldValue('I','VALUE');
+        assert.equal(block.getInputTargetBlock('ARG2').getFieldValue('VALUE'),'"i"');
+        field('stat').setValue('"defense"');
+        field('basis').setValue('"source"');
+        field('percent').setValue('45.5');
+        let generated=generateProgram(bridge.read(ws));
+        assert.match(generated,/"i", "C2", \(?\{\s*basis: "source", stat: "defense",\s+amount: getVar\("Old"\), \/\* keep \*\/ percent: 45\.5 \}/);
+        block.getInputTargetBlock('ARG0').setFieldValue('"blind"','VALUE');
+        block.refreshEffectInputs();
+        assert.equal(field('percent'),undefined);
+        assert.match(generateProgram(bridge.read(ws)),/percent: 45\.5/);
+
+        bridge.load(parseProgram('mlApplyEffect("shield", "C1");',catalog),ws);
+        const compact=ws.getAllBlocks(false).find(b=>b.type==='js_mlApplyEffect');
+        effects.shield.jscratch.scale.percent=35;
+        compact.refreshEffectInputs();
+        assert.equal(compact.effectInputFields.get('percent').getValue(),'35');
+        assert.equal(compact.argumentCount,2);
+        compact.effectInputFields.get('percent').setValue('50');
+        generated=generateProgram(bridge.read(ws));
+        assert.match(generated,/mlApplyEffect\("shield", "C1", 0, "", \{percent: 50 \}\)/);
+        const state=Blockly.serialization.workspaces.save(ws);
+        Blockly.serialization.workspaces.load(state,ws);
+        const restored=ws.getAllBlocks(false).find(b=>b.type==='js_mlApplyEffect');
+        restored.refreshEffectInputs();
+        assert.equal(restored.effectInputFields.get('percent').getValue(),'50');
+    }finally{ws.dispose();}
+});

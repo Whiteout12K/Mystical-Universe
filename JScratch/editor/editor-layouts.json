@@ -63,7 +63,7 @@
         {
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
-          "fingerprint": "12481:ca870fb5:94c45b",
+          "fingerprint": "14811:f8d68f66:d3bcbede",
           "index": 0,
           "x": 48,
           "y": 48
@@ -71,16 +71,24 @@
         {
           "type": "js_defineFunction",
           "identity": "\"Game Setup: UI\"",
-          "fingerprint": "5920:2d347001:9365d9d",
+          "fingerprint": "6547:a6e4ff1a:4134419a",
           "index": 1,
           "x": 1113.7028649992617,
           "y": 54.128530380161145
+        },
+        {
+          "type": "js_whenBroadcast",
+          "identity": "\"World\"",
+          "fingerprint": "14116:e0c942e2:4d74340",
+          "index": 2,
+          "x": 1114.4134819744186,
+          "y": 1428.4255303207508
         }
       ],
       "view": {
-        "scale": 0.726,
-        "scrollX": -775,
-        "scrollY": 81
+        "scale": 0.463,
+        "scrollX": 67,
+        "scrollY": 268
       }
     },
     "sample.js": {

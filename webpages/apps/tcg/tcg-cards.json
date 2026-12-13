@@ -568,12 +568,12 @@
     "cedric":{"id":"cedric","card_number":"013 S2","name":"Cedric Paine","rarity":"SR","art":"/images/ai_ML/cedric1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":13,"attack":3,"defense":1,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c14","character_tags":["C14"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"","abilityId":"rally","generated":true},
-        {"text":"","generated":true,"ruleTag":"While Resting","cardFields":["restDP"]},
-        {"text":"","abilityId":"@printed-strike","generated":true}
+        {"text":"","abilityId":"@printed-strike","generated":true},
+        {"text":"<span class=\"flavor\">\"It's time to bug out.\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"cedric","type":"character","affinity":"earth","cost":{"colorless":2,"earth":1},"useAuthoredRules":true,"restDP":1,
         "abilities":[
-          {"id":"rally","name":"Colony Rally","trigger":"activated","target":"all-allies","limit":"turn","effects":[{"type":"buff","stats":{"def":1},"duration":"next-turn","label":"Bastion"}],"cost":{"colorless":2}}
+          {"id":"rally","name":"Mantis Rally","trigger":"activated","target":"all-allies","limit":"turn","effects":[{"type":"buff","stats":{"def":1},"duration":"next-turn","label":"Bastion"}],"cost":{"colorless":2}}
         ],
         "attacks":[
           {"id":"strike","name":"Strike","bonus":2,"affinity":"earth","pattern":"single"}
@@ -609,7 +609,7 @@
     },
     "lux":{"id":"lux","card_number":"016 S2","name":"Lux Luces","rarity":"SSR","art":"/images/ai_ML/lux1.jpg","category":"Character","subtype":"<span class=\"box;species-angelor\">Angelor</span> / Nuntios / Demoness Trio","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":3,"defense":2,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c20","character_tags":["C20"],"design":{"full_art_rules":true},"role":"/images/mlg-assets/Characters/c-roles/c20_role.svg",
       "additional":[
-        {"text":"Pay {{abilities.afterimage.cost.colorless}} [Colorless] + {{abilities.afterimage.cost.light}} [Light]: make a facedown Light Avatar ({{abilities.afterimage.effects.0.hp}} HP / {{abilities.afterimage.effects.0.def}} DEF / {{abilities.afterimage.effects.0.atk}} ATK) with an attack. Once per turn.","abilityId":"afterimage","generated":false},
+        {"text":"Pay 1 [Colorless] + 2 [Light]: place 1&nbsp;card from deck facedown as a&nbsp;Light Avatar (4 HP / 1 DEF / 2 ATK) with an attack. Once per turn.","abilityId":"afterimage","generated":false},
         {"text":"<b class=\"box box1\">On Heal</b> Any ally healed gets&nbsp;[Enlightened]: un-rest&nbsp;if rested (once per turn),&nbsp;+1 ATK and +1 DEF&nbsp;for&nbsp;2&nbsp;turns.","generated":false,"abilityId":"enlightenment"},
         {"text":"<span class=\"flavor\">\"Our little secret.\"</span>","style":{"paddingTop":5},"generated":false}
       ],

@@ -12,6 +12,9 @@ const ENGINE={
 };
 
 const canvas=document.getElementById("game-canvas"),ctx=canvas.getContext("2d",{alpha:false});
+const effectHudCanvas=document.getElementById("effect-hud-canvas");
+const effectHudContext=effectHudCanvas&&effectHudCanvas!==canvas?effectHudCanvas.getContext("2d"):null;
+const spriteUsesEffectHud=sprite=>!!effectHudContext&&sprite.usesEffectHud?.()===true;
 ctx.imageSmoothingEnabled=false;
 ctx.imageSmoothingQuality="high";
 canvas.style.touchAction="none";
@@ -615,7 +618,7 @@ class Sprite{
         this.y=y;
     }
 
-    draw(){
+    draw(context=ctx){
         this.prepareFrame?.();
         if(this.pendingPresentation||this.deleted||!this.visible||!this.image||this.opacity<=0||this.effects.ghost>=100)return;
 
@@ -633,30 +636,19 @@ class Sprite{
         const fixed=isCanvasSprite(this),s=fixed?ENGINE.baseUnitScale:ENGINE.unitScale,anchor=fixed?spriteCanvasPosition(this):null;
         ENGINE.renderStats.drawn++;
 
-        ctx.save();
-        ctx.globalAlpha=clamp(Number(this.opacity)||0,0,1)*(1-effect.ghost/100);
-
-        /*
-         * x/y are the exact visual center of the costume.
-         * The costume expands equally in every direction.
-         */
-        ctx.translate(
-            fixed?anchor.x*s:(this.x-ENGINE.camera.x)*s+canvas.width/2,
-            fixed?anchor.y*s:-(this.y-ENGINE.camera.y)*s+canvas.height/2
-        );
-
-        if(this.rotation)ctx.rotate(this.rotation*Math.PI/180);
-        if(this.flipX!==1||this.flipY!==1)ctx.scale(this.flipX,this.flipY);
-
-        ctx.drawImage(
-            effect.source,
-            -this.width*s/2,
-            -this.height*s/2,
-            this.width*s,
-            this.height*s
-        );
-
-        ctx.restore();
+        context.save();
+        try{
+            context.globalAlpha=clamp(Number(this.opacity)||0,0,1)*(1-effect.ghost/100)*(typeof mlEffectSpriteOpacity==="function"?mlEffectSpriteOpacity(this):1);
+            // x/y remain the visual center of the costume on either layer.
+            context.translate(
+                fixed?anchor.x*s:(this.x-ENGINE.camera.x)*s+canvas.width/2,
+                fixed?anchor.y*s:-(this.y-ENGINE.camera.y)*s+canvas.height/2
+            );
+            if(this.rotation)context.rotate(this.rotation*Math.PI/180);
+            if(this.flipX!==1||this.flipY!==1)context.scale(this.flipX,this.flipY);
+            context.drawImage(effect.source,-this.width*s/2,-this.height*s/2,this.width*s,this.height*s);
+            this.drawOverlay?.(context,s);
+        }finally{context.restore();}
     }
 }
 
@@ -917,6 +909,11 @@ function resizeGame(){
     // at display/device resolution to avoid a coarse stage-sized intermediate.
     const pw=Math.ceil(w*pixelRatio),ph=Math.ceil(h*pixelRatio);
     if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+    if(effectHudContext){
+        effectHudCanvas.style.width=w+"px";effectHudCanvas.style.height=h+"px";
+        if(effectHudCanvas.width!==pw)effectHudCanvas.width=pw;
+        if(effectHudCanvas.height!==ph)effectHudCanvas.height=ph;
+    }
     ENGINE.baseViewWidth=viewportWidth;ENGINE.baseViewHeight=ENGINE.height;ENGINE.baseUnitScale=fit*pixelRatio;
     ENGINE.canvasRect=null;updateCamera();applyRenderSettings();
     if(typeof refreshMousePosition==="function")refreshMousePosition();
@@ -978,11 +975,21 @@ function render(){
     // apparent black border disagree with the edge used for HUD positioning.
     const area=stageVisibleArea(),scale=ENGINE.baseUnitScale;
     ctx.save();ctx.beginPath();ctx.rect(area.left*scale,0,area.width*scale,area.height*scale);ctx.clip();
+    if(effectHudContext){
+        effectHudContext.clearRect(0,0,effectHudCanvas.width,effectHudCanvas.height);
+        effectHudContext.imageSmoothingEnabled=false;
+        effectHudContext.save();effectHudContext.beginPath();
+        effectHudContext.rect(area.left*scale,0,area.width*scale,area.height*scale);effectHudContext.clip();
+    }
     try{
         drawBackground();updateSpriteOrder();
-        for(const sprite of ENGINE.spriteOrder)sprite.draw();
+        for(const sprite of ENGINE.spriteOrder){
+            if(spriteUsesEffectHud(sprite)){
+                try{sprite.draw(effectHudContext);}catch(error){sprite.reportUIError(error);}
+            }else sprite.draw();
+        }
         ctx.globalAlpha=1;ENGINE.renderUI?.();
-    }finally{ctx.restore();ctx.globalAlpha=1;}
+    }finally{effectHudContext?.restore();ctx.restore();ctx.globalAlpha=1;}
 }
 
 Object.assign(ENGINE,{runId:0,paused:false,clock:0,frameNumber:0,stepBudget:0,executedBlocks:0,lastBlock:null,errors:[],waiters:new Set(),budgetStarted:0,budgetBlocks:0,loopHandle:null,maxClones:Infinity,activeScripts:new Set(),requests:new Set(),requestTimeout:30000,budgetLimit:500,budgetMs:6,stepContext:null,pixelCrisp:true,gifAutoPlay:true,animationClock:0,animationEpoch:0,maxPixelRatio:Infinity,frameLag:0,tickElapsed:0,canvasRect:null,audioHidden:false});

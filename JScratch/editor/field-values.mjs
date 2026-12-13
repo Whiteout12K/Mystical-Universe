@@ -16,7 +16,12 @@ export function defaultFieldValue(definition,index){if(index===0&&['defineFuncti
 export function valueFieldClass(Blockly,Base,catalog){
     const definitions=new Map(catalog.map(d=>['js_'+d.name+(d.reporter?'_value':''),d]));
     return class ValueField extends Base{
+        isEffectDuration(){
+            const block=this.getSourceBlock(),parent=block?.getParent();
+            return parent?.type==='js_mlApplyEffect'&&parent.getInputTargetBlock('ARG2')===block;
+        }
         doClassValidation_(value){
+            if(typeof value==='string'&&/^i$/i.test(value.trim())&&this.isEffectDuration())value='"i"';
             if(typeof value==='string'&&!value.trim()){
                 const block=this.getSourceBlock();let kind='value';
                 if(block?.type==='js_boolean_expression')kind='boolean';
@@ -27,6 +32,10 @@ export function valueFieldClass(Blockly,Base,catalog){
             return super.doClassValidation_(value);
         }
         // Empty fields stay blank, except sprite name fields which show a dim "Sprite" placeholder.
-        getText(){return stringLiteral(this.getValue())===''?(this.emptyText?.()??''):super.getText();}
+        getText(){
+            const literal=stringLiteral(this.getValue());
+            if(literal?.toLowerCase()==='i'&&this.isEffectDuration())return 'i';
+            return literal===''?(this.emptyText?.()??''):super.getText();
+        }
     };
 }

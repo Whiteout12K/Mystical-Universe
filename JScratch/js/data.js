@@ -335,6 +335,15 @@ async function mlLoadCharacter(value,c){
     ML_GAME.final[key]=result;mlResetCharacter(key);
     return result;
 }
+function mlEnsureCharacterStats(key){
+    const cached=ML_GAME.final[key];
+    if(cached)return cached;
+    const library=ML_GAME.library;
+    if(!library||(!PLAYER.loaded&&!PLAYER.guest)||!library.stats.getCharacterInfo(library.dbs.character,key).name)return null;
+    const result=library.stats.computeCharacterStats(library.dbs,PLAYER.data||{},key);
+    ML_GAME.final[key]=result;
+    return result;
+}
 function mlResetCharacter(key){
     const result=ML_GAME.final[key];if(!result)return false;const label=mlLabel(key);
     for(const [stat,value] of Object.entries(result.stats))ENGINE.variables[label+" "+stat]=value;

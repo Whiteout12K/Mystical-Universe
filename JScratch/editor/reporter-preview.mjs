@@ -5,7 +5,8 @@ jsonKeys jsonLength jsonType getList listItem listLength listContains spriteX sp
 coordinateModeOfSprite round abs cos sin equal not join letter length contain touchingMouse touchingSprite
 distanceMouse distanceSprite keyPressed mouseX mouseY currentYear currentMonth currentDay currentHour currentMin
 deltaTime solidEnabled solidTargets solidBlocked solidContacts volumeOfSound costumeOfSprite sizeOfSprite
-uiExists uiGet canvasWidth canvasHeight screenWidth screenHeight`.split(/\s+/));
+uiExists uiGet canvasWidth canvasHeight screenWidth screenHeight
+activeTeamCharacter activeTeamStats teamStats mlEffectiveStat mlEffectStacks mlAction`.split(/\s+/));
 const numeric={
     add:(a,b)=>a+b,sub:(a,b)=>a-b,mult:(a,b)=>a*b,div:(a,b)=>a/b,mod:(a,b)=>a%b,
     gThan:(a,b)=>a>b,lThan:(a,b)=>a<b,gEqThan:(a,b)=>a>=b,lEqThan:(a,b)=>a<=b

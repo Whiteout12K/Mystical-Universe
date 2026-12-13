@@ -186,7 +186,7 @@ function touchingStageColor(sprite,color_hex){
             context.drawImage(effect.source,-geometry.width/2,-geometry.height/2,geometry.width,geometry.height);context.restore();
         };
         updateSpriteOrder();
-        for(const s of ENGINE.spriteOrder)if(s!==target&&!s.deleted&&s.visible&&s.loaded)paint(sc,s);
+        for(const s of ENGINE.spriteOrder)if(s!==target&&!s.deleted&&s.visible&&s.loaded&&!spriteUsesEffectHud(s))paint(sc,s);
         paint(mc,target);
         try{
             const pixels=sc.getImageData(0,0,width,height).data,alpha=mc.getImageData(0,0,width,height).data;

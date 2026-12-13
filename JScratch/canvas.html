@@ -11,7 +11,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;-webki
 /* Fixed insets follow the real visible viewport (no 100vh address-bar overflow on
    mobile) and keep the stage out of notches and the home indicator. */
 #game-window{position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);overflow:hidden;background:#000}
-#game-canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#game-canvas,#effect-hud-canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#effect-hud-canvas{pointer-events:none}
 #game-loading{position:fixed;inset:0;z-index:9500;display:grid;place-content:center;padding:24px;text-align:center;color:#e8dfcc;font:18px/1.6 Georgia,serif;pointer-events:none}
 #game-loading[hidden]{display:none}
 #variable-monitor{
@@ -37,6 +38,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;-webki
 
 <div id="game-window">
     <canvas id="game-canvas"></canvas>
+    <canvas id="effect-hud-canvas" aria-hidden="true"></canvas>
 </div>
 
 <div id="game-loading" role="status">Loading…</div>
@@ -70,6 +72,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;-webki
 
 
 <!-- The manifest loader registers every program file inside folder before startup. -->
+<script defer src="js/effects.js"></script>
 <script defer src="js/extensions.js"></script>
 <script defer src="js/program-loader.js"></script>
 
