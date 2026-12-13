@@ -43,6 +43,16 @@ function engine(overrides={}) {
     return {run,tick,settle,flush,stats,events,sandbox};
 }
 
+
+// ML Game Specific blocks normally fetch the website's calculator and databases; tests supply them directly.
+async function useMLGameData(e,data){
+    const stats=await import('../data/character-stats.mjs'),{createInitialData}=await import('../data/player-registration.mjs');
+    const dbs=Object.fromEntries(Object.entries(stats.DATA_PATHS).map(([key,path])=>[key,JSON.parse(fs.readFileSync(new URL('..'+path,import.meta.url),'utf8'))]));
+    e.run('MLGame.ML').setLibrary(stats,dbs);
+    e.run('PLAYER').data=data??createInitialData();e.run('PLAYER.loaded=true');
+    return {stats,dbs};
+}
+
 test('nested repeats, live reporters, branches, and endScript execute in order',async()=>{
     const e=engine();
     e.run(`setVar('count',0);repeat(2,repeat(3,changeVarBy('count',1)));ifBlock(equal(getVar('count'),6),setVar('branch',1),'else',setVar('branch',2));repeatUntil(gEqThan(getVar('count'),9),changeVarBy('count',1));repeat(5,ifBlock(true,endScript()),setVar('bad',1));setVar('bad',2);`);
@@ -222,7 +232,7 @@ test('cached D1 accounts isolate offline saves and accept the original credentia
 test('hosted saves keep pending browser progress through refresh and D1 failure',async()=>{
     let status=409;
     const posts=[];
-    let remote={authenticated:true,username:'online',userId:7,data:{coins:10},revision:'old'};
+    let remote={authenticated:true,username:'online',userId:7,data:{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:10},revision:'old'};
     const e=engine({fetch:async(url,options)=>{
         assert.equal(url,'/api/save');
         if(options.method!=='POST')return {ok:true,json:async()=>remote};
@@ -238,7 +248,7 @@ test('hosted saves keep pending browser progress through refresh and D1 failure'
     await execute('refreshPlayerData()');
     assert.equal(e.run('resolveValue(getData("coins"))'),12);
     await execute('saveToD1()');
-    assert.deepEqual(posts,[{userId:7,revision:'old',data:{coins:12}}]);
+    assert.deepEqual(posts,[{userId:7,revision:'old',data:{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:12}}]);
     assert.equal(e.run('PlayerStore.record(PLAYER.account).dirty'),true);
     status=200;
     await execute('saveToD1()');
@@ -254,9 +264,9 @@ test('a localhost upload requires a matching D1 account and only posts on explic
             posts.push(JSON.parse(options.body));
             return {ok:true,json:async()=>({success:true,revision:'after'})};
         }
-        return {ok:true,json:async()=>({authenticated:true,userId:2,username,data:{},revision:'before'})};
+        return {ok:true,json:async()=>({authenticated:true,userId:2,username,data:{active_team:{main:["c1","c2","c3"],support:["c5"]}},revision:'before'})};
     }});
-    await e.run('PlayerStore.rememberCloudLogin({authenticated:true,userId:2,username:"offline",data:{},revision:"before"},"1234")');
+    await e.run('PlayerStore.rememberCloudLogin({authenticated:true,userId:2,username:"offline",data:{active_team:{main:["c1","c2","c3"],support:["c5"]}},revision:"before"},"1234")');
     const execute=code=>e.settle(e.run(`executeBlock(${code},createScriptContext())`));
     await execute('loadPlayerData()');
     await execute('updateData("coins",25)');
@@ -264,7 +274,7 @@ test('a localhost upload requires a matching D1 account and only posts on explic
     assert.equal(posts.length,0);
     username='offline';
     await execute('saveToD1()');
-    assert.deepEqual(posts,[{userId:2,revision:'before',data:{coins:25}}]);
+    assert.deepEqual(posts,[{userId:2,revision:'before',data:{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:25}}]);
     assert.equal(e.run('PlayerStore.record(PLAYER.account).revision'),'after');
 });
 
@@ -283,9 +293,14 @@ test('a debugger step across loop-frame boundaries still runs only one command',
 
 test('World uses c1 costume and supports normalized WASD/arrow movement off stage',async()=>{
     const e=engine();e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
+    // Register custom blocks (such as "Game Setup: UI") the way startup does before the broadcast.
+    e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]))');
+    const ml=await useMLGameData(e);
     e.run('broadcastMessage("World")');await e.flush();for(let i=0;i<25;i++)await e.tick();
     assert.equal(e.run('ENGINE.sprites.Player.costume'),'images/world/costume1_idle1.gif');assert.equal(e.run('Object.keys(ENGINE.sprites).sort().join()'),'Player,ui-hp,ui-mp');
-    assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values._text'),'1000 / 1000');assert.equal(e.run('ENGINE.sprites["ui-hp"].label'),undefined);assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values.label'),'Lv.1');
+    const c1=ml.stats.computeCharacterStats(ml.dbs,e.run('PLAYER').data,'C1');
+    assert.equal(e.run('ENGINE.variables.P1'),'C1');assert.equal(e.run('ENGINE.variables["C1 health"]'),c1.stats.health);
+    assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values._text'),`${Math.round(c1.stats.health)} / ${Math.round(c1.stats.health)}`);assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values.label'),'Lv.'+c1.level);
     assert.equal(e.run('ENGINE.sprites["ui-hp"].coordinateMode'),'screen');assert.equal(e.run('ENGINE.sprites["ui-hp"].x'),0);assert.equal(e.run('ENGINE.sprites["ui-hp"].coordinateHorizontal'),'middle');
     e.run(`SENSING.keys={d:true}`);for(let i=0;i<10;i++)await e.tick();const straight=e.run('ENGINE.sprites.Player.x');assert.ok(straight>0);
     e.run(`ENGINE.sprites.Player.x=0;ENGINE.sprites.Player.y=0;SENSING.keys={w:true,d:true}`);for(let i=0;i<10;i++)await e.tick();const diagonal=e.run('Math.hypot(ENGINE.sprites.Player.x,ENGINE.sprites.Player.y)');assert.ok(Math.abs(straight-diagonal)<.001);
@@ -738,7 +753,7 @@ test('black bars outside the declared box cannot hit hidden off-box sprites',asy
 });
 
 test('website changes reach the game and disjoint browser fields publish only on Save to D1',async()=>{
-    let remote={authenticated:true,username:'online',userId:7,data:{coins:10,quests:0},revision:'first'};
+    let remote={authenticated:true,username:'online',userId:7,data:{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:10,quests:0},revision:'first'};
     const posts=[];
     const e=engine({fetch:async(_url,options)=>{
         if(options.method==='POST'){
@@ -752,17 +767,17 @@ test('website changes reach the game and disjoint browser fields publish only on
     const execute=code=>e.settle(e.run(`executeBlock(${code},createScriptContext())`));
     await execute('loadPlayerData()');
     await execute('updateData("quests",1)');
-    remote={...remote,data:{coins:20,quests:0},revision:'website'};
+    remote={...remote,data:{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:20,quests:0},revision:'website'};
     e.events.get('focus')();
     await e.flush();
     assert.equal(e.run('resolveValue(getData("coins"))'),20);
     assert.equal(e.run('resolveValue(getData("quests"))'),1);
     assert.equal(posts.length,0);
     await execute('saveToD1()');
-    assert.deepEqual(posts,[{userId:7,revision:'website',data:{coins:20,quests:1}}]);
+    assert.deepEqual(posts,[{userId:7,revision:'website',data:{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:20,quests:1}}]);
 
     await execute('updateData("coins",30)');
-    remote={...remote,data:{coins:25,quests:1},revision:'external-conflict'};
+    remote={...remote,data:{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:25,quests:1},revision:'external-conflict'};
     await execute('saveToD1()');
     assert.equal(posts.length,1);
     assert.equal(e.run('resolveValue(getData("coins"))'),30);
@@ -786,7 +801,7 @@ test('an offline registration keeps its save when the same profile is registered
 test('add field stages locally and waits for saveToD1 alongside other changes',async()=>{
     const posts=[];
     let available=false;
-    let cloud={authenticated:true,username:'Avery',userId:5,data:{coins:2},revision:'before'};
+    let cloud={authenticated:true,username:'Avery',userId:5,data:{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:2},revision:'before'};
     const e=engine({fetch:async(_url,options)=>{
         if(!available)throw new Error('Offline');
         if(options.method==='POST'){
@@ -797,7 +812,7 @@ test('add field stages locally and waits for saveToD1 alongside other changes',a
         }
         return {ok:true,json:async()=>cloud};
     }});
-    await e.run('PlayerStore.rememberCloudLogin({authenticated:true,username:"Avery",userId:5,data:{coins:2},revision:"before"},"1234")');
+    await e.run('PlayerStore.rememberCloudLogin({authenticated:true,username:"Avery",userId:5,data:{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:2},revision:"before"},"1234")');
     const execute=code=>e.settle(e.run(`executeBlock(${code},createScriptContext())`));
     await execute('loadPlayerData()');
     await execute('updateData("coins",99)');
@@ -809,10 +824,10 @@ test('add field stages locally and waits for saveToD1 alongside other changes',a
     await execute('addField("current_team.members[0].name","Ted")');
     await execute('addField("current_team.captain","Avery")');
     assert.equal(posts.length,0);
-    assert.deepEqual(cloud.data,{coins:2});
+    assert.deepEqual(cloud.data,{active_team:{main:["c1","c2","c3"],support:["c5"]},coins:2});
     await execute('saveToD1()');
     assert.deepEqual(posts,[{userId:5,revision:'before',data:{
-        coins:99,current_team:{members:[{name:'River'}],captain:'Avery'}
+        active_team:{main:["c1","c2","c3"],support:["c5"]},coins:99,current_team:{members:[{name:'River'}],captain:'Avery'}
     }}]);
     assert.equal(e.run('PlayerStore.record(PLAYER.account).dirty'),false);
 });
@@ -1015,4 +1030,56 @@ test('coordinate plane middle measures from the center on both axes and survives
     assert.equal(e.run('ENGINE.clones.at(-1).coordinateVertical'),'middle');
     await e.settle(e.run(`executeBlock(coordinatePlane('M','center','bottom'),createScriptContext())`));assert.equal(e.run('ENGINE.sprites["ui-M"].coordinateHorizontal'),'middle');
     await e.settle(e.run(`executeBlock(coordinatePlane('M','up','bottom'),createScriptContext())`));assert.match(e.run('ENGINE.errors.at(-1).message'),/left\/middle\/right/);
+});
+
+test('damage numbers pop above the sprite, use element colors and remove themselves; text style overrides apply',async()=>{
+    const e=engine();
+    await e.settle(e.run(`executeBlocks([createSprite('Foe'),moveTo('Foe',50,0),damageNumber('Foe',1250,'fire',22,false),damageNumber('Foe',99,'#123456',20,true),setVar('after',1)],createScriptContext())`));
+    assert.equal(e.run('ENGINE.variables.after'),1);
+    const damage=()=>e.run('JSON.stringify(Object.values(ENGINE.sprites).filter(s=>s.uiType==="damage").map(s=>({text:s.text,color:s.color,size:s.readVisual("size"),y:s.y,layer:s.layer})))');
+    let list=JSON.parse(damage());assert.equal(list.length,2);assert.equal(list[0].text,'1250');assert.equal(list[0].color,'#ff8a3d');assert.equal(list[1].color,'#123456');assert.equal(list[1].size,27);
+    const startY=list[0].y;for(let i=0;i<20;i++)await e.tick();list=JSON.parse(damage());assert.ok(list[0].y>startY);
+    for(let i=0;i<80;i++)await e.tick();assert.equal(JSON.parse(damage()).length,0);
+    await e.settle(e.run(`executeBlocks([uiHealthBar('hp',0,0,200,6,50,100,'{value} / {max}','#97d23c','',{textOutline:3,textOutlineColor:'#ff0000',textShadow:0,caption:getVar('Cap'),border:2}),setVar('Cap','Boss'),uiBox('box',0,0,40,20,'#fff',0,{caption:'Hi',layer:4})],createScriptContext())`));e.run('render()');
+    assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values.caption'),'Boss');assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values.border'),2);assert.equal(e.run('"style" in ENGINE.sprites["ui-hp"].uiData'),false);
+    assert.equal(e.run('ENGINE.sprites["ui-box"].layer'),4);assert.equal(e.run('ENGINE.sprites["ui-box"]._uiSnapshot.values.caption'),'Hi');
+    assert.deepEqual(JSON.parse(e.run('JSON.stringify(uiTextOverrides(ENGINE.sprites["ui-hp"]._uiSnapshot.values))')),{outline:3,outlineColor:'#ff0000',shadow:0});
+    await e.settle(e.run(`executeBlock(uiDefaultTextStyle(-1,'',5,'#000'),createScriptContext())`));e.run('render()');
+    assert.deepEqual(JSON.parse(e.run('JSON.stringify(uiTextOverrides({}))')),{shadow:5,shadowColor:'#000'});
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('ML Game blocks load the saved active team, calculate final stats like the stats page and give each character active variables',async()=>{
+    const e=engine(),data=(await import('../data/player-registration.mjs')).createInitialData();
+    data.c3={level:40};data.active_team={main:['c2','c3','c1'],support:['c5']};
+    const {stats,dbs}=await useMLGameData(e,data);
+    await e.settle(e.run(`executeBlocks([loadActiveTeamStats(),setVar('lead',activeTeamCharacter('main 1')),setVar('helper',activeTeamCharacter('support 1'))],createScriptContext())`));
+    assert.equal(e.run('ENGINE.variables.lead'),'C2');assert.equal(e.run('ENGINE.variables.helper'),'C5');
+    for(const key of ['C1','C2','C3','C5']){
+        const expected=stats.computeCharacterStats(dbs,data,key);
+        assert.equal(e.run(`ENGINE.variables["${key} health"]`),expected.stats.health);assert.equal(e.run(`ENGINE.variables["${key} attack"]`),expected.stats.attack);
+        assert.equal(e.run(`ENGINE.variables["${key} level"]`),expected.level);assert.equal(e.run(`resolveValue(characterStat("${key}","defense"))`),expected.stats.defense);
+    }
+    assert.equal(e.run('ENGINE.variables["C3 level"]'),40);assert.equal(e.run('resolveValue(characterInfo("c3","name"))'),stats.computeCharacterStats(dbs,data,'C3').name);
+    const full=e.run('ENGINE.variables["C1 health"]');
+    await e.settle(e.run(`executeBlocks([changeVarBy('C1 health',-500),setVar('hurt',getVar('C1 health')),resetCharacterStats('C1')],createScriptContext())`));
+    assert.equal(e.run('ENGINE.variables.hurt'),full-500);assert.equal(e.run('ENGINE.variables["C1 health"]'),full);assert.equal(e.run('resolveValue(characterStat("C1","health"))'),full);
+    await e.settle(e.run(`executeBlock(loadCharacterStats('banana'),createScriptContext())`));assert.match(e.run('ENGINE.errors.at(-1).message'),/C1, C2 or C20b/);
+    e.run('PLAYER').data={};assert.equal(e.run(`resolveValue(activeTeamCharacter('main 3'))`),'C3');
+});
+
+test('older saves without an active team get the default team (C1, C2, C3 + C5) staged for the next save, existing teams stay',async()=>{
+    const posts=[];let cloud={authenticated:true,username:'Old',userId:9,data:{coins:3},revision:'r1'};
+    const e=engine({fetch:async(_url,options)=>{
+        if(options.method==='POST'){const body=JSON.parse(options.body);posts.push(body);cloud={...cloud,data:body.data,revision:'r2'};return {ok:true,json:async()=>({success:true,revision:'r2'})};}
+        return {ok:true,json:async()=>cloud};
+    }});
+    await e.run('PlayerStore.rememberCloudLogin({authenticated:true,username:"Old",userId:9,data:{coins:3},revision:"r1"},"1234")');
+    await e.settle(e.run('executeBlock(loadPlayerData(),createScriptContext())'));
+    assert.equal(e.run('JSON.stringify(PLAYER.data.active_team)'),'{"main":["c1","c2","c3"],"support":["c5"]}');assert.equal(posts.length,0);
+    await e.settle(e.run('executeBlock(saveToD1(),createScriptContext())'));
+    assert.deepEqual(posts[0].data,{coins:3,active_team:{main:['c1','c2','c3'],support:['c5']}});
+    cloud={...cloud,data:{coins:3,active_team:{main:['c4','c1','c2'],support:['c9']}},revision:'r3'};
+    await e.settle(e.run('executeBlock(loadPlayerData(),createScriptContext())'));
+    assert.equal(e.run('JSON.stringify(PLAYER.data.active_team)'),'{"main":["c4","c1","c2"],"support":["c9"]}');
 });

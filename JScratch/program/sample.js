@@ -523,6 +523,14 @@ uiNineSlice("ui-frame", "images/menu/BG1-5.png", 0, 0, 200, 100, 16); // Stretch
 uiDialog("ui-dialog", "Avery", "Hello! Click or press Enter to continue.", "", 40); // Typewriter dialog; waits until the player continues.
 uiArrange(["ui-play", "ui-music", "ui-volume"], "column", 0, 40, 12, 3); // Line up sprites/UI in a row, column or grid.
 uiTooltip("ui-skill-e", "Elemental skill — 8s cooldown"); // Shows a small glass tooltip while hovering. "" removes it.
+uiSet("ui-hp", "border", 1); // Bars: faint edge thickness (0 hides it); "borderColor" sets its color.
+uiGlassPanel("ui-banner", 0, 120, 220, 40, 12, { caption: "Boss Fight!", captionSize: 18, textOutline: 2, textShadow: 0 }); // Optional last object = the editor's ⚙ panel: add text, outline, shadow, border, colors, layer.
+uiHealthBar("ui-boss", 0, 90, 300, 6, getVar("Boss HP"), 5000, "{value}", "#ec4c4c", "", { border: 0, lowColors: false, textShadowY: 2 }); // Any UI block accepts the style object.
+uiSet("ui-hp", "textShadowY", 2); // Shadow offset (textShadowX too).
+uiDefaultTextStyle(-1, "", 4, "rgba(0,0,0,.5)"); // Default for every UI text without its own style.
+damageNumber("Player", 1250, "fire", 22, false); // Tight bold digits, light top fading to the element color; pops, rises, fades.
+damageNumber("Player", join("+", 320), "heal", 18, false); // Any text works; heal is green.
+damageNumber("Player", 4821, "#ff4fd8", 22, true); // Any color; crit = bigger.
 
 // <----- Click/key events, hover, tweens and bubbles ----->
 whenClicked("ui-play", broadcast("Start Game")); // Runs when the player clicks/taps the topmost sprite or UI with this name.
@@ -656,3 +664,14 @@ spriteCoordinateMode("HUD", "screen"); // Follow cropped screen edges, but never
 moveTo("HUD", 10, 12); // Gaps in stage units, scaled by screen height, independent of camera.
 screenWidth(); // Visible horizontal span in logical stage units, independent of camera zoom.
 screenHeight(); // Visible vertical span, equal to the declared canvas height.
+
+// <----- ML Game Specific (Mystical Legends website) ----->
+// Final stats use the same calculation as the Character Stats page: data-character.json base stats grown by the
+// character's saved level, plus their saved weapon, accessory and artifacts.
+loadCharacterStats("C1"); // Calculates C1 and sets active variables "C1 health", "C1 attack", … "C1 level", "C1 name".
+loadActiveTeamStats(); // Same for every character in the saved active team (3 main + 1 support).
+setVar("C1 health", sub(getVar("C1 health"), 120)); // Active variables are normal variables: change them in play.
+characterStat("C1", "health"); // The calculated final value (unchanged), e.g. max health.
+characterInfo("C1", "level"); // Saved level (also "name" or "rarity").
+activeTeamCharacter("main 1"); // Character in a team slot: "main 1"-"main 3" or "support 1" -> "C1".
+resetCharacterStats("C1"); // Refill C1's active variables from the final stats (full heal).

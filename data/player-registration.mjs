@@ -20,6 +20,16 @@ export function registrationError(username, password) {
     return "";
 }
 
+// Active team: three main characters and one support, by character key.
+export const DEFAULT_ACTIVE_TEAM = Object.freeze({main: Object.freeze(["c1", "c2", "c3"]), support: Object.freeze(["c5"])});
+export const defaultActiveTeam = () => ({main: [...DEFAULT_ACTIVE_TEAM.main], support: [...DEFAULT_ACTIVE_TEAM.support]});
+// Older saves get the default team; a save that already has one is returned unchanged.
+export function ensureActiveTeam(data) {
+    const team = data?.active_team;
+    if (team && typeof team === "object" && Array.isArray(team.main) && Array.isArray(team.support)) return data;
+    return {...(data || {}), active_team: defaultActiveTeam()};
+}
+
 export function createInitialData() {
     return initializeOwnedCharacterBuilds(createStarterPresetData());
 }
@@ -30,6 +40,8 @@ export function createStarterPresetData() {
         ar_level: 1, // Adventure Rank Level
         ar_xp: 0, // Adventure Rank XP
         energy: 100, // Daily Energy
+
+        active_team: defaultActiveTeam(), // Active team: main = 3 party characters, support = 1 helper (character keys)
 
         // Account Stuff
         avatar: 1, // Current Avatar

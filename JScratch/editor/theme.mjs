@@ -1,4 +1,4 @@
-export const accents={control:'#cc8d24',motion:'#4b7dde',sprite:'#8c56c5',ui:'#269d96',operator:'#4b9c51',sensing:'#269ebc',clone:'#cc8d24',camera:'#4b7dde',lists:'#c45a89',sound:'#a450be',canvas:'#8c56c5',data:'#c45a89',json:'#c45a89',media:'#8c56c5',solid:'#b56e38','back-process':'#637dba',custom:'#686cc6'};
+export const accents={mlgame:'#b8892f',control:'#cc8d24',motion:'#4b7dde',sprite:'#8c56c5',ui:'#269d96',operator:'#4b9c51',sensing:'#269ebc',clone:'#cc8d24',camera:'#4b7dde',lists:'#c45a89',sound:'#a450be',canvas:'#8c56c5',data:'#c45a89',json:'#c45a89',media:'#8c56c5',solid:'#b56e38','back-process':'#637dba',custom:'#686cc6'};
 const fills=accents;
 // Keep borders in the block's own hue so nested reporters remain distinct.
 const darker=hex=>'#'+hex.slice(1).match(/../g).map(channel=>Math.round(parseInt(channel,16)*.78).toString(16).padStart(2,'0')).join('');

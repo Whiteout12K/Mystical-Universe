@@ -10,24 +10,8 @@ whenBroadcast(
     createSprite("Player"),
     spriteCostume("Player", "images/world/costume1_idle1.gif", 0.3),
     moveTo("Player", 0, 0),
+    callFunction("Game Setup: UI"),
     setSpriteVar("Player", "Speed", 160),
-    // Game units per second.
-    // HUD: thin health and mana bars at the bottom center of the screen.
-    // They keep tracking these variables, so changing HP or MP updates the bars.
-    setVar("Level", 1),
-    setVar("Max HP", 1000),
-    setVar("HP", getVar("Max HP")),
-    setVar("Max MP", 100),
-    setVar("MP", getVar("Max MP")),
-    uiHealthBar("ui-hp", 0, 0, 150, 5, getVar("HP"), getVar("Max HP"), "{value} / {max}", "#97d23c", join("Lv.", getVar("Level"))),
-    spriteCoordinateMode("ui-hp", "screen"),
-    coordinatePlane("ui-hp", "middle", "bottom"),
-    // Middle x: 0 stays centered at any window size.
-    moveTo("ui-hp", 0, 30),
-    uiManaBar("ui-mp", 0, 0, 150, 3, getVar("MP"), getVar("Max MP"), "", "#5ab8ff", ""),
-    spriteCoordinateMode("ui-mp", "screen"),
-    coordinatePlane("ui-mp", "middle", "bottom"),
-    moveTo("ui-mp", 0, 18),
     phaseIn(0.3),
     whileBlock(
         equal(getVar("Scene"), "World"),
@@ -68,4 +52,26 @@ whenBroadcast(
             moveBy("Player", mult(getSpriteVar("Player", "Input X"), getSpriteVar("Player", "Move Step")), mult(getSpriteVar("Player", "Input Y"), getSpriteVar("Player", "Move Step"))),
         ),
     ),
+);
+
+defineFunction(
+    "Game Setup: UI",
+    [],
+    // Party: the player's saved active team (3 main + 1 support), e.g. C1, C2, C3 + C5.
+    // Loading it calculates each character's final stats from data-character.json and their saved level/equipment,
+    // and gives every character its own active variables: "C1 health", "C1 mana", "C1 attack", "C1 level", …
+    // Change those during play; "final stat of" keeps the calculated values (used as the max).
+    loadActiveTeamStats(),
+    // P1 is the character the player controls: the first main slot of the active team.
+    setVar("P1", activeTeamCharacter("main 1")),
+    // HUD: thin health and mana bars at the bottom center. They track P1's active health/mana variables.
+    uiHealthBar("ui-hp", 0, 0, 100, 5, getVar(join(getVar("P1"), " health")), characterStat(getVar("P1"), "health"), "{value} / {max}", "#97d23c", join("Lv.", characterInfo(getVar("P1"), "level")), { textSize: 5, labelSize: 6, opacity: 0.75 }),
+    spriteCoordinateMode("ui-hp", "screen"),
+    coordinatePlane("ui-hp", "middle", "bottom"),
+    // Middle x: 0 stays centered at any window size.
+    moveTo("ui-hp", 0, 30),
+    uiManaBar("ui-mp", 0, 0, 95, 3, getVar(join(getVar("P1"), " mana")), characterStat(getVar("P1"), "mana"), "{value} / {max}", "#88a1ff", "", { textSize: 5, opacity: 0.75 }),
+    spriteCoordinateMode("ui-mp", "screen"),
+    coordinatePlane("ui-mp", "middle", "bottom"),
+    moveTo("ui-mp", 0, 24),
 );

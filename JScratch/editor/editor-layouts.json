@@ -53,9 +53,9 @@
         }
       ],
       "view": {
-        "scale": 0.344,
-        "scrollX": -102,
-        "scrollY": -75
+        "scale": 0.785,
+        "scrollX": 111,
+        "scrollY": 49
       }
     },
     "world.js": {
@@ -63,16 +63,24 @@
         {
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
-          "fingerprint": "17113:4fe5bbfa:e06dc6ce",
+          "fingerprint": "12481:ca870fb5:94c45b",
           "index": 0,
           "x": 48,
           "y": 48
+        },
+        {
+          "type": "js_defineFunction",
+          "identity": "\"Game Setup: UI\"",
+          "fingerprint": "5920:2d347001:9365d9d",
+          "index": 1,
+          "x": 1113.7028649992617,
+          "y": 54.128530380161145
         }
       ],
       "view": {
-        "scale": 0.906,
-        "scrollX": 215,
-        "scrollY": -401
+        "scale": 0.726,
+        "scrollX": -775,
+        "scrollY": 81
       }
     },
     "sample.js": {
@@ -80,7 +88,7 @@
         {
           "type": "js_canvasColor",
           "identity": "\"#686565\"",
-          "fingerprint": null,
+          "fingerprint": "354:83ad3d4b:dc2a1651",
           "index": 0,
           "x": 452,
           "y": 48
@@ -88,7 +96,7 @@
         {
           "type": "js_whenBroadcast",
           "identity": "\"Start Menu\"",
-          "fingerprint": null,
+          "fingerprint": "313:cff5e92c:bac5fe88",
           "index": 1,
           "x": 1182,
           "y": 48
@@ -96,7 +104,7 @@
         {
           "type": "js_stopScripts",
           "identity": "\"Start Menu\"",
-          "fingerprint": null,
+          "fingerprint": "188:f5f4ec8d:6ec2f9cf",
           "index": 2,
           "x": 1555,
           "y": 48
@@ -104,7 +112,7 @@
         {
           "type": "js_whenClone",
           "identity": "\"Player1\"",
-          "fingerprint": null,
+          "fingerprint": "330:50ba9d08:5a1d836e",
           "index": 3,
           "x": 1909,
           "y": 48
@@ -112,20 +120,65 @@
         {
           "type": "js_deleteClone",
           "identity": "",
-          "fingerprint": null,
+          "fingerprint": "143:cf57b097:8c4c0887",
           "index": 4,
           "x": 2278,
           "y": 48
         },
         {
+          "type": "js_whenClicked",
+          "identity": "\"ui-play\"",
+          "fingerprint": "479:30f4bd38:7ea966b6",
+          "index": 5,
+          "x": 3127,
+          "y": 48
+        },
+        {
+          "type": "js_whenKeyPressed",
+          "identity": "\"space\"",
+          "fingerprint": "461:4d70764a:24284924",
+          "index": 6,
+          "x": 3504,
+          "y": 48
+        },
+        {
+          "type": "js_code",
+          "identity": "spriteHovered(\"ui-play\");",
+          "fingerprint": "121:272c3764:f4b6ef9c",
+          "index": 7,
+          "x": 3902,
+          "y": 48
+        },
+        {
           "type": "js_whenStart",
           "identity": "",
-          "fingerprint": null,
-          "index": 5,
+          "fingerprint": "2057:ea2a7631:3493cbed",
+          "index": 8,
           "x": 48,
           "y": 48
+        },
+        {
+          "type": "js_defineFunction",
+          "identity": "\"Add amounts\"",
+          "fingerprint": "1482:9808ff85:5a8dc023",
+          "index": 9,
+          "x": 4677,
+          "y": 48
+        },
+        {
+          "type": "js_callFunction",
+          "identity": "\"Add amounts\"",
+          "fingerprint": "248:abc9ae06:202312fe",
+          "index": 10,
+          "x": 5296,
+          "y": 48
         }
-      ]
+      ],
+      "view": {
+        "scale": 0.516,
+        "scrollX": 23,
+        "scrollY": 87
+      }
     }
   }
 }

@@ -36,3 +36,19 @@ test('UI name pickers only offer ui- names and creating blocks require unique na
     assert.equal(argumentPicker(find('whenClicked'),0,()=>null).kind,'sprite');assert.equal(argumentPicker(find('tween'),0,()=>null).kind,'sprite');
     assert.equal(uiName('hp'),'ui-hp');assert.equal(uiName('UI-hp'),'ui-hp');assert.equal(uiName('ui-hp'),'ui-hp');assert.equal(uiName(' '),'');
 });
+
+test('UI blocks keep extra formatting in a ⚙ style object that round-trips as one trailing argument',()=>{
+    const bridge=installBlocks(Blockly,catalog),ws=new Blockly.Workspace();
+    try{
+        const source='whenStart(uiHealthBar("ui-hp", 0, 0, 240, 6, getVar("HP"), 100, "{value} / {max}", "#97d23c", "Lv.1", { border: 0, textOutline: 2, caption: getVar("Name") }), uiText("ui-t", "Hi", 0, 0, 24, "#fff", { textShadow: 0 }), uiGlassPanel("ui-p", 0, 0, 100, 50, 10));\n';
+        bridge.load(parseProgram(source,catalog),ws);
+        const bar=ws.getAllBlocks(false).find(b=>b.type==='js_uiHealthBar');
+        assert.equal(bar.argumentCount,10);assert.deepEqual(bar.styleEntries,{border:'0',textOutline:'2',caption:'getVar("Name")'});assert.ok(bar.getField('STYLE_ICON'));
+        assert.equal(ws.getAllBlocks(false).find(b=>b.type==='js_uiText').styleEntries.textShadow,'0');
+        let generated=generateProgram(bridge.read(ws));
+        assert.match(generated,/"Lv\.1", \{ border: 0, textOutline: 2, caption: getVar\("Name"\) \}\)/);assert.match(generated,/uiGlassPanel\("ui-p", 0, 0, 100, 50, 10\)/);
+        bar.setStyleEntries({});generated=generateProgram(bridge.read(ws));assert.match(generated,/"#97d23c", "Lv\.1"\)/);
+        const state=Blockly.serialization.workspaces.save(ws),copy=new Blockly.Workspace();
+        try{Blockly.serialization.workspaces.load(state,copy);assert.equal(copy.getAllBlocks(false).find(b=>b.type==='js_uiText').styleEntries.textShadow,'0');}finally{copy.dispose();}
+    }finally{ws.dispose();}
+});

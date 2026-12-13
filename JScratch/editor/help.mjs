@@ -1,3 +1,4 @@
+import {styleable} from './style-fields.mjs';
 // Plain-language help shown when a palette block is clicked. Presentation only: never executed.
 const SPRITE='The sprite to use. UI sprites start with "ui-". Inside a clone script, "self" means this clone.';
 const POS='Position of the center. In world mode x goes right and y goes up from the stage center; in canvas/screen mode they are distances from the chosen edges.';
@@ -16,6 +17,9 @@ export const PARAM_HELP={
     icon:'Image path for the skill icon.',cooldown:'Seconds left on the cooldown. 0 means ready. Use a reporter such as getVar("E Cooldown").',cooldownMax:'The full cooldown length, used for the dark sweep.',
     border:'Size of the image border that must not stretch.',names:'A list of sprite/UI names, like ["ui-a","ui-b"].',layout:'row (left to right), column (top to bottom) or grid.',gap:'Space between items.',columns:'Items per row in grid layout.',
     energy:'Current energy for the ring around the button (0 hides nothing; set energy max to 0 for no ring).',energyMax:'Energy needed to fill the ring. 0 means no energy ring.',
+    outline:'Outline thickness around the letters (0 = none, -1 = widget default).',outlineColor:'Color of the letter outline.',shadow:'Shadow blur size (0 = no shadow, -1 = widget default).',shadowColor:'Color of the shadow.',
+    amount:'The number or text to show, such as 1250 or join("+", getVar("Heal")).',element:'Element name (fire, water, wind, lightning, nature, ice, earth, light, dark, heal, physical) or any color like "#ff4040".',crit:'true makes the number bigger for a critical hit.',
+    character:'Which character, like C1, C2 or C20b (C1 = c1 in the character data). A reporter like active team main 1 also works.',stat:'Stat name: health, attack, defense, mana, speed, crit_rate, crit_dmg and so on.',field:'level, name or rarity.',slot:'main 1, main 2, main 3 or support 1.',
     to:'The value to animate to.',easing:'How the motion speeds up and slows down. easeOut starts fast and lands softly.',wait:'true waits for the animation to finish; false starts it and continues with the next block at once.',
     question:'The question shown to the player.',align:'left, center or right.',enabled:'true or false.',zoom:'Camera zoom: 1 = normal, 2 = twice as close.',offsetX:'Extra x offset from the target.',offsetY:'Extra y offset from the target.',
     horizontal:'Where x is measured from: left, middle (center, positive right) or right.',vertical:'Where y is measured from: top, middle (center, positive up) or bottom.',parameters:'Names of the inputs your block takes, like ["amount"].',
@@ -77,6 +81,8 @@ export const BLOCK_HELP={
     uiDialog:'Shows a glass dialog box at the bottom of the screen and types the text out letter by letter. The script waits until the player clicks, taps or presses Enter/Space (the first press finishes the typing).',
     uiArrange:'Lines sprites or UI up in a row, column or grid starting at x/y, with a gap between them.',
     uiTooltip:'Shows a small glass tooltip next to the pointer while it is over this sprite. Empty text removes it.',
+    uiDefaultTextStyle:'Sets the outline and shadow for all UI text that has no style of its own (set per UI with the ⚙ on its block), including damage numbers and speech bubbles. Use -1 / empty to keep each widget\'s built-in look.',
+    damageNumber:'Pops a damage number above the sprite. The digits are bold and close together, with a light top that fades into the element color, a dark outline, a quick pop, then they float up and fade out. Pick an element (fire, water, wind, lightning, nature, ice, earth, light, dark, heal, physical) or type any color. Crit makes it bigger. Several hits spread out a little so they stay readable.',
     uiDelete:'Removes one UI sprite.',uiClear:'Removes every UI sprite.',uiShow:'Shows a UI sprite.',uiHide:'Hides a UI sprite.',uiSetVisible:'Shows (true) or hides (false) a UI sprite.',uiSetOpacity:'Sets see-through amount from 0 (invisible) to 1 (solid).',
     uiSetText:'Changes the text of a UI sprite.',uiSetPosition:'Moves a UI sprite to x/y.',uiMove:'Moves a UI sprite by dx/dy.',uiSetSize:'Changes a UI sprite\'s width and height.',uiSetColor:'Changes a UI sprite\'s main color.',
     uiSetLayer:'Sets a UI sprite\'s layer (shared with ordinary sprites).',uiSetRotation:'Rotates a UI sprite.',uiSetScale:'Scales a UI sprite.',uiBringToFront:'Puts a UI sprite in front of everything.',uiSendToBack:'Puts a UI sprite behind everything.',
@@ -104,6 +110,13 @@ export const BLOCK_HELP={
     cameraTo:'Moves the camera center to x/y.',cameraBy:'Moves the camera by x/y.',cameraToSprite:'Centers the camera on a sprite once.',cameraFollow:'Makes the camera follow a sprite every frame.',cameraStopFollowing:'Stops following.',cameraReset:'Puts the camera back to the start.',cameraZoom:'Sets (or reports) the camera zoom.',cameraX:'Camera x.',cameraY:'Camera y.',
     canvasColor:'Sets the stage background color.',canvasCostume:'Sets the stage background image.',canvasSize:'Sets the stage size in stage units. Put it first in "when game starts".',canvasWidth:'The declared stage width.',canvasHeight:'The declared stage height.',screenWidth:'The visible width right now.',screenHeight:'The visible height.',
     setPixelCrisp:'Keeps pixel art sharp.',setGifAutoPlay:'Lets GIF costumes animate.',
+    // ML Game Specific
+    loadCharacterStats:'Calculates this character\'s final stats exactly like the website\'s Character Stats page: base stats from data-character.json grown by the level saved in the player\'s profile, plus their equipped weapon, accessory and artifacts. Then it fills active variables you can use and change during the game, named like "C1 health", "C1 attack", "C1 mana", plus "C1 level" and "C1 name". Each character has its own set. Waits until the data is loaded.',
+    loadActiveTeamStats:'Loads the final stats of every character in the player\'s active team (3 main + 1 support, saved in their profile), filling each one\'s "C1 health"-style active variables.',
+    resetCharacterStats:'Puts a character\'s active variables ("C1 health", "C1 attack", …) back to their calculated final values — for example a full heal. Load the character first.',
+    characterStat:'The calculated final value of one stat (it never changes during play), such as the max health to use next to the changing "C1 health" variable. Load the character first.',
+    characterInfo:'A loaded character\'s level (from the save), name or rarity.',
+    activeTeamCharacter:'Which character is in a slot of the player\'s active team: "main 1", "main 2", "main 3" or "support 1". Gives a name like "C1" that you can pass to the other ML Game blocks.',
     // Lists, JSON, sound, data, collision, custom
     makeList:'Creates a list with starting items.',setList:'Replaces a list\'s items.',addToList:'Adds an item to the end of a list.',insertInList:'Inserts an item at a position.',replaceInList:'Replaces the item at a position.',deleteFromList:'Removes the item at a position.',clearList:'Empties a list.',deleteList:'Deletes a list.',
     getList:'The whole list.',listItem:'The item at a position.',listLength:'How many items the list has.',listContains:'True if the list has this item.',
@@ -115,7 +128,8 @@ export const BLOCK_HELP={
     createBlock:'Advanced engine function.',registerBlock:'Advanced engine function.',registerReporter:'Advanced engine function.',resolveValue:'Advanced engine function.',createReporter:'Advanced engine function.'
 };
 export function blockHelp(definition,title=definition.name){
-    const text=BLOCK_HELP[definition.name]??(definition.reporter?'Reports a value you can drop into other blocks.':'Runs a command when the script reaches it.');
+    let text=BLOCK_HELP[definition.name]??(definition.reporter?'Reports a value you can drop into other blocks.':'Runs a command when the script reaches it.');
+    if(styleable(definition))text+=' Click the ⚙ on the block to add text on top or change the text outline, shadow, border, colors and layer — no extra blocks needed.';
     const params=definition.params.map(p=>({name:p.label??p.name,text:PARAM_HELP[p.name]??'A value for this block. Reporters can be dropped in.'}));
     const kind=definition.hat?'Event — starts a script':definition.reporter?(definition.output==='boolean'?'True/false reporter':'Reporter — gives a value'):definition.container?'Holds blocks inside':'Command';
     return {title,kind,text,params};

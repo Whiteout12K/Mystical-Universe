@@ -8,12 +8,13 @@
       "World"
     ],
     "[\"variable\",\"\"]": [
-      "HP",
-      "Level",
-      "MP",
-      "Max HP",
-      "Max MP",
       "Menu Ready",
+      "P1",
+      "P1 HP",
+      "P1 Level",
+      "P1 MP",
+      "P1 Max HP",
+      "P1 Max MP",
       "Scene"
     ],
     "[\"sprite\",\"\"]": [
@@ -70,6 +71,7 @@
     ],
     "[\"function\",\"\"]": [
       "Damage Player",
+      "Game Setup: UI",
       "My block"
     ],
     "[\"functionLocal\",\"@dynamic\"]": [

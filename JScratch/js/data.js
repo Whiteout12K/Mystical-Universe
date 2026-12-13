@@ -54,7 +54,7 @@ async function _loadPlayerData(c=createScriptContext()){
             const data=await loadGuestData();
             Object.assign(snapshot,{account:GUEST_ACCOUNT,username:GUEST_ACCOUNT.username,loggedIn:false,guest:true,data});
         }
-        if(contextActive(c))PLAYER=snapshot;
+        if(contextActive(c)){PLAYER=snapshot;ensureSavedActiveTeam();}
         return snapshot;
     })();
     PLAYER.loading=load;
@@ -242,6 +242,16 @@ function addPlayerDataField(path,value){
     return true;
 }
 
+// Every save has an active team (3 main + 1 support). Older local, D1 and guest saves get the default,
+// staged into the browser save so the next save-to-D1 stores it too.
+const DEFAULT_ACTIVE_TEAM={main:["c1","c2","c3"],support:["c5"]};
+function ensureSavedActiveTeam(){
+    const team=PLAYER.data?.active_team;
+    if(team&&typeof team==="object"&&Array.isArray(team.main)&&Array.isArray(team.support))return false;
+    try{return addPlayerDataField("active_team",JSON.parse(JSON.stringify(DEFAULT_ACTIVE_TEAM)));}
+    catch(error){console.warn("Could not add the default active team:",error);return false;}
+}
+
 async function uploadPlayerSave(c){
     try{
         const account=activePlayer();
@@ -291,3 +301,58 @@ function getData(key){return createReporter("getData",{key});}
 function updateData(data,value){return createDataBlock("updateData",{data,value});}
 function changeDataBy(data,amount){return createDataBlock("changeDataBy",{data,amount});}
 function refreshPlayerData(){return createDataBlock("loadPlayerData");}
+/* ML GAME SPECIFIC: active team and character stats (Mystical Legends website only).
+   Final stats come from /data/character-stats.mjs — the same calculator as the Character Stats page —
+   using data-character.json, the equipment databases, and each character's saved level and equipment. */
+const ML_GAME={final:Object.create(null),library:null,loading:null};
+const ML_TEAM_SLOTS={"main 1":["main",0],"main 2":["main",1],"main 3":["main",2],"support 1":["support",0],"support":["support",0]};
+// "C1", "c1" and 1 all mean c1; alter forms keep their letter ("C20b").
+function mlCharacterKey(value){
+    const text=String(value??"").trim().toLowerCase();
+    if(/^\d+$/.test(text))return "c"+text;
+    if(!/^c\d+[a-z]?$/.test(text))throw new Error("Character must look like C1, C2 or C20b: "+value);
+    return text;
+}
+const mlLabel=key=>"C"+key.slice(1); // Variable prefix, e.g. "C1 health".
+async function mlGameLibrary(){
+    if(ML_GAME.library)return ML_GAME.library;
+    ML_GAME.loading??=(async()=>{
+        const stats=await import("/data/character-stats.mjs");
+        const dbs=Object.fromEntries(await Promise.all(Object.entries(stats.DATA_PATHS).map(async([key,path])=>{
+            const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw new Error("Cannot load "+path);return [key,await response.json()];
+        })));
+        return ML_GAME.library={stats,dbs};
+    })().catch(error=>{ML_GAME.loading=null;throw new Error("ML Game character data is unavailable: "+error.message);});
+    return ML_GAME.loading;
+}
+// Calculates final stats, remembers them, and copies them into active variables ("C1 health", "C1 attack", …).
+async function mlLoadCharacter(value,c){
+    const key=mlCharacterKey(resolveValue(value,c)),library=await mlGameLibrary();
+    if(!contextActive(c))return null;
+    if(!PLAYER.loaded&&!PLAYER.guest)await _loadPlayerData(c);
+    if(!contextActive(c))return null;
+    const result=library.stats.computeCharacterStats(library.dbs,PLAYER.data||{},key);
+    ML_GAME.final[key]=result;mlResetCharacter(key);
+    return result;
+}
+function mlResetCharacter(key){
+    const result=ML_GAME.final[key];if(!result)return false;const label=mlLabel(key);
+    for(const [stat,value] of Object.entries(result.stats))ENGINE.variables[label+" "+stat]=value;
+    ENGINE.variables[label+" level"]=result.level;ENGINE.variables[label+" name"]=result.name;
+    return true;
+}
+function mlActiveTeam(){
+    const team=PLAYER.data?.active_team;
+    return {main:Array.isArray(team?.main)?team.main:["c1","c2","c3"],support:Array.isArray(team?.support)?team.support:["c5"]};
+}
+function mlTeamSlot(slot){
+    const place=ML_TEAM_SLOTS[String(slot??"").trim().toLowerCase()];if(!place)throw new Error('Team slot must be "main 1", "main 2", "main 3" or "support 1"');
+    const value=mlActiveTeam()[place[0]][place[1]];if(value==null||value==="")return "";
+    try{return mlLabel(mlCharacterKey(value));}catch{return "";}
+}
+ENGINE.resetHooks.push(()=>{ML_GAME.final=Object.create(null);});
+window.MLGame.ML={
+    // Tests and tools can supply the calculator and databases without fetching them.
+    setLibrary(stats,dbs){ML_GAME.library={stats,dbs};ML_GAME.loading=null;},
+    get final(){return ML_GAME.final;},team:mlActiveTeam,slot:mlTeamSlot,key:mlCharacterKey
+};

@@ -1169,6 +1169,7 @@ function defineJScratchBlock(definition,execute){
         for(const [index,param] of d.params.entries())data[param.name]=args[index]===undefined?param.default:args[index];
         if(d.kind==="reporter")return createReporter(d.name,data);
         if(d.variadic)data._args=args.slice(d.params.length);
+        if(d.style&&args.length>d.params.length)data.style=args[d.params.length]; // Optional trailing style object from the editor's ⚙ panel.
         if(d.kind==="container"){data.blocks=args.slice(d.params.length);ENGINE.absorbBlocks(data.blocks);}
         const block=ENGINE.recordBlock(createBlock(d.name,data));
         // Event hats register once, like whenBroadcast, and never run as part of the main program.

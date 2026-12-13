@@ -56,3 +56,13 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:24px;max-width:40
 [data-theme=light] .block-help{background:#fff;color:#1c2030;border-color:#cfd5e2;box-shadow:0 14px 36px rgba(20,30,60,.18)}
 [data-theme=light] .block-help-kind{background:#e8edf7;color:#41506f}[data-theme=light] .block-help-params dt{color:#23407a}[data-theme=light] .block-help-params dd{color:#3a4256}
 [data-theme=light] .block-help-code{background:#f1f4f9;color:#1d6b3a}[data-theme=light] .block-help-close:hover{background:rgba(0,0,0,.06)}
+
+/* ⚙ style & text panel on UI blocks */
+.style-panel{width:min(340px,calc(100vw - 32px))}.style-groups{overflow:auto;min-height:0;flex:1 1 auto;margin:2px 0 6px;overscroll-behavior:contain}
+.style-group{border-top:1px solid #3a3e4c;padding:4px 0}.style-group summary{cursor:pointer;font-weight:650;color:#dfe5f2;padding:4px 0;list-style-position:inside}
+.style-row{display:grid;grid-template-columns:1fr 120px auto;align-items:center;gap:6px;margin:4px 0 4px 10px}.style-label{color:#c3c9d8;font-size:11.5px}
+.style-row input[type=text],.style-row select{width:100%;box-sizing:border-box;padding:4px 6px;border-radius:5px;border:1px solid #4a4f60;background:#1d1f27;color:#eef0f6;font:12px system-ui}
+.style-swatch{width:22px;height:22px;padding:0;border:1px solid #596075;border-radius:5px;background:var(--swatch,transparent);cursor:pointer}
+.style-swatch::-webkit-color-swatch-wrapper{padding:0}.style-swatch::-webkit-color-swatch{border:0;background:var(--swatch,transparent)}
+.style-hint{flex:1;color:#8e97ab;font-size:10.5px;line-height:1.3}
+.style-swatch.empty{opacity:.3;border-style:dashed}

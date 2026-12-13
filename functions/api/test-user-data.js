@@ -5,6 +5,7 @@ function createInitialData() {
         ar_level: 1, // Adventure Rank Level
         ar_xp: 0, // Adventure Rank XP
         energy: 100, // Daily Energy
+        active_team: {main: ["c1", "c2", "c3"], support: ["c5"]}, // Active team (character keys)
 
         // Account Stuff
         avatar: 1, // Current Avatar

@@ -1,7 +1,7 @@
 import {initializeOwnedCharacterBuilds} from '../../data/character-build-defaults.mjs';
 // Main-site adapter. JScratch itself depends only on its own runtime.
 import '../../JScratch/js/player-store.js';
-import {createInitialData, registrationError,emailError,normalizeEmail,passwordError} from '../../data/player-registration.mjs';
+import {createInitialData, registrationError,emailError,normalizeEmail,passwordError,ensureActiveTeam} from '../../data/player-registration.mjs';
 
 const store = globalThis.PlayerStore;
 let cloudRequest;
@@ -105,7 +105,7 @@ export async function loadPlayerSession() {
     if (store.isSignedOut()) return null;
     const online = store.activateCloud(snapshot);
     const player = online?.account ?? store.localAccount();
-    if(player&&(!online||store.isLocal())){const saved=store.record(player),data=saved?.data||{},initialized=initializeOwnedCharacterBuilds(data);if(initialized!==data)store.stage(player,initialized);}
+    if(player&&(!online||store.isLocal())){const saved=store.record(player),data=saved?.data||{},initialized=ensureActiveTeam(initializeOwnedCharacterBuilds(data));if(initialized!==data)store.stage(player,initialized);}
     return player ? {...player, authenticated: true, connected: Boolean(online),
         offlineRegistration: store.isOfflineRegistration(player.username),
         userId: online ? snapshot.userId : undefined, data: store.record(player)?.data ?? {}} : null;

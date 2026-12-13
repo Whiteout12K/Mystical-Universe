@@ -1,5 +1,4 @@
 import {loadPlayerProfile} from '../../../assets/js/player-data.js';
-import {getEquipmentStatEntries,getArtifactMainStat,getArtifactSubStats,equipmentStatKey} from './equipment-stats.js';
 const STAT_ORDER=[
  "health","attack","defense","mana","mana_regen","stamina","stamina_regen",
  "crit_rate","crit_dmg","speed","piercing","healing_rate","luck",
@@ -19,218 +18,18 @@ export async function loadJSON(path){
  }
 }
 
-function normalizeKey(v){
- return equipmentStatKey(v);
-}
-
-function getCharacterInfo(id){
- const key=`c${id}`;
- const c=characterDatabase?.characters;
- if(characterDatabase?.[key])return characterDatabase[key];
- if(c?.[key])return c[key];
- if(Array.isArray(c))return c[id-1]||{};
- return{};
-}
-
-function getDatabaseItem(db,id,prefix){
- const key=`${prefix}${id}`;
- if(db?.[key])return db[key];
- if(db?.items?.[key])return db.items[key];
- if(Array.isArray(db))return db.find(x=>Number(x?.id??x?.artifact_id)===Number(id))||{};
- return{};
-}
-
+import * as Stats from '../../../data/character-stats.mjs';
+// The calculation lives in data/character-stats.mjs so JScratch's ML Game blocks use the same numbers.
+const normalizeKey=Stats.normalizeKey;
+const getCharacterInfo=id=>Stats.getCharacterInfo(characterDatabase,id);
+const getCharacterLevel=Stats.getCharacterLevel;
+const calculateCharacterStats=Stats.calculateCharacterStats;
+const getCharacterEquipment=Stats.getCharacterEquipment;
+const calculateFinalStats=(baseStats,equipment)=>Stats.calculateFinalStats(baseStats,equipment,{weapon:weaponDatabase,accessory:accessoryDatabase,artifact:artifactDatabase,rules:equipmentRules});
+const cleanStats=Stats.cleanStats;
 function num(v,f=0){
  const n=Number(v);
  return Number.isFinite(n)?n:f;
-}
-
-function getCharacterLevel(p){
- for(const v of[p?.level,p?.lv,p?.character_level,p?.char_level]){
-  const n=Number(v);
-  if(Number.isFinite(n)&&n>0)return Math.floor(n);
- }
- return 1;
-}
-
-function calculateCharacterStats(info,level){
- const base=info?.base_stats||{};
- const f=info?.stat_change_by_level||{};
- const main=Array.isArray(f.main_stat)?f.main_stat:[];
- const unique=typeof f.unique_stat==="string"?f.unique_stat:null;
- const mainWeight=num(f.main_stat_weight);
- const uniqueWeight=num(f.unique_stat_weight);
-
- return Object.entries(base).reduce((r,[key,val])=>{
-  const n=Number(val);
-  if(!Number.isFinite(n))return r;
-
-  const weight=main.includes(key)?mainWeight:unique===key?uniqueWeight:0;
-
-  r.push({
-   key,
-   base:n,
-   current:level>1?n+n*weight*(level-1):n
-  });
-
-  return r;
- },[]);
-}
-
-function getEquipmentArray(v){
- if(Array.isArray(v))return v[0]||null;
- return v&&typeof v==="object"?v:null;
-}
-
-function getCharacterEquipment(p){
- const e=p?.equip||p?.equipment||p?.equipped||{};
-
- return{
-  weapon:getEquipmentArray(e.weapon),
-  accessory:getEquipmentArray(e.accessory),
-  artifacts:[
-   getEquipmentArray(e.artifact1),
-   getEquipmentArray(e.artifact2),
-   getEquipmentArray(e.artifact3),
-   getEquipmentArray(e.artifact4)
-  ].filter(Boolean)
- };
-}
-
-function getArtifactStatEntries(info,p,level){
- const rules=equipmentRules.artifacts?.stat_scaling;
- return [getArtifactMainStat(info,p,level,rules),...getArtifactSubStats(p,rules)].filter(Boolean);
-}
-
-function isPercentStat(type,name){
- const key=normalizeKey(name);
-
- if(key==="gauge_gain"||key==="cooldown_red")return false;
- if(String(type||"").trim()==="%")return true;
- if(String(type||"").trim()==="+")return false;
-
- return["crit_rate","crit_dmg","healing_rate"].includes(key);
-}
-
-function isDirectAdditionalStat(name){
- const key=normalizeKey(name);
- return ["gauge_gain","cooldown_red","crit_rate","crit_dmg","healing_rate"].includes(key);
-}
-
-function collectEquipmentStats(equipment){
- const additive={};
- const artifactAdditive={};
- const artifactPercent={};
-
- const add=(map,name,value)=>{
-  const key=normalizeKey(name);
-  const n=Number(value);
-
-  if(!key||!Number.isFinite(n))return;
-
-  map[key]=(map[key]||0)+n;
- };
-
- for(const type of["weapon","accessory"]){
-  const item=equipment[type];
-  if(!item)continue;
-
-  const db=type==="weapon"?weaponDatabase:accessoryDatabase;
-  const prefix=type==="weapon"?"w":"a";
-  const info=getDatabaseItem(db,item.id,prefix);
-  const level=num(item.level,info?.level||1);
-
-  for(const stat of getEquipmentStatEntries(info,level)){
-   add(additive,stat.name,stat.value);
-  }
- }
-
- for(const item of equipment.artifacts||[]){
-  const info=getDatabaseItem(artifactDatabase,item.id,"o");
-  const level=num(item.level,info?.level||1);
-
-  for(const stat of getArtifactStatEntries(info,item,level)){
-   if(isDirectAdditionalStat(stat.name)){
-    add(artifactAdditive,stat.name,stat.value);
-   }else if(isPercentStat(stat.type,stat.name)){
-    add(artifactPercent,stat.name,stat.value);
-   }else{
-    add(artifactAdditive,stat.name,stat.value);
-   }
-  }
- }
-
- return{additive,artifactAdditive,artifactPercent};
-}
-
-function calculateFinalStats(baseStats,equipment){
- const eq=collectEquipmentStats(equipment);
-
- const base={};
- const mainEquipment={};
- const artifact={};
- const total={};
-
- const keys=new Set([
-  ...Object.keys(baseStats),
-  ...Object.keys(eq.additive),
-  ...Object.keys(eq.artifactAdditive),
-  ...Object.keys(eq.artifactPercent),
-  "gauge_gain",
-  "cooldown_red"
- ]);
-
- for(const key of keys){
-  const b=num(baseStats[key]);
-  const e=num(eq.additive[key]);
-  const a=num(eq.artifactAdditive[key]);
-  const p=num(eq.artifactPercent[key]);
-
-  const additive=b+e+a;
-  const final=additive*(1+p/100);
-
-  base[key]=b;
-  mainEquipment[key]=e;
-  artifact[key]=a+(additive*(p/100));
-  total[key]=final;
- }
-
- return{
-  base,
-  mainEquipment,
-  artifact,
-  total
- };
-}
-
-function cleanStats(stats){
- const result={};
-
- for(const key of STAT_ORDER){
-  if(Object.prototype.hasOwnProperty.call(stats,key)){
-   const value=Number(stats[key]);
-
-   if(Number.isFinite(value)){
-    result[key]=Number.isInteger(value)
-     ?value
-     :Number(value.toFixed(10));
-   }
-  }
- }
-
- for(const key of Object.keys(stats)){
-  if(Object.prototype.hasOwnProperty.call(result,key))continue;
-
-  const value=Number(stats[key]);
-
-  if(Number.isFinite(value)){
-   result[key]=Number.isInteger(value)
-    ?value
-    :Number(value.toFixed(10));
-  }
- }
-
- return result;
 }
 
 /* ============================================================

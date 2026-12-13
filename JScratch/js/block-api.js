@@ -16,6 +16,7 @@
         if(definition.category!==undefined&&! /^[a-z][a-z0-9-]*$/.test(definition.category))throw new Error('Block category must be a simple lowercase key');
         if(definition.variadic!==undefined&&(typeof definition.variadic!=='boolean'||definition.kind!=='command'))throw new Error('Variadic blocks must be commands');
         if(definition.hat!==undefined&&(typeof definition.hat!=='boolean'||definition.kind!=='container'))throw new Error('Hat blocks must be containers');
+        if(definition.style!==undefined&&(typeof definition.style!=='boolean'||definition.kind!=='command'||definition.variadic))throw new Error('Style objects are only for fixed commands');
         if(definition.output!==undefined&&(!['boolean','value'].includes(definition.output)||definition.kind!=='reporter'))throw new Error('Output type must be boolean or value on a reporter');
         const params=definition.params??[];
         if(!Array.isArray(params)||params.some(p=>!p||! /^[A-Za-z_$][\w$]*$/.test(p.name??''))||new Set(params.map(p=>p.name)).size!==params.length)throw new Error('Block parameters need unique valid names');
@@ -30,7 +31,7 @@
     }
     function editorDefinition(definition){
         const d=normalize(definition);
-        return {name:d.name,label:d.label??d.name,category:d.category,output:d.output,hat:d.hat||undefined,reporter:d.kind==='reporter',container:d.kind==='container',rest:d.kind==='container'||!!d.variadic,params:d.params.map(p=>({name:p.name,label:p.label,type:p.type,picker:p.picker,options:p.options,owner:p.owner,default:Object.hasOwn(p,'default')?JSON.stringify(p.default):null}))};
+        return {name:d.name,label:d.label??d.name,category:d.category,output:d.output,hat:d.hat||undefined,style:d.style||undefined,reporter:d.kind==='reporter',container:d.kind==='container',rest:d.kind==='container'||!!d.variadic,params:d.params.map(p=>({name:p.name,label:p.label,type:p.type,picker:p.picker,options:p.options,owner:p.owner,default:Object.hasOwn(p,'default')?JSON.stringify(p.default):null}))};
     }
     root.JScratchBlockAPI={normalize,editorDefinition};
 })(globalThis);

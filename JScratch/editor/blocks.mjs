@@ -6,6 +6,9 @@ import {stringLiteral} from './symbols.mjs';
 import {installParameters,definitionParameters,definitionName,parameterNames,parameterReporterModel} from './parameters.mjs';
 import {defaultFieldValue,valueFieldClass} from './field-values.mjs';
 import {smartFieldClass} from './smart-fields.mjs';
+import {styleable,parseStyleObject,styleSource} from './style-fields.mjs';
+import {openStylePanel} from './style-panel.mjs';
+const gearIcon=active=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${active?'#ffd36b':'rgba(0,0,0,.28)'}"/><path fill="${active?'#2a2310':'#fff'}" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>`);
 export function installBlocks(Blockly,catalog,options={}){
     const ValueField=valueFieldClass(Blockly,options.library?smartFieldClass(Blockly,catalog,options.library):Blockly.FieldTextInput,catalog);
     const defs=new Map(),colours=accents;let functions=[];
@@ -22,6 +25,12 @@ export function installBlocks(Blockly,catalog,options={}){
             const title=this.appendDummyInput('TITLE'),prefix=blockPrefix(d);if(prefix)title.appendField(prefix);
             this.setStyle("js_"+(colours[d.category]?d.category:"custom"));
             if(d.reporter)this.setOutput(true,reporterType(d));else if(!hat(d)){this.setPreviousStatement(true);this.setNextStatement(true);}
+            if(styleable(d)){
+                // ⚙ opens the style & text panel; settings save as one trailing object argument.
+                this.styleEntries={};
+                const gear=new Blockly.FieldImage(gearIcon(false),20,20,'Style & text',field=>openStylePanel(Blockly,this,field,d,blockTitle(d)));
+                this.appendDummyInput('STYLE').appendField(gear,'STYLE_ICON');
+            }
             this.updateArguments(d.params.length);
             if(d.container){this.appendStatementInput('BODY').appendField('do');if(d.name==='ifBlock')this.appendStatementInput('ELSE').appendField('else');}
             this.setInputsInline(true);
@@ -33,7 +42,17 @@ export function installBlocks(Blockly,catalog,options={}){
         updateArguments(n){
             this.argumentCount??=0;
             while(this.argumentCount>n)this.removeInput('ARG'+(--this.argumentCount));
-            while(this.argumentCount<n){const i=this.argumentCount++;const label=argumentLabel(d,i);const input=this.appendValueInput('ARG'+i);if(booleanInput(d,i))input.setCheck('Boolean');if(label)input.appendField(label,'LABEL'+i);if(this.getInput('BODY'))this.moveInputBefore('ARG'+i,'BODY');else if(this.getInput('EXTRA'))this.moveInputBefore('ARG'+i,'EXTRA');}
+            while(this.argumentCount<n){const i=this.argumentCount++;const label=argumentLabel(d,i);const input=this.appendValueInput('ARG'+i);if(booleanInput(d,i))input.setCheck('Boolean');if(label)input.appendField(label,'LABEL'+i);if(this.getInput('BODY'))this.moveInputBefore('ARG'+i,'BODY');else if(this.getInput('EXTRA'))this.moveInputBefore('ARG'+i,'EXTRA');else if(this.getInput('STYLE'))this.moveInputBefore('ARG'+i,'STYLE');}
+        },
+        setStyleEntries(entries,fire=true){
+            const before=JSON.stringify(this.saveExtraState());this.styleEntries={...entries};this.refreshStyleIcon();
+            const after=JSON.stringify(this.saveExtraState());
+            if(fire&&before!==after&&!this.isInFlyout&&Blockly.Events.isEnabled())Blockly.Events.fire(new (Blockly.Events.get(Blockly.Events.BLOCK_CHANGE))(this,'mutation',null,before,after));
+        },
+        refreshStyleIcon(){
+            const field=this.getField('STYLE_ICON');if(!field)return;const count=Object.keys(this.styleEntries??{}).length;
+            field.setValue(gearIcon(count>0));field.setAlt?.(count?`Style & text (${count} set)`:'Style & text');
+            field.setTooltip?.(count?'Style & text: '+Object.keys(this.styleEntries).join(', '):'Style & text: outline, shadow, border, colors, add text…');
         },
         syncParameters(initial=null){if(d.name==='defineFunction')parameters.sync(this,initial);},
         syncFunction(fill=true){
@@ -51,7 +70,7 @@ export function installBlocks(Blockly,catalog,options={}){
         },
         onchange(event){if(!event.isUiEvent&&['callFunction','defineFunction'].includes(d.name)&&!this.isInFlyout)this.syncFunction();},
         changeArgumentCount(delta){if(d.container)return;Blockly.Events.setGroup(true);this.updateArguments(Math.max(0,this.argumentCount+delta));Blockly.Events.setGroup(false);},
-        saveExtraState(){return {arguments:this.argumentCount,...(d.name==='defineFunction'?{parameters:definitionParameters(this)}:{})};},loadExtraState(state){this.updateArguments(state.arguments??d.params.length);this.functionSignature=state.signature??null;if(d.name==='defineFunction')this.syncParameters(state.parameters??null);else this.syncFunction(false);}};
+        saveExtraState(){return {arguments:this.argumentCount,...(d.name==='defineFunction'?{parameters:definitionParameters(this)}:{}),...(Object.keys(this.styleEntries??{}).length?{style:{...this.styleEntries}}:{})};},loadExtraState(state){this.updateArguments(state.arguments??d.params.length);if(styleable(d)){this.styleEntries={...(state.style??{})};this.refreshStyleIcon();}this.functionSignature=state.signature??null;if(d.name==='defineFunction')this.syncParameters(state.parameters??null);else this.syncFunction(false);}};
     }
     function toolboxItem(d){return {kind:'block',type:type(d),inputs:Object.fromEntries(d.params.map((p,i)=>['ARG'+i,{shadow:{type:booleanInput(d,i)?'js_boolean_expression':'js_expression',fields:{VALUE:defaultFieldValue(d,i)}}}]))};}
     function toolbox(search=''){
@@ -60,7 +79,7 @@ export function installBlocks(Blockly,catalog,options={}){
         const booleanItems=[{kind:'block',type:'js_boolean_expression',fields:{VALUE:'true'}},{kind:'block',type:'js_boolean_expression',fields:{VALUE:'false'}},{kind:'block',type:'js_boolean_test',inputs:{VALUE:{shadow:{type:'js_expression',fields:{VALUE:'0'}}}}}];
         const matchedBooleans=booleanItems.filter((_,i)=>['boolean true','boolean false','test boolean condition value'][i].includes(search.toLowerCase()));
         if(search)return {kind:'categoryToolbox',contents:[{kind:'category',name:(matched.length||customItems.length||matchedBooleans.length)?'Results':'No matching blocks',colour:215,contents:[...matchedBooleans,...customItems,...matched.map(toolboxItem)]}]};
-        const labels={custom:'My blocks',control:'Events & loops',motion:'Movement',sprite:'Sprites',ui:'UI',operator:'Vars & math',sensing:'Sensing',clone:'Clones',camera:'Camera',lists:'Lists',sound:'Sound',canvas:'Stage',data:'Player data',json:'JSON',media:'Media',solid:'Collision','back-process':'Game'};
+        const labels={custom:'My blocks',control:'Events & loops',motion:'Movement',sprite:'Sprites',ui:'UI',operator:'Vars & math',sensing:'Sensing',clone:'Clones',camera:'Camera',lists:'Lists',sound:'Sound',canvas:'Stage',data:'Player data',json:'JSON',media:'Media',solid:'Collision','back-process':'Game',mlgame:'ML Game Specific'};
         return {kind:'categoryToolbox',contents:[...new Set(catalog.map(d=>d.category))].sort((a,b)=>a==='control'?-1:b==='control'?1:a.localeCompare(b)).map(category=>({kind:'category',name:labels[category]??category,colour:colours[category]??215,contents:[...(category==='operator'?booleanItems:[]),...(category==='custom'?customItems:[]),...matched.filter(d=>d.category===category).map(toolboxItem)]})).concat([{kind:'category',name:'JavaScript',colour:220,contents:[{kind:'block',type:'js_expression'},{kind:'block',type:'js_code'}]}])};
     }
     function toBlock(node,workspace,scope=null,expectedBoolean=false){
@@ -75,8 +94,11 @@ export function installBlocks(Blockly,catalog,options={}){
         }
         const d=catalog.find(d=>d.name===node.name&&d.reporter===node.reporter);if(!d)throw new Error('Unknown block '+node.name);
         if(d.name==='defineFunction')scope={name:stringLiteral(node.args[0]?.text??''),names:parameterNames(node.args[1]?.text??'')??[]};
-        const b=workspace.newBlock(type(d));b.updateArguments(node.args.length);b.data=JSON.stringify({hasElse:!!node.hasElse});
-        node.args.forEach((arg,i)=>{const child=toBlock(arg,workspace,scope,booleanInput(d,i));b.getInput('ARG'+i).connection.connect(child.outputConnection);if(workspace.rendered&&arg.kind==='expression'&&isLiteralField(arg.text))child.setShadow(true);});b.syncFunction(false);
+        let args=node.args,style=null;
+        if(styleable(d)&&args.length===d.params.length+1&&args.at(-1).kind==='expression'&&(style=parseStyleObject(args.at(-1).text)))args=args.slice(0,-1);
+        const b=workspace.newBlock(type(d));b.updateArguments(args.length);b.data=JSON.stringify({hasElse:!!node.hasElse});
+        if(style)b.setStyleEntries(style,false);
+        args.forEach((arg,i)=>{const child=toBlock(arg,workspace,scope,booleanInput(d,i));b.getInput('ARG'+i).connection.connect(child.outputConnection);if(workspace.rendered&&arg.kind==='expression'&&isLiteralField(arg.text))child.setShadow(true);});b.syncFunction(false);
         for(const [name,nodes] of [['BODY',node.body],['ELSE',node.elseBody]])if(nodes.length){
             let connection=b.getInput(name).connection;
             for(const node of nodes){const child=toBlock(node,workspace,scope);connection.connect(child.previousConnection);connection=child.nextConnection;}
@@ -97,6 +119,11 @@ export function installBlocks(Blockly,catalog,options={}){
         const args=[];
         for(let i=0;i<b.argumentCount;i++){
             const child=b.getInputTargetBlock('ARG'+i);if(!child)throw new Error(`${d.name}: fill ${d.params[i]?.name??'argument '+(i+1)}`);args.push(fromBlock(child));
+        }
+        if(styleable(d)&&Object.keys(b.styleEntries??{}).length){
+            // Fill any missing fixed arguments so the style object stays in its own trailing position.
+            for(let i=args.length;i<d.params.length;i++)args.push({kind:'expression',text:defaultFieldValue(d,i)});
+            if(args.length===d.params.length)args.push({kind:'expression',text:styleSource(b.styleEntries)});
         }
         function body(name){const result=[];for(let child=b.getInputTargetBlock(name);child;child=child.getNextBlock())if(child.isEnabled())result.push(fromBlock(child));return result;}
         return {kind:'call',name:d.name,reporter:d.reporter,container:d.container,hasElse:JSON.parse(b.data||'{}').hasElse??false,args,body:d.container?body('BODY'):[],elseBody:d.name==='ifBlock'?body('ELSE'):[],comments};
