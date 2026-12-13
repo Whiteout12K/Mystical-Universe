@@ -63,8 +63,8 @@ export const howToPlay=[
   'A reaction only works if one of your cards in play holds it (for example Canopy Lookout holds [Wildfire] and The Park holds [Mud]).'
  ]},
  {title:'Decks',paragraphs:[
-  'Radiant Vanguard (Avery · Light / Water / Fire): heal, purify, tutor equipment and turn coordinated attacks into card draw.',
-  'Tempest Constructs (Kaden · Water / Wind / Shadow): a wall of constructs, recycled equipment and [Charged] combos.',
+  'Radiant Vanguard (Avery · Light / Water / Fire): play Cinder Forge or Aquia Harbor early for mana. At 30 total allied INT, Regnum Academy permanently improves your characters’ ATK and DEF at the start of your turn.',
+  'Tempest Constructs (Kaden · Water / Wind / Shadow): block with Ice Pillars and Mirror Guards while you build toward 20 total allied INT. Then IT Tower can sacrifice a construct for a teamwide ATK boost and a [Water] weakness on enemy characters this turn.',
  ]},
  {title:'Reading the table',paragraphs:[
   'Your field is at the bottom and the opponent’s at the top. Each card shows HP, ATK, DEF and INT down its side; a small +N means a stat is changed. A red sword under the side stats means the card can still attack this turn.',

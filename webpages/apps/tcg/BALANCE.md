@@ -134,3 +134,19 @@ Before this pass, the standard-AI audit (32 seeds, 64 games) favoured Radiant Va
 | Kiara | Ability renamed “Electrostasis Pulse” (was mislabelled “Charged”); rules unchanged |
 
 Both lists remain 39 cards plus the district, with at most two copies. The same 64-game sample (`node scripts/tcg-balance-audit.mjs out.json standard 32`) now finishes 29–35 (Vanguard–Tempest), mean 14.9 turns, with no unfinished games or rejected actions; each deck wins from both seats. As before, this is AI regression evidence, not a human win-rate claim.
+
+## Starter mana and early defense
+
+- **Radiant Vanguard** adds two Cinder Forges, a second Aquia Harbor and Purifying Charm. It trades Scholar’s Horizon and one copy each of Lux, River and Ceresara for those slots. It now has 10 locations, including three Fire sources. Regnum Academy’s 2 Light bonus starts at 12 total allied INT. Its combat ranks grant +1 DEF at 5 INT, +1 ATK at 8 INT and another +1 DEF at 10 INT. Lux creates one 2 ATK Light Avatar per activation.
+- **Tempest Constructs** swaps one Storm Conductor and Black Ice Seal for a second Mirrorwater Refuge and a second Gale Lance. Mirror Verdict replaces Shadow Miasma Lance, and a second Soul Sever replaces Complete Recall. IT Tower starts with 28 HP, 3 DEF and 1 additional Colorless mana per turn. Kaden can build an Ice Pillar for 2 Water and use Frigid Lock to freeze an enemy character for two turns.
+
+Both presets have 40 cards including their district. Before redraws, Avery’s chance of opening with a Fire-producing location rises from 18% to 47%. His chance of opening with any location rises from 79% to 91%.
+
+Across the same 32 seeds and both starting seats, the Standard AI sample moved from 55–9 to 35–28 (Vanguard–Tempest) at the 36-turn audit limit, with zero rejected actions. The remaining game ended in a Tempest win on turn 41 when replayed with a higher limit. An eight-game Tactician sample finished 6–2 for Vanguard.
+
+### Academy Alumni and Construct Overclock
+
+- At 30+ total allied INT, Regnum Academy now gives all allied characters permanent +2 ATK and +2 DEF at the start of each of its controller’s turns.
+- At 20+ total allied INT, IT Tower can sacrifice one construct once per turn to give its remaining allied characters +4 ATK and make enemy characters take +2 Water attack damage for the rest of that turn.
+
+The 64-game Standard AI audit finished 33–31 for Vanguard with no unfinished games or rejected actions. Tempest used Construct Overclock 183 times across the sample. The eight-game Tactician sample finished 4–4.

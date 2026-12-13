@@ -421,13 +421,14 @@ function setup(ai=false){
   const tab=button('Player '+(i+1),()=>choosePlayer(i));tab.setAttribute('aria-controls',panel.id);tab.setAttribute('aria-pressed',String(i===0));tabs.push(tab);switcher.append(tab);panels.push(panel);
   const panelHeading=node('div','tcg-player-heading');panelHeading.append(node('span','tcg-player-number',String(i+1).padStart(2,'0')),title);panel.append(panelHeading);
   const name=node('input');name.value=ai&&i===1?'Arcane Rival':draft?.name||'Player '+(i+1);name.maxLength=28;name.setAttribute('aria-label','Player '+(i+1)+' name');name.autocomplete='off';
-  const picker=select([],'Player '+(i+1)+' deck'),preview=node('div','tcg-setup-preview'),summary=node('p','tcg-selected-deck-summary');
+  const picker=select([],'Player '+(i+1)+' deck'),preview=node('div','tcg-setup-preview'),summary=node('p','tcg-selected-deck-summary'),strategy=node('p','tcg-muted tcg-selected-deck-strategy');
   let options=[],chosen=null;
   const paint=()=>{
    chosen=options.find(deck=>deck.id===picker.value)||options[0];if(!chosen)return;
    releaseCardImages(preview);for(const card of preview.children)unfitCard(card);
    preview.replaceChildren(cardView(catalog[chosen.leader]),cardView(catalog[chosen.district]));
    const analysis=inspectDeck(chosen);summary.textContent=analysis.total+' cards · '+catalog[chosen.leader].name+' · '+catalog[chosen.district].name+(analysis.errors.length?' · '+analysis.errors.join(' '):'');
+   strategy.textContent=chosen.description||'';strategy.hidden=!strategy.textContent;
   };
   const fill=()=>{
    options=availableDecks(deckProfile);const previous=picker.value||draft?.deckId;
@@ -438,7 +439,7 @@ function setup(ai=false){
   const fields=node('div','tcg-setup-fields');
   for(const [label,input]of [['Name',name],['Deck',picker]]){const field=node('label','tcg-field',label);field.append(input);fields.append(field);}
   picker.onchange=paint;fill();deckProfile.initialize().then(()=>{if(panel.isConnected)fill();});
-  panel.append(fields,summary,preview);form.append(panel);
+  panel.append(fields,summary,strategy,preview);form.append(panel);
   configs.push(()=>({name:name.value,deckId:chosen.id,deckName:chosen.name,leader:chosen.leader,district:chosen.district,deck:[...chosen.deck]}));
  }
  if(ai){const difficulty=select(Object.entries(aiLevels).map(([key,d])=>[key,d.label]),'AI difficulty');difficulty.value=settings.aiDifficulty;difficulty.onchange=()=>{settings=writeSettings({...settings,aiDifficulty:difficulty.value},featureStorage).value;};form.append(actionField('AI difficulty',difficulty));}
