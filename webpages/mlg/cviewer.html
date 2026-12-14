@@ -9,7 +9,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>MLG Profile Search</title>
+<title>Player Profiles · Mystical Legends</title>
 <link href="/assets/css/bootstrap-min.css" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/home.css">
 <link rel="stylesheet" href="/assets/css/news.css">
@@ -17,87 +17,64 @@
 <link rel="stylesheet" href="/assets/css/game-hub.css">
 <script src="/assets/js/bootstrap-bundle-min.js"></script>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#151416;color:#f5ead2;font-family:Arial,sans-serif}
-body{min-height:100vh;background:radial-gradient(circle at 50% -10%,#4b171d 0,transparent 42%),linear-gradient(180deg,#151416 0,#1a1718 45%,#111011 100%)}
-button,input{font-family:Arial,sans-serif}
-#app{min-height:100vh}
-.profile-viewer{width:min(100%,1050px);margin:0 auto;padding:45px 20px 70px}
-.viewer-header{text-align:center;margin-bottom:30px;position:relative}
-.viewer-header:after{content:"";display:block;width:90px;height:2px;margin:17px auto 0;background:linear-gradient(90deg,transparent,#d6aa45,transparent);box-shadow:0 0 12px #d6aa4540}
-.viewer-title{margin:0;color:#f5ead2;font-size:30px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 15px #000}
-.viewer-subtitle{margin:8px 0 0;color:#a99e8e;font-size:13px}
-.search-section{position:relative;z-index:10;max-width:720px;margin:0 auto 34px}
-.search-label{display:block;margin:0 0 8px 3px;color:#d6aa45;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
-.search-wrap{position:relative}
-.search-input{width:100%;height:52px;padding:0 17px;border:1px solid #ffffff18;border-radius:7px;outline:0;background:#211c1de8;color:#fff;font-size:15px;box-shadow:0 10px 30px #00000035,inset 0 1px #ffffff08;transition:.2s}
-.search-input::placeholder{color:#77716b}
-.search-input:focus{border-color:#d6aa4570;box-shadow:0 0 0 2px #d6aa4515,0 10px 30px #00000045}
-.search-results{position:absolute;top:59px;left:0;right:0;display:none;overflow:hidden;border:1px solid #ffffff18;border-radius:7px;background:#211c1df8;box-shadow:0 18px 40px #00000070;backdrop-filter:blur(10px)}
-.search-results.open{display:block}
-.search-result{width:100%;display:flex;align-items:center;gap:12px;padding:12px 15px;border:0;border-bottom:1px solid #ffffff0d;background:transparent;color:#f5ead2;text-align:left;cursor:pointer;transition:.15s}
-.search-result:last-child{border-bottom:0}
-.search-result:hover{background:linear-gradient(90deg,#741b2228,#d6aa4510)}
-.search-result-avatar{width:36px;height:36px;position:relative;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #d6aa4540;border-radius:50%;background:#151416;color:#d6aa45;font-size:13px;font-weight:900}
-.search-result-avatar-image{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
-.search-result-avatar-frame{position:absolute;inset:-3px;width:40px;height:40px;object-fit:contain;pointer-events:none;z-index:2}
-.search-result-name{color:#fff;font-size:13px;font-weight:800}
-.search-result-label{margin-left:auto;color:#8e857b;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-.search-message{padding:15px;color:#8e857b;font-size:12px;text-align:center}
-
-/* ============================================================
-PROFILE CARD
-============================================================ */
-
-.profile-box{position:relative;display:block;overflow:hidden;min-height:155px;border:1px solid #ffffff18;border-radius:10px;background:radial-gradient(circle at 12% 50%,#741b2218,transparent 38%),radial-gradient(circle at 90% 20%,#d6aa4510,transparent 34%),linear-gradient(145deg,#2b2526f5,#191718f8);box-shadow:0 15px 45px #00000045;text-decoration:none;color:inherit;cursor:pointer;isolation:isolate;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s ease,box-shadow .28s ease,background .28s ease}
-.profile-box:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 20%,#d6aa4500 35%,#d6aa4512 48%,#ffffff0b 52%,#d6aa4500 65%,transparent 80%);transform:translateX(-100%);transition:transform .7s ease}
-.profile-box:after{content:"";position:absolute;top:0;left:7%;right:7%;height:2px;background:linear-gradient(90deg,transparent,#741b22,#d6aa45,#741b22,transparent);box-shadow:0 0 14px #d6aa4560;transition:box-shadow .28s ease}
-.profile-box:hover{transform:translateY(-5px);border-color:#d6aa4560;background:radial-gradient(circle at 12% 50%,#741b2230,transparent 38%),radial-gradient(circle at 90% 20%,#d6aa4518,transparent 34%),linear-gradient(145deg,#302729,#1c1819);box-shadow:0 22px 55px #00000065,0 0 35px #d6aa4515,inset 0 0 35px #d6aa4508}
-.profile-box:hover:before{transform:translateX(100%)}
-.profile-box:hover:after{box-shadow:0 0 22px #d6aa4590}
-.profile-box:active{transform:translateY(-2px) scale(.995)}
-.profile-box-inner{position:relative;display:flex;align-items:center;min-height:155px;padding:25px 30px}
-.profile-heading{display:flex;align-items:center;gap:22px;min-width:0;width:100%}
-.avatar-wrap{width:96px;height:96px;flex:none;position:relative;display:flex;align-items:center;justify-content:center}
-.avatar{width:88px;height:88px;position:relative;display:flex;align-items:center;justify-content:center;overflow:visible;border:1px solid #d6aa4560;border-radius:50%;background:radial-gradient(circle,#3a2927,#171516);box-shadow:0 0 25px #d6aa4520,inset 0 0 18px #00000050;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
-.profile-box:hover .avatar{transform:scale(1.06);border-color:#d6aa45a0;box-shadow:0 0 32px #d6aa4545,0 0 65px #741b2220,inset 0 0 18px #00000040}
-.profile-avatar-image{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
-.profile-avatar-frame{position:absolute;inset:-7px;width:102px;height:102px;object-fit:contain;pointer-events:none;z-index:2;transition:filter .28s ease,transform .28s ease}
-.profile-box:hover .profile-avatar-frame{filter:drop-shadow(0 0 7px #d6aa4560);transform:rotate(1deg) scale(1.035)}
-.avatar-fallback{color:#d6aa45;font-size:34px;font-weight:900}
-.profile-info{min-width:0;flex:1}
-.profile-name{margin:0;overflow:hidden;color:#fff;font-size:27px;font-weight:900;letter-spacing:.01em;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 12px #000;transition:color .28s ease,text-shadow .28s ease}
-.profile-box:hover .profile-name{color:#f5ead2;text-shadow:0 0 18px #d6aa4535,0 2px 12px #000}
-.rank{display:inline-flex;align-items:center;margin-top:10px;padding:6px 10px;border:1px solid #d6aa4540;border-radius:4px;background:#d6aa450c;color:#d6aa45;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;transition:border-color .28s ease,background .28s ease,box-shadow .28s ease}
-.profile-box:hover .rank{border-color:#d6aa4570;background:#d6aa4515;box-shadow:0 0 15px #d6aa4515}
-.profile-arrow{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;margin-left:auto;border:1px solid #ffffff15;border-radius:50%;color:#8e857b;font-size:17px;transition:transform .28s ease,color .28s ease,border-color .28s ease,background .28s ease}
-.profile-box:hover .profile-arrow{transform:translateX(4px);color:#d6aa45;border-color:#d6aa4560;background:#d6aa4510}
-.loading{padding:70px 20px;color:#a99e8e;text-align:center}
-@media(max-width:700px){
- .profile-viewer{padding:30px 14px 50px}
- .viewer-title{font-size:24px}
- .profile-box-inner{min-height:135px;padding:20px}
- .profile-heading{gap:16px}
- .avatar-wrap{width:78px;height:78px}
- .avatar{width:70px;height:70px}
- .profile-avatar-frame{inset:-6px;width:82px;height:82px}
- .profile-name{font-size:21px}
- .profile-arrow{width:30px;height:30px}
+body{margin:0;background:#12121a;color:#f6eee1;font-family:system-ui,sans-serif}
+#app{min-height:74vh}
+.profile-viewer{
+ --text:#f6eee1;--gold:#f4d69d;--muted:#c0b4ba;--line:#f4d69d33;
+ width:min(100% - 36px,820px);margin:auto;padding:clamp(27px,5vw,62px) 0 70px
 }
-@media(max-width:480px){
- .profile-viewer{padding-top:25px}
- .viewer-header{margin-bottom:25px}
- .viewer-title{font-size:21px}
- .viewer-subtitle{font-size:11px}
- .profile-box-inner{min-height:120px;padding:17px}
- .profile-heading{gap:13px}
- .avatar-wrap{width:64px;height:64px}
- .avatar{width:58px;height:58px}
- .profile-avatar-frame{inset:-6px;width:70px;height:70px}
- .profile-name{font-size:18px}
- .rank{margin-top:7px;padding:5px 8px;font-size:8px}
- .profile-arrow{display:none}
+.profile-viewer :is(a,input):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.viewer-header{
+ position:relative;isolation:isolate;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid var(--line);border-radius:18px;
+ background:radial-gradient(ellipse at 92% -16%,#5b3d50,transparent 65%),linear-gradient(135deg,#2a2438,#1a1827)
 }
+.viewer-header::before{content:"";position:absolute;z-index:-1;inset:0;background:url("/images/website/torch_trans.png") right 9% center / auto 88% no-repeat;opacity:.16}
+.viewer-header::after{content:"";position:absolute;inset:8px;border:1px solid #f4d69d29;border-radius:11px;pointer-events:none}
+.viewer-back{display:inline-block;margin-bottom:12px;color:var(--gold);font-size:.82rem;font-weight:650;text-decoration:none}
+.viewer-back:hover{color:#fff;text-decoration:underline}
+.viewer-title{margin:0;color:var(--text);font:clamp(2.1rem,5.5vw,3.65rem)/1.03 Georgia,serif}
+.viewer-subtitle{margin:9px 0 0;color:var(--muted);font-size:.94rem}
+.search-section{
+ margin-top:16px;padding:clamp(16px,3vw,25px);border:1px solid var(--line);border-radius:13px;
+ background:linear-gradient(145deg,#252133,#1c1a26)
+}
+.search-label{display:block;margin-bottom:8px;color:var(--gold);font-size:.89rem;font-weight:680}
+.search-input{width:100%;padding:11px 14px;border:1px solid #f4d69d52;border-radius:8px;background:#15131e;color:var(--text);color-scheme:dark;font:inherit}
+.search-input::placeholder{color:var(--muted)}
+.search-results{display:grid;gap:7px}
+.search-results:empty{display:none}
+.search-results:not(:empty){margin-top:10px}
+.search-result{
+ display:flex;align-items:center;gap:11px;padding:9px 12px;min-width:0;border:1px solid #ffffff18;border-radius:9px;
+ background:#1a1723;color:var(--text);text-decoration:none
+}
+.search-result:hover,.profile-box:hover{color:var(--text);border-color:#f4d69d81;background-color:#302735}
+.search-result-avatar,.avatar{
+ position:relative;flex:none;display:grid;place-items:center;border:1px solid #d6aa6370;border-radius:50%;
+ background:linear-gradient(145deg,#674452,#211b31);color:var(--gold)
+}
+.search-result-avatar{width:38px;height:38px}
+.search-result-avatar-image,.profile-avatar-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.search-result-avatar-frame,.profile-avatar-frame{position:absolute;inset:-7%;width:114%;height:114%;object-fit:contain;pointer-events:none}
+.search-result-name{min-width:0;overflow-wrap:anywhere;font-weight:700}
+.search-result-label{flex:none;margin-left:auto;color:var(--gold);font-size:.73rem}
+.search-message{margin:5px 0 0;color:var(--muted);font-size:.82rem}
+.profile-box{
+ display:block;position:relative;isolation:isolate;overflow:hidden;margin-top:16px;border:1px solid var(--line);
+ border-radius:14px;background:#292435;color:var(--text);text-decoration:none
+}
+.profile-box-banner{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 43%}
+.profile-box::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#181420e8,#2117278c)}
+.profile-box-inner{padding:clamp(17px,3vw,28px)}
+.profile-heading{display:flex;align-items:center;gap:clamp(12px,3vw,22px);min-width:0}
+.avatar-wrap{flex:none;width:clamp(56px,11vw,82px);aspect-ratio:1}
+.avatar{width:100%;height:100%;font:700 1.6rem Georgia,serif}
+.profile-info{min-width:0}
+.profile-name{margin:0;color:var(--text);font:700 clamp(1.25rem,4vw,1.85rem) Georgia,serif;overflow-wrap:anywhere}
+.profile-kicker{margin:0 0 3px;color:var(--muted);font-size:.71rem;font-weight:650}
+.rank{display:inline-block;margin-top:6px;color:var(--gold);font-size:.83rem;font-weight:650}
+.profile-arrow{margin-left:auto;color:var(--gold);font-size:1.3rem}
+.loading{padding:65px 20px;color:#c0b4ba;text-align:center}
 </style>
 </head>
 
@@ -108,7 +85,7 @@ PROFILE CARD
 <div id="app"><div class="loading">Loading Profile Search...</div></div>
 
 <script>
-let loggedInUsername="",currentUserData={},accountStyleDatabase={},allUsers=[],usersLoaded=false;
+let loggedInUsername="",currentUserData={},accountStyleDatabase={},allUsers=[],usersLoaded=false,usersError=false;
 
 async function loadJSON(path){
  try{
@@ -186,10 +163,14 @@ async function loadAllUsers(){
    }));
 
   usersLoaded=true;
+  usersError=false;
+  if(document.activeElement?.id==="username-search")handleSearch();
  }catch(e){
   console.error("User database loading error:",e);
   allUsers=[];
   usersLoaded=false;
+  usersError=true;
+  if(document.activeElement?.id==="username-search")handleSearch();
  }
 }
 
@@ -197,14 +178,15 @@ function renderViewer(){
  document.getElementById("app").innerHTML=`
  <main class="profile-viewer">
   <header class="viewer-header">
-   <h1 class="viewer-title">Profile Search</h1>
-   <p class="viewer-subtitle">Search the Mystical Legends player database</p>
+   <a class="viewer-back" href="/webpages/game-hub.html">← ML Game</a>
+   <h1 class="viewer-title">Player Profiles</h1>
+   <p class="viewer-subtitle">Find a player to view their characters, equipment, and progress.</p>
   </header>
   <section class="search-section">
-   <label class="search-label" for="username-search">Search Username</label>
+   <label class="search-label" for="username-search">Search by username</label>
    <div class="search-wrap">
     <input id="username-search" class="search-input" type="text" placeholder="Enter a username..." autocomplete="off" spellcheck="false" maxlength="32">
-    <div id="search-results" class="search-results"></div>
+    <div id="search-results" class="search-results" aria-live="polite"></div>
    </div>
   </section>
   ${loggedInUsername?`<section>${createProfilePreview()}</section>`:""}
@@ -216,6 +198,10 @@ function renderViewer(){
 
  input.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeSearch();
+  if(e.key==="Enter"){
+   const first=document.querySelector(".search-result");
+   if(first){e.preventDefault();first.click();}
+  }
  });
 }
 
@@ -223,18 +209,22 @@ function createProfilePreview(){
  const d=currentUserData||{};
  const avatar=getAvatarImage(num(d.avatar,1));
  const frame=getAvatarFrame(num(d.avatar_frame,1));
+ const background=getAccountStyleAsset("background",`img_${num(d.bg,1)}`);
 
  return`
  <a class="profile-box" href="/webpages/apps/view?username=${encodeURIComponent(loggedInUsername)}" aria-label="View ${escapeAttribute(loggedInUsername)} profile">
+  ${background?`<img class="profile-box-banner" src="${escapeAttribute(background)}" alt="" aria-hidden="true">`:""}
   <div class="profile-box-inner">
    <div class="profile-heading">
     <div class="avatar-wrap">
      <div class="avatar">
-      ${avatar?`<img class="profile-avatar-image" src="${escapeAttribute(avatar)}" alt="" onerror="this.style.display='none'">`:`<span class="avatar-fallback">${escapeHtml(loggedInUsername.charAt(0).toUpperCase())}</span>`}
+      <span class="avatar-fallback" aria-hidden="true">${escapeHtml(loggedInUsername.charAt(0).toUpperCase())}</span>
+      ${avatar?`<img class="profile-avatar-image" src="${escapeAttribute(avatar)}" alt="" onerror="this.remove()">`:""}
       ${frame?`<img class="profile-avatar-frame" src="${escapeAttribute(frame)}" alt="" aria-hidden="true" onerror="this.style.display='none'">`:""}
      </div>
     </div>
     <div class="profile-info">
+     <p class="profile-kicker">Your profile</p>
      <h2 class="profile-name">${escapeHtml(loggedInUsername)}</h2>
      <div class="rank">Adventure Rank ${num(d.ar_level,1)}</div>
     </div>
@@ -251,7 +241,8 @@ function createSearchAvatar(user){
 
  return`
  <span class="search-result-avatar">
-  ${avatar?`<img class="search-result-avatar-image" src="${escapeAttribute(avatar)}" alt="" onerror="this.style.display='none'">`:`<span class="avatar-fallback">${fallback}</span>`}
+  <span class="avatar-fallback" aria-hidden="true">${fallback}</span>
+  ${avatar?`<img class="search-result-avatar-image" src="${escapeAttribute(avatar)}" alt="" onerror="this.remove()">`:""}
   ${frame?`<img class="search-result-avatar-frame" src="${escapeAttribute(frame)}" alt="" aria-hidden="true" onerror="this.style.display='none'">`:""}
  </span>`;
 }
@@ -267,8 +258,7 @@ function handleSearch(){
  if(!q)return closeSearch();
 
  if(!usersLoaded){
-  results.classList.add("open");
-  results.innerHTML=`<div class="search-message">Loading players...</div>`;
+  results.innerHTML=usersError?'<p class="search-message">Could not load players. Reload the page to try again.</p>':'<p class="search-message">Loading players…</p>';
   return;
  }
 
@@ -276,35 +266,24 @@ function handleSearch(){
   .filter(user=>user.username.toLowerCase().startsWith(q))
   .slice(0,10);
 
- results.classList.add("open");
-
  if(!matches.length){
   results.innerHTML=`<div class="search-message">No players found.</div>`;
   return;
  }
 
  results.innerHTML=matches.map(user=>`
-  <button type="button" class="search-result" data-username="${escapeAttribute(user.username)}">
+  <a class="search-result" href="/webpages/apps/view?username=${encodeURIComponent(user.username)}">
    ${createSearchAvatar(user)}
    <span class="search-result-name">${escapeHtml(user.username)}</span>
-   <span class="search-result-label">View Profile</span>
-  </button>
+   <span class="search-result-label" aria-hidden="true">View profile →</span>
+  </a>
  `).join("");
-
- results.querySelectorAll(".search-result").forEach(button=>{
-  button.addEventListener("click",()=>openProfile(button.dataset.username));
- });
-}
-
-function openProfile(name){
- location.href=`/webpages/apps/view?username=${encodeURIComponent(name)}`;
 }
 
 function closeSearch(){
  const results=document.getElementById("search-results");
 
  if(results){
-  results.classList.remove("open");
   results.innerHTML="";
  }
 }

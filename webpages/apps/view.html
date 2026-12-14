@@ -8,6 +8,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player Profile · Mystical Legends</title>
 
 <link href="/assets/css/bootstrap-min.css" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/home.css">
@@ -20,12 +21,13 @@
 
 <body>
 <div id="homeheader-placeholder"></div>
-<div id="app"><div class="loading">Loading profile...</div></div>
+<div id="app"><div class="loading" role="status">Loading profile…</div></div>
 
 <script>
 const pathParts=location.pathname.split("/").filter(Boolean),params=new URLSearchParams(location.search);
 let username=params.get("username")||pathParts.at(-1);
-let characterDatabase={},accountStyleDatabase={},weaponDatabase={},accessoryDatabase={},artifactDatabase={},currentPlayerData={},cStatModule,equipmentStatModule,equipmentRules={};
+let characterDatabase={},accountStyleDatabase={},weaponDatabase={},accessoryDatabase={},artifactDatabase={},currentPlayerData={},equipmentStatModule,characterStatsModule,equipmentRules={};
+let currentProfileName="",profileSignature="";
 const premiumNames={diamond_core:"Diamond Core",sr_star_lv_frag:"SR Star Lv. Fragments",ssr_star_lv_frag:"SSR Star Lv. Fragments",ur_star_lv_frag:"UR Star Lv. Fragments"};
 const rarityClasses=["","c","un","r","sr","ssr","ur","lr"];
 const rarityNames=["","C","UN","R","SR","SSR","UR","LR"];
@@ -38,20 +40,16 @@ async function loadJSON(path){
  catch(e){console.error("JSON load failed:",path,e);return{}}
 }
 async function loadDatabases(){
- [characterDatabase,accountStyleDatabase,weaponDatabase,accessoryDatabase,artifactDatabase,equipmentRules,equipmentStatModule]=await Promise.all([
+ [characterDatabase,accountStyleDatabase,weaponDatabase,accessoryDatabase,artifactDatabase,equipmentRules,equipmentStatModule,characterStatsModule]=await Promise.all([
   loadJSON("/images/mlg-assets/data-character.json"),
   loadJSON("/images/mlg-assets/account-styles.json"),
   loadJSON("/images/mlg-assets/data-weapon.json"),
   loadJSON("/images/mlg-assets/data-accessory.json"),
   loadJSON("/images/mlg-assets/data-artifact.json"),
   loadJSON("/images/mlg-assets/equipment-rules.json"),
-  import("/webpages/apps/c-stat/equipment-stats.js")
+  import("/webpages/apps/c-stat/equipment-stats.js"),
+  import("/data/character-stats.mjs")
  ])
-}
-async function loadCStat(){return cStatModule||(cStatModule=import("/webpages/apps/c-stat/c-stat.js"))}
-async function getCStats(key,views=["total","base","equipment","artifact"]){
- const m=await loadCStat(),r=await Promise.all(views.map(v=>m.getCharacterStats(username,key,v).catch(e=>({error:e?.message||"Could not calculate stats."}))));
- return Object.fromEntries(views.map((v,i)=>[v,r[i]]))
 }
 
 function getCharacterInfo(id){
@@ -80,12 +78,15 @@ const imageAttrs=(loading="lazy",priority="low")=>` loading="${loading}" decodin
 
 async function loadProfile(){
  try{
-  if(!username||username==="view.html")return showError("No Player","No username was provided.");
+  if(!username||/^view(?:\.html)?$/.test(username)&&!params.has("username"))return showError("Choose a player","Search the profile directory to view an ML Game account.");
   const {loadPlayerProfile}=await import("/assets/js/player-data.js");
   const result=await loadPlayerProfile(username);
   if(!result)return showError("Player Not Found","This profile does not exist.");
-  currentPlayerData=result?.data&&typeof result.data==="object"?result.data:{};
-  renderProfile(result?.username||username,currentPlayerData)
+  const data=result?.data&&typeof result.data==="object"?result.data:{},name=result?.username||username;
+  const signature=JSON.stringify([name,data]);
+  if(signature===profileSignature&&document.querySelector(".profile-page"))return;
+  currentPlayerData=data;currentProfileName=name;profileSignature=signature;
+  renderProfile(name,data)
  }catch(e){console.error("Profile loading error:",e);showError("Connection Error","Could not load this profile.")}
 }
 
@@ -93,27 +94,42 @@ function renderProfile(name,data){
  const owned=Array.isArray(data.c_owned)?data.c_owned.filter(Boolean).length:0;
  const achievements=Object.values(data.achievements||{}).filter(Boolean).length;
  const avatar=getAvatarImage(num(data.avatar,1)),frame=getAvatarFrame(num(data.avatar_frame,1)),bg=getBackgroundImage(num(data.bg,1));
+ const achievementsPanel=createAchievements(data);
+ const progression=[createSkillTree(data),createCharacterSystems(data),createFlags(data)].join("");
+ document.title=`${name} · Mystical Legends Profile`;
  document.getElementById("app").innerHTML=`
- <main class="page">
-  <section class="profile${bg?" profile-custom-background":""}"${bg?` style="background-image:url('${escapeAttribute(bg)}')"`:""}><div class="profile-content">
+ <main class="page profile-page">
+  <a class="profile-back" href="/webpages/mlg/cviewer.html"><span aria-hidden="true">←</span> Player profiles</a>
+  <header class="profile${bg?" profile-custom-background":""}">
+  ${bg?`<img class="profile-banner" src="${escapeAttribute(bg)}" alt="" aria-hidden="true"${imageAttrs("eager","auto")}>`:""}
+  <div class="profile-content">
    <div class="avatar-wrap"><div class="avatar">
-    ${avatar?`<img class="profile-avatar-image" src="${escapeAttribute(avatar)}" alt="${escapeAttribute(name)}"${imageAttrs("eager","high")} width="160" height="160" onerror="handleAvatarError(this)">`:`<span class="avatar-fallback-letter">${escapeHtml(name[0]?.toUpperCase())}</span>`}
+    ${avatar?`<img class="profile-avatar-image" src="${escapeAttribute(avatar)}" alt=""${imageAttrs("eager","high")} width="160" height="160" onerror="handleAvatarError(this)">`:`<span class="avatar-fallback-letter" aria-hidden="true">${escapeHtml(name[0]?.toUpperCase())}</span>`}
     ${frame?`<img class="profile-avatar-frame" src="${escapeAttribute(frame)}" alt="" aria-hidden="true"${imageAttrs("eager","high")} width="160" height="160" onerror="this.style.display='none'">`:""}
    </div></div>
-   <div class="profile-heading"><h1 class="username">${escapeHtml(name)}</h1><p class="subtitle">Mystical Legends Player Profile</p><div class="rank">Adventure Rank ${num(data.ar_level,1)}</div></div>
-  </div></section>
-  <section class="stats">${stat("Silver Coins",num(data.silver_coin))}${stat("Adventure Rank",num(data.ar_level,1))}${stat("Energy",num(data.energy))}${stat("Characters",owned)}${stat("Achievements",achievements)}${stat("Season Pass Lv.",num(data.season_pass_level,1))}</section>
-  <div class="progress-panels">${createAdventure(data)}${createSeasonPass(data)}</div>
-  ${createPremium(data)}${createCharacters(data)}${createAchievements(data)}${createSkillTree(data)}${createCharacterSystems(data)}${createFlags(data)}
- </main>`
+   <div class="profile-heading"><p class="subtitle">Mystical Legends Player Profile</p><h1 class="username">${escapeHtml(name)}</h1><div class="rank"><span>Adventure Rank</span><strong>${formatStat(num(data.ar_level,1))}</strong></div></div>
+  </div></header>
+  <nav class="profile-jump" aria-label="Profile sections">
+   <a href="#overview">Overview</a><a href="#characters">Characters</a><a href="#treasury">Treasury</a>
+   ${achievementsPanel?'<a href="#achievements">Achievements</a>':""}${progression?'<a href="#progression">Progression</a>':""}
+  </nav>
+  <section id="overview" aria-label="Overview">
+   <dl class="stats">${stat("Silver Coins",num(data.silver_coin),"◉")}${stat("Energy",num(data.energy),"ϟ")}${stat("Characters",owned,"◇")}${stat("Achievements",achievements,"✧")}</dl>
+   <div class="progress-panels">${createAdventure(data)}${createSeasonPass(data)}</div>
+  </section>
+  ${createCharacters(data)}${createPremium(data)}${achievementsPanel}
+  ${progression?`<div id="progression" class="profile-progression">${progression}</div>`:""}
+ </main>`;
+ const search=document.getElementById("character-filter");
+ search?.addEventListener("input",filterCharacters);
 }
 function handleAvatarError(img){
  const a=img.parentElement;img.remove();
  if(a&&!a.querySelector(".avatar-fallback-letter")){
-  const f=document.createElement("span");f.className="avatar-fallback-letter";f.textContent=username[0]?.toUpperCase()||"";a.prepend(f)
+  const f=document.createElement("span");f.className="avatar-fallback-letter";f.textContent=currentProfileName[0]?.toUpperCase()||"";f.setAttribute("aria-hidden","true");a.prepend(f)
  }
 }
-const stat=(label,value)=>`<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${escapeHtml(value)}</div></div>`;
+const stat=(label,value,icon)=>`<div class="stat"><span class="stat-icon" aria-hidden="true">${icon}</span><dt class="stat-label">${label}</dt><dd class="stat-value">${formatStat(value)}</dd></div>`;
 
 function createAdventure(data){
  const l=num(data.ar_level,1),x=num(data.ar_xp);
@@ -125,41 +141,57 @@ function createSeasonPass(data){
 }
 function createPremium(data){
  const p=data.premium||{};
- return`<section class="section"><h2 class="section-title">Premium Treasury</h2><div class="grid">${Object.entries(premiumNames).map(([k,n])=>`<div class="item"><div class="item-name">${n}</div><div class="item-sub">${num(p[k])} owned</div></div>`).join("")}</div></section>`
+ return`<section class="section" id="treasury"><h2 class="section-title">Premium Treasury</h2><dl class="grid treasury-grid">${Object.entries(premiumNames).map(([k,n])=>`<div class="item treasury-item"><dt class="item-name">${n}</dt><dd>${formatStat(num(p[k]))}</dd></div>`).join("")}</dl></section>`
 }
 function createCharacters(data){
  const owned=Array.isArray(data.c_owned)?data.c_owned:[],chars=owned.map((v,i)=>v?createCharacterTab(i+1,data):"").filter(Boolean);
- return`<section class="section character-collection"><h2 class="section-title">Character Collection ${chars.length?`<span class="badge">${chars.length} OWNED</span>`:""}</h2>${chars.length?`<div id="character-list" class="character-list">${chars.join("")}</div>`:`<div class="empty">No characters have been obtained yet.</div>`}</section>`
+ return`<section class="section character-collection" id="characters"><div class="collection-heading"><h2 class="section-title">Character Collection${chars.length?` <span class="collection-count">${chars.length} owned</span>`:""}</h2>${chars.length>6?'<label class="character-search"><span class="visually-hidden">Filter characters</span><input type="search" id="character-filter" placeholder="Find a character" autocomplete="off"></label>':""}</div>${chars.length?`<div id="character-list" class="character-list">${chars.join("")}</div><p id="character-empty" class="empty" role="status" hidden>No characters match your search.</p>`:`<div class="empty">No characters have been obtained yet.</div>`}</section>`
 }
 function createCharacterTab(id,data){
- const i=getCharacterInfo(id),p=data[`c${id}`]||{},name=i.name||p.name||`Character ${id}`,rarity=p.rarity??"",star=Math.max(0,Math.min(16,num(p.star_level))),ri=i.rarity_img||"",img=i.profile_image||"";
- return`<button type="button" class="character-tab" data-character-id="${id}" onclick="toggleCharacter(${id})"><div class="character-icon-wrap">${img?`<img class="character-icon" src="${escapeAttribute(img)}" alt="${escapeAttribute(name)}"${imageAttrs()} width="96" height="96" onerror="this.style.display='none'">`:`<span class="item-symbol"></span>`}</div><div class="character-tab-info"><div class="character-id character-star-level"><img class="character-star-image" src="/images/mlg-assets/Stars/Star-${star}.svg" alt="${star} Star Level" width="90" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'"></div><div class="character-name">${escapeHtml(name)}</div>${rarity!==""?rarityHTML(rarity,ri):""}</div></button>`
+ const i=getCharacterInfo(id),p=data[`c${id}`]||{},name=i.name||p.name||`Character ${id}`,rarity=p.rarity??i.rarity??"",star=Math.max(0,Math.min(16,Math.floor(num(p.star_level)))),ri=i.rarity_img||"",img=i.profile_image||"";
+ return`<button type="button" class="character-tab" data-character-id="${id}" data-character-name="${escapeAttribute(name.toLowerCase())}" data-rarity="${getRarityClass(rarity)}" aria-expanded="false" onclick="toggleCharacter(${id})"><div class="character-icon-wrap">${img?`<img class="character-icon" src="${escapeAttribute(img)}" alt=""${imageAttrs()} width="96" height="96" onerror="handleEquipmentImageError(this)">`:`<span class="item-symbol"></span>`}</div><div class="character-tab-info"><div class="character-name">${escapeHtml(name)}</div><div class="character-card-meta"><span>Lv. ${characterStatsModule.getCharacterLevel(p)}</span>${rarity!==""?rarityHTML(rarity,ri):""}</div><div class="character-id character-star-level"><img class="character-star-image" src="/images/mlg-assets/Stars/Star-${star}.svg" alt="${star} Star Level" width="90" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'"></div></div><span class="character-chevron" aria-hidden="true">⌄</span></button>`
 }
 function rarityHTML(rarity,img=""){
  const c=getRarityClass(rarity),n=getRarityName(rarity);
  return`<div class="character-rarity ${c}">${img?`<img src="${escapeAttribute(img)}" alt="${escapeAttribute(n)}"${imageAttrs()} onerror="this.style.display='none'">`:""}${escapeHtml(n)}</div>`
 }
 
-async function toggleCharacter(id){
+function closeCharacter(list){
+ list.querySelector(".character-details")?.remove();
+ const active=list.querySelector(".character-tab.active");
+ active?.classList.remove("active");
+ active?.setAttribute("aria-expanded","false");
+ active?.removeAttribute("aria-controls");
+}
+function filterCharacters(event){
+ const list=document.getElementById("character-list"),query=event.target.value.trim().toLowerCase();
+ let matches=0;
+ for(const tab of list.querySelectorAll(".character-tab")){
+  tab.hidden=!tab.dataset.characterName.includes(query);
+  if(tab.hidden&&tab.classList.contains("active"))closeCharacter(list);
+  if(!tab.hidden)matches++;
+ }
+ document.getElementById("character-empty").hidden=matches>0;
+}
+function toggleCharacter(id){
  const list=document.getElementById("character-list");if(!list)return;
- const existing=list.querySelector(".character-details"),clicked=list.querySelector(`[data-character-id="${id}"]`);
- if(existing?.dataset.characterId==id){existing.remove();clicked?.classList.remove("active");return}
- existing?.remove();list.querySelectorAll(".character-tab.active").forEach(x=>x.classList.remove("active"));
- if(!clicked)return;
- const tabs=[...list.querySelectorAll(".character-tab")],idx=tabs.indexOf(clicked),top=clicked.offsetTop;
+ const clicked=list.querySelector(`[data-character-id="${id}"]`),alreadyOpen=clicked?.classList.contains("active");
+ closeCharacter(list);
+ if(!clicked||alreadyOpen)return;
+ const tabs=[...list.querySelectorAll(".character-tab:not([hidden])")],idx=tabs.indexOf(clicked),top=clicked.offsetTop;
  let end=clicked;
  for(let i=idx+1;i<tabs.length&&tabs[i].offsetTop===top;i++)end=tabs[i];
  clicked.classList.add("active");
- end.insertAdjacentHTML("afterend",`<div class="character-details character-details-loading" data-character-id="${id}"><div class="loading">Loading character stats...</div></div>`);
- const placeholder=list.querySelector(`.character-details[data-character-id="${id}"]`);
- try{if(placeholder)placeholder.outerHTML=await createCharacterDetails(id,currentPlayerData,await getCStats(`c${id}`))}
- catch(e){console.error("Character stat loading error:",e);if(placeholder)placeholder.outerHTML=`<div class="character-details" data-character-id="${id}"><div class="error"><p>${escapeHtml(e?.message||"Could not load character stats.")}</p></div></div>`}
+ clicked.setAttribute("aria-expanded","true");
+ clicked.setAttribute("aria-controls",`character-details-${id}`);
+ try{end.insertAdjacentHTML("afterend",createCharacterDetails(id,currentPlayerData))}
+ catch(e){console.error("Character stat loading error:",e);end.insertAdjacentHTML("afterend",`<div class="character-details" id="character-details-${id}"><p class="empty" role="status">Could not load character stats.</p></div>`)}
 }
 
-async function createCharacterDetails(id,data,cstats){
- const i=getCharacterInfo(id),p=data[`c${id}`]||{},name=i.name||p.name||`Character ${id}`,rarity=p.rarity??"",splash=i.splash_image||"",ri=i.rarity_img||"";
- const level=cstats?.total?.character?.level||p.level||1;
- return`<div class="character-details" data-character-id="${id}"><div class="character-details-top"><div class="character-splash-wrap">${splash?`<img class="character-splash" src="${escapeAttribute(splash)}" alt="${escapeAttribute(name)}"${imageAttrs()} width="320" height="320" onerror="this.style.display='none'">`:`<span class="item-symbol"></span>`}</div><div class="character-info"><div class="character-detail-heading"><h3 class="character-detail-name">${escapeHtml(name)}</h3>${rarity!==""?`<div class="character-detail-rarity ${getRarityClass(rarity)}">${ri?`<img src="${escapeAttribute(ri)}" alt="${escapeAttribute(getRarityName(rarity))}"${imageAttrs()} onerror="this.style.display='none'">`:""}${escapeHtml(getRarityName(rarity))}</div>`:""}</div><div class="character-detail-level">Level <strong>${level}</strong></div>${createCharacterMeta(getValues(i.species,p.species),getValues(i.role,p.role),getValues(i.affinity,p.affinity))}${createCharacterStats(cstats)}</div></div>${createEquipment(getCharacterEquipment(p))}</div>`
+function createCharacterDetails(id,data){
+ const i=getCharacterInfo(id),p=data[`c${id}`]||{},name=i.name||p.name||`Character ${id}`,rarity=p.rarity??i.rarity??"",splash=i.splash_image||"",ri=i.rarity_img||"";
+ const {level,breakdown}=characterStatsModule.computeCharacterStats({character:characterDatabase,weapon:weaponDatabase,accessory:accessoryDatabase,artifact:artifactDatabase,rules:equipmentRules},data,`c${id}`);
+ return`<div class="character-details" id="character-details-${id}"><div class="character-details-top"><div class="character-splash-wrap">${splash?`<img class="character-splash" src="${escapeAttribute(splash)}" alt=""${imageAttrs()} width="320" height="320" onerror="handleEquipmentImageError(this)">`:`<span class="item-symbol"></span>`}</div><div class="character-info"><div class="character-detail-heading"><h3 class="character-detail-name">${escapeHtml(name)}</h3>${rarity!==""?`<div class="character-detail-rarity ${getRarityClass(rarity)}">${ri?`<img src="${escapeAttribute(ri)}" alt=""${imageAttrs()} onerror="this.style.display='none'">`:""}${escapeHtml(getRarityName(rarity))}</div>`:""}</div><div class="character-detail-level">Level <strong>${level}</strong></div>${createCharacterMeta(getValues(i.species,p.species),getValues(i.role,p.role),getValues(i.affinity,p.affinity))}${createCharacterStats(breakdown)}</div></div>${createEquipment(getCharacterEquipment(p))}${data[`c${id}`]?`<a class="character-test-link" href="/webpages/apps/damage_test.html?username=${encodeURIComponent(currentProfileName)}&amp;c=c${id}">Test this character’s damage <span aria-hidden="true">→</span></a>`:""}</div>`
 }
 function createCharacterMeta(species,roles,affinities){
  const row=(label,items,type)=>items.length?`<div class="character-meta-block"><div class="character-meta-label">${label}</div><div class="character-meta-values">${createCharacterListItems(items,type)}</div></div>`:"";
@@ -191,7 +223,7 @@ function getRarityName(v){
 const getRarityBoxClass=v=>{const r=getRarityClass(v);return r?`rarity-${r}`:""};
 
 function createCharacterStats(cstats){
- const groups=["total","base","equipment","artifact"].map(k=>cstats?.[k]?.character?.stats||{});
+ const groups=["total","base","mainEquipment","artifact"].map(k=>cstats[k]);
  const keys=[...new Set(groups.flatMap(Object.keys))];
  keys.sort((a,b)=>{
   const ai=statOrder.indexOf(a),bi=statOrder.indexOf(b);
@@ -284,7 +316,7 @@ function formatGearStat(name,value,type=""){
 function createAchievements(data){
  const e=Object.entries(data.achievements||{});if(!e.length)return"";
  const u=e.filter(([,v])=>v).length;
- return`<section class="section"><h2 class="section-title">Achievements <span class="badge">${u}/${e.length}</span></h2><div class="grid">${e.map(([k,v])=>`<div class="achievement ${v?"":"locked"}"><div class="achievement-symbol"></div><div><div class="item-name">${escapeHtml(pretty(k))}</div><div class="item-sub">${v?"Unlocked":"Locked"}</div></div></div>`).join("")}</div></section>`
+ return`<section class="section" id="achievements"><h2 class="section-title">Achievements <span class="collection-count">${u} of ${e.length} unlocked</span></h2><div class="grid achievement-grid">${e.map(([k,v])=>`<div class="achievement ${v?"":"locked"}"><span class="achievement-symbol" aria-hidden="true">${v?"✧":"◇"}</span><div><div class="item-name">${escapeHtml(pretty(k))}</div><div class="item-sub">${v?"Unlocked":"Locked"}</div></div></div>`).join("")}</div></section>`
 }
 function createSkillTree(data){
  const tree=Array.isArray(data.mc_skill_tree_unlock)?data.mc_skill_tree_unlock:[];if(!tree.length)return"";
@@ -303,12 +335,13 @@ function createCharacterSystems(data){
 }
 function createFlags(data){
  const e=Object.entries(data.flags||{});if(!e.length)return"";
- return`<section class="section"><h2 class="section-title">Milestones & Flags</h2><div class="details">${e.map(([k,v])=>detail(pretty(k),formatValue(v))).join("")}</div></section>`
+ return`<details class="section profile-milestones"><summary>Milestones &amp; Flags</summary><div class="details">${e.map(([k,v])=>detail(pretty(k),formatValue(v))).join("")}</div></details>`
 }
 
 const progress=(label,value,max)=>{
  value=Number(value)||0;max=Math.max(Number(max)||1,1);
- return`<div class="progress-container"><div class="progress-header"><span class="progress-label">${escapeHtml(label)}</span><span class="progress-value">${num(value)} / ${num(max)}</span></div><div class="progress"><div class="progress-bar" style="width:${Math.min(100,Math.max(0,value/max*100))}%"></div></div></div>`
+ const percent=Math.min(100,Math.max(0,value/max*100));
+ return`<div class="progress-container"><div class="progress-header"><span class="progress-label">${escapeHtml(label)}</span><span class="progress-value">${formatStat(value)} / ${formatStat(max)}</span></div><div class="progress" role="progressbar" aria-label="${escapeAttribute(label)}" aria-valuenow="${Math.round(percent)}"><div class="progress-bar" style="width:${percent}%"></div></div></div>`
 };
 const detail=(k,v)=>`<div class="detail"><span class="detail-key">${escapeHtml(k)}</span><span class="detail-value">${escapeHtml(v)}</span></div>`;
 const detailGrid=o=>`<div class="details">${Object.entries(o).map(([k,v])=>detail(k,v)).join("")}</div>`;
@@ -323,7 +356,7 @@ function formatStat(v){
 const num=(v,f=0)=>{const n=Number(v);return Number.isFinite(n)?n:f};
 const escapeHtml=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
 const escapeAttribute=escapeHtml;
-const showError=(t,m)=>document.getElementById("app").innerHTML=`<div class="page"><div class="error"><h1>${escapeHtml(t)}</h1><p>${escapeHtml(m)}</p></div></div>`;
+const showError=(t,m)=>document.getElementById("app").innerHTML=`<main class="page"><div class="section error"><h1>${escapeHtml(t)}</h1><p>${escapeHtml(m)}</p><a class="profile-back" href="/webpages/mlg/cviewer.html">← Player profiles</a></div></main>`;
 
 loadDatabases().then(()=>{loadProfile();window.addEventListener("focus",loadProfile);});
 </script>
