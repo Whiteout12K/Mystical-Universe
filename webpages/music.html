@@ -20,27 +20,6 @@
   <link rel="stylesheet" href="../assets/css/music.css">
   <script src="../assets/js/bootstrap-bundle-min.js"></script>
 
-  <style>
-    /* =====================================================
-       PLAY / PAUSE ICON
-       ===================================================== */
-
-    #play {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-    }
-
-    #play img {
-      width: 22px;
-      height: 22px;
-      object-fit: contain;
-      display: block;
-    }
-    
-  </style>
-
 <link rel="canonical" href="https://mysticallegends.org/webpages/music.html">
 <meta property="og:title" content="Mystical Legends Music">
 <meta property="og:description" content="The groovy music and OST of the Mystical Legends Series and Game.">
@@ -98,37 +77,36 @@
         id="shuffle"
         type="button"
         aria-label="Shuffle" aria-pressed="false"
-      >⇄</button>
+      ><span class="music-icon music-icon--shuffle" aria-hidden="true"></span></button>
 
       <button
         id="prev"
         type="button"
         aria-label="Previous song"
-      >◁</button>
+      ><span class="music-icon music-icon--skip music-icon--previous" aria-hidden="true"></span></button>
 
       <button
         id="play"
         type="button"
         aria-label="Play"
       >
-        <img
-          id="play-icon"
-          src="/images/website/icons/play.png"
-          alt=""
-         width="63" height="84" decoding="async">
+        <span id="play-icon" class="music-icon music-icon--playback" data-icon="play" aria-hidden="true"></span>
       </button>
 
       <button
         id="next"
         type="button"
         aria-label="Next song"
-      >▷</button>
+      ><span class="music-icon music-icon--skip" aria-hidden="true"></span></button>
 
       <button
         id="repeat"
         type="button"
         aria-label="Repeat: off"
-      >↺</button>
+      >
+        <span class="music-icon music-icon--repeat" aria-hidden="true"></span>
+        <span id="repeat-one" class="music-repeat-one" aria-hidden="true" hidden>1</span>
+      </button>
 
     </div>
     <p id="player-status" role="status" aria-live="polite">Loading soundtrack…</p>

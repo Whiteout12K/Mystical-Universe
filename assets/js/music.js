@@ -21,12 +21,13 @@
   }
   function syncControls() {
     const playing = !audio.paused && !audio.ended;
-    el('play').setAttribute('aria-label', playing || wanted ? 'Pause' : 'Play');
-    el('play-icon').src = `/images/website/icons/${playing || wanted ? 'pause' : 'play'}.png`;
+    const action = playing || wanted ? 'pause' : 'play';
+    el('play').setAttribute('aria-label', action === 'pause' ? 'Pause' : 'Play');
+    el('play-icon').dataset.icon = action;
     el('shuffle').classList.toggle('active', shuffled);
     el('shuffle').setAttribute('aria-pressed', String(shuffled));
     el('repeat').classList.toggle('active', repeat !== 'off');
-    el('repeat').textContent = repeat === 'one' ? '↺¹' : '↺';
+    el('repeat-one').hidden = repeat !== 'one';
     el('repeat').setAttribute('aria-label', `Repeat: ${repeat}`);
     el('repeat').title = `Repeat: ${repeat}. Click to cycle off, all, one.`;
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
@@ -153,7 +154,9 @@
       button.setAttribute('aria-pressed', 'false');
       const number = document.createElement('span'); number.className = 'song-number'; number.textContent = String(i + 1).padStart(2, '0');
       const name = document.createElement('span'); name.className = 'song-name'; name.textContent = song.title;
-      const arrow = document.createElement('span'); arrow.className = 'song-arrow'; arrow.textContent = '♪'; arrow.setAttribute('aria-hidden', 'true');
+      const arrow = document.createElement('span');
+      arrow.className = 'song-arrow music-icon music-icon--disclosure';
+      arrow.setAttribute('aria-hidden', 'true');
       button.append(number, name, arrow);
       const details = document.createElement('div'); details.className = 'song-details'; details.hidden = true;
       const text = document.createElement('div'); text.className = 'song-text';
