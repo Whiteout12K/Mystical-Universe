@@ -6,6 +6,13 @@ export function connectInspector(runtime,session,realm=globalThis){
     channel.onmessage=event=>{
         const request=event.data;
         if(closed)return;
+        if(request?.type==='party-stats'){
+            if(!Number.isSafeInteger(request.requestId))return;
+            const response={type:'party-stats',requestId:request.requestId};
+            try{response.snapshot=runtime.ML?.partyStatsSnapshot?.()??{state:'unavailable',members:[]};}
+            catch{response.snapshot={state:'unavailable',members:[]};}
+            channel.postMessage(response);return;
+        }
         if(request?.type==='reporter-value'){
             if(!Number.isSafeInteger(request.requestId))return;
             const response={type:'reporter-value',requestId:request.requestId};

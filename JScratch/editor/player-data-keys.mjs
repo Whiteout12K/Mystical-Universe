@@ -18,27 +18,33 @@ export function playerDataKeys(data){
     return paths.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
 }
 
-export function cachedPlayerKeys(){
+function cachedPlayerRecord(){
     const account=store.localAccount();
     const save=account&&store.record(account);
+    return {account,save};
+}
+
+export function cachedPlayerKeys(){
+    const {account,save}=cachedPlayerRecord();
     return {account,save,keys:playerDataKeys(save?.data)};
 }
 
-export async function loadPlayerKeys(){
+export async function loadEditorPlayerSave(){
     try{
-        if(store.isSignedOut())return [];
-        const cached=cachedPlayerKeys();
-        if(cached.save?.dirty)return cached.keys;
+        if(store.isSignedOut())return null;
+        const cached=cachedPlayerRecord();
+        if(cached.save?.dirty)return cached.save;
         const response=await fetch('/api/save',{cache:'no-store',signal:AbortSignal.timeout(2500)});
         const profile=response.ok?await response.json():null;
-        if(store.isSignedOut())return [];
-        const current=cachedPlayerKeys();
-        if(current.save?.dirty)return current.keys;
+        if(store.isSignedOut())return null;
+        const current=cachedPlayerRecord();
+        if(current.save?.dirty)return current.save;
         if(profile?.authenticated&&(!current.account||store.matchesCloud(current.account,profile))){
-            return playerDataKeys(profile.data);
+            return {data:profile.data};
         }
-        return current.keys;
+        return current.save??null;
     }catch{
-        return cachedPlayerKeys().keys;
+        return store.isSignedOut()?null:cachedPlayerRecord().save??null;
     }
 }
+export async function loadPlayerKeys(){return playerDataKeys((await loadEditorPlayerSave())?.data);}

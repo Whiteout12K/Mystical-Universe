@@ -3,6 +3,8 @@
 // so both always calculate the same numbers.
 import {getEquipmentStatEntries,getArtifactMainStat,getArtifactSubStats,equipmentStatKey} from '../webpages/apps/c-stat/equipment-stats.js';
 
+export {PARTY_STAT_KEYS} from './party-stat-catalog.mjs';
+
 export const STAT_ORDER=["health","attack","defense","mana","mana_regen","stamina","stamina_regen","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red"];
 export const DATA_PATHS={character:"/images/mlg-assets/data-character.json",weapon:"/images/mlg-assets/data-weapon.json",accessory:"/images/mlg-assets/data-accessory.json",artifact:"/images/mlg-assets/data-artifact.json",rules:"/images/mlg-assets/equipment-rules.json"};
 const num=(v,f=0)=>{const n=Number(v);return Number.isFinite(n)?n:f;};

@@ -106,9 +106,9 @@ defineJScratchBlock({name:"characterInfo",kind:"reporter",label:"character info"
     const result=ML_GAME.final[mlCharacterKey(resolveValue(b.character,c))],field=String(resolveValue(b.field,c));return result?.[field]??"";
 });
 defineJScratchBlock({name:"activeTeamCharacter",kind:"reporter",label:"active team",category:"mlgame",params:[{name:"slot",default:"main 1",options:["main 1","main 2","main 3","support 1"]}]},(b,c)=>mlTeamSlot(resolveValue(b.slot,c)));
-defineJScratchBlock({name:"activeTeamStats",kind:"reporter",label:"active team stats",category:"mlgame",params:[{name:"stat",default:"health",options:["health","max_health","attack","defense","mana","max_mana","mana_regen","stamina","max_stamina","stamina_regen","energy","max_energy","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red"]},{name:"target",label:"of",default:"active"}]},(b,c)=>
+defineJScratchBlock({name:"activeTeamStats",kind:"reporter",label:"active team stats",category:"mlgame",params:[{name:"stat",default:"health",options:["health","max_health","attack","defense","mana","max_mana","mana_regen","stamina","max_stamina","stamina_regen","energy","max_energy","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red","combat_power"]},{name:"target",label:"of",default:"active"}]},(b,c)=>
     mlActiveTeamStat(mlEffectTarget(b.target,c),mlStatKey(resolveValue(b.stat,c))));
-defineJScratchBlock({name:"teamStats",kind:"reporter",label:"team stats",category:"mlgame",params:[{name:"stat",default:"health",options:["health","attack","defense","mana","mana_regen","stamina","stamina_regen","energy","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red"]},{name:"target",label:"of",default:"active"}]},(b,c)=>
+defineJScratchBlock({name:"teamStats",kind:"reporter",label:"team stats",category:"mlgame",params:[{name:"stat",default:"health",options:["health","attack","defense","mana","mana_regen","stamina","stamina_regen","energy","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red","combat_power"]},{name:"target",label:"of",default:"active"}]},(b,c)=>
     mlTeamBaseStat(mlEffectTarget(b.target,c),mlStatKey(resolveValue(b.stat,c))));
 
 // <----- Mystical Legends effects. Rules and timing live in effects.js. ----->
@@ -123,7 +123,7 @@ defineJScratchBlock({name:"mlApplyEffect",kind:"command",label:"apply ML effect"
 });
 defineJScratchBlock({name:"mlRemoveEffect",kind:"command",label:"remove ML effect",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"from",default:"C1"}]},(b,c)=>mlClearStatus(mlEffectTarget(b.target,c),mlEffectId(resolveValue(b.effect,c))));
 defineJScratchBlock({name:"mlEffectStacks",kind:"reporter",label:"ML effect stacks",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"on",default:"C1"}]},(b,c)=>mlStacks(mlEffectTarget(b.target,c),mlEffectId(resolveValue(b.effect,c))));
-defineJScratchBlock({name:"mlEffectiveStat",kind:"reporter",label:"ML effective stat",category:"mlgame",params:[{name:"stat",default:"attack"},{name:"target",label:"of",default:"C1"}]},(b,c)=>mlEffectStat(mlEffectTarget(b.target,c),mlStatKey(resolveValue(b.stat,c))));
+defineJScratchBlock({name:"mlEffectiveStat",kind:"reporter",label:"ML effective stat",category:"mlgame",params:[{name:"stat",default:"attack"},{name:"target",label:"of",default:"C1"}]},(b,c)=>mlCombatStat(mlEffectTarget(b.target,c),resolveValue(b.stat,c)));
 defineJScratchBlock({name:"mlBindEffectBar",kind:"command",label:"show ML effects above",category:"mlgame",params:[{name:"bar",default:"ui-hp",picker:"sprite"},{name:"target",label:"for",default:"C1"},{name:"sprite",label:"body sprite",default:"",picker:"sprite"}]},(b,c)=>{
     const bar=uiGetElement(b.bar,c);
     if(bar?.uiType==="health")mlEffectBindings.set(bar,{target:b.target,sprite:b.sprite,context:c});

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
+import {previewDamage} from '../webpages/apps/damage-test/scenario.mjs';
 
 function engine(overrides={}) {
     const stats={reads:0,resizes:0,draws:0,measures:0},events=new Map(),storage=new Map();
@@ -27,7 +28,7 @@ function engine(overrides={}) {
     sandbox.window=sandbox;
     const context=vm.createContext(sandbox);
     vm.runInContext(fs.readFileSync(new URL('../JScratch/js/vendor/gifuct.js',import.meta.url),'utf8'),context);
-    for(const file of ['block-api','back-process','media','camera','ui','player-store','data','json','canvas','sensing','lists','solid','control','sprite','sound','motion','operator','clone','effects','extensions'])
+    for(const file of ['block-api','back-process','media','camera','ui','player-store','data','json','canvas','sensing','lists','solid','control','sprite','sound','motion','operator','clone','combat','effects','extensions'])
         vm.runInContext(fs.readFileSync(new URL(`../JScratch/js/${file}.js`,import.meta.url),'utf8'),context,{filename:file+'.js'});
     const run=source=>vm.runInContext(source,context);
     // Historical fixtures explicitly use 640x360; production startup defaults to 480x360.
@@ -1411,4 +1412,131 @@ test('effect-bound health and its status icons render separately from the stage 
     assert.equal(e.run('effectHudCanvas.width'),960);
     assert.equal(e.run('effectHudCanvas.height'),e.run('canvas.height'));
     assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('the party snapshot shows baseline and live combat stats, elemental bonuses and off-field effects',async()=>{
+    const e=effectsEngine();
+    await useMLGameData(e);
+    await e.settle(e.run('executeBlocks([loadActiveTeamStats(),setVar("P1","C2"),'
+        +'mlApplyEffect("enlightened","C1",20,"C2"),mlApplyEffect("plant-tether","C1",9,"C2"),'
+        +'mlApplyEffect("shadow-miasma","C2",4),mlApplyEffect("speed-up","C2",3),'
+        +'mlApplyEffect("firewall","C5",-1,"C1",{stacks:2})],createScriptContext())'));
+    const before=e.run('JSON.stringify(ENGINE.variables)'),clock=e.run('ENGINE.clock');
+    const read=()=>JSON.parse(e.run('JSON.stringify(MLGame.ML.partyStatsSnapshot())'));
+    let {state,members}=read();
+    assert.equal(state,'live');
+    assert.deepEqual(members.map(({id,slot})=>[id,slot]),[['c1','Main 1'],['c2','Main 2'],['c3','Main 3'],['c5','Support']]);
+    const [c1,c2,,support]=members;
+    assert.equal(c1.active,false);
+    assert.equal(c2.active,true);
+    assert.equal(c1.modified.attack,c1.base.attack*1.15);
+    assert.equal(c1.modified.damage_reduction,15);
+    assert.equal(c1.modified.water_resistance,75);
+    assert.equal(c1.modified.fire_resistance,0);
+    assert.equal(c1.modified.periodic_damage_taken,150);
+    assert.equal(c2.modified.shadow_damage,25);
+    assert.ok(c2.modified.speed>c2.base.speed);
+    assert.equal(c2.modified.attack_speed,25);
+    assert.equal(c1.current.health,c1.modified.health);
+    assert.equal(c1.effects.find(effect=>effect.id==='enlightened').source,c2.name);
+    assert.equal(support.modified.incoming_crit_reduction,20);
+    assert.equal(support.effects[0].stacks,2);
+    assert.equal(support.effects[0].seconds,null);
+    assert.equal(e.run('JSON.stringify(ENGINE.variables)'),before);
+    assert.equal(e.run('ENGINE.clock'),clock);
+    e.run('ENGINE.clock+=1100;render()');
+    assert.ok(read().members[0].effects.find(effect=>effect.id==='enlightened').seconds<19);
+});
+
+test('reaction damage inherits parent element bonuses and weaknesses while retaining its reaction identity',async()=>{
+    const e=effectsEngine();
+    await e.settle(e.run('mlLoadEffects()'));
+    e.run(`const source=new Sprite("Source"), target=new Sprite("Target");
+        Object.assign(source.variables,{attack:100,water_damage:20,wind_damage:25,fire_damage:30,dark_damage:25,glass_damage:900});
+        Object.assign(target.variables,{health:10000,max_health:10000,water_resistance:25,wind_resistance:20,
+            fire_resistance:-20,dark_resistance:20,lightning_resistance:100});
+        Math.random=()=>.9;`);
+    const hit=details=>e.run(`mlEffectDamage(target,100,source,${JSON.stringify({crit:false,...details})})`);
+    assert.equal(hit({element:'glass'}),90);
+    assert.equal(hit({element:'lightning'}),100);
+    assert.equal(hit({element:'lightning',baseElement:'fire'}),156);
+    assert.equal(hit({element:'shadow'}),100);
+    assert.equal(hit({element:'dark'}),100);
+    e.run('mlApplyStatus(target,"charged",-1,source,{stacks:5})');
+    const before=e.run('target.variables.health');
+    assert.equal(hit({element:'lightning',baseElement:'fire',aura:'water'}),156);
+    assert.equal(before-e.run('target.variables.health'),156+624);
+    assert.equal(e.run('mlStacks(target,"charged")'),0);
+});
+
+test('the damage tester matches a JScratch block hit with scaling, defender effects, piercing and shields',async()=>{
+    const attacker={attack:100,health:1000,crit_rate:50,crit_dmg:100,piercing:20};
+    const target={health:1000,defense:100,water_resistance:20};
+    const effects=[
+        {id:'attack-up',side:'attacker',stacks:1},
+        {id:'firewall',side:'target',stacks:1},
+        {id:'shield',side:'target',stacks:1,options:{amount:40}}
+    ];
+    const hit={element:'glass'};
+    const scenario={
+        attacker,target,effects,hit,
+        adjustments:[],scaling:[{stat:'attack',percent:200}]
+    };
+    const {normal,critical,critChance,average}=previewDamage(scenario,effectCatalog);
+    const noPiercing=previewDamage({...scenario,hit:{...hit,usePiercing:false}},effectCatalog).normal;
+    assert.equal(noPiercing.trace.effectiveDefense,100);
+    assert.ok(noPiercing.dealt<normal.dealt);
+    assert.equal(normal.baseDamage,230);
+    assert.equal(normal.trace.effectiveDefense,90);
+    assert.equal(normal.trace.defenseIgnored,.1);
+    assert.equal(normal.trace.shieldAbsorbed,40);
+    assert.equal(normal.trace.baseElement,'water');
+    assert.equal(critChance,.4);
+    assert.ok(Math.abs(average-(normal.dealt*.6+critical.dealt*.4))<1e-8);
+
+    const e=effectsEngine();
+    const attackerVars=JSON.stringify({...attacker,max_health:attacker.health});
+    const targetVars=JSON.stringify({...target,max_health:target.health});
+    const prepare=`Object.assign(ENGINE.sprites.Attacker.variables,${attackerVars});
+        Object.assign(ENGINE.sprites.Opponent.variables,${targetVars});`;
+    await e.settle(e.run('executeBlocks([createSprite("Attacker"),createSprite("Opponent")],createScriptContext())'));
+    for(const [crit,expected] of [[false,normal],[true,critical]]){
+        e.run(`mlEffectTargets.clear();${prepare}`);
+        await e.settle(e.run(`executeBlocks([
+            mlApplyEffect("attack-up","Attacker",0,"Attacker"),
+            mlApplyEffect("firewall","Opponent",0,"Attacker"),
+            mlApplyEffect("shield","Opponent",0,"Attacker",{amount:40}),
+            mlDealDamage(mult(mlEffectiveStat("attack","Attacker"),2),"Opponent","Attacker",${JSON.stringify({...hit,crit})})
+        ],createScriptContext())`));
+        assert.equal(e.run('ENGINE.sprites.Opponent.variables.health'),expected.remaining);
+    }
+});
+
+test('direct hits use the attack-to-defense ratio and each piercing point ignores half a percent of defense',()=>{
+    const scenario={
+        attacker:{attack:1000,defense:500,mana:300,health:2000,crit_dmg:50},
+        target:{health:1000000,defense:2000},effects:[],adjustments:[],
+        scaling:[{stat:'attack',percent:100}],hit:{}
+    };
+    const {normal,critical}=previewDamage(scenario,effectCatalog);
+    assert.ok(Math.abs(normal.dealt-1000/3)<1e-7);
+    assert.equal(normal.trace.defenseFactor,1/3);
+    assert.equal(critical.dealt,500);
+    assert.deepEqual(normal.power,{base:2330,total:2330});
+    const pierced=previewDamage({...scenario,attacker:{...scenario.attacker,piercing:50}},effectCatalog).normal;
+    assert.equal(pierced.trace.effectiveDefense,1500);
+    assert.equal(pierced.dealt,400);
+    const zeroDefense=previewDamage({...scenario,attacker:{...scenario.attacker,piercing:200}},effectCatalog).normal;
+    assert.equal(zeroDefense.trace.effectiveDefense,0);
+    assert.equal(zeroDefense.dealt,1000);
+    const overpierced=previewDamage({...scenario,attacker:{...scenario.attacker,piercing:250}},effectCatalog).normal;
+    assert.equal(overpierced.trace.defenseIgnored,1.25);
+    assert.equal(overpierced.trace.effectiveDefense,-500);
+    assert.equal(overpierced.dealt,2000);
+    const limited=previewDamage({...scenario,attacker:{...scenario.attacker,piercing:350}},effectCatalog).normal;
+    assert.equal(limited.trace.effectiveDefense,-1500);
+    assert.equal(limited.trace.defenseLimit,true);
+    assert.equal(limited.dealt,100000);
+    const buffed=previewDamage({...scenario,effects:[{id:'attack-up',side:'attacker',stacks:1}]},effectCatalog).normal;
+    assert.deepEqual(buffed.power,{base:2330,total:2510});
 });

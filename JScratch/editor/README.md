@@ -158,6 +158,12 @@ Press **Run**, then click a value or Boolean reporter in the workspace. The edit
 
 The key fields on `getData`, `updateData` and `changeDataBy` search the signed-in player's save, including nested objects and array indices. Pending browser changes take priority. Use **Use text** for a new key or **Expression…** for a computed key. These choices are loaded when the picker opens and stay out of project metadata.
 
+### Party stats tooltip
+
+Hover over **Stats** beside **Run** to open the party sheet. Click **Stats** to keep it open, then select any main or support character. **Base** shows the same saved level and equipment totals used by the Team Stats blocks. **Modified** comes from the running preview. The sheet shows current resources, each stat’s change, combat and utility modifiers, elemental resistances and damage bonuses, and active effects with stacks and time remaining. Outside a preview, the sheet reads the saved profile or the guest build for base totals. Live updates use the preview's read-only inspection channel and pause while the panel is hidden.
+
+Elemental stats cover Light, Shadow, Fire, Water, Wind and Earth. Negative resistance indicates weakness. Reaction damage uses the underlying element’s stats. The `mlDealDamage` details can specify `baseElement` for a converted hit, such as `{element:"lightning",baseElement:"fire"}`.
+
 ## Block help and name fields
 
 Click (without dragging) any block in the palette to open a help card: what the block does, each input explained, and its JavaScript form. Text lives in [help.mjs](help.mjs) (`BLOCK_HELP`, `PARAM_HELP`); [block-help.mjs](block-help.mjs) shows it from the palette's CLICK events. Add an entry for every new block — a test checks that none are missing.

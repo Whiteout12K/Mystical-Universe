@@ -1,593 +1,123 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/vnd.microsoft.icon" href="/images/website/favicon.ico">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="/images/website/icons/torch.svg">
-
-
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
+<link rel="icon" type="image/svg+xml" href="/images/website/icons/torch.svg">
 <link href="/assets/css/bootstrap-min.css" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/home.css">
-<link rel="stylesheet" href="/assets/css/news.css">
-<link rel="stylesheet" href="/assets/css/mlg.css">
+<link href="/assets/css/home.css" rel="stylesheet">
+<link href="/assets/css/mlg.css" rel="stylesheet">
+<link href="./damage-test/damage-test.css" rel="stylesheet">
 <script src="/assets/js/bootstrap-bundle-min.js"></script>
-<title>MLG — Damage Tester</title>
-<style>
-.damage-page{box-sizing:border-box}
-.damage-page *{box-sizing:border-box}
-.damage-page{--gold:#d6aa45;--gold2:#f0ca69;--dark:#161414;--panel:#211c1d;--panel2:#2b2526;--text:#f5ead2;--muted:#a99e8e;--border:rgba(214,170,69,.28)}
-.damage-page .wrap{width:min(1050px,100%);margin:auto}
-.damage-page h1{margin:0;font-size:28px;letter-spacing:.5px}
-.damage-page .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.damage-page .panel{background:rgba(33,28,29,.94);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 12px 35px #0005;margin-left:10px;margin-right:10px;}
-.damage-page .top-panel{margin-bottom:15px;}
-.damage-page .panel h2{font-size:16px;margin:0 0 14px;color:var(--gold2)}
-.damage-page .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.damage-page label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-.damage-page input,.damage-page select,.damage-page button{width:100%;border:1px solid #4a3c3b;background:#151315;color:var(--text);border-radius:8px;padding:10px;font:inherit;outline:none}
-.damage-page input:focus,.damage-page select:focus{border-color:var(--gold)}
-.damage-page .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.damage-page .base-damage{display:grid;grid-template-columns:1fr 125px 42px;gap:8px;margin-bottom:8px;align-items:end}
-.damage-page .base-damage button,.damage-page .buff button{padding:9px 0}
-.damage-page .buff{display:grid;grid-template-columns:1fr 105px 42px;gap:8px;margin-bottom:8px;align-items:end}
-.damage-page button:hover{filter:brightness(1.12)}
-.damage-page button.alt{background:#302829;border-color:#665454}
-.damage-page .results{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:2px}
-.damage-page .result{background:#151315;border:1px solid #403536;border-radius:10px;padding:14px;min-width:0}
-.damage-page .result span{display:block;color:var(--muted);font-size:12px}
-.damage-page .result strong{display:block;font-size:22px;margin-top:4px;color:var(--gold2);overflow-wrap:anywhere}
-.damage-page .big{grid-column:1/-1;text-align:center;padding:26px 20px;margin:2px 0;background:linear-gradient(145deg,#2d2021,#171315);border:1px solid rgba(214,170,69,.34);box-shadow:0 8px 20px #0004}
-.damage-page .big span{font-size:13px}
-.damage-page .big strong{font-size:38px;line-height:1.15;margin-top:7px}
-.damage-page .damage-result{grid-column:1/-1}
-.damage-page .total-toggle{width:100%;margin-top:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#151315;border:1px solid #403536;border-radius:10px;color:var(--gold2)}
-.damage-page .total-toggle:hover{background:#211c1d}
-.damage-page .total-toggle span{font-size:13px}
-.damage-page .total-toggle .arrow{font-size:13px;transition:transform .2s}
-.damage-page .total-toggle.open .arrow{transform:rotate(180deg)}
-.damage-page .total-stats{display:none;background:#151315;border:1px solid #403536;border-top:0;border-radius:0 0 10px 10px;padding:12px;margin-top:-5px}
-.damage-page .total-stats.open{display:block}
-.damage-page .total-stat-list{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px}
-.damage-page .total-stat{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 10px;background:#211c1d;border:1px solid #383031;border-radius:8px}
-.damage-page .total-stat span{color:var(--muted);font-size:12px}
-.damage-page .total-stat strong{color:var(--text);font-size:13px;text-align:right}
-.damage-page .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
-.damage-page .status{font-size:11px;color:var(--muted);margin:-6px 0 12px;min-height:16px}
-.damage-page .status.loaded{color:#8fd18f}
-.damage-page .status.error{color:#e58d8d}
-.damage-page .base-total{background:#151315;border:1px solid #403536;border-radius:10px;padding:11px 12px;margin:10px 0 12px;display:flex;justify-content:space-between;align-items:center}
-.damage-page .base-total span{font-size:12px;color:var(--muted)}
-.damage-page .base-total strong{font-size:18px;color:var(--gold2)}
-.damage-page .effect-picker{position:relative}
-.damage-page .effect-add{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:end}
-.damage-page .effect-menu{position:absolute;z-index:20;top:100%;left:0;right:98px;max-height:460px;overflow-y:auto;background:#151315;border:1px solid var(--gold);border-radius:8px;box-shadow:0 12px 25px #0009;display:none}
-.damage-page .effect-menu.open{display:block}
-.damage-page .effect-option{display:flex;gap:11px;align-items:flex-start;min-height:72px;padding:12px;cursor:pointer;border-bottom:1px solid #332b2c}
-.damage-page .effect-option:hover,.damage-page .effect-option.active{background:#302829}
-.damage-page .effect-option img{flex:0 0 38px;width:38px;height:38px;object-fit:contain}.damage-page .active-effect img{width:30px;height:30px;object-fit:contain}
-.damage-page .effect-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.damage-page .effect-copy strong{color:var(--text);font-size:13px}.damage-page .effect-copy small{color:var(--muted);font-size:11px}.damage-page .effect-desc{color:#d7cdbc;font-size:12px;line-height:1.45;overflow-wrap:anywhere;white-space:normal}
-.damage-page .active-effects{display:grid;gap:8px;margin-top:12px}
-.damage-page .active-effect{display:grid;grid-template-columns:34px 1fr 70px 34px;gap:8px;align-items:center;padding:9px;background:#151315;border:1px solid #403536;border-radius:9px}
-.damage-page .active-effect strong{display:block;font-size:13px}.damage-page .active-effect small{display:block;color:var(--muted);font-size:11px}
-.damage-page .active-effect input{padding:7px}.damage-page .active-effect button{padding:7px 0}
-@media(max-width:720px){
- .damage-page .grid{grid-template-columns:1fr}
- .damage-page .stats,.damage-page .results{grid-template-columns:1fr 1fr}
- .damage-page .total-stat-list{grid-template-columns:1fr}
-}
-@media(max-width:430px){
- .damage-page .stats,.damage-page .results{grid-template-columns:1fr}
- .damage-page .row{grid-template-columns:1fr}
- .damage-page .base-damage{grid-template-columns:1fr 105px 42px}
- .damage-page .effect-add{grid-template-columns:1fr 75px}.damage-page .effect-menu{right:0}
-}
-</style>
+<title>Damage Tester · Mystical Legends</title>
 </head>
-<body style="background: #100a03;">
-
+<body class="damage-body">
 <div id="homeheader-placeholder"></div>
-
-<div class="damage-page">
-<div class="wrap">
-<br><br>
-
-<h1><center>MLG — Damage Tester</center></h1>
-<p> </p>
-
-<section class="panel damage-result top-panel">
-<h2>Damage Result</h2>
-
-<div class="results">
-<div class="result big">
-<span>Calculated Damage</span>
-<strong id="damage">0</strong>
-</div>
-
-<div class="result">
-<span>Pre-Crit Damage</span>
-<strong id="preCrit">0</strong>
-</div>
-
-<div class="result">
-<span>Crit Multiplier</span>
-<strong id="critMult">1×</strong>
-</div>
-
-<div class="result">
-<span>Final Crit Rate</span>
-<strong id="finalCritRate">0%</strong>
-</div>
-
-<div class="result">
-<span>Final Crit Damage</span>
-<strong id="finalCritDmg">0%</strong>
-</div>
-</div>
-
-<button class="total-toggle" id="totalToggle" type="button" onclick="toggleTotalStats()">
-<span>Total Character Stats</span>
-<span class="arrow">▼</span>
-</button>
-
-<div class="total-stats" id="totalStats">
-<div class="total-stat-list">
-
-<div class="total-stat"><span>Health</span><strong id="totalHealth">0</strong></div>
-<div class="total-stat"><span>Attack</span><strong id="totalAttack">0</strong></div>
-<div class="total-stat"><span>Defense</span><strong id="totalDefense">0</strong></div>
-<div class="total-stat"><span>Mana</span><strong id="totalMana">0</strong></div>
-<div class="total-stat"><span>Stamina</span><strong id="totalStamina">0</strong></div>
-<div class="total-stat"><span>Speed</span><strong id="totalSpeed">0</strong></div>
-<div class="total-stat"><span>Crit Rate</span><strong id="totalCritRate">0%</strong></div>
-<div class="total-stat"><span>Crit Damage</span><strong id="totalCritDmg">0%</strong></div>
-<div class="total-stat"><span>Gauge Gain</span><strong id="totalGaugeGain">0%</strong></div>
-<div class="total-stat"><span>Cooldown Red</span><strong id="totalCooldownRed">0%</strong></div>
-<div class="total-stat"><span>Healing Rate</span><strong id="totalHealingRate">0%</strong></div>
-<div class="total-stat"><span>Piercing</span><strong id="totalPiercing">0</strong></div>
-
-</div>
-</div>
-</section>
-
-<div class="grid">
-
-<section class="panel">
-<h2>Character Stats</h2>
-<div id="apiStatus" class="status"></div>
-
-<div class="stats">
-<div><label>Health</label><input id="health" type="number" value="9812" step="1"></div>
-<div><label>Attack</label><input id="attack" type="number" value="2038.14" step="1"></div>
-<div><label>Defense</label><input id="defense" type="number" value="1987.35" step="1"></div>
-<div><label>Mana</label><input id="mana" type="number" value="2521.28" step="1"></div>
-<div><label>Stamina</label><input id="stamina" type="number" value="1100" step="1"></div>
-<div><label>Speed</label><input id="speed" type="number" value="100" step="1"></div>
-<div><label>Crit Rate (%)</label><input id="critRate" type="number" value="75" step="1"></div>
-<div><label>Crit Damage (%)</label><input id="critDmg" type="number" value="348.33" step="1"></div>
-<div><label>Gauge Gain (%)</label><input id="gaugeGain" type="number" value="100" step="1"></div>
-<div><label>Cooldown Red (%)</label><input id="cooldownRed" type="number" value="0" step="1"></div>
-<div><label>Healing Rate (%)</label><input id="healingRate" type="number" value="100" step="1"></div>
-<div><label>Piercing</label><input id="piercing" type="number" value="82" step="1"></div>
-</div>
-</section>
-
-<section class="panel">
-<h2>Base Damage</h2>
-<div id="baseDamage"></div>
-
-<div class="base-total">
-<span>Total Base Damage</span>
-<strong id="baseDamageTotal">0</strong>
-</div>
-
-<button class="alt" onclick="addBaseDamage()">+ Add Base Damage</button>
-
-<p class="note">
-Add as many stats as needed. Each stat is calculated using its own scaling percentage, then all entries are always added together. Suggested scaling is Health 5%, Defense 40%, Attack 100%, and 100% for every other stat. These are only suggestions and can be changed freely.
-</p>
-</section>
-
-<section class="panel">
-<h2>Damage Settings</h2>
-
-<div class="row">
-<div><label>Damage Increase (%)</label><input id="mult" type="number" value="100" step="1"></div>
-<div><label>Target Defense</label><input id="targetDef" type="number" value="0" step="1"></div>
-<div>
-<label>Use Piercing</label>
-<select id="usePiercing">
-<option value="no">No</option>
-<option value="yes">Yes</option>
-</select>
-</div>
-<div>
-<label>Crit Mode</label>
-<select id="critMode">
-<option value="guaranteed">Guaranteed Crit</option>
-<option value="normal">Regular Crit</option>
-<option value="none">No Crit</option>
-</select>
-</div>
-</div>
-
-<p class="note">
-Base Damage entries are added together first. Damage Increase is then applied. Target Defense and Piercing are then used before the final crit calculation. Guaranteed Crit applies the full Crit Damage bonus. Regular Crit averages the Crit Damage bonus according to Crit Rate.
-</p>
-</section>
-
-<section class="panel">
-<h2>Stat Conditions / Buffs</h2>
-
-<div id="buffs"></div>
-
-<button class="alt" onclick="addBuff()">+ Add Stat Increase</button>
-
-<p class="note">
-Health, Attack, Defense, Mana, Stamina, Speed, and Piercing increases are multiplicative with the affected stat. Crit Rate, Crit Damage, Gauge Gain, Cooldown Red, and Healing Rate increases are additive.
-For example, +20% Crit Rate on 75% gives 95%, while +20% Attack on 2000 gives 2400.
-</p>
-</section>
-
-<section class="panel">
-<h2>Status Effects</h2>
-<div id="effectStatus" class="status">Loading status effects...</div>
-<div class="effect-picker">
-<div class="effect-add">
-<div><label>Search Effect</label><input id="effectSearch" type="search" placeholder="Type an effect name..." autocomplete="off"></div>
-<div><label>Stacks</label><input id="effectStacks" type="number" value="1" min="1" step="1"></div>
-</div>
-<div class="effect-menu" id="effectMenu"></div>
-</div>
-<div class="active-effects" id="activeEffects"></div>
-</section>
-
-</div>
-</div>
-</div>
-
-<script>
-const ids=["health","attack","defense","mana","stamina","speed","critRate","critDmg","gaugeGain","cooldownRed","healingRate","piercing","mult","targetDef"];
-const $=id=>document.getElementById(id),n=id=>round2(Number($(id).value)||0);
-
-const statNames={
- health:"Health",attack:"Attack",defense:"Defense",mana:"Mana",stamina:"Stamina",speed:"Speed",
- critRate:"Crit Rate",critDmg:"Crit Damage",gaugeGain:"Gauge Gain",cooldownRed:"Cooldown Red",
- healingRate:"Healing Rate",piercing:"Piercing"
-};
-
-const additiveStats=new Set(["critRate","critDmg","gaugeGain","cooldownRed","healingRate"]);
-const modifierNames={...statNames,damageIncrease:"Damage Increase"};
-
-const suggestedScaling={
- health:10,defense:40,attack:100,mana:100,stamina:100,speed:100,
- critRate:100,critDmg:100,gaugeGain:100,cooldownRed:100,healingRate:100,piercing:100
-};
-
-const buffs=[],baseDamages=[],activeEffects=[];
-let effects={},filteredEffects=[],totalStats={};
-
-function round2(x){return Math.round((Number(x)||0)*100)/100}
-function fmt(x,d=2){return Number(round2(x)).toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:0})}
-function pctFmt(x){return fmt(x,2)+"%"}
-function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function safeHTML(value){
- const doc=new DOMParser().parseFromString(`<div>${value??""}</div>`,"text/html"),allowed=new Set(["B","STRONG","EM","I","SPAN","BR","SMALL"]),root=doc.body.firstElementChild;
- [...root.querySelectorAll("*")].forEach(el=>{if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return}[...el.attributes].forEach(a=>{if(a.name!=="class")el.removeAttribute(a.name)})});
- return root.innerHTML;
-}
-function normalizeInput(input){
- const value=Number(input?.value);
- if(Number.isFinite(value))input.value=fmt(value,2).replace(/,/g,"");
-}
-
-/* TOTAL STATS TOGGLE */
-function toggleTotalStats(){
- const box=$("totalStats"),button=$("totalToggle"),open=box.classList.toggle("open");
- button.classList.toggle("open",open);
-}
-
-/* BASE DAMAGE */
-function addBaseDamage(stat="attack",scale=null){
- baseDamages.push({stat,scale:round2(scale??suggestedScaling[stat]??100)});
- renderBaseDamage();
-}
-
-function removeBaseDamage(i){
- baseDamages.splice(i,1);
- renderBaseDamage();
-}
-
-function changeBaseDamageStat(i,stat){
- baseDamages[i].stat=stat;
- baseDamages[i].scale=round2(suggestedScaling[stat]??100);
- renderBaseDamage();
-}
-
-function renderBaseDamage(){
- $("baseDamage").innerHTML=baseDamages.map((b,i)=>`
- <div class="base-damage">
-  <div><label>Stat</label><select onchange="changeBaseDamageStat(${i},this.value)">
-   ${Object.entries(statNames).map(([v,t])=>`<option value="${v}" ${b.stat===v?"selected":""}>${t}</option>`).join("")}
-  </select></div>
-  <div><label>Scaling %</label><input type="number" value="${fmt(b.scale).replace(/,/g,"")}" step="1" oninput="baseDamages[${i}].scale=round2(Number(this.value)||0);calc()" onblur="this.value=fmt(baseDamages[${i}].scale).replace(/,/g,'')"></div>
-  <button class="alt" onclick="removeBaseDamage(${i})">×</button>
- </div>`).join("");
- calc();
-}
-
-function calculateBaseDamage(){
- return round2(baseDamages.reduce((total,b)=>total+modifiedStat(b.stat)*(round2(b.scale)/100),0));
-}
-
-/* BUFFS */
-function addBuff(stat="attack",pct=0){
- buffs.push({stat,pct:round2(pct)});
- renderBuffs();
-}
-
-function removeBuff(i){
- buffs.splice(i,1);
- renderBuffs();
-}
-
-function renderBuffs(){
- $("buffs").innerHTML=buffs.map((b,i)=>`
- <div class="buff">
-  <div><label>Stat</label><select onchange="buffs[${i}].stat=this.value;calc()">
-   ${Object.entries(statNames).map(([v,t])=>`<option value="${v}" ${b.stat===v?"selected":""}>${t}</option>`).join("")}
-  </select></div>
-  <div><label>Increase %</label><input type="number" value="${fmt(b.pct).replace(/,/g,"")}" step="1" oninput="buffs[${i}].pct=round2(Number(this.value)||0);calc()" onblur="this.value=fmt(buffs[${i}].pct).replace(/,/g,'')"></div>
-  <button class="alt" onclick="removeBuff(${i})">×</button>
- </div>`).join("");
- calc();
-}
-
-function buffedStat(stat){
- const base=n(stat),list=buffs.filter(b=>b.stat===stat).map(b=>round2(b.pct)/100);
- return !list.length?base:additiveStats.has(stat)
-  ?round2(base+list.reduce((a,p)=>a+p*100,0))
-  :round2(base*list.reduce((v,p)=>v*(1+p),1));
-}
-function modifiedStat(stat){return totalStats[stat]??buffedStat(stat)}
-function modifiedPercentStat(stat){return modifiedStat(stat)}
-
-/* STATUS EFFECTS */
-function effectMods(entry){return Array.isArray(entry?.stat_modifiers)?entry.stat_modifiers:[]}
-function applyEffectModifiers(stat,base){
- let value=base;
- activeEffects.forEach(active=>effectMods(effects[active.id]).filter(m=>m.stat===stat).forEach(m=>{
-  const stacks=m.per_stack?active.stacks:1,amount=(Number(m.value)||0)*stacks;
-  if(m.operation==="flat"||m.operation==="add")value+=amount;
-  else if(m.operation==="percent")value*=1+amount/100;
- }));
- return round2(value);
-}
-function calculateStatTotals(){
- const memo={},visiting=new Set(),direct=stat=>applyEffectModifiers(stat,buffedStat(stat));
- const total=stat=>{
-  if(stat in memo)return memo[stat];
-  let value=direct(stat);visiting.add(stat);
-  activeEffects.forEach(active=>effectMods(effects[active.id]).filter(m=>m.stat===stat&&m.operation==="from_stat").forEach(m=>{
-   if(!(m.source in statNames))return;
-   const stacks=m.per_stack?active.stacks:1,source=visiting.has(m.source)?direct(m.source):total(m.source);
-   value+=source*(Number(m.value)||0)*stacks/100;
-  }));
-  visiting.delete(stat);return memo[stat]=round2(value);
- };
- return Object.fromEntries(Object.keys(statNames).map(stat=>[stat,total(stat)]));
-}
-function calculateDamageIncrease(){
- let value=applyEffectModifiers("damageIncrease",n("mult"));
- activeEffects.forEach(active=>effectMods(effects[active.id]).filter(m=>m.stat==="damageIncrease"&&m.operation==="from_stat").forEach(m=>{
-  if(!(m.source in statNames))return;
-  value+=totalStats[m.source]*(Number(m.value)||0)*(m.per_stack?active.stacks:1)/100;
- }));
- return round2(value);
-}
-function modifierText(effect,stacks){
- const signs=v=>v>=0?`+${fmt(v)}`:fmt(v);
- return effectMods(effect).map(m=>{
-  const value=(Number(m.value)||0)*(m.per_stack?stacks:1);
-  return m.operation==="from_stat"
-   ?`${modifierNames[m.stat]||m.stat} ${signs(value)}% of ${statNames[m.source]||m.source}`
-   :`${modifierNames[m.stat]||m.stat} ${signs(value)}${m.operation==="percent"||additiveStats.has(m.stat)||m.stat==="damageIncrease"?"%":""}`;
- }).join(" · ")||"No stat changes.";
-}
-function effectDescriptionRows(effect){
- return Object.keys(effect)
-  .filter(key=>/^description\d*$/.test(key))
-  .sort((a,b)=>(a==="description"?1:Number(a.slice(11)))-(b==="description"?1:Number(b.slice(11))))
-  .map(key=>effect[key])
-  .filter(text=>typeof text==="string"&&text.trim());
-}
-function searchEffects(){
- const q=$("effectSearch").value.trim().toLowerCase();
- filteredEffects=Object.entries(effects).filter(([id,e])=>`${id} ${e.name} ${e.type} ${effectDescriptionRows(e).join(" ")}`.toLowerCase().includes(q)).slice(0,999);
- $("effectMenu").innerHTML=filteredEffects.map(([id,e])=>`<div class="effect-option" data-id="${esc(id)}"><img src="${esc(e.icon)}" alt=""><span class="effect-copy"><strong>${esc(e.name)}</strong><small>${esc(e.type)}</small><span class="effect-desc">${effectDescriptionRows(e).map(text=>safeHTML(text)).join("<br>")}</span></span></div>`).join("")||'<div class="effect-option"><span class="effect-copy">No effects found.</span></div>';
- $("effectMenu").classList.add("open");
-}
-function selectEffect(id){
- if(!effects[id])return;
- const stacks=Math.max(1,Math.floor(Number($("effectStacks").value)||1)),existing=activeEffects.find(e=>e.id===id);
- existing?existing.stacks+=stacks:activeEffects.push({id,stacks});
- $("effectSearch").value="";$("effectStacks").value=1;renderEffects();
- $("effectMenu").classList.remove("open");
-}
-function removeEffect(i){activeEffects.splice(i,1);renderEffects()}
-function setEffectStacks(i,value){activeEffects[i].stacks=Math.max(1,Math.floor(Number(value)||1));renderEffects()}
-function renderEffects(){
- $("activeEffects").innerHTML=activeEffects.map((a,i)=>{const e=effects[a.id];return `<div class="active-effect"><img src="${esc(e.icon)}" alt=""><span><strong>${esc(e.name)}</strong><small>${esc(modifierText(e,a.stacks))}</small></span><input aria-label="Stacks" type="number" min="1" step="1" value="${a.stacks}" onchange="setEffectStacks(${i},this.value)"><button class="alt" onclick="removeEffect(${i})">×</button></div>`}).join("");
- $("effectStatus").textContent=`${Object.keys(effects).length} effects loaded · ${activeEffects.length} active`;
- $("effectStatus").className="status loaded";calc();
-}
-async function loadEffects(){
- try{const response=await fetch("/images/mlg-assets/data-effects.json",{cache:"no-cache"});if(!response.ok)throw new Error(`HTTP ${response.status}`);effects=await response.json();renderEffects()}
- catch(error){console.error("Failed to load status effects:",error);$("effectStatus").textContent="Unable to load status effects.";$("effectStatus").className="status error"}
-}
-
-/* TOTAL CHARACTER STATS */
-function updateTotalStats(){
- const stats={
-  health:modifiedStat("health"),
-  attack:modifiedStat("attack"),
-  defense:modifiedStat("defense"),
-  mana:modifiedStat("mana"),
-  stamina:modifiedStat("stamina"),
-  speed:modifiedStat("speed"),
-  critRate:Math.max(0,modifiedPercentStat("critRate")),
-  critDmg:Math.max(0,modifiedPercentStat("critDmg")),
-  gaugeGain:Math.max(0,modifiedPercentStat("gaugeGain")),
-  cooldownRed:Math.max(0,modifiedPercentStat("cooldownRed")),
-  healingRate:Math.max(0,modifiedPercentStat("healingRate")),
-  piercing:Math.max(0,modifiedStat("piercing"))
- };
-
- Object.entries(stats).forEach(([stat,value])=>{
-  const id={
-   health:"totalHealth",attack:"totalAttack",defense:"totalDefense",mana:"totalMana",
-   stamina:"totalStamina",speed:"totalSpeed",critRate:"totalCritRate",critDmg:"totalCritDmg",
-   gaugeGain:"totalGaugeGain",cooldownRed:"totalCooldownRed",healingRate:"totalHealingRate",
-   piercing:"totalPiercing"
-  }[stat];
-
-  $(id).textContent=[
-   "critRate","critDmg","gaugeGain","cooldownRed","healingRate"
-  ].includes(stat)?pctFmt(value):fmt(value);
- });
-}
-
-/* DAMAGE */
-function calc(){
- totalStats=calculateStatTotals();
- const baseDamage=calculateBaseDamage();
- const finalCritRate=Math.min(100,Math.max(0,modifiedPercentStat("critRate")));
- const finalCritDmg=Math.max(0,modifiedPercentStat("critDmg"));
- const finalPiercing=Math.max(0,modifiedStat("piercing"));
- const damageIncrease=Math.max(0,calculateDamageIncrease());
- const increasedDamage=round2(baseDamage*(damageIncrease/100));
- const target=Math.max(0,n("targetDef"));
- const piercing=$("usePiercing").value==="yes"?finalPiercing:0;
- const effective=Math.max(0,target-piercing);
- const defenseFactor=effective>0?Math.max(0,1-effective/(effective+1000)):1;
- const raw=round2(increasedDamage*defenseFactor);
- const critBonus=finalCritDmg/100,critChance=finalCritRate/100,mode=$("critMode").value;
- let critMultiplier=1,damage=raw;
-
- if(mode==="guaranteed"){
-  critMultiplier=1+critBonus;
-  damage=round2(raw*critMultiplier);
- }else if(mode==="normal"){
-  critMultiplier=1+critChance*critBonus;
-  damage=round2(raw*critMultiplier);
- }
-
- $("baseDamageTotal").textContent=fmt(baseDamage);
- $("preCrit").textContent=fmt(raw);
- $("critMult").textContent=fmt(critMultiplier)+"×";
- $("damage").textContent=fmt(damage);
- $("finalCritRate").textContent=pctFmt(finalCritRate);
- $("finalCritDmg").textContent=pctFmt(finalCritDmg);
- updateTotalStats();
-}
-
-/* CHARACTER LOADING */
-function setStat(id,value){
- if(value===undefined||value===null||value==="")return;
- const number=Number(value);
- if(Number.isFinite(number))$(id).value=fmt(number).replace(/,/g,"");
-}
-
-function setAPIStatus(text,type=""){
- $("apiStatus").textContent=text;
- $("apiStatus").className=`status ${type}`.trim();
-}
-
-async function loadCharacterFromUrl(){
- const params=new URLSearchParams(location.search);
- const username=(params.get("username")||"").trim();
- const character=(params.get("c")||"").trim().toLowerCase();
-
- if(!username&&!character){setAPIStatus("");calc();return}
-
- if(!username||!character){
-  setAPIStatus("Both username and c are required to load a character.","error");
-  calc();
-  return;
- }
-
- setAPIStatus("Loading character stats...");
-
- try{
-  const module=await import("/webpages/apps/c-stat/c-stat.js");
-
-  if(typeof module.getCharacterStats!=="function")
-   throw new Error("c-stat.js does not provide getCharacterStats().");
-
-  const data=await module.getCharacterStats(username,character,"total");
-  const characterData=data?.character;
-
-  if(!characterData||typeof characterData!=="object")
-   throw new Error("Invalid character data.");
-
-  const stats=characterData.stats;
-
-  if(!stats||typeof stats!=="object")
-   throw new Error("Character stats were not found.");
-
-  setStat("health",stats.health);
-  setStat("attack",stats.attack);
-  setStat("defense",stats.defense);
-  setStat("mana",stats.mana);
-  setStat("stamina",stats.stamina);
-  setStat("speed",stats.speed);
-  setStat("critRate",stats.crit_rate);
-  setStat("critDmg",stats.crit_dmg);
-  setStat("gaugeGain",stats.gauge_gain);
-  setStat("cooldownRed",stats.cooldown_red);
-  setStat("healingRate",stats.healing_rate);
-  setStat("piercing",stats.piercing);
-
-  const name=characterData.name||character,level=characterData.level;
-  setAPIStatus(`Loaded ${name}${level?` — Level ${level}`:""} — Total Stats`,"loaded");
-  calc();
-
- }catch(error){
-  console.error("Failed to load character stats:",error);
-  setAPIStatus("Unable to load character stats. Using default values.","error");
-  calc();
- }
-}
-
-/* EVENTS */
-ids.forEach(id=>{
- const input=$(id);
- input.addEventListener("input",calc);
- input.addEventListener("blur",()=>{normalizeInput(input);calc()});
-});
-
-["usePiercing","critMode"].forEach(id=>$(id).addEventListener("change",calc));
-$("effectSearch").addEventListener("input",searchEffects);
-$("effectSearch").addEventListener("focus",searchEffects);
-$("effectMenu").addEventListener("mousedown",e=>{const option=e.target.closest("[data-id]");if(option){e.preventDefault();selectEffect(option.dataset.id)}});
-document.addEventListener("click",e=>{if(!e.target.closest(".effect-picker"))$("effectMenu").classList.remove("open")});
-
-/* INITIALIZE */
-addBaseDamage("attack",100);
-addBuff("attack",0);
-ids.forEach(id=>normalizeInput($(id)));
-calc();
-loadCharacterFromUrl();
-loadEffects();
-</script>
-
-<br><br>
+<main class="damage-page">
+  <header class="damage-heading">
+    <a href="/webpages/mlg/dtest.html">‹ Character profiles</a>
+    <h1>Damage Tester</h1>
+    <p>Build a hit, set up an opponent, and see how much HP the hit takes.</p>
+  </header>
+  <div class="damage-layout">
+    <div class="damage-setup">
+      <section class="damage-panel damage-actor" aria-labelledby="attacker-title">
+        <div class="damage-panel-title">
+          <div>
+            <h2 id="attacker-title">Attacker</h2>
+            <div class="damage-combat-power">
+              <strong>Combat Power <output id="combat-power"></output></strong>
+              <small id="combat-power-change" hidden></small>
+            </div>
+            <span id="profile-status" class="damage-muted" role="status">Manual build</span>
+          </div>
+          <button type="button" class="damage-edit-base" data-edit-base="attacker" aria-label="Edit attacker base stats">Edit base</button>
+        </div>
+        <div id="attacker-stats"></div>
+        <details class="damage-details" id="attacker-more"><summary>More stats</summary><div id="attacker-extra"></div></details>
+        <div class="damage-actor-effects">
+          <div class="damage-subhead"><h3>Status effects</h3><button type="button" data-effect-side="attacker" aria-label="Add attacker effect" disabled>+ Add effect</button></div>
+          <div id="attacker-effects"></div>
+        </div>
+      </section>
+      <p id="effect-status" class="damage-muted" role="status" hidden></p>
+      <section class="damage-panel" aria-labelledby="hit-title">
+        <div class="damage-panel-title"><h2 id="hit-title">Hit setup</h2></div>
+        <div class="damage-fields">
+          <label>Damage element<select id="element"></select></label>
+          <label id="base-element-field" hidden>Parent element<select id="base-element"></select></label>
+          <label>Hit type<select id="skill"><option value="normal">Normal attack</option><option value="basic">Basic skill</option><option value="special">Special skill</option><option value="ultimate">Ultimate skill</option><option value="indirect">Indirect damage</option><option value="periodic">Damage-over-time tick</option></select></label>
+          <label>Damage bonus (%)<input id="bonus" type="number" value="0" step="any"></label>
+          <label id="hit-resistance-field" hidden><span id="hit-resistance-label">Opponent resistance (%)</span><input id="hit-resistance" type="number" value="0" step="any"></label>
+        </div>
+        <div class="damage-toggles">
+          <label><input type="checkbox" id="use-defense" checked> Apply defense</label>
+          <label><input type="checkbox" id="use-piercing" checked> Use piercing</label>
+          <label><input type="checkbox" id="backside"> Back attack</label>
+          <label><input type="checkbox" id="empowered"> Empowered hit</label>
+        </div>
+        <div class="damage-subhead"><h3>Damage scaling</h3><output id="base-damage"></output></div>
+        <div id="scaling"></div>
+        <button type="button" id="add-scaling">+ Add scaling</button>
+        <details class="damage-details"><summary>Custom stat adjustments</summary>
+          <div id="adjustments"></div>
+          <button type="button" id="add-adjustment">+ Add adjustment</button>
+        </details>
+      </section>
+      <section class="damage-panel damage-actor" aria-labelledby="opponent-title">
+        <div class="damage-panel-title">
+          <h2 id="opponent-title">Opponent</h2>
+          <button type="button" class="damage-edit-base" data-edit-base="target" aria-label="Edit opponent base stats">Edit base</button>
+        </div>
+        <div class="damage-presets" aria-label="Defense presets">
+          <button type="button" data-defense="0">No DEF</button>
+          <button type="button" data-defense="1500">1,500 DEF</button>
+          <button type="button" data-defense="2000">2,000 DEF</button>
+        </div>
+        <div id="target-stats"></div>
+        <details class="damage-details" id="target-more"><summary>More stats</summary><div id="target-extra"></div></details>
+        <div class="damage-actor-effects">
+          <div class="damage-subhead"><h3>Status effects</h3><button type="button" data-effect-side="target" aria-label="Add opponent effect" disabled>+ Add effect</button></div>
+          <div id="target-effects"></div>
+        </div>
+      </section>
+    </div>
+    <aside class="damage-panel damage-results" aria-labelledby="result-title">
+      <div class="damage-panel-title"><h2 id="result-title">Damage result</h2>
+        <label class="damage-mode"><span class="visually-hidden">Crit mode</span><select id="crit-mode"><option value="normal">Normal hit</option><option value="critical">Guaranteed crit</option><option value="average">Average per attempt</option></select></label>
+      </div>
+      <div class="damage-result-hero" aria-live="polite"><span id="damage-label">Opponent HP lost</span><output id="damage"></output><p id="damage-summary"></p></div>
+      <div class="damage-comparison">
+        <div><span>Normal hit</span><strong id="normal-damage"></strong></div>
+        <div><span>Critical hit</span><strong id="crit-damage"></strong></div>
+        <div><span>Crit chance</span><strong id="crit-chance"></strong></div>
+      </div>
+      <h3>Hit breakdown</h3>
+      <p id="breakdown-mode" class="damage-muted" hidden>Breakdown shows the normal hit. Average damage includes dodges and critical hits.</p>
+      <dl id="breakdown"></dl>
+      <p class="damage-muted">Single-hit preview using JScratch combat rules. Random follow-up effects, timed ticks, and positioning depend on the scene.</p>
+    </aside>
+  </div>
+  <a href="#result-title" class="damage-mobile-result"><span id="mobile-damage-label">Opponent HP lost</span><strong id="mobile-damage"></strong></a>
+  <dialog id="base-dialog" aria-labelledby="base-dialog-title">
+    <form id="base-form" method="dialog">
+      <div class="damage-panel-title"><h2 id="base-dialog-title">Edit base stats</h2><button type="submit" value="cancel" formnovalidate aria-label="Close base stat editor">×</button></div>
+      <div id="base-fields"></div>
+      <div class="damage-dialog-actions">
+        <button type="submit" value="cancel" formnovalidate>Cancel</button>
+        <button type="submit" value="save" class="damage-primary">Apply changes</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="effect-dialog" aria-labelledby="effect-dialog-title">
+    <div class="damage-panel-title"><h2 id="effect-dialog-title">Add effect</h2><form method="dialog"><button type="submit" aria-label="Close effect picker">×</button></form></div>
+    <label>Search effects<input id="effect-query" type="search" placeholder="Search by name or type" autocomplete="off"></label>
+    <div id="effect-options" class="damage-effect-options"></div>
+  </dialog>
+</main>
+<script type="module" src="./damage-test/app.mjs"></script>
 <script src="/assets/js/include.js"></script>
 <script src="/assets/js/home.js"></script>
-
 <div id="homefooter-placeholder"></div>
-
 </body>
 </html>

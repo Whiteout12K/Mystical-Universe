@@ -125,7 +125,7 @@ export const BLOCK_HELP={
     mlEffectiveStat:'Reads a current combat stat with active effects applied. For health, mana, stamina and energy it gives the effective maximum.',
     mlBindEffectBar:'Draws the target’s effect icons above a health bar. Shield capacity overlays the bar in light blue and is added to the displayed health value. Icons start at the left, fill to the right, and wrap above earlier rows. Link a live character reporter to follow swaps.',
     mlChangeResource:'Restores or drains a current resource. Use cost for skill costs and direct for effects such as healing or resource drain. Use ML damage for hits and shields.',
-    mlDealDamage:'Processes a hit using the attacker’s effects and the target’s shields, vulnerability and other defenses. The amount is pre-effect damage.',
+    mlDealDamage:'Processes a hit using combat effects and defenses. Direct hits apply ATK / (ATK + effective DEF) after crit. Each piercing point removes 0.5% of DEF, including past zero. The divisor stays at least 1% of ATK. Set useDefense to false to skip the defense calculation. Reaction damage uses its parent element’s stats. Use baseElement to keep the original element when it is converted.',
     mlAction:'Reads how effects change an action. Movement returns a multiplier, including 0 while frozen and a negative value while reversed. Basic stage returns 3 while Hyped and 0 otherwise.',
     mlMove:'Attempts a relative move with collision, Freeze and tether checks. Multiply the steps by the movement action value first to apply speed and reversed controls.',
     mlSkillEvent:'Reports a dash, swap out, Light Finishing or Lux Bind to the effect engine. The combat script supplies the damage scaling and targets hit.',
