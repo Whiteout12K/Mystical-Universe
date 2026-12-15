@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import vm from 'node:vm';
+import {skillElementColorKey,skillElements} from '../data/playable-skills.mjs';
 const root=new URL('../',import.meta.url);
 const roster=JSON.parse(readFileSync(new URL('images/mlg-assets/data-character.json',root),'utf8'));
 const html=readFileSync(new URL('webpages/game-c.html',root),'utf8');
@@ -38,12 +39,16 @@ test('inherited variants retain their owner and normal C1/C10 paths stay unchang
 test('build loadout buttons preserve variant suffixes, including inherited skills',()=>{
  const code=readFileSync(new URL('assets/js/site-enhancements/character-build-ui.js',root),'utf8');
  const body=code.slice(code.indexOf('function skillIconButton('),code.indexOf('export function loadoutControls'));
- const el=(tag,attrs={})=>({tag,attrs,children:[],append(child){this.children.push(child)},addEventListener(){}});
- const state={el};vm.createContext(state);vm.runInContext(body,state);
+ const el=(tag,attrs={})=>({tag,attrs,style:{},children:[],setAttribute(key,value){this.attrs[key]=value;},append(child){this.children.push(child)},addEventListener(){}});
+ const state={el,skillElements,skillElementColorKey};vm.createContext(state);vm.runInContext(body,state);
  for(const key of ['B1-1','B1-2','B1-3','S1-1','S1-2','S1-3']){
   const button=state.skillIconButton(roster.c11,{[key]:{name:key}},key);
   assert.equal(button.children[0].attrs.src,roster.c11.skills_path+'/skill_b/'+key.toLowerCase()+'.svg');
  }
  const key='C11.S1-3',defs={[key]:{name:'Towering Tornado',skill_source:{name:'Tom',skills_path:roster.c11.skills_path,skill_id:'S1-3'}}};
  assert.equal(state.skillIconButton(roster.c1,defs,key).children[0].attrs.src,roster.c11.skills_path+'/skill_b/s1-3.svg');
+ const kaden=JSON.parse(readFileSync(new URL('images/mlg-assets/Characters/C2/c2.json',root),'utf8'));
+ const dual=state.skillIconButton(roster.c2,kaden,'U2');
+ assert.match(dual.attrs['aria-label'],/water \+ shadow/);
+ assert.equal(dual.children[1].children[0].style.color,'var(--mlg-element-dark, #fff)');
 });

@@ -92,7 +92,7 @@ function createCombat({
                 if(Array.isArray(required)&&required.length&&!required.some(id=>mlStacks(target,id)))continue;
                 // Some catalog rows are repeated verbatim (Infinity Beans defense).
                 const signature=JSON.stringify(mod);if(seen.has(signature))continue;seen.add(signature);
-                const value=Number(mod.value)*(mod.per_stack?e.stacks:1);
+                const value=mlEffectNumber(mod.option?e.options[mod.option]:undefined,Number(mod.value))*(mod.per_stack?e.stacks:1);
                 if(mod.operation==="flat")flat+=value;
                 if(mod.operation==="percent")percent+=value;
                 if(mod.operation==="add")add+=value;
@@ -224,7 +224,8 @@ function createCombat({
         const customScale=entry.options.stat!==undefined||entry.options.percent!==undefined||entry.options.basis!==undefined;
         const scaled=scaleStat(mlTeamBaseStat(basis,stat),mlEffectNumber(percent,scale?.percent??20));
         const amount=customScale?scaled:mlEffectNumber(flat,scaled);
-        return Math.max(0,amount);
+        const shieldStrength=entry.definition.class==="shield"&&mlStacks(target,"aqua-form")?1.5:1;
+        return Math.max(0,amount*shieldStrength);
     }
     function mlApplyStatus(target,id,seconds,source,options={},shared=false){
         const definition=mlEffectDefinition(id);if(!target||target.deleted||!definition)return;
@@ -364,6 +365,7 @@ function createCombat({
         if(amount<=0)return blocked("zero");
         if(mlStacks(target,"indestructible")||mlStacks(target,"invincibility"))return blocked("immune");
         const baseElement=mlDamageBaseElement(element,options.baseElement);
+        const secondary=Array.isArray(options.secondaryElements)?[...new Set(options.secondaryElements.map(mlDamageElement).filter(key=>key&&key!==element))]:[];
         const has=(id)=>!!mlStacks(target,id);
         if(trace)Object.assign(trace,{element,baseElement,critChance:0,critical:false,critMultiplier:1,shieldAbsorbed:0});
         if(attack&&(!mlActionValue(source,"can_attack")||
@@ -381,6 +383,8 @@ function createCombat({
             const stealth=mlEffectEntry(source,"stealth");
             amount*=1+(mlEffectStat(source,"damage_increase")+mlEffectStat(source,baseElement+"_damage"))/100;
             if(stealth){amount*=4;mlClearStatus(source,"stealth");}
+            if(skill==="basic"&&mlStacks(source,"compressed-light-sword"))
+                amount*=1+mlEffectNumber(mlEffectEntry(source,"compressed-light-sword").options.bonus)/100;
             if(trace)trace.afterOffense=amount;
         }
         if(source&&(options.canCrit??(attack||options.crit===true))){
@@ -420,11 +424,12 @@ function createCombat({
         amount*=(100-damageReduction)/100;
         if(trace)Object.assign(trace,{elementMultiplier,damageReduction,afterDamageReduction:amount});
         amount*=1+mlCombatStat(target,"break_damage_taken")/100;
-        const empowered=options.empowered||has("armor-weakness");
-        if(has("armor-weakness"))mlClearStatus(target,"armor-weakness");
-        const barrier=mlEffectEntry(target,"super-shield");
+        const hitsShield=options.healthOnly!==true;
+        const barrier=hitsShield?mlEffectEntry(target,"super-shield"):null;
+        const armorWeakness=hitsShield&&has("armor-weakness");
+        if(armorWeakness)mlClearStatus(target,"armor-weakness");
         if(barrier){
-            if(empowered){
+            if(options.empowered||armorWeakness){
                 if(trace)Object.assign(trace,{beforeShields:amount,breakDamage:Math.min(barrier.capacity,amount)});
                 barrier.capacity-=amount;
                 if(barrier.capacity<=0){
@@ -432,7 +437,7 @@ function createCombat({
                     const definition={...barrier.definition,stat_modifiers:[]};
                     mlEffectMap(target).set("shield-break",{definition,stacks:1,options:{},expires:clock()+8000,next:Infinity});
                 }
-                onDamage(target,amount,element,critical);
+                onDamage(target,amount,element,critical,secondary);
                 return 0;
             }
             amount*=1-clamp(mlCombatStat(target,"unempowered_reduction")/100,0,1);
@@ -441,7 +446,7 @@ function createCombat({
         // Shields and HP share the same hit after all damage modifiers.
         const hitAmount=amount;
         if(trace)trace.beforeShields=hitAmount;
-        for(const id of ["shield","ultimate-shield"]){
+        for(const id of hitsShield?["shield","ultimate-shield"]:[]){
             const shield=mlEffectEntry(target,id);if(!shield)continue;
             const absorbed=Math.min(shield.capacity,amount);
             if(trace)trace.shieldAbsorbed+=absorbed;
@@ -450,18 +455,24 @@ function createCombat({
         }
         if(trace)trace.requestedDamage=amount;
         const dealt=Math.max(0,-mlChangeEffectResource(target,"health",-amount));
-        onDamage(target,hitAmount,element,critical);
-        if(attack&&(dealt||amount===0))mlEffectOnHit(target,source,element,dealt,options);
+        onDamage(target,hitAmount,element,critical,secondary);
+        if(attack&&(dealt||amount===0))mlEffectOnHit(target,source,element,dealt,options,secondary);
         return dealt;
     }
-    function mlEffectOnHit(target,source,element,dealt,options){
+    function mlEffectOnHit(target,source,element,dealt,options,secondary){
+        const elements=new Set([element,...secondary]);
         const apply=(id)=>mlApplyStatus(target,id,0,source);
         if(mlStacks(source,"inferno"))apply("burn");
         if(mlStacks(source,"black-ice")){
-            if(element==="water"&&dealt>0)mlEffectDamage(target,dealt,source,{element:"dark",indirect:true});
+            if(elements.has("water")&&dealt>0)mlEffectDamage(target,dealt,source,{element:"dark",indirect:true});
             if(random()<.2)apply("midnight-frost");
         }
-        if(element==="water"&&mlStacks(target,"electrocute"))apply("freeze");
+        if(elements.has("water")&&mlStacks(target,"electrocute"))apply("freeze");
+        if(elements.has("water")&&mlStacks(target,"absolute-zero-field"))apply("freeze");
+        if(elements.has("lightning")&&mlStacks(source,"lightning-discharge")){
+            apply("charged");
+            apply("lightning-fracture");
+        }
         const assassin=mlEffectEntry(source,"assassin-s-touch");
         if(assassin){
             assassin.marked??=new Set();
@@ -480,11 +491,11 @@ function createCombat({
                 form.recent.delete(target);form.recent.add(target);
             }
         }
-        if(mlStacks(target,"broken-shard")&&dealt>0&&(element==="glass"||options.glass||random()<.2+.05*mlEffectNumber(options.shards))){
+        if(mlStacks(target,"broken-shard")&&dealt>0&&(elements.has("glass")||options.glass||random()<.2+.05*mlEffectNumber(options.shards))){
             mlEffectDamage(target,dealt,source,{indirect:true});
         }
         const charge=mlEffectEntry(target,"charged"),aura=mlDamageElement(options.aura);
-        if(charge?.stacks===5&&((aura==="lightning"&&element==="water")||(aura==="water"&&element==="lightning"))){
+        if(charge?.stacks===5&&((aura==="lightning"&&elements.has("water"))||(aura==="water"&&elements.has("lightning")))){
             const attacker=charge.source??source;
             const baseElement=mlDamageBaseElement("lightning",aura==="lightning"
                 ? options.auraBaseElement??charge.options.baseElement : options.baseElement);
@@ -523,9 +534,9 @@ function createCombat({
 
     function mlTickEffect(target,id,e){
         const max=pool=>mlTeamBaseStat(target,pool),change=(pool,amount)=>mlChangeEffectResource(target,pool,amount);
-        const damage=(amount,element)=>mlEffectDamage(target,amount,e.source,{element,indirect:true,dot:true});
+        const damage=(amount,element,healthOnly=false)=>mlEffectDamage(target,amount,e.source,{element,indirect:true,dot:true,healthOnly});
         switch(id){
-            case "burn":case "burn2":damage(mlScaledEffect(e,target),"fire");break;
+            case "burn":case "burn2":damage(mlScaledEffect(e,target),"fire",true);break;
             case "rapid-recovery":case "vert":change("health",mlScaledEffect(e,target));break;
             case "rouge":change("health",-mlScaledEffect(e,target));break;
             case "poison":damage(mlScaledEffect(e,target));break;
@@ -533,7 +544,7 @@ function createCombat({
             case "system-infiltration":change("mana",-mlScaledEffect(e,target));break;
             case "life-drain":case "mana-drain":{
                 const pool=id==="life-drain"?"health":"mana";
-                const lost=id==="life-drain"?damage(mlScaledEffect(e,target)):-change(pool,-mlScaledEffect(e,target));
+                const lost=id==="life-drain"?damage(mlScaledEffect(e,target),undefined,true):-change(pool,-mlScaledEffect(e,target));
                 if(e.source&&!e.source.deleted)mlChangeEffectResource(e.source,pool,lost);
                 break;
             }

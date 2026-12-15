@@ -692,6 +692,8 @@ mlRegisterEnemy("Training Dummy", "training-dummy", {}); // Assign a catalog pro
 mlSpawnEnemyWave([{enemy:"training-dummy", x:80, y:-7}, {enemy:"training-dummy", x:-80, y:-7, stats:{defense:2000}}]); // Spawn two independent dummies.
 mlEnemyHealthBar("Training Dummy", "boss"); // Top-screen bar with effects under it. Use "above" to follow the enemy.
 mlEnemyInfo(listItem("Active Enemies", 1), "stats.defense"); // Read live defense from the first registered living enemy.
+whenMLEnemyDefeated(deleteSprite(mlDefeatedEnemy())); // Add defeat effects before the enemy is removed.
+mlNextLivingPartyCharacter("C1"); // Get the next living main member after C1.
 mlSortActorLayers("Player", 0); // Order the player and living enemies by foot position. Use inside a scene loop.
 mlChangeResource("mana", "C1", -15, "cost"); // Spend mana, respecting free-cost and mana-lock effects.
 mlDealScaledDamage("Enemy", "C1", 150, "defense", "water", "basic"); // Deal Water Basic Skill damage based on 150% of live defense.
@@ -699,3 +701,12 @@ mlDealDamage(50, "Enemy", "C1", {element:"fire", skill:"basic", crit:false}); //
 mlAction("movement", "C1"); // Movement multiplier, including Freeze and Marked.
 mlMove("C1", "Player", 3, 0); // Move with solids and tether restrictions. Pass scaled steps.
 mlSkillEvent("dash", "C1", {amount:100, targets:["Enemy"]}); // Inferno dash damage on enemies hit by the flames.
+
+
+// Playable ML skills and the HUD.
+mlLoadSkills(); // Load the currently saved main party's skill records.
+mlSkillData("C1", "special1", "icon"); // Read a skill icon, level, elements or cooldown.
+mlUseSkill("C1", "basic"); // Check costs and record the cast for this script.
+mlSkillCast("value1"); // Read a JSON damage or resource value at the caster's skill level.
+mlSkillTechnique("aqua"); // Toggle Avery's transformation for the current cast.
+mlWorldDash("active"); // Dash with the active character.

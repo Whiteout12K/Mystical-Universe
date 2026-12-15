@@ -1,5 +1,5 @@
 import {parse} from './vendor/acorn.mjs';
-import {argumentPicker,namedPicker} from './symbols.mjs';
+import {argumentPicker,namedPicker,referencePicker} from './symbols.mjs';
 const executable=name=>name!=='sample.js'&&!name.startsWith('reference/');
 const literal=node=>node?.type==='Literal'&&typeof node.value==='string'?node.value:null;
 function visit(node,fn,scope={}){if(!node||typeof node!=='object')return;scope=fn(node,scope)??scope;for(const [key,value] of Object.entries(node))if(!['loc','start','end'].includes(key)){if(Array.isArray(value))value.forEach(child=>visit(child,fn,scope));else if(value&&typeof value==='object')visit(value,fn,scope);}}
@@ -26,8 +26,9 @@ export function indexReferences(sources,catalog){
                 if(def.name==='whenClone')scope={...scope,clone:read(0)};
                 if(def.name==='defineFunction')scope={...scope,method:read(0)};
                 for(let i=0;i<Math.min(def.params.length,node.arguments.length);i++){
-                    const spec=argumentPicker(def,i,read,scope.clone,scope.method);if(!namedPicker(spec))continue;
-                    if(read(i)!==null)add(file,source,node.arguments[i],spec,def.name);
+                    const value=read(i),spec=referencePicker(argumentPicker(def,i,read,scope.clone,scope.method),value);
+                    if(!namedPicker(spec))continue;
+                    if(value!==null)add(file,source,node.arguments[i],spec,def.name);
                     else warnings.push({file,kind:spec.kind,message:`${def.name}: computed ${spec.kind} needs manual review.`});
                 }
                 if(def.name==='defineFunction'&&node.arguments[1]?.type==='ArrayExpression')for(const item of node.arguments[1].elements)add(file,source,item,{kind:'functionLocal',scope:read(0)},def.name);

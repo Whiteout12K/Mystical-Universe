@@ -13,6 +13,7 @@ export function argumentPicker(def,index,read,cloneOwner=null,functionOwner=null
     let owner=read(Math.max(0,ownerIndex));if(owner==='self')owner=cloneOwner??'@self';
     if(['defineFunction','callFunction'].includes(fn)&&index===0)return {kind:'function',scope:''};
     if(['functionValue','setFunctionValue'].includes(fn)&&index===0)return {kind:'functionLocal',scope:functionOwner??'@dynamic'};
+    if(def.category==='mlgame'&&['target','source'].includes(name))return {kind:'actor',allowEmpty:name==='source'};
     if(param?.options)return {kind:'choice',options:param.options};
     if(param?.picker)return {kind:param.picker,scope:['costume','spriteVar'].includes(param.picker)?owner??'@dynamic':''};
     if(index===0&&['getData','updateData','changeDataBy','addField'].includes(fn))return {kind:'playerKey',wholeProfile:fn==='getData'};
@@ -34,7 +35,12 @@ export function argumentPicker(def,index,read,cloneOwner=null,functionOwner=null
     if(def.category==='json'&&name==='name')return {kind:'json',scope:''};
     return null;
 }
-export const namedPicker=spec=>!!spec&&!['color','choice','boolean','playerKey'].includes(spec.kind);
+export const namedPicker=spec=>!!spec&&!['color','choice','boolean','playerKey','actor'].includes(spec.kind);
+export function referencePicker(spec,value){
+    if(spec?.kind!=='actor')return spec;
+    return value===null||value&&!/^(?:active|self|c\d+[a-z]?|\d+)$/i.test(value)
+        ?{kind:'sprite',scope:''}:null;
+}
 const key=spec=>JSON.stringify([spec.kind,spec.scope??'']);
 export class SymbolLibrary{
     constructor(catalog,{sources=()=>[],onChange=()=>{},data=null}={}){this.catalog=new Map(catalog.map(d=>[d.name,d]));this.sources=sources;this.onChange=onChange;this.items=new Map();this.references=new Map();this.dynamic=new Set();this.unknown=new Map();this.revision=0;this.merge(data);}
@@ -57,8 +63,9 @@ export class SymbolLibrary{
                     if(def.name==='whenClone')cloneOwner=read(0);
                     if(def.name==='defineFunction'){functionOwner=read(0);for(const item of node.arguments[1]?.elements??[])if(typeof item?.value==='string')reference({kind:'functionLocal',scope:functionOwner},item.value);}
                     for(let i=0;i<Math.min(node.arguments.length,def.params.length);i++){
-                        const spec=argumentPicker(def,i,read,cloneOwner,functionOwner);if(!namedPicker(spec))continue;
-                        const value=read(i);if(value!==null)reference(spec,value);else this.dynamic.add(spec.kind);
+                        const value=read(i),spec=referencePicker(argumentPicker(def,i,read,cloneOwner,functionOwner),value);
+                        if(!namedPicker(spec))continue;
+                        if(value!==null)reference(spec,value);else this.dynamic.add(spec.kind);
                     }
                     if(['makeList','setList','addToList','insertInList','replaceInList'].includes(def.name)){
                         const list=read(0),items=node.arguments.at(-1),values=items?.type==='ArrayExpression'?items.elements:[items],set=listValues.get(list)??new Set();

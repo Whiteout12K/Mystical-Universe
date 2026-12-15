@@ -178,8 +178,9 @@ class UISprite extends Sprite{
             this.uiType==="health"&&typeof mlEffectBarBound==="function"&&mlEffectBarBound(this);
     }
     drawOverlay(context,scale){
-        if(this.uiType!=="health")return;
         const values=this._uiSnapshot?.values;
+        if(values?.portrait&&values._portraitGlow>0)uiDrawPortraitGlow(context,values,scale*this.scale);
+        if(this.uiType!=="health")return;
         if(values?._breakFill>0)uiDrawSuperShieldGlow(context,values,scale*this.scale);
         if(typeof mlDrawEffectIcons==="function")mlDrawEffectIcons(this,context,scale);
     }
@@ -529,6 +530,14 @@ function uiDerive(e,v){
         v._ready=!(Number(v.cooldown)>0);v._cool=v._ready?0:Math.round(Number(v.cooldown)*10)/10;
         const energyMax=Number(v.energyMax)||0;v._energy=energyMax>0?Math.round(clamp((Number(v.energy)||0)/energyMax,0,1)*500)/500:-1;
         v._glow=v._energy>=1?Math.round((.5+.5*Math.sin(ENGINE.clock/260))*8)/8:0;
+        if(uiTruthy(v.portrait)){
+            const selected=uiTruthy(v.selected);
+            const opacity=selected ? .92 : v._hover ? .68 : .46;
+            a.portraitOpacity=opacity+((a.portraitOpacity??opacity)-opacity)*Math.exp(-dt*10);
+            v._portraitOpacity=Math.round(a.portraitOpacity*100)/100;
+            a.portraitGlow=(selected?1:0)+((a.portraitGlow??0)-(selected?1:0))*Math.exp(-dt*10);
+            v._portraitGlow=Math.round(a.portraitGlow*100)/100;
+        }
     }
 }
 function uiBarLayout(v,context){
@@ -602,6 +611,18 @@ function uiDrawSuperShieldGlow(context,v,unit){
     context.stroke();
     context.restore();
 }
+function uiDrawPortraitGlow(context,v,unit){
+    const rim=(Number(v.size)/2-1.5)*unit;
+    const edge=rim+4*unit,color=v.glowElement?uiElementColor(v.glowElement):v.color||"#ffe082";
+    const halo=context.createRadialGradient(0,0,rim-.4*unit,0,0,edge);
+    halo.addColorStop(0,uiAlpha(color,0));
+    halo.addColorStop(.34,uiAlpha(color,.32*v._portraitGlow));
+    halo.addColorStop(1,uiAlpha(color,0));
+    context.save();
+    context.fillStyle=halo;
+    context.fillRect(-edge,-edge,edge*2,edge*2);
+    context.restore();
+}
 function uiPaintBarReadout(context,v,x,y,style){
     const size=Number(v.textSize)||9,soft={...style,size};
     if(!v._shieldText||v._shieldText.length<2){
@@ -642,28 +663,76 @@ const UI_PAINTERS={
         uiDrawText(context,String(v.text??""),w/2,h/2+pressed,{size:Number(v.textSize)||16,weight:"600",color:v.textColor||"#fff",outline:0});
     },
     skill:(context,v,w,h,frame)=>{
-        const energy=v._energy>=0,R=Math.min(w,h)/2-(energy?4:1.5),hover=v._hover||0,scale=v._pressed?.94:1,accent=v.color||"#ffe082";
+        const energy=v._energy>=0,soft=uiTruthy(v.soft),hover=v._hover||0,scale=v._pressed?.94:1,accent=v.color||"#ffe082";
+        const R=Math.min(w,h)/2-(soft?(energy?2:1):(energy?4:1.5));
         context.translate(w/2,h/2);context.scale(scale,scale);
-        context.beginPath();context.arc(0,0,R,0,Math.PI*2);context.fillStyle=`rgba(12,14,24,${.34+hover*.06})`;context.fill();
+        if(uiTruthy(v.portrait)){
+            context.save();
+            context.globalAlpha*=v._portraitOpacity;
+            context.beginPath();context.arc(0,0,R,0,Math.PI*2);
+            context.fillStyle="rgba(12,14,24,.27)";context.fill();
+            if(frame){
+                const {width,height}=frame;
+                const factor=2*R/Math.min(width,height),iw=width*factor,ih=height*factor;
+                context.save();context.clip();context.imageSmoothingEnabled=true;
+                context.drawImage(frame.source,-iw/2,-ih/2,iw,ih);
+                context.restore();
+            }
+            context.restore();
+            return;
+        }
+        context.beginPath();context.arc(0,0,R,0,Math.PI*2);context.fillStyle=`rgba(12,14,24,${(soft?.24:.34)+hover*.06})`;context.fill();
         if(frame){
-            const size=R*1.15,tint=String(v.iconTint??"");context.save();context.beginPath();context.arc(0,0,R*.86,0,Math.PI*2);context.clip();context.imageSmoothingEnabled=true;
+            const size=R*1.15,tint=soft?"":String(v.iconTint??"");
+            context.save();context.beginPath();context.arc(0,0,soft?R:R*.86,0,Math.PI*2);context.clip();context.imageSmoothingEnabled=true;
             if(tint&&typeof document!=="undefined"&&typeof document.createElement==="function"){
                 // Genshin-style glyph: the icon's shape filled with one flat color.
                 const px=Math.max(8,Math.ceil(size*(context.getTransform?.().a||2))),glyph=uiGlyphCanvas||=document.createElement("canvas");
                 glyph.width=glyph.height=px;const g=glyph.getContext("2d");
                 if(g){g.clearRect(0,0,px,px);g.globalCompositeOperation="source-over";g.drawImage(frame.source,0,0,px,px);g.globalCompositeOperation="source-in";g.fillStyle=tint;g.fillRect(0,0,px,px);g.globalCompositeOperation="source-over";context.globalAlpha=v._ready?.95:.55;context.drawImage(glyph,-size/2,-size/2,size,size);}
-            }else{context.globalAlpha=v._ready?1:.55;context.drawImage(frame.source,-size/2,-size/2,size,size);}
+            }else if(soft){
+                const scale=2*R/Math.min(frame.width,frame.height);
+                const width=frame.width*scale,height=frame.height*scale;
+                context.globalAlpha*=(v._ready?.8:.55)*.7;
+                context.drawImage(frame.source,-width/2,-height/2,width,height);
+            }else{
+                context.globalAlpha=v._ready?1:.55;
+                context.drawImage(frame.source,-size/2,-size/2,size,size);
+            }
             context.restore();
         }
         if(!v._ready){
             const max=Number(v.cooldownMax)||0,ratio=max>0?clamp(Number(v.cooldown)/max,0,1):1;
-            context.beginPath();context.moveTo(0,0);context.arc(0,0,R,-Math.PI/2,-Math.PI/2+Math.PI*2*ratio);context.closePath();context.fillStyle="rgba(0,0,0,.4)";context.fill();
-            uiDrawText(context,uiCooldownText(v.cooldown),0,0,{size:Math.max(10,R*.52),weight:"600",outline:2,outlineColor:"rgba(0,0,0,.4)"});
+            const start=-Math.PI/2,end=start+Math.PI*2*ratio;
+            if(soft){
+                context.save();
+                context.lineWidth=.9;
+                context.lineCap="round";
+                context.strokeStyle="rgba(222,232,247,.45)";
+                context.beginPath();context.arc(0,0,R-.65,start,end);context.stroke();
+                uiDrawText(context,uiCooldownText(v.cooldown),0,0,{
+                    size:Math.max(7,R*.65),weight:"400",color:uiAlpha("#ffffff",.48+.12*ratio),
+                    outline:0,shadow:false,glyphCenter:true,
+                });
+                context.restore();
+            }else{
+                context.beginPath();context.moveTo(0,0);context.arc(0,0,R,start,end);context.closePath();context.fillStyle="rgba(0,0,0,.4)";context.fill();
+                uiDrawText(context,uiCooldownText(v.cooldown),0,0,{size:Math.max(10,R*.52),weight:"600",outline:2,outlineColor:"rgba(0,0,0,.4)"});
+            }
         }
-        context.beginPath();context.arc(0,0,R-.75,0,Math.PI*2);context.lineWidth=1.5;context.strokeStyle=`rgba(255,255,255,${(v._ready?.6:.38)+hover*.25})`;context.stroke();
+        if(!soft){
+            context.beginPath();context.arc(0,0,R-.75,0,Math.PI*2);context.lineWidth=1.5;context.strokeStyle=`rgba(255,255,255,${(v._ready?.6:.38)+hover*.25})`;context.stroke();
+        }
         if(energy){
-            context.beginPath();context.arc(0,0,R+2.5,0,Math.PI*2);context.lineWidth=3;context.strokeStyle="rgba(255,255,255,.18)";context.stroke();
-            if(v._energy>0){context.beginPath();context.arc(0,0,R+2.5,-Math.PI/2,-Math.PI/2+Math.PI*2*v._energy);context.lineCap="round";context.strokeStyle=v._energy>=1?uiAlpha(accent,.75+.25*v._glow):uiAlpha(accent,.85);context.stroke();}
+            const ringRadius=R+(soft?1:2.5);
+            context.beginPath();context.arc(0,0,ringRadius,0,Math.PI*2);context.lineWidth=soft?1.2:3;context.strokeStyle="rgba(255,255,255,.18)";context.stroke();
+            if(v._energy>0){context.beginPath();context.arc(0,0,ringRadius,-Math.PI/2,-Math.PI/2+Math.PI*2*v._energy);context.lineCap="round";context.strokeStyle=v._energy>=1?uiAlpha(accent,.75+.25*v._glow):uiAlpha(accent,.85);context.stroke();}
+        }
+        if(Array.isArray(v.elements)&&v.elements.length>1){
+            const size=Math.max(6,R*.72);
+            for(const [index,element] of v.elements.slice(1).entries()){
+                uiDrawText(context,"*",R-2-index*size*.55,R*.7,{size,color:uiElementColor(element),outline:.8,shadow:false});
+            }
         }
         const key=String(v.key??"");
         if(key){
@@ -1004,8 +1073,9 @@ function uiElementColor(value){
 const uiDamageFont=size=>`italic 800 ${Math.max(1,size)}px ${UI_FONT}`;
 function uiDamageGlyphs(context,v){
     const size=Number(v.size)||22;context.font=uiDamageFont(size);
-    const chars=[...String(v.text??"")],widths=chars.map(ch=>context.measureText(ch).width||size*.6),kern=size*.09; // Negative spacing keeps digits close together.
-    return {size,chars,widths,kern,total:Math.max(1,widths.reduce((a,b)=>a+b,0)-kern*Math.max(0,chars.length-1))};
+    const digits=[...String(v.text??"")],stars=v.asteriskColors??[];
+    const chars=[...digits,...stars.map(()=>"*")],widths=chars.map(ch=>context.measureText(ch).width||size*.6),kern=size*.09;
+    return {size,chars,widths,kern,starColors:stars,numberLength:digits.length,total:Math.max(1,widths.reduce((a,b)=>a+b,0)-kern*Math.max(0,chars.length-1))};
 }
 UI_EXTRA_DEFAULTS.damage={text:"",color:"#ffffff",size:22,crit:false};
 UI_EXTRA_LAYOUTS.damage=(v,context)=>{const g=uiDamageGlyphs(context,v);return {width:g.total+g.size*.6,height:g.size*1.5};};
@@ -1013,13 +1083,13 @@ UI_PAINTERS.damage=(context,v,w,h)=>{
     const g=uiDamageGlyphs(context,v),color=v.color||"#ffffff",o=UI_TEXT_OVERRIDE||{},x0=(w-g.total)/2,y=h/2+g.size*.04;
     const outline=o.outline??Math.max(1.5,g.size*.11),outlineColor=o.outlineColor??uiAlpha(uiMix(color,"#000000",.72),.85),blur=o.shadow??g.size*.18;
     context.textBaseline="middle";context.textAlign="left";context.lineJoin="round";
-    const each=draw=>{let x=x0;g.chars.forEach((ch,i)=>{draw(ch,x);x+=g.widths[i]-g.kern;});};
+    const each=draw=>{let x=x0;g.chars.forEach((ch,i)=>{draw(ch,x,i);x+=g.widths[i]-g.kern;});};
     if(blur>0){context.shadowColor=o.shadowColor??"rgba(0,0,0,.35)";context.shadowBlur=blur;context.shadowOffsetX=o.shadowX??0;context.shadowOffsetY=o.shadowY??g.size*.05;}
     if(outline>0){context.lineWidth=outline;context.strokeStyle=outlineColor;each((ch,x)=>context.strokeText(ch,x,y));}
     context.shadowColor="transparent";
     const fill=context.createLinearGradient(0,y-g.size*.5,0,y+g.size*.5);
     fill.addColorStop(0,uiMix(color,"#ffffff",.62));fill.addColorStop(.48,uiMix(color,"#ffffff",.28));fill.addColorStop(1,color);
-    context.fillStyle=fill;each((ch,x)=>context.fillText(ch,x,y));
+    each((ch,x,i)=>{context.fillStyle=g.starColors[i-g.numberLength]??fill;context.fillText(ch,x,y);});
 };
 let uiDamageCount=0;
 function uiDamageNumber(b,c){
@@ -1028,12 +1098,12 @@ function uiDamageNumber(b,c){
         crit:uiTruthy(resolveValue(b.crit,c)),style:resolveValue(b.style,c)
     },c);
 }
-function uiSpawnDamageNumber(target,{amount,element,size,crit,style,combat=false},c){
+function uiSpawnDamageNumber(target,{amount,element,secondaryElements=[],size,crit,style,combat=false},c){
     if(!target||target.deleted)return null;
     const geometry=getSpriteWorldGeometry(target),color=uiElementColor(element);
     const text=String(Number.isFinite(amount)?Math.round(amount):amount);
     size=(Number(size)||22)*(crit?1.35:1);
-    const e=uiCreateElement("ui-damage-"+(++uiDamageCount),"damage",{text,color,size,crit,style},c);
+    const e=uiCreateElement("ui-damage-"+(++uiDamageCount),"damage",{text,color,asteriskColors:secondaryElements.map(uiElementColor),size,crit,style},c);
     // A little random spread so several hits in a row stay readable instead of stacking exactly.
     const spread=combat?(uiDamageCount%5)/5:Math.random();
     const lift=combat?2+(uiDamageCount%4):Math.random()*5;

@@ -1,6 +1,7 @@
 {
 
   "B1": {
+    "combat": {"elements": ["light"], "combo": 3},
     "name": "Light Sword",
     "type": "Basic Skill",
     "description": "{{nickname}}&nbsp;conjures a compressed light sword and does melee <b class=\"light\">[Light]</b> attacks.",
@@ -35,6 +36,7 @@
   },
 
   "B2": {
+    "combat": {"elements": ["light"], "combo": 3},
     "name": "Light Discharge",
     "type": "Basic Skill",
     "description": "{{nickname}} discharges light, bending it around {{object}} in myriad ways, dealing <b class=\"light\">[Light]</b> damage.",
@@ -71,6 +73,7 @@
   },
 
   "S1": {
+    "combat": {"elements": ["light"], "mana": 120, "cooldown": 14, "hits": 10},
     "name": "Light Searching Spheres",
     "type": "Special Skill",
     "description": "<span>{{nickname}} shoots 10 light orbs that follow&nbsp;</span><span>enemies and implode on contact,&nbsp;</span><span>dealing <b><span data-dmg=\"value1\"></span>%</b> of&nbsp;{{possessive}} attack as&nbsp;<strong class=\"light\">[Light]</strong>&nbsp;AoE ranged damage in a 1-meter radius and</span><span>&nbsp;applying&nbsp;<strong class=\"blind\">[Blind]</strong>.</span><span>&nbsp;Projectiles will hone in on the closest opponents.&nbsp;</span>",
@@ -104,6 +107,7 @@
   },
 
   "S2": {
+    "combat": {"elements": ["light"], "mana": 210, "cooldown": 16, "duration": 12},
     "name": "Mythical Healing",
     "type": "Special Skill",
     "description": "{{nickname}} raises {{possessive}} hand and creates a circle of magic that lasts for 12 seconds and heals all allies for <b><span data-dmg=\"value1\"></span>%</b> of {{possessive}} max health per second.",
@@ -153,6 +157,7 @@
   },
 
   "S3": {
+    "combat": {"elements": ["light"], "mana": 30, "cooldown": 1.5},
     "name": "Light Compression",
     "type": "Special Skill",
     "description": "Condensing light around {{object}} into any object, {{nickname}} gains newfound versatility. Hold down the skill button to cycle through weapons and letting go will select the specific weapon as the new active Basic Skill.",
@@ -190,6 +195,7 @@
   },
 
   "U1": {
+    "combat": {"elements": ["light"], "energy": 100, "duration": 3, "interval": 0.5},
     "name": "Limitless Light Beam",
     "type": "Ultimate Skill",
     "description": "{{nickname}}’s body begins to glow with immense light. {{Subject}} shoots a beam of laser that can be directed towards opponents for a short duration, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"light\">[Light]</b> ranged damage per second. The rate increases to per half-second when hitting a single target.",
@@ -215,6 +221,7 @@
   },
 
   "U2": {
+    "combat": {"elements": ["light"], "energy": 100},
     "name": "Mystical Legends, Unite!",
     "type": "Ultimate Skill",
     "description": "When the dire time comes, call upon&nbsp;<span>all</span>&nbsp;<b class=\"mystical-legends\">Mystical Legends</b><span>&nbsp;allies to take the lead in the battle for an extended period</span>.",
@@ -258,6 +265,7 @@
   },
 
   "T1": {
+    "combat": {"elements": ["water"]},
     "name": "Transformation",
     "type": "Technical Skill",
     "description": "<u>Ability</u>: {{nickname}} lets magic pour out, turning parts of&nbsp;<span class=\"skill-dynamic\">{{possessive_pronoun}}</span>&nbsp;body into water and entering&nbsp;an aquatic state. By doing so, {{possessive}} skills will become <b class=\"water\">[Water]</b> elemental attacks until this Technical Skill is used again.",
@@ -273,6 +281,7 @@
   },
 
   "T2": {
+    "combat": {"elements": ["light", "fire", "wind", "earth", "water"]},
     "name": "Enlightened Mode",
     "type": "Technical Skill",
     "description": "{{nickname}} enters enlightened mode after using an Ultimate Skill, gaining a special light meter that accumulates specific element points for 25 seconds and resets whenever {{subject}} uses the Ultimate Skill again. Each new element aura applied to opponents fills the light meter by 1, up to a maximum of 20, while the light meter is active.",
@@ -304,6 +313,7 @@
   },
 
   "T3": {
+    "combat": {"elements": ["light"]},
     "name": "Goddess' Spirit Release",
     "type": "Technical Skill",
     "description": "<u>Ability</u>: Consume <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}'s health to summon the goddess Lynnhera, acting as an ally to aid {{object}} and the team. When this skill is gained, Lynnhera becomes a character who can use equipment and artifacts, but only the passive and set effects activate initially.&nbsp;<span class=\"skill-static\">She</span>&nbsp;is summoned with <b><span data-dmg=\"value2\"></span>%</b> of&nbsp;max health and shares {{nickname}}'s stats. Like any party character,&nbsp;<span class=\"skill-static\">she</span>&nbsp;can benefit from buffs and teamwide status effects.",

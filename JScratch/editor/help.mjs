@@ -71,7 +71,7 @@ export const BLOCK_HELP={
     uiManaBar:'Creates a thin blue glass bar like the health bar, without low-value colors. Use it for mana, energy or stamina.',
     uiGlassPanel:'Creates a frosted, translucent glass panel with a bright edge and a soft holographic sheen — good behind menus and HUD groups.',
     uiGlassButton:'Creates a pill-shaped HUD button: dark see-through fill, thin white edge and white text. It brightens when the pointer is over it and dips when pressed. React to it with "when sprite clicked".',
-    uiIconButton:'Creates a round HUD button like the jump or sprint buttons: a dark see-through circle with a thin white ring and the icon drawn as a white glyph. React to it with "when sprite clicked".',
+    uiIconButton:'Creates a round HUD button. Enable Crop to circle in its style settings for a full-color portrait, and use Highlight active portrait to mark the selected character. React with "when sprite clicked".',
     uiSkillButton:'Creates a round skill button: dark see-through circle, thin white ring and the icon as a white glyph, with an optional key hint. While cooldown is above 0 the icon dims and shows a dark sweep and the seconds left. Give energy/of a value (like a burst) to draw an energy ring that glows when full.',
     uiSlider:'Creates a glass slider. Dragging the knob writes a number between min and max into the variable, and changing the variable moves the knob.',
     uiToggle:'Creates a glass on/off switch. Clicking it flips the variable between true and false.',
@@ -115,7 +115,7 @@ export const BLOCK_HELP={
     loadActiveTeamStats:'Loads the final stats of every character in the player\'s active team (3 main + 1 support, saved in their profile), filling each one\'s "C1 health"-style active variables.',
     resetCharacterStats:'Puts a character\'s active variables ("C1 health", "C1 attack", …) back to their calculated final values — for example a full heal. Load the character first.',
     characterStat:'The calculated final value of one stat (it never changes during play), such as the max health to use next to the changing "C1 health" variable. Load the character first.',
-    characterInfo:'A loaded character\'s level (from the save), name or rarity.',
+    characterInfo:'A loaded character’s level, name, rarity, head portrait path, default costume path, or primary affinity.',
     activeTeamStats:'Reports a live team stat. Health, mana, stamina and energy give current amounts. Use max_health, max_mana, max_stamina or max_energy for effect-adjusted maxima. Attack and other combat stats include active effects. The default actor follows P1.',
     teamStats:'Reports the saved level and equipment stat used as the basis for effect modifiers and stat-based scaling. The result stays the same when an actor takes damage or gains a temporary effect. The default actor follows P1.',
     activeTeamCharacter:'Which character is in a slot of the player\'s active team: "main 1", "main 2", "main 3" or "support 1". Gives a name like "C1" that you can pass to the other ML Game blocks.',
@@ -131,11 +131,20 @@ export const BLOCK_HELP={
     mlRegisterEnemy:'Assigns character-style stats and resources to an existing sprite. Use an ID from data-enemy.json, a player character ID, or a blank template. An optional object overrides stats for this sprite. Living enemies appear in the Active Enemies list.',
     mlEnemyHealthBar:'Shows the enemy’s live health, shields, Super Shield and effects. Above follows the sprite. Boss pins the bar at the top of the screen with effect icons below. None removes its bar.',
     mlEnemyInfo:'Reads an enemy from the live roster by sprite name, one-based list index, or Active Enemies list item. Use a field such as sprite, current.health, stats.attack, base.defense, or effects.',
+    whenMLEnemyDefeated:'Starts a script when a registered enemy reaches zero health. Use defeated ML enemy to reference its sprite in this script.',
+    mlDefeatedEnemy:'The sprite name of the enemy that triggered this defeat script.',
+    mlNextLivingPartyCharacter:'Finds the next living main party member in slot order, wrapping to the first slot as needed. An empty starting character starts from slot one.',
     mlSortActorLayers:'Orders the player and living registered enemies by the bottom of their world sprites. Actors lower on the ground draw in front. Run this inside a scene loop. From layer sets the lowest layer for the group.',
     mlDealScaledDamage:'Scales damage from the source’s modified stat. 100% uses that stat’s full value. HP and MP scaling use their maxima. Choose any to leave the skill type open, or set one in options. The hit amount, including shield damage, pops up above the target.',
     mlDealDamage:'Processes a hit using combat effects and defenses. Direct hits apply ATK / (ATK + effective DEF) after crit. Each piercing point removes 0.5% of DEF, including past zero. The divisor stays at least 1% of ATK. Set useDefense to false to skip the defense calculation. Reaction damage uses its parent element’s stats. Use baseElement to keep the original element when it is converted.',
     mlAction:'Reads how effects change an action. Movement returns a multiplier, including 0 while frozen and a negative value while reversed. Basic stage returns 3 while Hyped and 0 otherwise.',
     mlMove:'Attempts a relative move with collision, Freeze and tether checks. Multiply the steps by the movement action value first to apply speed and reversed controls.',
+    mlLoadSkills:'Loads the skill JSON for the main party before creating the skill HUD.',
+    mlSkillData:'Reads an equipped skill’s icon, level, cooldown, elemental attributes, or readiness for a character and slot.',
+    mlUseSkill:'Checks the caster’s resources and cooldown and prepares a cast in this script. Read the cast before running the skill’s stages.',
+    mlSkillCast:'Reads the caster, target, current stage, element, or an authored damage value from this script’s current cast.',
+    mlSkillTechnique:'Updates the caster’s technical state, portal placement, or power meter.',
+    mlWorldDash:'Moves the current player sprite using the specified character’s dash and costs stamina.',
     mlSkillEvent:'Reports a dash, swap out, Light Finishing or Lux Bind to the effect engine. The combat script supplies the damage scaling and targets hit.',
     // Lists, JSON, sound, data, collision, custom
     makeList:'Creates a list with starting items.',setList:'Replaces a list\'s items.',addToList:'Adds an item to the end of a list.',insertInList:'Inserts an item at a position.',replaceInList:'Replaces the item at a position.',deleteFromList:'Removes the item at a position.',clearList:'Empties a list.',deleteList:'Deletes a list.',
@@ -151,12 +160,12 @@ export function blockHelp(definition,title=definition.name){
     let text=BLOCK_HELP[definition.name]??(definition.reporter?'Reports a value you can drop into other blocks.':'Runs a command when the script reaches it.');
     if(styleable(definition))text+=' Click the ⚙ on the block to add text on top or change the text outline, shadow, border, colors and layer — no extra blocks needed.';
     const effectInputs=definition.name.startsWith('ml')?{
-        target:'A loaded character such as C1, an active-team reporter, a sprite name, or self in a clone script.',
+        target:'Choose active, a character ID such as C10 (including off-field characters), or a sprite name. You can also connect a row from the Active Enemies list or use self in a clone script.',
         effect:'Choose an effect ID, or type its catalog name. The Effect guide explains each effect.',
         seconds:'Use a positive number for a custom duration, 0 for the catalog duration, or i for indefinite.',
-        source:'The actor applying this effect or attacking. Needed for knockback direction, drains, and attack triggers.',
+        source:'Choose the character or enemy applying the effect or dealing damage. Off-field characters use their own stats. Leave blank for effects without a caster.',
         details:['mlDealDamage','mlDealScaledDamage'].includes(definition.name)
-            ?'Optional JavaScript object. canCrit:true enables a crit roll for indirect hits. crit:true forces a crit and crit:false forces a normal hit. canCrit:false disables crits. Crits use the source’s stats. For direct hits use useDefense:false, usePiercing:false, or backside:true. Use empowered:true against Super Shield, basis:"target" to scale from the target, and baseElement to set a reaction’s parent element.'
+            ?'Optional JavaScript object. canCrit:true enables a crit roll for indirect hits. crit:true forces a crit and crit:false forces a normal hit. canCrit:false disables crits. Crits use the source’s stats. For direct hits use useDefense:false, usePiercing:false, or backside:true. Use empowered:true against Super Shield, healthOnly:true to bypass shields, basis:"target" to scale from the target, and baseElement to set a reaction’s parent element.'
             :'Optional JavaScript object. Named effect fields write here. Use {amount: 100} for a flat value or {stat: "defense", percent: 50, basis: "source"} for scaling.',
         query:'The action or property to report, such as movement, can_attack, basic_stage or can_special.',
         bar:'The health bar created by the UI health bar block.',

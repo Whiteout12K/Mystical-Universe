@@ -2,17 +2,29 @@ import {groupInheritedSkills,parseSkillReference} from '../character-skill-sourc
 import {el} from './core.js';
 import {equipmentImage, rarityClass} from './equipment-catalog.js';
 import {skillGroups, availableSkills, loadoutLimits, normalizeLoadout, legalEquipment} from './character-build-model.js';
+import {skillElementColorKey,skillElements} from '../../../data/playable-skills.mjs';
 
 export function gameSkillURL(id, skill) { return '/webpages/game-c.html?' + new URLSearchParams(skill.startsWith('tree-')?{char:id,view:'tree',node:skill.slice(5)}:{char:id,skill}); }
 function skillIconButton(character, definitions, key, caption) {
         const title = key ? (definitions[key] ? definitions[key].name || key : key + ' · Details pending') : 'Unselected';
-        const source=definitions[key]?.skill_source,description=title+(source?' · From '+source.name:'');
+        const source=definitions[key]?.skill_source,elements=skillElements(definitions[key]);
+        const description=[title,source?'From '+source.name:'',elements.join(' + ')].filter(Boolean).join(' · ');
         const button = el('button', {type: 'button', class: 'build-skill-choice', title:description, 'aria-label': caption || description});
         if (key && character.skills_path) {
           const image = el('img', {src: /(?:^|-)Dupes$/i.test(key) ? '/images/mlg-assets/Stars/dupe.svg' : (definitions[key]?.skill_source?.skills_path||character.skills_path) + '/skill_b/' + (definitions[key]?.skill_source?.skill_id||key).toLowerCase() + '.svg', alt: '', loading: 'lazy'});
           image.addEventListener('error', () => { image.remove(); button.append(el('span', {}, key)); }, {once: true});
           button.append(image);
         } else button.append(el('span', {}, key || '+'));
+        if(elements.length>1){
+          button.setAttribute('aria-label',[caption||title,elements.join(' + ')].join(' · '));
+          const marks=el('span',{class:'build-skill-elements','aria-hidden':'true'});
+          for(const element of elements.slice(1)){
+            const mark=el('span',{},'*');
+            mark.style.color='var(--mlg-element-'+skillElementColorKey(element)+', #fff)';
+            marks.append(mark);
+          }
+          button.append(marks);
+        }
         return button;
       }
 export function loadoutControls(character, definitions, loadout, onChange, {support = false, allowedSkills = null} = {}) {

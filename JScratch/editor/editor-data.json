@@ -8,10 +8,12 @@
       "World"
     ],
     "[\"variable\",\"\"]": [
+      "Active Character",
       "Dummy Bar Style",
       "Menu Ready",
       "P1",
       "Scene",
+      "Skill Page",
       "Team Stats Ready"
     ],
     "[\"sprite\",\"\"]": [
@@ -26,7 +28,20 @@
       "Training Dummy",
       "self",
       "ui-hp",
-      "ui-mp"
+      "ui-mp",
+      "ui-party-1",
+      "ui-party-2",
+      "ui-party-3",
+      "ui-skill-basic",
+      "ui-skill-dash",
+      "ui-skill-page",
+      "ui-skill-special1",
+      "ui-skill-special2",
+      "ui-skill-technical",
+      "ui-skill-ultimate",
+      "ui-ultimate-party-1",
+      "ui-ultimate-party-2",
+      "ui-ultimate-party-3"
     ],
     "[\"costume\",\"BG\"]": [
       "images/menu/BG1-1.svg"
@@ -69,8 +84,40 @@
     ],
     "[\"function\",\"\"]": [
       "Damage Player",
+      "Game Setup: Skill Buttons",
       "Game Setup: UI",
-      "My block"
+      "Game: Deal Click Damage",
+      "Game: Handle Party Defeat",
+      "Game: Quick Ultimate",
+      "Game: Switch Party Character",
+      "Game: Update Player Costume",
+      "My block",
+      "Skills: Avery Field Energy",
+      "Skills: Avery Heal Party",
+      "Skills: Avery Shield Party",
+      "Skills: C1 B1",
+      "Skills: C1 B2",
+      "Skills: C1 S1",
+      "Skills: C1 S2",
+      "Skills: C1 S3",
+      "Skills: C1 T1",
+      "Skills: C1 U1",
+      "Skills: C10 B1",
+      "Skills: C10 S1",
+      "Skills: C10 S2",
+      "Skills: C10 T1",
+      "Skills: C10 U1",
+      "Skills: C2 B1",
+      "Skills: C2 S1",
+      "Skills: C2 S2",
+      "Skills: C2 S3",
+      "Skills: C2 T1",
+      "Skills: C2 U1",
+      "Skills: C2 U2",
+      "Skills: Cast",
+      "Skills: Dash",
+      "Skills: Enlighten Party",
+      "Skills: Equipped Alternate"
     ],
     "[\"functionLocal\",\"@dynamic\"]": [
       "amount"
@@ -84,6 +131,27 @@
     ],
     "[\"costume\",\"Training Dummy\"]": [
       "images/world/training-dummy.png"
+    ],
+    "[\"functionLocal\",\"Game: Switch Party Character\"]": [
+      "character"
+    ],
+    "[\"functionLocal\",\"Game: Deal Click Damage\"]": [
+      "attacker",
+      "damage type",
+      "target"
+    ],
+    "[\"functionLocal\",\"Skills: Cast\"]": [
+      "character",
+      "slot"
+    ],
+    "[\"functionLocal\",\"Skills: Dash\"]": [
+      "character"
+    ],
+    "[\"functionLocal\",\"Game: Quick Ultimate\"]": [
+      "character"
+    ],
+    "[\"functionLocal\",\"Game: Handle Party Defeat\"]": [
+      "next character"
     ]
   }
 }

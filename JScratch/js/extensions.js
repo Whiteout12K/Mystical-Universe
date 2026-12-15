@@ -102,8 +102,16 @@ defineJScratchBlock({name:"resetCharacterStats",kind:"command",label:"reset char
 defineJScratchBlock({name:"characterStat",kind:"reporter",label:"final stat of",category:"mlgame",params:[{name:"character",default:"C1",options:["C1","C2","C3","C4","C5","C6","C7","C8","C9","C10","C11","C12","C13","C14","C15","C16","C17","C18","C19","C20","C21","C22","C1b","C20b"]},{name:"stat",default:"health",options:["health","attack","defense","mana","mana_regen","stamina","stamina_regen","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red"]}]},(b,c)=>{
     const result=ML_GAME.final[mlCharacterKey(resolveValue(b.character,c))];return result?.stats?.[String(resolveValue(b.stat,c))]??0;
 });
-defineJScratchBlock({name:"characterInfo",kind:"reporter",label:"character info",category:"mlgame",params:[{name:"character",default:"C1",options:["C1","C2","C3","C4","C5","C6","C7","C8","C9","C10","C11","C12","C13","C14","C15","C16","C17","C18","C19","C20","C21","C22","C1b","C20b"]},{name:"field",default:"level",options:["level","name","rarity"]}]},(b,c)=>{
-    const result=ML_GAME.final[mlCharacterKey(resolveValue(b.character,c))],field=String(resolveValue(b.field,c));return result?.[field]??"";
+defineJScratchBlock({name:"characterInfo",kind:"reporter",label:"character info",category:"mlgame",params:[{name:"character",default:"C1",options:["C1","C2","C3","C4","C5","C6","C7","C8","C9","C10","C11","C12","C13","C14","C15","C16","C17","C18","C19","C20","C21","C22","C1b","C20b"]},{name:"field",default:"level",options:["level","name","rarity","profile_image","costume","primary_affinity"]}]},(b,c)=>{
+    const character=resolveValue(b.character,c);
+    if(character==="")return "";
+    const key=mlCharacterKey(character),field=String(resolveValue(b.field,c)),library=ML_GAME.library;
+    if(library&&["profile_image","costume","primary_affinity"].includes(field)){
+        const info=library.stats.getCharacterInfo(library.dbs.character,key);
+        if(field==="primary_affinity")return (Array.isArray(info.affinity)?info.affinity[0]:info.affinity)??"";
+        return (field==="profile_image"?info.profile_image:info.costume_1?.preview_path)??"";
+    }
+    return ML_GAME.final[key]?.[field]??"";
 });
 defineJScratchBlock({name:"activeTeamCharacter",kind:"reporter",label:"active team",category:"mlgame",params:[{name:"slot",default:"main 1",options:["main 1","main 2","main 3","support 1"]}]},(b,c)=>mlTeamSlot(resolveValue(b.slot,c)));
 defineJScratchBlock({name:"activeTeamStats",kind:"reporter",label:"active team stats",category:"mlgame",params:[{name:"stat",default:"health",options:["health","max_health","attack","defense","mana","max_mana","mana_regen","stamina","max_stamina","stamina_regen","energy","max_energy","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red","combat_power"]},{name:"target",label:"of",default:"active"}]},(b,c)=>
@@ -145,6 +153,18 @@ defineJScratchBlock({name:"mlEnemyHealthBar",kind:"command",label:"set ML enemy 
 defineJScratchBlock({name:"mlEnemyInfo",kind:"reporter",label:"ML enemy info",category:"mlgame",params:[
     {name:"enemy",default:1},{name:"field",label:"field",default:"sprite"}
 ]},(b,c)=>mlReadEnemyInfo(resolveValue(b.enemy,c),resolveValue(b.field,c),c));
+defineJScratchBlock({name:"whenMLEnemyDefeated",kind:"container",hat:true,label:"when ML enemy defeated",category:"mlgame",params:[]},()=>{});
+defineJScratchBlock({name:"mlDefeatedEnemy",kind:"reporter",label:"defeated ML enemy",category:"mlgame",params:[]},(_b,c)=>c?.defeatedEnemy??"");
+defineJScratchBlock({name:"mlNextLivingPartyCharacter",kind:"reporter",label:"next living main character after",category:"mlgame",params:[
+    {name:"character",default:""}
+]},(b,c)=>{
+    const current=String(resolveValue(b.character,c)).trim().toLowerCase();
+    const members=["main 1","main 2","main 3"].map(mlTeamSlot);
+    const start=current?members.findIndex(member=>member.toLowerCase()===current)+1:0;
+    return [...members.slice(start),...members.slice(0,start)].find(member=>
+        member&&mlEffectResource(mlEffectTarget(member,c),"health")>0
+    )??"";
+});
 defineJScratchBlock({name:"mlSortActorLayers",kind:"command",label:"sort ML actors by depth",category:"mlgame",params:[
     {name:"sprite",label:"player sprite",default:"Player",picker:"sprite"},
     {name:"baseLayer",label:"from layer",default:0}
@@ -168,3 +188,15 @@ defineJScratchBlock({name:"mlMove",kind:"command",label:"move ML actor",category
 defineJScratchBlock({name:"mlSkillEvent",kind:"command",label:"run ML skill event",category:"mlgame",params:[{name:"event",default:"dash",options:["dash","swap out","light finishing","lux bind"]},{name:"target",label:"for actor",default:"C1"},{name:"details",default:{}}]},(b,c)=>{
     mlEffectEvent(mlEffectTarget(b.target,c),String(resolveValue(b.event,c)),mlEffectOptions(b.details,c),c);
 });
+defineJScratchBlock({name:"mlLoadSkills",kind:"command",label:"load ML party skills",category:"mlgame",params:[]},mlLoadSkillCatalog);
+defineJScratchBlock({name:"mlSkillData",kind:"reporter",label:"ML skill info",category:"mlgame",params:[
+    {name:"character",default:"C1"},{name:"slot",default:"basic",options:["basic","special1","special2","technical","ultimate"]},{name:"field",default:"icon"}
+]},mlSkillRead);
+defineJScratchBlock({name:"mlUseSkill",kind:"command",label:"prepare ML skill cast",category:"mlgame",params:[
+    {name:"character",default:"C1"},{name:"slot",default:"basic",options:["basic","special1","special2","technical","ultimate"]}
+]},mlUseWorldSkill);
+defineJScratchBlock({name:"mlSkillCast",kind:"reporter",label:"current ML skill cast",category:"mlgame",params:[{name:"field",default:"stage"}]},mlReadSkillCast);
+defineJScratchBlock({name:"mlSkillTechnique",kind:"command",label:"toggle or update ML technique",category:"mlgame",params:[
+    {name:"action",default:"aqua",options:["aqua","portal","lightning","power","drain-power","light-sword","flash-step"]}
+]},mlRunTechnique);
+defineJScratchBlock({name:"mlWorldDash",kind:"command",label:"dash with ML character",category:"mlgame",params:[{name:"target",default:"active"}]},mlDashInWorld);

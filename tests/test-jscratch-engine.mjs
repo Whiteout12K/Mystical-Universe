@@ -13,7 +13,7 @@ function engine(overrides={}) {
     function makeCanvas(){
         const context=new Proxy({
             getImageData(_x,_y,w,h){stats.reads++;if(context._source?.testPixels)return {data:context._source.testPixels.slice()};const data=new Uint8ClampedArray(w*h*4);for(let i=0;i<data.length;i+=4){data[i]=255;data[i+3]=255;}return {data};},
-            drawImage(source,...args){context._source=source;context.lastDraw=args;stats.draws++;},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};},measureText:()=>{stats.measures++;return {width:20};},createLinearGradient:()=>({addColorStop(){}})
+            drawImage(source,...args){context._source=source;context.lastDraw=args;stats.draws++;},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};},measureText:()=>{stats.measures++;return {width:20};},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})
         },{get:(target,key)=>key in target?target[key]:()=>{}});
         return {style:{},_width:640,_height:360,get width(){return this._width;},set width(v){stats.resizes++;this._width=v;},get height(){return this._height;},set height(v){stats.resizes++;this._height=v;},getContext:()=>context,addEventListener(){},getBoundingClientRect:()=>({left:0,top:0,width:640,height:360})};
     }
@@ -32,7 +32,7 @@ function engine(overrides={}) {
     sandbox.window=sandbox;
     const context=vm.createContext(sandbox);
     vm.runInContext(fs.readFileSync(new URL('../JScratch/js/vendor/gifuct.js',import.meta.url),'utf8'),context);
-    for(const file of ['block-api','back-process','media','camera','ui','player-store','data','json','canvas','sensing','lists','solid','control','sprite','sound','motion','operator','clone','combat','effects','extensions'])
+    for(const file of ['block-api','back-process','media','camera','ui','player-store','data','json','canvas','sensing','lists','solid','control','sprite','sound','motion','operator','clone','combat','effects','skills','extensions'])
         vm.runInContext(fs.readFileSync(new URL(`../JScratch/js/${file}.js`,import.meta.url),'utf8'),context,{filename:file+'.js'});
     const run=source=>vm.runInContext(source,context);
     // Historical fixtures explicitly use 640x360; production startup defaults to 480x360.
@@ -54,6 +54,10 @@ async function useMLGameData(e,data){
     const stats=await import('../data/character-stats.mjs'),{createInitialData}=await import('../data/player-registration.mjs');
     const dbs=Object.fromEntries(Object.entries(stats.DATA_PATHS).map(([key,path])=>[key,JSON.parse(fs.readFileSync(new URL('..'+path,import.meta.url),'utf8'))]));
     e.run('MLGame.ML').setLibrary(stats,dbs);
+    const values=await import('../data/playable-skills.mjs');
+    const kits=Object.fromEntries(['c1','c2','c10'].map(id=>[id,JSON.parse(fs.readFileSync(new URL('../images/mlg-assets/Characters/'+id.toUpperCase()+'/'+id+'.json',import.meta.url),'utf8'))]));
+    e.sandbox.testSkillLibrary={values,kits,roster:dbs.character};
+    e.run('mlSkillLibrary=testSkillLibrary');
     e.run('PLAYER').data=data??createInitialData();e.run('PLAYER.loaded=true');
     return {stats,dbs};
 }
@@ -297,12 +301,12 @@ test('a debugger step across loop-frame boundaries still runs only one command',
 });
 
 test('World uses c1 costume and supports normalized WASD/arrow movement off stage',async()=>{
-    const e=effectsEngine();e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
+    const e=effectsEngine();for(const file of ['world.js','skill.js'])e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
     // Register custom blocks (such as "Game Setup: UI") the way startup does before the broadcast.
     e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]))');
     const ml=await useMLGameData(e);
     e.run('broadcastMessage("World")');await e.flush();for(let i=0;i<25;i++)await e.tick();
-    assert.equal(e.run('ENGINE.sprites.Player.costume'),'images/world/costume1_idle1.gif');
+    assert.equal(e.run('ENGINE.sprites.Player.costume'),'/images/character_art/pixel_art/c1_costume/costume1_idle1.gif');
     assert.equal(e.run('ENGINE.sprites["Training Dummy"].costume'),'images/world/training-dummy.png');
     const c1=ml.stats.computeCharacterStats(ml.dbs,e.run('PLAYER').data,'C1');
     assert.equal(e.run('ENGINE.variables.P1'),'C1');assert.equal(e.run('ENGINE.variables["C1 health"]'),c1.stats.health);
@@ -380,13 +384,190 @@ test('World uses c1 costume and supports normalized WASD/arrow movement off stag
     const offstageX=e.run('ENGINE.sprites.Player.x'),offstageY=e.run('ENGINE.sprites.Player.y');e.run('resizeGame()');assert.equal(e.run('ENGINE.sprites.Player.x'),offstageX);assert.equal(e.run('ENGINE.sprites.Player.y'),offstageY);
     e.run(`SENSING.keys={arrowleft:true}`);for(let i=0;i<300;i++)await e.tick();assert.ok(e.run('ENGINE.sprites.Player.x+ENGINE.sprites.Player.width/2<-ENGINE.width/2'));
     e.run(`SENSING.keys={arrowdown:true}`);for(let i=0;i<300;i++)await e.tick();assert.ok(e.run('ENGINE.sprites.Player.y+ENGINE.sprites.Player.height/2<-ENGINE.height/2'));
-    e.run(`ENGINE.variables.Scene='Elsewhere'`);await e.tick();await e.tick();assert.equal(e.run('ENGINE.activeScripts.size'),0);assert.equal(e.run('ENGINE.errors.length'),0);
+    e.run(`ENGINE.variables.Scene='Elsewhere'`);await e.tick();await e.tick();
+    assert.equal(e.run('[...ENGINE.activeScripts].some(context=>!context.scriptName.endsWith("(animation)"))'),false);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('World party portraits switch main characters and keep each character’s live resources',async()=>{
+    const e=effectsEngine();
+    const save=(await import('../data/player-registration.mjs')).createInitialData();
+    save.active_team={main:['c1','c2','c3'],support:['c5']};
+    const {dbs}=await useMLGameData(e,save);
+    for(const file of ['world.js','skill.js'])e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
+    e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]));broadcastMessage("World")');
+    for(let i=0;i<25;i++)await e.tick();
+    const portraits=e.run('Object.values(ENGINE.sprites).filter(sprite=>sprite.name.startsWith("ui-party-"))');
+    assert.equal(portraits.length,3);
+    for(const [index,key] of ['c1','c2','c10'].entries()){
+        assert.equal(portraits[index]._uiSnapshot.values.icon,dbs.character[key].profile_image);
+        assert.equal(portraits[index]._uiSnapshot.values.portrait,true);
+        assert.equal(portraits[index].coordinateMode,'screen');
+        assert.equal(portraits[index].coordinateHorizontal,'right');
+    }
+    assert.ok(portraits[0].y>portraits[1].y&&portraits[1].y>portraits[2].y);
+    assert.ok(portraits[0]._uiSnapshot.values._portraitOpacity>portraits[2]._uiSnapshot.values._portraitOpacity);
+    assert.equal(e.run('resolveValue(activeTeamCharacter("support 1"))'),'C3');
+    e.run('ENGINE.variables["C1 health"]=800;ENGINE.variables["C2 health"]=600;ENGINE.variables["C10 mana"]=70');
+    const click=async(index,key)=>{
+        e.run(`(()=>{
+            const point=spriteCanvasPosition(ENGINE.sprites["ui-party-${index}"]);
+            const rect=canvas.getBoundingClientRect();
+            getMousePosition({clientX:rect.left+point.x*ENGINE.displayScale,clientY:rect.top+point.y*ENGINE.displayScale});
+            uiPress({pointerType:"touch"});
+        })()`);
+        for(let i=0;i<3;i++)await e.tick();
+        assert.equal(e.run('resolveValue(getVar("Active Character"))'),key.toUpperCase());
+        assert.equal(e.run('ENGINE.variables.P1'),key.toUpperCase());
+        assert.equal(e.run('ENGINE.sprites.Player.costume'),dbs.character[key].costume_1.preview_path);
+        assert.deepEqual(Array.from(portraits,sprite=>sprite._uiSnapshot.values.selected),[1,2,3].map(slot=>slot===index));
+    };
+    await click(2,'c2');
+    assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values.value'),600);
+    await click(3,'c10');
+    assert.ok(e.run('ENGINE.sprites["ui-mp"]._uiSnapshot.values.value')>=70);
+    const attack=e.run('resolveValue(mlEffectiveStat("attack","C10"))');
+    const defense=e.run('resolveValue(mlEffectiveStat("defense","Training Dummy"))');
+    const piercing=e.run('resolveValue(mlEffectiveStat("piercing","C10"))');
+    const effectiveDefense=defense*(1-piercing*.005);
+    const dummyHP=e.run('resolveValue(mlEnemyInfo("Training Dummy","current.health"))');
+    e.run('Math.random=()=>.99;uiRunClickHats(ENGINE.sprites["Training Dummy"])');
+    await e.flush();
+    assert.ok(Math.abs(dummyHP-e.run('resolveValue(mlEnemyInfo("Training Dummy","current.health"))')-attack*attack/(attack+effectiveDefense))<1e-8);
+    const kiaraHP=e.run('ENGINE.variables["C10 health"]');
+    e.run('uiRunClickHats(ENGINE.sprites.Player)');
+    await e.flush();
+    assert.equal(e.run('ENGINE.variables["C10 health"]'),kiaraHP-attack);
+    assert.equal(e.run('ENGINE.variables["C1 health"]'),800);
+    await click(1,'c1');
+    assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values.value'),800);
+    await e.settle(e.run(`executeBlocks([
+        mlApplyEffect("attack-up","C2",20,"C10"),
+        setVar("Off-field attack",mlEffectiveStat("attack","C2")),
+        setVar("Dummy HP",mlEnemyInfo(1,"current.health")),
+        mlDealScaledDamage(listItem("Active Enemies",1),"C2",100,"attack","physical","indirect",{canCrit:false}),
+        mlApplyEffect("enlightened","C10",20,listItem("Active Enemies",1)),
+    ],createScriptContext())`));
+    assert.equal(e.run('ENGINE.variables.P1'),'C1');
+    assert.ok(e.run('ENGINE.variables["Off-field attack"]>ENGINE.variables["C2 attack"]'));
+    assert.ok(e.run('Math.abs(ENGINE.variables["Dummy HP"]-resolveValue(mlEnemyInfo(1,"current.health"))-ENGINE.variables["Off-field attack"])')<1e-8);
+    assert.equal(e.run('resolveValue(mlEffectStacks("enlightened","C10"))'),1);
+    await e.settle(e.run('executeBlock(mlSpawnEnemyWave([{enemy:"training-dummy",sprite:"Second Dummy",bar:"boss"}]),createScriptContext())'));
+    e.run(`ENGINE.sprites["Training Dummy"].variables.health=0;
+        ENGINE.sprites["Second Dummy"].variables.health=0;
+        ENGINE.variables["C1 health"]=0;ENGINE.variables["C2 health"]=0;`);
+    for(let i=0;i<4;i++)await e.tick();
+    assert.equal(e.run('resolveValue(listLength("Active Enemies"))'),0);
+    assert.equal(e.run('Object.keys(ENGINE.sprites).some(name=>name.includes("Dummy"))'),false);
+    assert.equal(e.run('ENGINE.variables["Active Character"]'),'C10');
+    assert.equal(portraits[0].touchable,false);
+    assert.equal(portraits[1].opacity,.3);
+    e.run('uiRunClickHats(ENGINE.sprites["ui-party-1"])');
+    await e.tick();
+    assert.equal(e.run('ENGINE.variables["Active Character"]'),'C10');
+    e.run('ENGINE.variables["C10 health"]=0');
+    for(let i=0;i<3;i++)await e.tick();
+    assert.equal(e.run('ENGINE.variables["Active Character"]'),'');
+    assert.equal(e.run('ENGINE.sprites.Player.visible'),false);
+    e.run('ENGINE.variables["C2 health"]=100');
+    for(let i=0;i<3;i++)await e.tick();
+    assert.equal(e.run('ENGINE.variables["Active Character"]'),'C2');
+    assert.equal(e.run('ENGINE.sprites.Player.visible'),true);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('World skill pages share Basic and Dash, use JSON stages and costs, and show a dual-element hit',async()=>{
+    const e=effectsEngine();
+    const {dbs}=await useMLGameData(e);
+    for(const file of ['world.js','skill.js'])e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
+    e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]));Math.random=()=>.99;broadcastMessage("World")');
+    for(let i=0;i<12;i++)await e.tick();
+    const click=async button=>{
+        e.run(`uiRunClickHats(ENGINE.sprites["ui-${button}"])`);
+        await e.tick();
+        e.run('render()');
+    };
+    const skill=id=>e.run(`ENGINE.sprites["ui-skill-${id}"]`);
+    const last=()=>e.run('Object.values(ENGINE.sprites).filter(sprite=>sprite.uiCombatNumber).at(-1)');
+    assert.equal(skill('basic')._uiSnapshot.values.icon,dbs.character.c1.skills_path+'/skill_b/b1.svg');
+    assert.equal(skill('special1').visible,true);
+    assert.equal(skill('ultimate').visible,false);
+    assert.ok(skill('page').y<skill('special1').y);
+    assert.ok(skill('page').x>skill('basic').x);
+    assert.ok(skill('dash').y>skill('special1').y);
+    assert.equal(skill('special1').y,skill('special2').y);
+    assert.ok(skill('special1').y>skill('basic').y);
+    await click('skill-basic');
+    const first=Number(last().text);
+    await click('skill-basic');
+    assert.ok(Number(last().text)>first);
+    assert.equal(e.run('resolveValue(activeTeamStats("energy","C1"))'),16);
+    const mana=e.run('ENGINE.variables["C1 mana"]');
+    await click('skill-special1');
+    assert.equal(e.run('ENGINE.variables["C1 mana"]'),mana-120);
+    assert.ok(skill('special1')._uiSnapshot.values.cooldown>13);
+    await click('skill-special1');
+    assert.equal(e.run('ENGINE.variables["C1 mana"]'),mana-120);
+    await click('skill-page');
+    assert.equal(skill('basic').visible,true);
+    assert.equal(skill('dash').visible,true);
+    assert.equal(skill('special1').visible,false);
+    assert.equal(skill('technical').visible,true);
+    assert.equal(skill('ultimate').visible,true);
+    assert.deepEqual([skill('technical').x,skill('technical').y],[skill('special1').x,skill('special1').y]);
+    assert.deepEqual([skill('ultimate').x,skill('ultimate').y],[skill('special2').x,skill('special2').y]);
+    const painting=e.run(`(()=>{
+        const {values,width,height}=ENGINE.sprites["ui-skill-ultimate"]._uiSnapshot;
+        const drawn={};
+        const context={
+            globalAlpha:1, translate(){}, scale(){}, save(){}, restore(){}, beginPath(){}, fill(){},
+            arc(x,y,radius){this.radius=radius;}, clip(){drawn.clipDiameter=2*this.radius;},
+            drawImage(image,x,y,w){drawn.iconWidth=w;drawn.iconOpacity=this.globalAlpha;},
+            stroke(){drawn.ringWidth=this.lineWidth;},
+        };
+        UI_PAINTERS.skill(context,values,width,height,{source:{},width:20,height:20});
+        return drawn;
+    })()`);
+    assert.equal(painting.iconWidth,painting.clipDiameter);
+    assert.ok(Math.abs(painting.iconOpacity-.56)<1e-8);
+    assert.equal(painting.ringWidth,1.2);
+    await click('party-2');
+    assert.equal(e.run('ENGINE.variables["Skill Page"]'),1);
+    assert.equal(skill('special1').visible,true);
+    await click('party-1');
+    const shortcut=e.run('ENGINE.sprites["ui-ultimate-party-2"]');
+    assert.equal(shortcut.y,e.run('ENGINE.sprites["ui-party-2"].y'));
+    assert.equal(shortcut.visible,false);
+    assert.equal(shortcut._uiSnapshot.values.selected,false);
+    for(const [index,element] of ['Light','Water','Wind'].entries()){
+        assert.equal(e.run(`ENGINE.sprites["ui-ultimate-party-${index+1}"]._uiSnapshot.values.glowElement`),element);
+    }
+    await click('ultimate-party-2');
+    assert.equal(e.run('ENGINE.variables["Active Character"]'),'C1');
+    e.run('PLAYER.data.character_builds.c2.loadout.ultimate=["U2"];ENGINE.variables["C2 energy"]=100');
+    e.run('render()');
+    assert.equal(shortcut._uiSnapshot.values.icon,dbs.character.c2.skills_path+'/skill_b/u2.svg');
+    assert.equal(shortcut.visible,true);
+    assert.equal(shortcut._uiSnapshot.values.selected,true);
+    await click('skill-page');
+    await click('ultimate-party-2');
+    assert.equal(e.run('ENGINE.variables["Active Character"]'),'C2');
+    assert.equal(e.run('ENGINE.variables["Skill Page"]'),1);
+    assert.equal(shortcut.visible,false);
+    assert.equal(shortcut._uiSnapshot.values.selected,false);
+    assert.equal(e.run('ENGINE.variables["C2 energy"]'),0);
+    assert.deepEqual(Array.from(last()._uiSnapshot.values.asteriskColors),[elementColors.get('--mlg-element-dark')]);
+    assert.equal(last().color,elementColors.get('--mlg-element-water'));
+    const x=e.run('ENGINE.sprites.Player.x');
+    await click('skill-dash');
+    assert.ok(e.run('ENGINE.sprites.Player.x')>x);
+    assert.deepEqual(Array.from(e.run('ENGINE.errors'),error=>error.message),[]);
 });
 
 test('World depth sorting changes as the player crosses the enemy feet and attaches the overhead bar',async()=>{
     const e=effectsEngine(effectCatalog,{effectHudLayer:true});
     await useMLGameData(e);
-    e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
+    for(const file of ['world.js','skill.js'])e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
     e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]));broadcastMessage("World")');
     await e.flush();for(let i=0;i<25;i++)await e.tick();
     await e.settle(e.run('executeBlock(mlEnemyHealthBar("Training Dummy","above"),createScriptContext())'));
@@ -1165,10 +1346,10 @@ test('ML Game blocks load the saved active team, calculate final stats like the 
     await e.settle(e.run(`executeBlocks([changeVarBy('C1 health',-500),setVar('hurt',getVar('C1 health')),resetCharacterStats('C1')],createScriptContext())`));
     assert.equal(e.run('ENGINE.variables.hurt'),full-500);assert.equal(e.run('ENGINE.variables["C1 health"]'),full);assert.equal(e.run('resolveValue(characterStat("C1","health"))'),full);
     await e.settle(e.run(`executeBlock(loadCharacterStats('banana'),createScriptContext())`));assert.match(e.run('ENGINE.errors.at(-1).message'),/C1, C2 or C20b/);
-    e.run('PLAYER').data={};assert.equal(e.run(`resolveValue(activeTeamCharacter('main 3'))`),'C3');
+    e.run('PLAYER').data={};assert.equal(e.run(`resolveValue(activeTeamCharacter('main 3'))`),'C10');
 });
 
-test('older saves without an active team get the default team (C1, C2, C3 + C5) staged for the next save, existing teams stay',async()=>{
+test('older saves without an active team get the default team (C1, C2, C10 + C3) staged for the next save, existing teams stay',async()=>{
     const posts=[];let cloud={authenticated:true,username:'Old',userId:9,data:{coins:3},revision:'r1'};
     const e=engine({fetch:async(_url,options)=>{
         if(options.method==='POST'){const body=JSON.parse(options.body);posts.push(body);cloud={...cloud,data:body.data,revision:'r2'};return {ok:true,json:async()=>({success:true,revision:'r2'})};}
@@ -1176,9 +1357,9 @@ test('older saves without an active team get the default team (C1, C2, C3 + C5) 
     }});
     await e.run('PlayerStore.rememberCloudLogin({authenticated:true,username:"Old",userId:9,data:{coins:3},revision:"r1"},"1234")');
     await e.settle(e.run('executeBlock(loadPlayerData(),createScriptContext())'));
-    assert.equal(e.run('JSON.stringify(PLAYER.data.active_team)'),'{"main":["c1","c2","c3"],"support":["c5"]}');assert.equal(posts.length,0);
+    assert.equal(e.run('JSON.stringify(PLAYER.data.active_team)'),'{"main":["c1","c2","c10"],"support":["c3"]}');assert.equal(posts.length,0);
     await e.settle(e.run('executeBlock(saveToD1(),createScriptContext())'));
-    assert.deepEqual(posts[0].data,{coins:3,active_team:{main:['c1','c2','c3'],support:['c5']}});
+    assert.deepEqual(posts[0].data,{coins:3,active_team:{main:['c1','c2','c10'],support:['c3']}});
     cloud={...cloud,data:{coins:3,active_team:{main:['c4','c1','c2'],support:['c9']}},revision:'r3'};
     await e.settle(e.run('executeBlock(loadPlayerData(),createScriptContext())'));
     assert.equal(e.run('JSON.stringify(PLAYER.data.active_team)'),'{"main":["c4","c1","c2"],"support":["c9"]}');
@@ -1368,7 +1549,7 @@ test('effect icons wrap left and upward, pulse before expiry, and compact after 
 test('World clicks hit P1 before its demo effects start',async()=>{
     const e=effectsEngine();
     await useMLGameData(e);
-    e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
+    for(const file of ['world.js','skill.js'])e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
     e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]))');
     e.run('broadcastMessage("World")');await e.flush();
     for(let i=0;i<10;i++)await e.tick(100);
@@ -1386,7 +1567,8 @@ test('World clicks hit P1 before its demo effects start',async()=>{
     assert.ok(critNumber.readVisual('size')>number.readVisual('size'));
     for(let i=0;i<38;i++)await e.tick(100);
     assert.ok(e.run('resolveValue(mlEffectStacks("angel-touch",getVar("P1")))')>0);
-    assert.equal(e.run('Object.values(ENGINE.sprites).some(sprite=>sprite.uiCombatNumber)'),false);
+    assert.equal(number.deleted,true);
+    assert.equal(critNumber.deleted,true);
     assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
@@ -1581,6 +1763,47 @@ test('max-resource effects preserve fill percentages when applied, refreshed and
     assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
+test('Life Drain, Burn, Vert, and Rouge change HP while leaving all shield pools intact',async()=>{
+    const e=effectsEngine();
+    const run=source=>e.settle(e.run(`executeBlocks([${source}],createScriptContext())`));
+    await run(`
+        createSprite("Caster"),setSpriteVar("Caster","max_health",1000),setSpriteVar("Caster","health",500),
+        createSprite("Target"),setSpriteVar("Target","max_health",1000),setSpriteVar("Target","health",900),
+        mlApplyEffect("shield","Target","i","",{amount:200}),
+        mlApplyEffect("ultimate-shield","Target","i","",{amount:100}),
+        mlApplyEffect("super-shield","Target","i","",{amount:80}),
+        mlApplyEffect("life-drain","Target",0,"Caster")
+    `);
+    const hp=actor=>e.run(`resolveValue(activeTeamStats("health","${actor}"))`);
+    const capacity=id=>e.run(`mlEffectEntry(ENGINE.sprites.Target,"${id}").capacity`);
+    e.run('ENGINE.clock+=1000;render()');
+    assert.equal(hp('Target'),896);
+    assert.equal(hp('Caster'),504);
+    await run('mlDealDamage(20,"Target","",{healthOnly:true})');
+    assert.equal(hp('Target'),880);
+    assert.deepEqual(['shield','ultimate-shield','super-shield'].map(capacity),[200,100,80]);
+    await run('mlRemoveEffect("life-drain","Target"),mlApplyEffect("burn","Target"),mlApplyEffect("burn2","Target")');
+    e.run('ENGINE.clock+=2000;render()');
+    assert.equal(hp('Target'),868);
+    await run('mlRemoveEffect("burn","Target"),mlRemoveEffect("burn2","Target"),setSpriteVar("Target","health",500),mlApplyEffect("vert","Target")');
+    assert.equal(hp('Target'),700);
+    e.run('ENGINE.clock+=1000;render()');
+    assert.equal(hp('Target'),730);
+    assert.deepEqual(['shield','ultimate-shield','super-shield'].map(capacity),[200,100,80]);
+    await run('mlDealDamage(20,"Target","",{empowered:true}),mlRemoveEffect("super-shield","Target"),mlDealDamage(30,"Target","")');
+    assert.equal(hp('Target'),730);
+    assert.equal(capacity('shield'),176);
+    await run(`
+        mlRemoveEffect("vert","Target"),
+        mlApplyEffect("ultimate-shield","Target","i","",{amount:100}),
+        mlApplyEffect("super-shield","Target","i","",{amount:80}),
+        mlApplyEffect("rouge","Target")
+    `);
+    e.run('ENGINE.clock+=1000;render()');
+    assert.equal(hp('Target'),700);
+    assert.deepEqual(['shield','ultimate-shield','super-shield'].map(capacity),[176,100,80]);
+});
+
 test('a shield clearing Negative Shield unlocks capacity without adding health',async()=>{
     const e=effectsEngine();
     await e.settle(e.run('executeBlocks(['+
@@ -1685,12 +1908,12 @@ test('the party snapshot shows baseline and live combat stats, elemental bonuses
     await e.settle(e.run('executeBlocks([loadActiveTeamStats(),setVar("P1","C2"),'
         +'mlApplyEffect("enlightened","C1",20,"C2"),mlApplyEffect("plant-tether","C1",9,"C2"),'
         +'mlApplyEffect("shadow-miasma","C2",4),mlApplyEffect("speed-up","C2",3),'
-        +'mlApplyEffect("firewall","C5",-1,"C1",{stacks:2})],createScriptContext())'));
+        +'mlApplyEffect("firewall","C3",-1,"C1",{stacks:2})],createScriptContext())'));
     const before=e.run('JSON.stringify(ENGINE.variables)'),clock=e.run('ENGINE.clock');
     const read=()=>JSON.parse(e.run('JSON.stringify(MLGame.ML.partyStatsSnapshot())'));
     let {state,members}=read();
     assert.equal(state,'live');
-    assert.deepEqual(members.map(({id,slot})=>[id,slot]),[['c1','Main 1'],['c2','Main 2'],['c3','Main 3'],['c5','Support']]);
+    assert.deepEqual(members.map(({id,slot})=>[id,slot]),[['c1','Main 1'],['c2','Main 2'],['c10','Main 3'],['c3','Support']]);
     const [c1,c2,,support]=members;
     assert.equal(c1.active,false);
     assert.equal(c2.active,true);

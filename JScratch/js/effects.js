@@ -36,8 +36,14 @@ function mlLoadEffects(){
     return mlEffectLoading;
 }
 function mlEffectTarget(value,c){
-    let name=String(resolveValue(value,c)).trim();
-    if(name.toLowerCase()==="active")name=String(ENGINE.variables.P1||mlTeamSlot("main 1"));
+    const selection=resolveValue(value,c);
+    if(selection&&typeof selection==="object"){
+        if(typeof selection.sprite!=="string")return null;
+        const enemy=getContextSprite(selection.sprite,c,false);
+        return mlEnemies.has(enemy)&&!enemy.deleted?enemy:null;
+    }
+    let name=String(selection).trim();
+    if(name.toLowerCase()==="active")name=String(ENGINE.variables["Active Character"]??(ENGINE.variables.P1||mlTeamSlot("main 1")));
     const sprite=getContextSprite(name,c,false);
     if(sprite&&!sprite.isUI&&!sprite.deleted)return sprite;
     if(/^(?:c\d+[a-z]?|\d+)$/i.test(name)){
@@ -50,12 +56,12 @@ function mlEffectOptions(value,c){
     return options&&typeof options==="object"&&!Array.isArray(options)
         ?Object.fromEntries(Object.entries(options).map(([key,arg])=>[key,resolveValue(arg,c)])):{};
 }
-function mlShowDamageDealt(target,amount,element,crit){
+function mlShowDamageDealt(target,amount,element,crit,secondaryElements){
     const body=mlEffectSprite(target);
     const enemy=mlEnemies.get(body);
     if(enemy&&amount>0)enemy.flashUntil=ENGINE.clock+150;
     if(body&&!body.deleted)uiSpawnDamageNumber(body,{
-        amount,element,size:14,crit,combat:true
+        amount,element,secondaryElements,size:14,crit,combat:true
     });
 }
 function mlDealBlockHit(block,c,scaling=false){
@@ -75,7 +81,9 @@ function mlDealBlockHit(block,c,scaling=false){
     const basis=details.basis==="target"?target:source??target;
     const amount=details.stat===undefined?mlEffectNumber(resolveValue(block.amount,c)):
         scaleStat(mlCombatStat(basis,details.stat),mlEffectNumber(details.percent,100));
-    mlEffectDamage(target,amount,source,details);
+    const trace=c?.mlSkillCast?{}:undefined;
+    mlEffectDamage(target,amount,source,details,trace);
+    if(trace)c.mlSkillCast.lastDamage=trace.beforeShields??0;
 }
 function mlEffectPosition(target){
     const sprite=mlEffectSprite(target);
@@ -401,6 +409,22 @@ function mlReadEnemyInfo(enemy,field,c){
     const sprite=getContextSprite(enemy,c,false),entry=mlEnemies.get(sprite);
     return entry?getNestedJson(mlEnemyRow(sprite,entry),field)??"":"";
 }
+function mlDispatchEnemyDefeats(){
+    const handlers=ENGINE.hats.whenMLEnemyDefeated;
+    if(!ENGINE.running||ENGINE.paused||!handlers?.length)return;
+    for(const [sprite,enemy] of mlEnemies){
+        if(sprite.deleted)continue;
+        if(mlEnemyAlive(sprite)){enemy.defeatNotified=false;continue;}
+        if(enemy.defeatNotified)continue;
+        enemy.defeatNotified=true;
+        for(const hat of handlers){
+            const context=createScriptContext();
+            context.defeatedEnemy=mlEnemySpriteName(sprite);
+            context.scriptName="When ML enemy defeated";
+            launchScript(hat.blocks,context);
+        }
+    }
+}
 function mlDrawEnemyHit(sprite,context,source,x,y,width,height){
     const remaining=(mlEnemies.get(sprite)?.flashUntil??0)-ENGINE.clock;
     if(remaining<=0)return;
@@ -425,6 +449,7 @@ ENGINE.frameHooks.push(()=>{
     }
     for(const [bar,binding] of mlEffectBindings)if(bar.deleted||binding.context?.clone?.deleted)mlEffectBindings.delete(bar);
     mlUpdateEnemyBars();
+    mlDispatchEnemyDefeats();
     mlSyncWorldBarLayers();
 });
 ENGINE.resetHooks.push(()=>{mlEffectTargets.clear();mlEffectBindings.clear();mlEnemies.clear();mlManaRegenAt=0;});
@@ -434,7 +459,7 @@ ENGINE.resetHooks.push(()=>{mlEffectTargets.clear();mlEffectBindings.clear();mlE
 function mlPartyStatsSnapshot(){
     const library=ML_GAME.library,team=mlActiveTeam();
     const slotList=[...team.main.slice(0,3).map((id,i)=>[id,"Main "+(i+1)]),...team.support.slice(0,1).map(id=>[id,"Support"])];
-    const active=String(ENGINE.variables.P1||team.main[0]||"").toLowerCase();
+    const active=String(ENGINE.variables["Active Character"]??(ENGINE.variables.P1||team.main[0]||"")).toLowerCase();
     const members=[];
     const variableKeys=Object.keys(ENGINE.variables);
     for(const [id,slot] of slotList){

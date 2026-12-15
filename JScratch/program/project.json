@@ -2,6 +2,7 @@
   "version": 1,
   "files": [
     "begin.js",
+    "skill.js",
     "world.js"
   ],
   "references": [

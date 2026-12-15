@@ -13,6 +13,8 @@ const roster=JSON.parse(readFileSync('images/mlg-assets/data-character.json','ut
 test('starter preset restores three equipped characters and survives build initialization',()=>{
  const initial=createInitialData(),preset=profilePreset({...initial,silver_coin:123,flags:{keep:true}},'starter',roster);
  assert.equal(preset.silver_coin,123);assert.deepEqual(preset.flags,{keep:true});assert.deepEqual(preset.c_owned.flatMap((v,i)=>v?[i+1]:[]),[1,2,4]);
+ assert.deepEqual(initial.active_team,{main:['c1','c2','c10'],support:['c3']});
+ for(const id of [1,2,3,10])assert.equal(initial.c_owned[id-1],1);
  for(const id of ['c1','c2','c4']){assert.ok(preset[id].equip.weapon.length);assert.ok(preset[id].equip.artifact4.length);assert.ok(preset.character_builds[id].gear.weapon);}
  assert.equal(initializeOwnedCharacterBuilds(preset),preset);assert.equal(initial.c1.equip.weapon.length,0);assert.ok(createStarterPresetData().c1.equip.weapon.length);
 });

@@ -6,6 +6,7 @@ import {readBlockDefinitions,mergeDefinitions} from '../JScratch/editor/definiti
 import {installBlocks} from '../JScratch/editor/blocks.mjs';
 import {parseProgram,generateProgram} from '../JScratch/editor/model.mjs';
 import {argumentPicker,uiName} from '../JScratch/editor/symbols.mjs';
+import {renameReferences} from '../JScratch/editor/references.mjs';
 import {BLOCK_HELP,blockHelp} from '../JScratch/editor/help.mjs';
 const require=createRequire(import.meta.url),Blockly=require('../JScratch/editor/vendor/blockly_compressed.js');
 const base=JSON.parse(fs.readFileSync(new URL('../JScratch/editor/catalog.json',import.meta.url),'utf8'));
@@ -35,6 +36,15 @@ test('UI name pickers only offer ui- names and creating blocks require unique na
     assert.deepEqual(argumentPicker(find('uiSetValue'),0,()=>null),{kind:'sprite',scope:'',ui:true,creates:false});
     assert.equal(argumentPicker(find('whenClicked'),0,()=>null).kind,'sprite');assert.equal(argumentPicker(find('tween'),0,()=>null).kind,'sprite');
     assert.equal(uiName('hp'),'ui-hp');assert.equal(uiName('UI-hp'),'ui-hp');assert.equal(uiName('ui-hp'),'ui-hp');assert.equal(uiName(' '),'');
+});
+
+test('combat actor pickers accept explicit characters and track enemy sprite references',()=>{
+    const damage=catalog.find(d=>d.name==='mlDealScaledDamage');
+    assert.deepEqual(argumentPicker(damage,0,()=>null),{kind:'actor',allowEmpty:false});
+    assert.deepEqual(argumentPicker(damage,1,()=>null),{kind:'actor',allowEmpty:true});
+    const source='whenStart(mlDealScaledDamage("Training Dummy", "C10", 100));';
+    const result=renameReferences([{name:'world.js',source}],catalog,{kind:'sprite',scope:''},'Training Dummy','Practice Dummy');
+    assert.equal(result.changed[0].source,'whenStart(mlDealScaledDamage("Practice Dummy", "C10", 100));');
 });
 
 test('UI blocks keep extra formatting in a ⚙ style object that round-trips as one trailing argument',()=>{

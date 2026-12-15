@@ -1,6 +1,7 @@
 {
 
   "B1": {
+    "combat": {"elements": ["water"], "combo": 3},
     "name": "Ice Manipulation",
     "type": "Basic Skill",
     "description": "{{nickname}} unleashes a valley of ice that encircles and traps opponents, dealing <b class=\"water\">[Water]</b> damage.",
@@ -35,6 +36,7 @@
   },
 
   "S1": {
+    "combat": {"elements": ["water"], "mana": 120, "cooldown": 16, "hits": 4, "duration": 15},
     "name": "Ice Pillars",
     "type": "Special Skill",
     "description": "{{nickname}} creates a circle of four pillars of ice around {{object}} that shoot from the ground, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage.",
@@ -72,6 +74,7 @@
   },
 
   "S2": {
+    "combat": {"elements": ["water"], "mana": 120, "cooldown": 12, "duration": 4, "interval": 0.5},
     "name": "Arsenal of Ice",
     "type": "Special Skill",
     "description": "{{nickname}} will create various objects of ice to aid in {{possessive}} battle. Hold down skill to rotate between a list of items; then letting go will select the specified item.",
@@ -107,6 +110,7 @@
   },
 
   "S3": {
+    "combat": {"elements": ["water"], "mana": 110, "cooldown": 15, "duration": 10},
     "name": "Cubic Trinity",
     "type": "Special Skill",
     "description": "<span>{{nickname}} summons three cubes that swirl around him for a brief time and will implode upon contact with an opponent, dealing&nbsp;<strong><span data-dmg=\"value1\"></span>%</strong>&nbsp;of attack as AoE&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;empowered damage.</span>&nbsp;The cubes can remain even when {{nickname}} is off-field.",
@@ -134,6 +138,7 @@
   },
 
   "U1": {
+    "combat": {"elements": ["water"], "energy": 100, "duration": 7, "interval": 0.5},
     "name": "Limitless Ice Beam",
     "type": "Ultimate Skill",
     "description": "{{nickname}} charges up a stronger ice beam<span>&nbsp;with long range, which he blasts in two directions from his hands, dealing continuous&nbsp;<strong class=\"water\">[Water]</strong>&nbsp;damage every half-second equal to&nbsp;<strong><span data-dmg=\"value1\"></span>%</strong>&nbsp;of his&nbsp;</span>attack for 7 seconds.",
@@ -157,6 +162,7 @@
   },
 
   "U2": {
+    "combat": {"elements": ["water", "shadow"], "energy": 100, "duration": 16},
     "name": "Absolute Zero",
     "type": "Ultimate Skill",
     "description": "Mustering the very limits of {{possessive}} ice magic, {{nickname}} unleashes a storm of ice particles and erupts a large ice spike from the ground, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> AoE damage.",
@@ -182,6 +188,7 @@
   },
 
   "T1": {
+    "combat": {"elements": ["water", "shadow"], "energy": 8},
     "name": "Ice Travel",
     "type": "Technical Skill",
     "description": "{{nickname}} will phase through the shadow realm with the creation of two ice portals. This mechanic works by synchronizing two portals, each placed separately by using this skill twice. Portals will remain indefinitely while in a combat session. Use the skill again after placing two portals to reset and remove them.",

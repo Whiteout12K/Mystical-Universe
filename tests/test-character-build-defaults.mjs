@@ -16,7 +16,7 @@ test('owned profile reset equips B1 only, returns items to inventory and preserv
 });
 test('new D1 and offline registrations use the same owned-character defaults',()=>{
  const data=createInitialData();
- for(const [index,owned]of data.c_owned.entries())if(owned){const build=data.character_builds['c'+(index+1)];assert.deepEqual(build.loadout.basic,['B1']);assert.deepEqual(build.loadout.special,['','']);assert.equal(build.gear.weapon,'');assert.equal(build.gear.artifactRarity,'SSR');}
+ for(const [index,owned]of data.c_owned.entries())if(owned){const build=data.character_builds['c'+(index+1)];assert.deepEqual(build.loadout.basic,['B1']);assert.deepEqual(build.loadout.special,[0,1,9].includes(index)?['S1','S2']:['','']);assert.equal(build.gear.weapon,'');assert.equal(build.gear.artifactRarity,'SSR');}
 });
 
 test('account Star Level comes from owned character progression, never the saved test build',async()=>{

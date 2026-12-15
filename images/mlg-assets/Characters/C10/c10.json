@@ -1,6 +1,7 @@
 {
 
   "B1": {
+    "combat": {"elements": ["physical"], "combo": 3},
     "name": "Feline Fury",
     "type": "Basic Skill",
     "description": "{{nickname}} swipes attacks in close range, {{possessive}} quick swoops dealing normal damage.",
@@ -35,6 +36,7 @@
   },
 
   "S1": {
+    "combat": {"elements": ["wind"], "mana": 130, "cooldown": 18},
     "name": "Lightning God Mode",
     "type": "Special Skill",
     "description": "{{nickname}} infuses {{possessive}} basic attacks with yellow lightning that stuns all who come in close vicinity. {{Subject}} gains a power meter with 100 points which remains until all points are consumed.",
@@ -64,6 +66,7 @@
   },
 
   "S2": {
+    "combat": {"elements": [], "mana": 15, "cooldown": 4, "charges": 9, "duration": 9},
     "name": "Lynx Prowl",
     "type": "Special Skill",
     "description": "{{nickname}} quickens {{possessive}} pace, striking before anyone can refute. This skill has 9 charges, which can be used at any time.",
@@ -91,6 +94,7 @@
   },
 
   "U1": {
+    "combat": {"elements": ["wind"], "energy": 100},
     "name": "Electrostasis Pulse",
     "type": "Ultimate Skill",
     "description": "{{nickname}} gathers lightning into {{possessive}} palm and lets it free to implode the space around {{object}}.",
@@ -114,6 +118,7 @@
   },
 
   "T1": {
+    "combat": {"elements": ["lightning"]},
     "name": "Lightning Discharge",
     "type": "Technical Skill",
     "description": "Allies and self with lightning based attacks (stated in skill descriptions, but usually without special effects) will have their respective elements converted to <b class=\"lightning\">[Lightning Element]</b> damage (applies to all skills that deal elemental damage). Each character whose element is converted will still inherently keep the former’s elements’ buffs, resistances and auras.",
@@ -131,6 +136,7 @@
   },
 
   "T2": {
+    "combat": {"elements": ["wind"]},
     "name": "Contamination",
     "type": "Technical Skill",
     "description": "One of the Eight Forces, now wielded by {{nickname}} herself.&nbsp;<span>If&nbsp;</span><span class=\"skill-dynamic\">{{subject}}</span><span>&nbsp;has unlocked up to 2 unique Special Skills that infuse&nbsp;</span><span class=\"skill-dynamic\">{{object}}</span><span>&nbsp;Basic Skill with two unique elements, any Special Skill with an infusion applies both elements to&nbsp;</span><span class=\"skill-dynamic\">{{object}}</span><span>&nbsp;Basic Skill at once, allowing simultaneous aura application, with&nbsp;<strong class=\"wind\">[Wind]</strong>&nbsp;as the primary.</span>&nbsp;Only one of these Special Skills need to be equipped.",

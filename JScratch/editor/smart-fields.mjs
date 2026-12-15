@@ -4,6 +4,7 @@ import {parseColor,colorCss,hsvToRgb} from './color.mjs';
 const element=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;};
 export function smartFieldClass(Blockly,catalog,getLibrary){
     const definitions=new Map(catalog.map(d=>['js_'+d.name+(d.reporter?'_value':''),d]));
+    const characters=definitions.get('js_characterInfo_value')?.params[0]?.options??[];
     function context(field){
         const block=field.getSourceBlock();if(block?.type==='js_boolean_expression')return {kind:'boolean'};
         const parent=block?.getParent(),def=parent&&definitions.get(parent.type);if(!def)return null;
@@ -52,9 +53,18 @@ export function smartFieldClass(Blockly,catalog,getLibrary){
             const choose=value=>{this.setValue(spec.kind==='boolean'?String(value):JSON.stringify(value));Blockly.DropDownDiv.hideIfOwner(this,true);this.forceRerender();};
             let cachedChoices=null,profileKeys=[],loading=profile;
             if(profile)try{profileKeys=cachedPlayerKeys().keys;}catch{}
+            const actor=spec.kind==='actor';
+            if(actor){
+                panel.firstElementChild.textContent='Choose a character or sprite';
+                search.placeholder='Find a character or enter a sprite name…';
+            }
+            const actorChoices=()=>{
+                const sprites=library?.names({kind:'sprite',scope:''})??[];
+                return [...new Set([...(spec.allowEmpty?['']:[]),'active',...characters,'self',...sprites.filter(name=>!/^ui-/i.test(name))])];
+            };
             const caption=value=>profile&&value===''&&spec.wholeProfile?'Whole profile':value||'(none)';
             const draw=(refresh=false)=>{
-                const choices=cachedChoices&&!refresh?[...cachedChoices]:spec.kind==='boolean'?['true','false']:spec.kind==='choice'?spec.options.map(String):profile?[...profileKeys]:library?.names(spec)??[];
+                const choices=cachedChoices&&!refresh?[...cachedChoices]:actor?actorChoices():spec.kind==='boolean'?['true','false']:spec.kind==='choice'?spec.options.map(String):profile?[...profileKeys]:library?.names(spec)??[];
                 if((spec.kind==='costume'||profile&&spec.wholeProfile)&&!choices.includes(''))choices.unshift('');
                 if(spec.ui)for(let i=choices.length-1;i>=0;i--)if(!/^ui-/i.test(choices[i]))choices.splice(i,1);
                 cachedChoices=[...choices];

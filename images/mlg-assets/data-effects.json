@@ -31,7 +31,7 @@
     "class": "burn",
     "icon": "/images/mlg-assets/Effect-Icons/burn.svg",
     "type": "Debuff",
-    "description": "Deals continuous <b class=\"fire\">[Fire]</b> damage equal to 0.5% of max health to self every other second for 5 seconds.",
+    "description": "Deals <b class=\"fire\">[Fire]</b> damage directly to HP equal to 0.5% of max health every other second for 5 seconds.",
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
@@ -43,7 +43,7 @@
     "class": "burn",
     "icon": "/images/mlg-assets/Effect-Icons/burn.svg",
     "type": "Debuff",
-    "description": "Deals continuous <b class=\"fire\">[Fire]</b> damage equal to 1% of max health to self every other second for 5 seconds.",
+    "description": "Deals <b class=\"fire\">[Fire]</b> damage directly to HP equal to 1% of max health every other second for 5 seconds.",
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
@@ -637,7 +637,7 @@
     "class": "rouge",
     "icon": "/images/mlg-assets/Effect-Icons/rouge.svg",
     "type": "Buff",
-    "description": "Consume 3% of health every second. Increase attack by +30% (Duration: 25 seconds).",
+    "description": "Consume HP equal to 3% of max health every second, bypassing shields. Increase attack by +30% (Duration: 25 seconds).",
     "stat_modifiers": [
       {
         "stat": "attack",
@@ -668,7 +668,7 @@
     "class": "vert",
     "icon": "/images/mlg-assets/Effect-Icons/vert.svg",
     "type": "Buff",
-    "description": "Recover 20% of max health once, then 3% per second (Duration: 25 seconds).",
+    "description": "Restore HP equal to 20% of max health once, then 3% per second (Duration: 25 seconds).",
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
@@ -911,7 +911,7 @@
     "class": "life-drain",
     "icon": "/images/mlg-assets/Effect-Icons/life-drain.svg",
     "type": "Debuff",
-    "description": "Loses 0.5% of health per second and returns it as healing to the user who inflicted this effect (Duration: 9 seconds).",
+    "description": "Loses 0.5% of health per second, bypassing Shields and Super Shield. The user who inflicted the effect recovers the HP lost (Duration: 9 seconds).",
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
   },
@@ -1393,6 +1393,28 @@
     "description": "When an attack is dealt on the target’s back, its damage increases by +25% (Duration: 5 seconds).",
     "stat_modifiers": [],
     "description_style": {"paddingTop": 3}
-  }
+  },
+
+  "mythical-healing-field": {"name": "Mythical Healing Field", "class": "mythical-healing-field", "type": "Debuff", "description": "Enemies in the field move 25% slower.", "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": -25}]},
+
+  "ice-beam-exposure": {"name": "Ice Beam Exposure", "class": "ice-beam-exposure", "type": "Debuff", "description": "Debuff resistance is reduced by 30 percentage points.", "stat_modifiers": [{"stat": "debuff_resistance", "operation": "add", "value": -30}]},
+
+  "aqua-guard": {"name": "Aqua Guard", "class": "aqua-guard", "type": "Buff", "description": "The party gains 35 percentage points of damage reduction while Avery’s Aqua Mode shield holds.", "stat_modifiers": [{"stat": "damage_reduction", "operation": "add", "value": 35}]},
+
+  "lightning-discharge": {"name": "Lightning Discharge", "class": "lightning-discharge", "type": "Buff", "description": "Kiara converts infused Wind attacks to Lightning while keeping Wind as the underlying element."},
+
+  "lightning-fracture": {"name": "Lightning Fracture", "class": "lightning-fracture", "type": "Debuff", "description": "Defense is reduced by 25%.", "jscratch": {"duration": 3}, "stat_modifiers": [{"stat": "defense", "operation": "percent", "value": -25}]},
+
+  "compressed-light-sword": {"name": "Compressed Light Sword", "class": "compressed-light-sword", "type": "Buff", "description": "Avery’s Basic Skills deal increased damage."},
+
+  "absolute-zero-field": {"name": "Absolute Zero Field", "class": "absolute-zero-field", "type": "Debuff", "description": "Water attacks freeze an enemy inside the ice field."},
+
+  "absolute-zero": {"name": "Absolute Zero", "class": "absolute-zero", "type": "Buff", "description": "Water and Shadow damage increase by 70%, and other elemental damage decreases by 100%.", "stat_modifiers": [{"stat": "water_damage", "operation": "add", "value": 70}, {"stat": "shadow_damage", "operation": "add", "value": 70}, {"stat": "fire_damage", "operation": "add", "value": -100}, {"stat": "wind_damage", "operation": "add", "value": -100}, {"stat": "light_damage", "operation": "add", "value": -100}, {"stat": "earth_damage", "operation": "add", "value": -100}]},
+
+  "aqua-form": {"name": "Aqua Mode", "class": "aqua-form", "type": "Buff", "description": "Avery’s movement speed increases by 25% and skills become Water attacks.", "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": 25}]},
+
+  "lightning-god-mode": {"name": "Lightning God Mode", "class": "lightning-god-mode", "type": "Buff", "description": "Kiara’s basic attacks are infused with Wind while her power meter is active.", "stat_modifiers": [{"stat": "attack_speed", "operation": "add", "value": 20, "option": "bonus"}]},
+
+  "golden-flash": {"name": "Golden Flash", "class": "golden-flash", "type": "Buff", "description": "Kiara gains movement speed and skill damage at the cost of defense for every charge spent.", "jscratch": {"stackLimit": 9, "duration": 9}, "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": 20, "per_stack": true}, {"stat": "damage_increase", "operation": "add", "value": 9, "per_stack": true, "option": "bonus"}, {"stat": "defense", "operation": "percent", "value": -5, "per_stack": true}]}
 
 }

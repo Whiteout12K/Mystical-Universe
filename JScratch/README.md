@@ -403,16 +403,20 @@ This API remains Scratch-inspired rather than fully Scratch-compatible. Existing
 
 ## ML Game Specific (Mystical Legends website)
 
-The palette category **ML Game Specific** (`mlgame`) reads the player's saved active team and character progress. Every save has `active_team: {main: ["c1","c2","c3"], support: ["c5"]}` (new saves from `createInitialData`; older browser/guest saves are upgraded on load by `ensureSavedActiveTeam`; existing D1 saves by `migrations/20261212-active-team.sql`).
+The palette category **ML Game Specific** (`mlgame`) reads the player's saved active team and character progress. The default party is C1, C2 and C10, with C3 as support. World shows the three main characters as clickable portraits on the right. The active portrait stays brighter as the others fade. Swapping updates the player costume and HUD while each character keeps their own resources and effects.
+
+In World, the arrow swaps Special 1 and 2 for Technical and Ultimate. Basic and Dash stay available on either page. The Ultimate ring tracks the active member’s own energy. The button scripts in `program/world.js` call the cast scripts in `program/skill.js`. Each Basic Skill stage has its own damage block for adding animation, timing, or collision checks. The current casts use the nearest living enemy. The character JSON supplies the damage values, stat basis, costs, cooldowns, and elemental order. A colored asterisk marks each secondary element on the skill icon and damage number.
 
 - `loadCharacterStats("C1")` calculates final stats with `/data/character-stats.mjs` — the same code as the Character Stats page: `data-character.json` base stats grown by the saved level, plus the saved weapon, accessory and artifacts. It sets active variables `C1 health`, `C1 attack`, `C1 mana`, … plus `C1 level` and `C1 name`. They are ordinary global variables the game can change.
 - `loadActiveTeamStats()` does this for every main and support character. `resetCharacterStats("C1")` restores the active variables from the final values.
-- Reporters: `characterStat("C1","health")` (the fixed calculated value, e.g. a max), `characterInfo("C1","level"|"name"|"rarity")`, and `activeTeamCharacter("main 1"|"main 2"|"main 3"|"support 1")`, which returns a label like `"C1"`.
+- Reporters: `characterStat("C1","health")` (the fixed calculated value, e.g. a max), `characterInfo("C1","level"|"name"|"rarity"|"profile_image"|"costume")`, and `activeTeamCharacter("main 1"|"main 2"|"main 3"|"support 1")`, which returns a label like `"C1"`.
 - Data is loaded with a dynamic import and fetches the first time it is used (website only). `MLGame.ML.setLibrary(stats, dbs)` lets tests inject it.
 
 `activeTeamStats("health", "active")` reports current HP. Use `max_health` for the live maximum, or `attack` for attack after effects. The same current and maximum options exist for mana, stamina and energy. `teamStats("health", "active")` reports the level-and-equipment maximum used as the reference for stat modifiers and stat-scaled effects. For sprites, the reference comes from their stat and maximum-resource variables. Both reporters accept a specific character ID or a live actor reporter. The default actor follows P1 and falls back to the first main team slot. The game loads the starting team's stats before its first scene. When an effect changes a resource maximum, JScratch keeps the same fill percentage through application and expiry. For example, 95% HP stays at 95% after a max-HP buff. Negative Shield still locks and releases health capacity according to its own rules.
 
 ### Timed combat effects
+
+Life Drain bypasses shields and heals the caster for the HP lost. Use `{healthOnly: true}` in an ML damage block when a hit should go directly to HP.
 
 The World demo applies several effects to the active character three seconds after the HUD is set up. In the editor, open **ML Game Specific** and press **?** on an effect block. The **Effect guide** reads the shared catalog and explains the selected effect, including its stack rules and special inputs.
 

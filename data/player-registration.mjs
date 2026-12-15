@@ -1,4 +1,5 @@
 import {initializeOwnedCharacterBuilds} from './character-build-defaults.mjs';
+import {equipStarterSkills} from './playable-skills.mjs';
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]+$/;
 export const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
 export function emailError(value) {
@@ -21,7 +22,7 @@ export function registrationError(username, password) {
 }
 
 // Active team: three main characters and one support, by character key.
-export const DEFAULT_ACTIVE_TEAM = Object.freeze({main: Object.freeze(["c1", "c2", "c3"]), support: Object.freeze(["c5"])});
+export const DEFAULT_ACTIVE_TEAM = Object.freeze({main: Object.freeze(["c1", "c2", "c10"]), support: Object.freeze(["c3"])});
 export const defaultActiveTeam = () => ({main: [...DEFAULT_ACTIVE_TEAM.main], support: [...DEFAULT_ACTIVE_TEAM.support]});
 // Older saves get the default team; a save that already has one is returned unchanged.
 export function ensureActiveTeam(data) {
@@ -31,7 +32,7 @@ export function ensureActiveTeam(data) {
 }
 
 export function createInitialData() {
-    return initializeOwnedCharacterBuilds(createStarterPresetData());
+    return equipStarterSkills(initializeOwnedCharacterBuilds(createStarterPresetData()));
 }
 
 export function createStarterPresetData() {
@@ -77,7 +78,7 @@ export function createStarterPresetData() {
         // higher numbers, up to 10.
 
         c_owned: [
-            1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0
+            1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0
         ], // Characters Owned
         // Each item is in order of character ID, where 0 is not owned, and 1 is owned.
 
@@ -86,6 +87,9 @@ export function createStarterPresetData() {
         c_equipped_skills: [], // Characters' Equipped Skills
         // Each item, in order of character ID, contains a sublist of length 6 for their
         // 1 Basic Skill, 2 Special Skills, 1 Ultimate Skill, and 2 Technical Skills.
+
+        default_skill_level: 1,
+        skill_levels: {}, // Individual skill levels override the account default.
 
         c_skill1_owned: [], // Characters' Owned Basic Skills.
         // Each item, in order of character ID, contains a sublist of all the Basic Skills

@@ -11,13 +11,14 @@ const BAR={title:'Bar',fields:[f('label','Level tag (left)','text'),f('labelSize
 const LOW={title:'Low health colors',fields:[f('lowColors','Change color when low','boolean'),f('lowAt','Yellow at (0–1)','number'),f('warnAt','Orange at (0–1)','number'),f('criticalAt','Red at (0–1)','number'),f('lowColor','Yellow color','color'),f('warnColor','Orange color','color'),f('criticalColor','Red color','color')]};
 const GLASS={title:'Look',fields:[f('tint','Fill color','color'),f('radius','Corner roundness','number')]};
 const ROUND={title:'Look',fields:[f('iconTint','Icon color (empty = original)','color'),f('color','Energy ring color','color')]};
+const PORTRAIT={title:'Portrait',fields:[f('portrait','Crop to circle','boolean'),f('selected','Highlight active portrait','boolean')]};
 const ACCENT={title:'Look',fields:[f('color','Accent color','color')]};
 const OUTLINE={title:'Shape outline',fields:[f('outlineWidth','Outline thickness','number'),f('outlineColor','Outline color','color')]};
 const LEGACY_TEXT={title:'Font',fields:[f('font','Font','text'),f('weight','Weight','choice',{options:['normal','bold']}),f('align','Align','choice',{options:['left','center','right']})]};
 const GROUPS={
     uiHealthBar:[textGroup(),BAR,LOW,ADD_TEXT,LAYER],uiManaBar:[textGroup(),BAR,ADD_TEXT,LAYER],
     uiGlassPanel:[GLASS,ADD_TEXT,textGroup(false),LAYER],uiGlassButton:[textGroup(),GLASS,ADD_TEXT,LAYER],
-    uiSkillButton:[ROUND,textGroup(false),ADD_TEXT,LAYER],uiIconButton:[ROUND,ADD_TEXT,textGroup(false),LAYER],
+    uiSkillButton:[ROUND,textGroup(false),ADD_TEXT,LAYER],uiIconButton:[ROUND,PORTRAIT,ADD_TEXT,textGroup(false),LAYER],
     uiSlider:[ACCENT,ADD_TEXT,textGroup(false),LAYER],uiToggle:[textGroup(),ACCENT,ADD_TEXT,LAYER],uiTextInput:[textGroup(),ACCENT,ADD_TEXT,LAYER],
     uiLabel:[textGroup(false),ADD_TEXT,LAYER],uiNineSlice:[ADD_TEXT,textGroup(false),LAYER],uiDialog:[textGroup(),LAYER],
     uiText:[textGroup(false),LEGACY_TEXT,LAYER],uiButton:[textGroup(),OUTLINE,ADD_TEXT,LAYER],

@@ -244,7 +244,7 @@ function addPlayerDataField(path,value){
 
 // Every save has an active team (3 main + 1 support). Older local, D1 and guest saves get the default,
 // staged into the browser save so the next save-to-D1 stores it too.
-const DEFAULT_ACTIVE_TEAM={main:["c1","c2","c3"],support:["c5"]};
+const DEFAULT_ACTIVE_TEAM={main:["c1","c2","c10"],support:["c3"]};
 function ensureSavedActiveTeam(){
     const team=PLAYER.data?.active_team;
     if(team&&typeof team==="object"&&Array.isArray(team.main)&&Array.isArray(team.support))return false;
@@ -353,7 +353,11 @@ function mlResetCharacter(key){
 }
 function mlActiveTeam(){
     const team=PLAYER.data?.active_team;
-    return {main:Array.isArray(team?.main)?team.main:["c1","c2","c3"],support:Array.isArray(team?.support)?team.support:["c5"]};
+    // The old starter lineup was automatically written into earlier saves.
+    if(Array.isArray(team?.main)&&team.main.join(",")==="c1,c2,c3"&&Array.isArray(team.support)&&team.support.length===1&&team.support[0]==="c5"){
+        return DEFAULT_ACTIVE_TEAM;
+    }
+    return {main:Array.isArray(team?.main)?team.main:DEFAULT_ACTIVE_TEAM.main,support:Array.isArray(team?.support)?team.support:DEFAULT_ACTIVE_TEAM.support};
 }
 function mlTeamSlot(slot){
     const place=ML_TEAM_SLOTS[String(slot??"").trim().toLowerCase()];if(!place)throw new Error('Team slot must be "main 1", "main 2", "main 3" or "support 1"');
