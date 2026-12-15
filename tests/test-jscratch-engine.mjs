@@ -5,6 +5,9 @@ import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
 import {previewDamage} from '../webpages/apps/damage-test/scenario.mjs';
 
+const elementColors=new Map([...fs.readFileSync(new URL('../assets/css/mlg.css',import.meta.url),'utf8')
+    .matchAll(/(--mlg-element-[a-z]+):\s*(#[\da-f]+);/gi)].map(([,name,color])=>[name,color]));
+
 function engine(overrides={}) {
     const stats={reads:0,resizes:0,draws:0,measures:0},events=new Map(),storage=new Map();
     function makeCanvas(){
@@ -21,6 +24,7 @@ function engine(overrides={}) {
             removeItem:key=>storage.delete(key)},
         CustomEvent:class {constructor(type,{detail}){this.type=type;this.detail=detail;}},
         requestAnimationFrame:()=>1,Image:class {constructor(){this.complete=true;this.naturalWidth=10;this.naturalHeight=10;}set src(v){this.path=v;queueMicrotask(()=>this.onload?.());}addEventListener(){}},
+        getComputedStyle:()=>({getPropertyValue:name=>elementColors.get(name)??''}),
         document:{getElementById:id=>id==='effect-hud-canvas'?hud:canvas,createElement:makeCanvas,addEventListener(){}},
         addEventListener(type,fn){events.set(type,fn);},dispatchEvent(){},innerWidth:640,innerHeight:360,devicePixelRatio:1,...overrides};
     canvas.parentElement={getBoundingClientRect:()=>sandbox.canvasRect??{left:0,top:0,width:sandbox.innerWidth,height:sandbox.innerHeight}};
@@ -298,11 +302,71 @@ test('World uses c1 costume and supports normalized WASD/arrow movement off stag
     e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]))');
     const ml=await useMLGameData(e);
     e.run('broadcastMessage("World")');await e.flush();for(let i=0;i<25;i++)await e.tick();
-    assert.equal(e.run('ENGINE.sprites.Player.costume'),'images/world/costume1_idle1.gif');assert.equal(e.run('Object.keys(ENGINE.sprites).sort().join()'),'Player,ui-hp,ui-mp');
+    assert.equal(e.run('ENGINE.sprites.Player.costume'),'images/world/costume1_idle1.gif');
+    assert.equal(e.run('ENGINE.sprites["Training Dummy"].costume'),'images/world/training-dummy.png');
     const c1=ml.stats.computeCharacterStats(ml.dbs,e.run('PLAYER').data,'C1');
     assert.equal(e.run('ENGINE.variables.P1'),'C1');assert.equal(e.run('ENGINE.variables["C1 health"]'),c1.stats.health);
     assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values._text'),`${Math.round(c1.stats.health)} / ${Math.round(c1.stats.health)}`);assert.equal(e.run('ENGINE.sprites["ui-hp"]._uiSnapshot.values.label'),'Lv.'+c1.level);
     assert.equal(e.run('ENGINE.sprites["ui-hp"].coordinateMode'),'screen');assert.equal(e.run('ENGINE.sprites["ui-hp"].x'),0);assert.equal(e.run('ENGINE.sprites["ui-hp"].coordinateHorizontal'),'middle');
+    const hp=()=>e.run('resolveValue(mlEnemyInfo(1,"current.health"))');
+    const bar=e.run('ENGINE.sprites["ui-enemy-hp-Training Dummy"]');
+    await e.settle(e.run('executeBlock(mlEnemyHealthBar("Training Dummy","above"),createScriptContext())'));
+    e.run('render()');
+    assert.equal(hp(),1000000);
+    assert.equal(e.run('resolveValue(mlEnemyInfo(listItem("Active Enemies",1),"stats.defense"))'),1500);
+    assert.equal(e.run('resolveValue(mlEnemyInfo(1,"base.mana"))'),enemyCatalog['training-dummy'].stats.mana);
+    assert.equal(e.run('resolveValue(mlEnemyInfo(1,"id"))'),'training-dummy');
+    assert.equal(bar.coordinateMode,'world');
+    assert.equal(bar._uiSnapshot.values.width,57);
+    assert.equal(bar._uiSnapshot.values._text,'');
+    assert.ok(bar.y>e.run('ENGINE.sprites["Training Dummy"].y'));
+    await e.settle(e.run('executeBlock(mlEnemyHealthBar("Training Dummy","boss"),createScriptContext())'));
+    assert.equal(bar.coordinateMode,'screen');
+    assert.equal(bar.coordinateHorizontal,'middle');
+    assert.equal(bar.coordinateVertical,'top');
+    assert.equal(bar.x,0);
+    assert.equal(bar.y,24);
+    assert.equal(bar._uiSnapshot.values._text,'1000000 / 1000000');
+    assert.ok(e.run(`(()=>{
+        const draws=[],original=ctx.fillText;
+        try{
+            ctx.fillText=(...args)=>draws.push(args);
+            mlDrawEffectIcons(ENGINE.sprites["ui-enemy-hp-Training Dummy"],ctx,1);
+        }finally{ctx.fillText=original;}
+        return draws.some(([text,x,y])=>text==="Training Dummy"&&x===0&&y< -4);
+    })()`));
+    await e.settle(e.run(`executeBlocks([
+        mlApplyEffect("shield","Training Dummy","i","C1",{amount:1000}),
+        mlApplyEffect("super-shield","Training Dummy","i","C1",{amount:1000})
+    ],createScriptContext())`));
+    e.run('render()');
+    assert.equal(e.run('mlEffectBindings.get(ENGINE.sprites["ui-enemy-hp-Training Dummy"]).iconsBelow'),true);
+    assert.ok(e.run('mlEffectIconLayout(82,5,12,true).at(-1).y>mlEffectIconLayout(82,5,12,true)[0].y'));
+    assert.ok(bar._uiSnapshot.values._breakFill>0);
+    assert.ok(bar._uiSnapshot.values._shieldFill>0);
+    const paintsSmallBlueShield=()=>e.run(`(()=>{
+        const {values,width,height}=ENGINE.sprites["ui-enemy-hp-Training Dummy"]._uiSnapshot;
+        const original=ctx.fillRect,blue=[];
+        try{
+            ctx.fillRect=(x,y,w,h)=>{if(ctx.fillStyle===UI_SHIELD_COLOR)blue.push([w,h]);};
+            uiPaintBar(ctx,values,width,height);
+        }finally{ctx.fillRect=original;}
+        return blue.some(([w,h])=>w===3&&h===values.height);
+    })()`);
+    assert.ok(paintsSmallBlueShield());
+    await e.settle(e.run('executeBlock(mlEnemyHealthBar("Training Dummy","above"),createScriptContext())'));
+    e.run('render()');
+    assert.equal(bar.coordinateMode,'world');
+    assert.ok(paintsSmallBlueShield());
+    e.run('Math.random=()=>.99');
+    await e.settle(e.run('executeBlock(mlDealScaledDamage("Training Dummy",getVar("P1"),100,"attack","light","basic",{empowered:true}),createScriptContext())'));
+    assert.equal(hp(),1000000);
+    assert.ok(e.run('resolveValue(mlEnemyInfo(1,"super_shield"))')<1000);
+    assert.ok(e.run('mlEnemies.get(ENGINE.sprites["Training Dummy"]).flashUntil>ENGINE.clock'));
+    assert.equal(e.run('resolveValue(mlEnemyInfo(1,"effects.0.id"))'),'shield');
+    e.run('ENGINE.sprites["Training Dummy"].variables.health=0;render()');
+    assert.equal(e.run('resolveValue(listLength("Active Enemies"))'),0);
+    assert.equal(bar.visible,false);
     for(let i=0;i<50;i++)await e.tick(100);
     // The World demo applies a high Fatigue stack count. Exercise plain movement
     // after clearing it while leaving the authored demo intact.
@@ -317,6 +381,35 @@ test('World uses c1 costume and supports normalized WASD/arrow movement off stag
     e.run(`SENSING.keys={arrowleft:true}`);for(let i=0;i<300;i++)await e.tick();assert.ok(e.run('ENGINE.sprites.Player.x+ENGINE.sprites.Player.width/2<-ENGINE.width/2'));
     e.run(`SENSING.keys={arrowdown:true}`);for(let i=0;i<300;i++)await e.tick();assert.ok(e.run('ENGINE.sprites.Player.y+ENGINE.sprites.Player.height/2<-ENGINE.height/2'));
     e.run(`ENGINE.variables.Scene='Elsewhere'`);await e.tick();await e.tick();assert.equal(e.run('ENGINE.activeScripts.size'),0);assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('World depth sorting changes as the player crosses the enemy feet and attaches the overhead bar',async()=>{
+    const e=effectsEngine(effectCatalog,{effectHudLayer:true});
+    await useMLGameData(e);
+    e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
+    e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]));broadcastMessage("World")');
+    await e.flush();for(let i=0;i<25;i++)await e.tick();
+    await e.settle(e.run('executeBlock(mlEnemyHealthBar("Training Dummy","above"),createScriptContext())'));
+    e.run(`const trackedDepth=[];
+        for(const name of ["Player","Training Dummy","ui-enemy-hp-Training Dummy"]){
+            const s=ENGINE.sprites[name],original=s.draw;
+            s.draw=function(context=ctx,mask=false){
+                trackedDepth.push([name,mask?"mask":context===ctx?"stage":"hud"]);
+                return original.call(this,context,mask);
+            };
+        }`);
+    const cross=async y=>{
+        e.run(`ENGINE.sprites.Player.y=${y}`);
+        await e.tick();await e.tick();
+        return JSON.parse(e.run('trackedDepth.length=0;render();JSON.stringify(trackedDepth)'));
+    };
+    const enemy='Training Dummy',bar='ui-enemy-hp-Training Dummy';
+    assert.deepEqual(await cross(50),[['Player','stage'],[enemy,'stage'],[bar,'hud']]);
+    assert.deepEqual(await cross(-60),[[enemy,'stage'],[bar,'hud'],['Player','stage'],['Player','mask']]);
+    assert.equal(e.run('ENGINE.sprites["ui-enemy-hp-Training Dummy"].layer'),e.run('ENGINE.sprites["Training Dummy"].layer'));
+    await e.settle(e.run('executeBlock(mlEnemyHealthBar("Training Dummy","boss"),createScriptContext())'));
+    assert.deepEqual(await cross(-60),[[enemy,'stage'],['Player','stage'],[bar,'hud']]);
+    assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
 test('crisp pixels and GIF autoplay stay enabled through legacy settings, resize, and restart',async()=>{
@@ -1042,7 +1135,9 @@ test('damage numbers pop above the sprite, use element colors and remove themsel
     await e.settle(e.run(`executeBlocks([createSprite('Foe'),moveTo('Foe',50,0),damageNumber('Foe',1250,'fire',22,false),damageNumber('Foe',99,'#123456',20,true),setVar('after',1)],createScriptContext())`));
     assert.equal(e.run('ENGINE.variables.after'),1);
     const damage=()=>e.run('JSON.stringify(Object.values(ENGINE.sprites).filter(s=>s.uiType==="damage").map(s=>({text:s.text,color:s.color,size:s.readVisual("size"),y:s.y,layer:s.layer})))');
-    let list=JSON.parse(damage());assert.equal(list.length,2);assert.equal(list[0].text,'1250');assert.equal(list[0].color,'#ff8a3d');assert.equal(list[1].color,'#123456');assert.equal(list[1].size,27);
+    let list=JSON.parse(damage());assert.equal(list.length,2);assert.equal(list[0].text,'1250');assert.equal(list[0].color,elementColors.get('--mlg-element-fire'));assert.equal(list[1].color,'#123456');assert.equal(list[1].size,27);
+    assert.equal(e.run('uiElementColor("shadow")'),elementColors.get('--mlg-element-dark'));
+    assert.equal(e.run('uiElementColor("glass-element")'),elementColors.get('--mlg-element-glass'));
     const startY=list[0].y;for(let i=0;i<20;i++)await e.tick();list=JSON.parse(damage());assert.ok(list[0].y>startY);
     for(let i=0;i<80;i++)await e.tick();assert.equal(JSON.parse(damage()).length,0);
     await e.settle(e.run(`executeBlocks([uiHealthBar('hp',0,0,200,6,50,100,'{value} / {max}','#97d23c','',{textOutline:3,textOutlineColor:'#ff0000',textShadow:0,caption:getVar('Cap'),border:2}),setVar('Cap','Boss'),uiBox('box',0,0,40,20,'#fff',0,{caption:'Hi',layer:4})],createScriptContext())`));e.run('render()');
@@ -1090,12 +1185,108 @@ test('older saves without an active team get the default team (C1, C2, C3 + C5) 
 });
 
 const effectCatalog=JSON.parse(fs.readFileSync(new URL('../images/mlg-assets/data-effects.json',import.meta.url),'utf8'));
-function effectsEngine(catalog=effectCatalog){
-    return engine({fetch:async url=>{
+const enemyCatalog=JSON.parse(fs.readFileSync(new URL('../images/mlg-assets/data-enemy.json',import.meta.url),'utf8'));
+function effectsEngine(catalog=effectCatalog,overrides={}){
+    return engine({...overrides,fetch:async url=>{
+        if(url==='/images/mlg-assets/data-enemy.json')return {ok:true,json:async()=>enemyCatalog};
         assert.equal(url,'/images/mlg-assets/data-effects.json');
         return {ok:true,json:async()=>catalog};
     }});
 }
+
+test('ML waves spawn independent enemies from the catalog with live roster stats',async()=>{
+    const e=effectsEngine();
+    await useMLGameData(e);
+    assert.equal(e.run('resolveValue(mlEnemyData("training-dummy","stats.health"))'),'');
+    await e.settle(e.run(`executeBlocks([
+        mlLoadEnemyData(),
+        setVar("Catalog HP",mlEnemyData("training-dummy","stats.health")),
+        makeList("Wave",[{enemy:"training-dummy",x:80,y:-7}, {enemy:"training-dummy",x:-80,bar:"boss",stats:{health:7500}}]),
+        mlSpawnEnemyWave(getList("Wave")),
+        mlDealDamage(200,"Training Dummy","Training Dummy",{canCrit:false,crit:false,useDefense:false}),
+        mlApplyEffect("shield","Training Dummy"),
+        mlApplyEffect("super-shield","Training Dummy 2"),
+    ],createScriptContext())`));
+    const hp=enemyCatalog['training-dummy'].stats.health;
+    assert.equal(e.run('ENGINE.variables["Catalog HP"]'),hp);
+    assert.equal(e.run('resolveValue(listLength("Active Enemies"))'),2);
+    assert.equal(e.run('resolveValue(mlEnemyInfo(1,"current.health"))'),hp-200);
+    assert.equal(e.run('resolveValue(mlEnemyInfo("Training Dummy 2","current.health"))'),7500);
+    assert.equal(e.run('resolveValue(mlEnemyInfo(1,"shield"))'),hp*0.2);
+    assert.equal(e.run('resolveValue(mlEnemyInfo("Training Dummy 2","super_shield"))'),1500);
+    assert.equal(e.run('resolveValue(mlEnemyInfo("Training Dummy 2","stats.light_resistance"))'),0);
+    assert.equal(e.run('resolveValue(mlEnemyInfo("Training Dummy 2","bar"))'),'boss');
+    assert.equal(e.run('ENGINE.sprites["Training Dummy 2"].x'),-80);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+    await e.settle(e.run('executeBlocks([mlSpawnEnemyWave(["training-dummy","missing"])],createScriptContext())'));
+    assert.equal(e.run('resolveValue(listLength("Active Enemies"))'),2);
+    assert.equal(e.run('ENGINE.errors.length'),1);
+});
+
+test('boss bars fill the mobile stage with side padding and preserve desktop sizing',async()=>{
+    let coarse=false;
+    const e=effectsEngine(effectCatalog,{matchMedia:()=>({matches:coarse}),devicePixelRatio:2});
+    await useMLGameData(e);
+    await e.settle(e.run('executeBlocks([mlSpawnEnemyWave([{enemy:"training-dummy",bar:"boss",sprite:"Boss"},{enemy:"training-dummy",sprite:"Regular"}])],createScriptContext())'));
+    const bar=e.run('ENGINE.sprites["ui-enemy-hp-Boss"]');
+    const resize=(width,height)=>{
+        e.sandbox.canvasRect={left:0,top:0,width,height};
+        e.run('resizeGame();render()');
+    };
+    resize(1200,800);
+    assert.equal(bar.uiData.width,240);
+    resize(390,844);
+    assert.equal(bar.uiData.width,e.run('stageVisibleArea().width-20'));
+    coarse=true;
+    for(const [width,height] of [[390,844],[844,390]]){
+        resize(width,height);
+        const [left,right]=e.run(`(()=>{
+            const boss=ENGINE.sprites["ui-enemy-hp-Boss"],area=stageVisibleArea();
+            const center=spriteCanvasPosition(boss).x,half=boss.width/2;
+            return [(center-half-area.left)*ENGINE.displayScale,(area.left+area.width-center-half)*ENGINE.displayScale];
+        })()`);
+        assert.ok(Math.abs(left-16)<1e-8);
+        assert.ok(Math.abs(right-16)<1e-8);
+        assert.equal(bar.y,24);
+        assert.equal(e.run('ENGINE.sprites["ui-enemy-hp-Regular"].uiData.width'),57);
+    }
+    coarse=false;
+    resize(1200,800);
+    assert.equal(bar.uiData.width,240);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('ML hit options resolve against registered enemies and mark critical damage popups',async()=>{
+    const e=effectsEngine();
+    await useMLGameData(e);
+    const run=code=>e.settle(e.run(`executeBlocks([${code}],createScriptContext())`));
+    await run(`mlSpawnEnemyWave([
+        {enemy:"training-dummy",sprite:"Attacker",stats:{attack:100,defense:0,crit_rate:60,crit_dmg:50,piercing:100}},
+        {enemy:"training-dummy",sprite:"Defender",stats:{health:10000,defense:100,incoming_crit_reduction:10,water_resistance:20}},
+    ])`);
+    const hit=async(code,amount,crit)=>{
+        const before=e.run('resolveValue(mlEnemyInfo("Defender","current.health"))');
+        await run(code);
+        const after=e.run('resolveValue(mlEnemyInfo("Defender","current.health"))');
+        assert.ok(Math.abs(before-after-amount)<1e-8);
+        const popup=e.run('Object.values(ENGINE.sprites).filter(sprite=>sprite.uiCombatNumber).at(-1)');
+        assert.equal(popup.text,String(Math.round(amount)));
+        assert.equal(popup.readVisual('crit'),crit);
+    };
+    e.run('Math.random=()=>.49');
+    await hit('mlDealScaledDamage("Defender","Attacker",100,"attack","water","basic",{canCrit:true})',80,true);
+    e.run('Math.random=()=>.51');
+    await hit('mlDealScaledDamage("Defender","Attacker",100,"attack","water","basic",{canCrit:true})',100/1.5*.8,false);
+    await hit('mlDealScaledDamage("Defender","Attacker",100,"defense","water","basic",{canCrit:false,crit:true,useDefense:false,basis:"target"})',80,false);
+    await hit('mlDealDamage(100,"Defender","Attacker",{crit:true,element:"lightning",baseElement:"water",usePiercing:false})',60,true);
+    await hit('mlDealScaledDamage("Defender","Attacker",100,"attack","water","indirect",{crit:true})',120,true);
+    e.run('Math.random=()=>.49;ENGINE.variables["Can Crit"]=true;ENGINE.variables["Hit Options"]={canCrit:getVar("Can Crit")}');
+    await hit('mlDealScaledDamage("Defender","Attacker",100,"attack","water","indirect",getVar("Hit Options"))',120,true);
+    await hit('mlDealDamage(100,"Defender","Attacker",{crit:false,useDefense:false})',100,false);
+    await run('mlApplyEffect("inferno","Attacker")');
+    await hit('mlDealScaledDamage("Defender","Attacker",100,"attack","water","any",{skill:"basic",canCrit:false,useDefense:false})',120,false);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
 
 test('ML effects read catalog modifiers, stay with a character after swapping, stack and expire on the game clock',async()=>{
     const e=effectsEngine();
@@ -1174,17 +1365,80 @@ test('effect icons wrap left and upward, pulse before expiry, and compact after 
     rows=draw();assert.equal(rows.length,3);assert.equal(rows[0][2],rows[2][2]);
 });
 
-test('World applies its demo effects to P1 after the setup delay',async()=>{
+test('World clicks hit P1 before its demo effects start',async()=>{
     const e=effectsEngine();
     await useMLGameData(e);
     e.run(fs.readFileSync(new URL('../JScratch/program/world.js',import.meta.url),'utf8'));
     e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]))');
     e.run('broadcastMessage("World")');await e.flush();
     for(let i=0;i<10;i++)await e.tick(100);
-    assert.equal(e.run('resolveValue(mlEffectStacks("enlightened",getVar("P1")))'),0);
+    assert.equal(e.run('resolveValue(mlEffectStacks("angel-touch",getVar("P1")))'),0);
+    const before=e.run('ENGINE.variables["C1 health"]'),attack=e.run('ENGINE.variables["C1 attack"]');
+    e.run('Math.random=()=>.99;uiRunClickHats(ENGINE.sprites.Player)');await e.flush();
+    assert.equal(e.run('ENGINE.variables["C1 health"]'),before-attack);
+    const number=e.run('Object.values(ENGINE.sprites).find(sprite=>sprite.uiCombatNumber)');
+    assert.equal(number.text,String(Math.round(attack)));
+    assert.ok(number.y>e.run('ENGINE.sprites.Player.y+ENGINE.sprites.Player.height/2'));
+    e.run('Math.random=()=>0;uiRunClickHats(ENGINE.sprites.Player)');await e.flush();
+    const critNumber=e.run('Object.values(ENGINE.sprites).filter(sprite=>sprite.uiCombatNumber).at(-1)');
+    assert.equal(critNumber.text,String(Math.round(attack*(1+e.run('ENGINE.variables["C1 crit_dmg"]')/100))));
+    assert.equal(critNumber.color,number.color);
+    assert.ok(critNumber.readVisual('size')>number.readVisual('size'));
     for(let i=0;i<38;i++)await e.tick(100);
-    assert.equal(e.run('resolveValue(mlEffectStacks("enlightened",getVar("P1")))'),1);
-    assert.equal(e.run('resolveValue(mlEffectStacks("super-shield",getVar("P1")))'),1);
+    assert.ok(e.run('resolveValue(mlEffectStacks("angel-touch",getVar("P1")))')>0);
+    assert.equal(e.run('Object.values(ENGINE.sprites).some(sprite=>sprite.uiCombatNumber)'),false);
+    assert.equal(e.run('ENGINE.errors.length'),0);
+});
+
+test('passive MP ticks use modified regeneration, respect the cap, pause and skip defeated actors',async()=>{
+    const e=effectsEngine();
+    await e.settle(e.run(`executeBlocks([
+        createSprite("Mage"),setSpriteVar("Mage","max_health",100),setSpriteVar("Mage","health",100),
+        setSpriteVar("Mage","max_mana",30),setSpriteVar("Mage","mana",6),setSpriteVar("Mage","mana_regen",4),
+        mlApplyEffect("mana-recovery","Mage",5)
+    ],createScriptContext())`));
+    const mana=()=>e.run('ENGINE.sprites.Mage.variables.mana');
+    e.run('ENGINE.clock=999;render()');assert.equal(mana(),6);
+    e.run('ENGINE.clock=1000;render();render()');assert.equal(mana(),16);
+    e.run('pauseRuntime();render()');await e.tick(100);assert.equal(mana(),16);
+    e.run('resumeRuntime();ENGINE.clock=2000;render()');assert.equal(mana(),26);
+    e.run('ENGINE.clock=3000;render()');assert.equal(mana(),30);
+    e.run('ENGINE.sprites.Mage.variables.health=0;ENGINE.sprites.Mage.variables.mana=0;ENGINE.clock=4000;render()');
+    assert.equal(mana(),0);
+});
+
+test('ML damage numbers display full hits to shield and HP, rounded and between scene and UI',async()=>{
+    const e=engine({effectHudLayer:true,fetch:async()=>({ok:true,json:async()=>effectCatalog})});
+    await e.settle(e.run(`executeBlocks([
+        createSprite("Mage"),setSpriteVar("Mage","defense",100),setSpriteVar("Mage","attack",100),
+        createSprite("Enemy"),setSpriteVar("Enemy","max_health",500),setSpriteVar("Enemy","health",500),setSpriteVar("Enemy","defense",100),
+        mlApplyEffect("shield","Enemy",5,"Mage",{amount:75}),
+        mlDealScaledDamage("Enemy","Mage",100.8,"defense","water","special",{crit:false}),
+        mlDealScaledDamage("Enemy","Mage",100.8,"defense","water","special",{crit:false}),
+        uiBox("Low",0,0,10,10,"#fff")
+    ],createScriptContext())`));
+    assert.ok(Math.abs(e.run('ENGINE.sprites.Enemy.variables.health')-474.2)<1e-8);
+    assert.deepEqual(JSON.parse(e.run('JSON.stringify(Object.values(ENGINE.sprites).filter(s=>s.uiCombatNumber).map(s=>[s.text,s.color,s.usesEffectHud()]))')),
+        Array.from({length:2},()=>['50',elementColors.get('--mlg-element-water'),true]));
+    assert.match(e.run('uiDamageFont(14)'),/^italic /);
+    const draws=JSON.parse(e.run(`JSON.stringify((()=>{
+        const order=[];
+        ENGINE.sprites.Enemy.layer=99999;ENGINE.sprites["ui-Low"].layer=-100;
+        ENGINE.spriteOrderDirty=true;
+        for(const sprite of Object.values(ENGINE.sprites)){
+            sprite.draw=(context=ctx)=>order.push([sprite.uiType==="damage"?"damage":sprite.name,context===effectHudContext?"hud":"stage"]);
+        }
+        render();return order;
+    })())`));
+    assert.deepEqual(draws,[['Mage','stage'],['Enemy','stage'],['damage','hud'],['damage','hud'],['ui-Low','hud']]);
+    await e.settle(e.run(`executeBlocks([
+        mlDealScaledDamage("Enemy","Mage",100.8,"defense","water","special",{crit:false}),
+        setSpriteVar("Enemy","dodge",100),
+        mlDealScaledDamage("Enemy","Mage",100.8,"defense","water","special",{crit:false})
+    ],createScriptContext())`));
+    assert.ok(Math.abs(e.run('ENGINE.sprites.Enemy.variables.health')-423.8)<1e-8);
+    assert.deepEqual(JSON.parse(e.run('JSON.stringify(Object.values(ENGINE.sprites).filter(s=>s.uiCombatNumber).map(s=>s.text))')),
+        ['50','50','50','0']);
     assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
@@ -1292,6 +1546,8 @@ test('health bar paints remaining shield over HP and outlines only the combined 
     frame=paint();
     assert.equal(frame.label,'180 / 200');
     assert.equal(frame.draws.some(row=>row[1]==='#9cddff'),false);
+    await e.settle(e.run('executeBlock(mlApplyEffect("ultimate-shield","Enemy",5,"",{amount:40}),createScriptContext())'));
+    assert.equal(paint().draws.find(row=>row[0]==='rectangle'&&row[1]==='#9cddff')[3],19.6);
     assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
@@ -1336,7 +1592,7 @@ test('a shield clearing Negative Shield unlocks capacity without adding health',
     assert.equal(e.run('resolveValue(activeTeamStats("health","Target"))'),800);
 });
 
-test('Super Shield paints an orange break gauge above both health and the regular shield',async()=>{
+test('Super Shield pulses and drains horizontally across the full height of the health bar',async()=>{
     const e=effectsEngine();
     const run=source=>e.settle(e.run('executeBlocks(['+source+'],createScriptContext())'));
     await run([
@@ -1349,30 +1605,39 @@ test('Super Shield paints an orange break gauge above both health and the regula
         +'const painter={save(){},restore(){},beginPath(){},roundRect(...box){this.box=box;},fill(){},clip(){},measureText:text=>({width:text.length}),'
         +'fillRect(x,y,w,h){draws.push(["fill",this.fillStyle,x,y,w,h]);},stroke(){draws.push(["edge",this.strokeStyle,...this.box]);},fillText(){},strokeText(){}};'
         +'const {values,width,height}=bar._uiSnapshot;uiPaintBar(painter,values,width,height);'
-        +'return {label:values._text,draws};})())'));
+        +'const overlay={...painter,globalAlpha:1,fillRect(){},drawImage(){},stroke(){draws.push(["glow",this.shadowBlur]);}};'
+        +'bar.drawOverlay(overlay,1);return {label:values._text,draws};})())'));
     let frame=paint();
-    const orange='rgba(255,152,62,0.66)';
+    const shieldFill=frame=>frame.draws.find(row=>row[0]==='fill'&&row[1].startsWith('rgba(255,152,62,'));
+    const glow=frame=>frame.draws.find(row=>row[0]==='glow')?.[1];
     const fills=frame.draws.filter(row=>row[0]==='fill');
-    assert.deepEqual(fills.map(row=>row[1]),['#97d23c','#9cddff',orange]);
-    assert.equal(fills[2][4],98);
-    assert.equal(fills[2][3],fills[0][3]);
-    assert.equal(fills[2][5],fills[0][5]);
-    assert.ok(frame.draws.some(row=>row[0]==='edge'&&row[1]==='#ff983e'&&row[2]<fills[2][2]));
+    const [,bright,left,top,width,height]=shieldFill(frame);
+    assert.deepEqual(fills.slice(0,2).map(row=>row[1]),['#97d23c','#9cddff']);
+    assert.equal(shieldFill(frame),fills[2]);
+    assert.equal(width,98);
+    assert.deepEqual([left,top,height],[fills[0][2],fills[0][3],fills[0][5]]);
+    assert.ok(glow(frame)>0);
     assert.equal(frame.label,'200 / 200');
+    e.run('ENGINE.clock+=Math.PI*360');
+    const dimFrame=paint(),faint=shieldFill(dimFrame);
+    assert.equal(faint[4],98);
+    assert.ok(Number(faint[1].split(',').at(-1).slice(0,-1))<Number(bright.split(',').at(-1).slice(0,-1)));
+    assert.ok(glow(dimFrame)<glow(frame));
 
     await run('mlDealDamage(40,"Enemy","","")');
     frame=paint();
-    assert.equal(frame.draws.find(row=>row[1]===orange)[4],98);
+    assert.equal(shieldFill(frame)[4],98);
     assert.equal(frame.label,'190 / 200');
 
     await run('mlDealDamage(40,"Enemy","",{empowered:true})');
     frame=paint();
-    assert.equal(frame.draws.find(row=>row[1]===orange)[4],49);
+    assert.deepEqual(shieldFill(frame).slice(2),[left,top,49,height]);
     assert.equal(frame.label,'190 / 200');
 
     await run('mlDealDamage(40,"Enemy","",{empowered:true})');
     frame=paint();
-    assert.equal(frame.draws.some(row=>row[1]===orange||row[1]==='#ff983e'),false);
+    assert.equal(shieldFill(frame),undefined);
+    assert.equal(glow(frame),undefined);
     assert.ok(frame.draws.some(row=>row[1]==='#9cddff'));
     assert.equal(frame.label,'190 / 200');
     assert.equal(e.run('resolveValue(mlEffectStacks("freeze","Enemy"))'),1);
@@ -1467,6 +1732,11 @@ test('reaction damage inherits parent element bonuses and weaknesses while retai
     assert.equal(hit({element:'lightning',baseElement:'fire',aura:'water'}),156);
     assert.equal(before-e.run('target.variables.health'),156+624);
     assert.equal(e.run('mlStacks(target,"charged")'),0);
+    e.run('source.variables.crit_rate=100;source.variables.crit_dmg=50;mlApplyStatus(target,"charged",-1,source,{stacks:5})');
+    const beforeCrit=e.run('target.variables.health');
+    assert.equal(hit({element:'lightning',baseElement:'fire',aura:'water'}),156);
+    assert.equal(beforeCrit-e.run('target.variables.health'),156+936);
+    assert.equal(e.run('Object.values(ENGINE.sprites).filter(s=>s.uiCombatNumber).at(-1).readVisual("crit")'),true);
 });
 
 test('the damage tester matches a JScratch block hit with scaling, defender effects, piercing and shields',async()=>{
@@ -1510,6 +1780,85 @@ test('the damage tester matches a JScratch block hit with scaling, defender effe
         ],createScriptContext())`));
         assert.equal(e.run('ENGINE.sprites.Opponent.variables.health'),expected.remaining);
     }
+});
+
+test('catalog crit modifiers control the roll threshold, hit damage, and tester average',async()=>{
+    const attacker={attack:100,crit_rate:45,crit_dmg:50};
+    const target={health:1000,defense:100};
+    const effects=[
+        {id:'tactical-insight',side:'attacker',stacks:1},{id:'miss',side:'attacker',stacks:1},
+        {id:'firewall',side:'target',stacks:1}
+    ];
+    const scenario={attacker,target,effects,hit:{},adjustments:[],scaling:[{stat:'attack',percent:100}]};
+    const {normal,critical,critChance,average}=previewDamage(scenario,effectCatalog);
+    assert.equal(critChance,.45);
+    assert.equal(normal.dealt,50);
+    assert.equal(critical.dealt,105);
+    assert.ok(Math.abs(average-74.75)<1e-8);
+    const dazed=previewDamage({...scenario,effects:[...effects,{id:'dazed',side:'target',stacks:1}]},effectCatalog);
+    assert.equal(dazed.critChance,1);
+    assert.equal(dazed.normal.dealt,50);
+    assert.equal(dazed.average,105);
+    const indirect=previewDamage({...scenario,hit:{indirect:true}},effectCatalog);
+    assert.equal(indirect.critChance,0);
+    assert.equal(indirect.critical.dealt,100);
+
+    const e=effectsEngine();
+    await e.settle(e.run(`executeBlocks([
+        createSprite("Attacker"),setSpriteVar("Attacker","attack",100),
+        setSpriteVar("Attacker","crit_rate",45),setSpriteVar("Attacker","crit_dmg",50),
+        createSprite("Enemy"),setSpriteVar("Enemy","health",1000),setSpriteVar("Enemy","max_health",1000),
+        setSpriteVar("Enemy","defense",100),
+        mlApplyEffect("tactical-insight","Attacker"),mlApplyEffect("miss","Attacker"),mlApplyEffect("firewall","Enemy")
+    ],createScriptContext())`));
+    const hit=roll=>e.settle(e.run(`Math.random=()=>${roll};executeBlock(
+        mlDealScaledDamage("Enemy","Attacker",100,"attack","fire","basic"),createScriptContext())`));
+    await hit(.44);await hit(.45);
+    assert.equal(e.run('ENGINE.sprites.Enemy.variables.health'),845);
+    assert.deepEqual(JSON.parse(e.run('JSON.stringify(Object.values(ENGINE.sprites).filter(s=>s.uiCombatNumber).map(s=>[s.text,s.readVisual("crit")]))')),
+        [['105',true],['50',false]]);
+});
+
+test('catalog damage reduction changes the same incoming hit for shields and health in the tester and JScratch',async()=>{
+    const attacker={attack:1000,health:1000};
+    const target={health:5000,defense:1000};
+    const hit={crit:false},scaling=[{stat:'attack',percent:200}];
+    const scenario={attacker,target,hit,adjustments:[],scaling};
+    const config=(id,shield=0)=>[
+        {id,side:'target',stacks:1},
+        ...(shield?[{id:'shield',side:'target',stacks:1,options:{amount:shield}}]:[])
+    ];
+    const sample=(id,shield,catalog=effectCatalog)=>previewDamage({...scenario,effects:config(id,shield)},catalog).normal;
+    const unshielded=sample('valiant',0);
+    const partial=sample('valiant',400);
+    const protectedHit=sample('valiant',800);
+    assert.equal(unshielded.trace.afterDefense,1000);
+    assert.equal(unshielded.trace.damageReduction,30);
+    assert.equal(unshielded.dealt,700);
+    assert.equal(partial.trace.beforeShields,700);
+    assert.equal(partial.trace.shieldAbsorbed,400);
+    assert.equal(partial.dealt,300);
+    assert.equal(protectedHit.trace.shieldAbsorbed,700);
+    assert.equal(protectedHit.dealt,0);
+    assert.equal(sample('invention',0).dealt,1000);
+    assert.equal(sample('invention',800).trace.shieldAbsorbed,700);
+
+    const changed=structuredClone(effectCatalog);
+    changed.valiant.stat_modifiers.find(mod=>mod.stat==='damage_reduction').value=40;
+    const preview=sample('valiant',800,changed);
+    assert.equal(preview.trace.beforeShields,600);
+
+    const e=effectsEngine(changed);
+    await e.settle(e.run(`executeBlocks([
+        createSprite("Attacker"),setSpriteVar("Attacker","attack",1000),
+        createSprite("Enemy"),setSpriteVar("Enemy","health",5000),setSpriteVar("Enemy","max_health",5000),
+        setSpriteVar("Enemy","defense",1000),mlApplyEffect("valiant","Enemy",5),
+        mlApplyEffect("shield","Enemy",5,"Attacker",{amount:800}),
+        mlDealScaledDamage("Enemy","Attacker",200,"attack","physical","any",{crit:false})
+    ],createScriptContext())`));
+    assert.equal(e.run('ENGINE.sprites.Enemy.variables.health'),preview.remaining);
+    assert.equal(e.run('mlEffectEntry(ENGINE.sprites.Enemy,"shield").capacity'),800-preview.trace.shieldAbsorbed);
+    assert.equal(e.run('Object.values(ENGINE.sprites).find(s=>s.uiCombatNumber).text'),'600');
 });
 
 test('direct hits use the attack-to-defense ratio and each piercing point ignores half a percent of defense',()=>{

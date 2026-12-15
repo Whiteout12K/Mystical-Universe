@@ -1,22 +1,30 @@
 /* JScratch bindings for the shared Mystical Legends combat engine. */
 let mlEffectCatalog=null,mlEffectLoading=null;
 const mlEffectBindings=new Map(),mlEffectImages=new Map();
-const {createCombat,effectCatalogPath,mlEffectNumber,mlStatKey,mlEffectPools}=MLCombat;
+const mlEnemies=new Map();
+const ML_ENEMY_LIST="Active Enemies";
+const ML_BOSS_BAR_WIDTH=240;
+const ML_ENEMY_PATH="/images/mlg-assets/data-enemy.json";
+let mlEnemyCatalog=null,mlEnemyCatalogLoading=null;
+let mlEnemyTintCanvas;
+const {createCombat,effectCatalogPath,mlEffectNumber,mlStatKey,mlEffectPools,scaleStat}=MLCombat;
+let mlManaRegenAt=0;
 const mlEffectSprite=target=>typeof target==="string"?mlEffectBoundSprite(target):target;
 const mlEffectVars=target=>typeof target==="string"?ENGINE.variables:target?.variables;
 const mlEffectVar=(target,key)=>typeof target==="string"?mlLabel(target)+" "+key:key;
 const {
     mlEffectId,mlEffectDefinition,mlEffectMap,mlEffectEntry,mlStacks,
-    mlTeamBaseStat,mlCombatStat,mlEffectResource,mlActiveTeamStat,mlChangeEffectResource,
+    mlTeamBaseStat,mlCombatStat,mlEffectResource,mlActiveTeamStat,mlChangeEffectResource,mlRestorePassiveMana,
     mlClearStatus,mlApplyStatus,mlActionValue,mlLinkedTargets,
     mlEffectDamage,mlUpdateEffects,mlEffectTargets,mlEffectEvent:mlRunEffectEvent
 }=createCombat({
     getCatalog:()=>mlEffectCatalog,
-    getBaseStats:target=>typeof target==="string"?ML_GAME.final[target]?.stats:undefined,
+    getBaseStats:target=>typeof target==="string"?ML_GAME.final[target]?.stats:mlEnemies.get(target)?.base,
     getVariables:mlEffectVars,variableKey:mlEffectVar,clock:()=>ENGINE.clock,
     goddessSource:target=>mlEnsureCharacterStats("c1")?"c1":target,
     position:mlEffectPosition,distance:mlEffectDistance,actors:mlEffectActors,team:mlEffectTeam,
-    knockback:mlKnockback,partyAffinity:mlPartyAffinity
+    knockback:mlKnockback,partyAffinity:mlPartyAffinity,
+    onDamage:mlShowDamageDealt
 });
 
 function mlLoadEffects(){
@@ -42,6 +50,33 @@ function mlEffectOptions(value,c){
     return options&&typeof options==="object"&&!Array.isArray(options)
         ?Object.fromEntries(Object.entries(options).map(([key,arg])=>[key,resolveValue(arg,c)])):{};
 }
+function mlShowDamageDealt(target,amount,element,crit){
+    const body=mlEffectSprite(target);
+    const enemy=mlEnemies.get(body);
+    if(enemy&&amount>0)enemy.flashUntil=ENGINE.clock+150;
+    if(body&&!body.deleted)uiSpawnDamageNumber(body,{
+        amount,element,size:14,crit,combat:true
+    });
+}
+function mlDealBlockHit(block,c,scaling=false){
+    const target=mlEffectTarget(block.target,c),source=mlEffectTarget(block.source,c);
+    if(!target)return;
+    const details=mlEffectOptions(block.details,c);
+    if(Array.isArray(details.targets))details.targets=details.targets.map(value=>mlEffectTarget(value,c)).filter(Boolean);
+    if(scaling){
+        details.stat=resolveValue(block.stat,c);
+        details.percent=resolveValue(block.percent,c);
+        details.element=resolveValue(block.element,c);
+        const kind=String(resolveValue(block.damageType,c)??"any").trim().toLowerCase();
+        if(kind!=="any")details.skill=kind;
+        if(["indirect","passive","periodic"].includes(kind))details.indirect=true;
+        if(kind==="periodic")details.dot=true;
+    }
+    const basis=details.basis==="target"?target:source??target;
+    const amount=details.stat===undefined?mlEffectNumber(resolveValue(block.amount,c)):
+        scaleStat(mlCombatStat(basis,details.stat),mlEffectNumber(details.percent,100));
+    mlEffectDamage(target,amount,source,details);
+}
 function mlEffectPosition(target){
     const sprite=mlEffectSprite(target);
     return sprite&&!sprite.deleted?getSpriteWorldGeometry(sprite):null;
@@ -58,10 +93,10 @@ function mlKnockback(target,source,distance){
     moveSpriteWithSolids(sprite,dest.x,dest.y);
 }
 function mlEffectTeam(target){return mlEffectVars(target)?.[mlEffectVar(target,"team")]??(typeof target==="string"?"party":"enemy");}
-function mlEffectActors(){
+function mlEffectActors(pool="health"){
     const targets=new Set([...Object.keys(ML_GAME.final),...mlEffectTargets.keys()]);
     const bodies=new Set([...targets].filter(target=>typeof target==="string").map(mlEffectBoundSprite));
-    for(const sprite of getAllSprites())if(!sprite.isUI&&!bodies.has(sprite)&&sprite.variables.max_health!==undefined)targets.add(sprite);
+    for(const sprite of getAllSprites())if(!sprite.isUI&&!bodies.has(sprite)&&sprite.variables["max_"+pool]!==undefined)targets.add(sprite);
     return [...targets].filter(target=>!target.deleted);
 }
 function mlPartyAffinity(){
@@ -91,7 +126,8 @@ function mlMoveAffected(target,sprite,x,y,c){
     moveSpriteWithSolids(sprite,native.x,native.y,c);
 }
 function mlEffectBarTarget(bar){
-    const binding=mlEffectBindings.get(bar);return binding?mlEffectTarget(binding.target,binding.context):null;
+    const binding=mlEffectBindings.get(bar);
+    return binding?.actor??(binding?mlEffectTarget(binding.target,binding.context):null);
 }
 function mlEffectBarBound(bar){return mlEffectBindings.has(bar);}
 function mlEffectBarShields(bar){
@@ -111,11 +147,13 @@ function mlEffectBoundSprite(target){
     }
     return null;
 }
-function mlEffectIconLayout(barWidth,barHeight,count){
+function mlEffectIconLayout(barWidth,barHeight,count,below=false){
     const size=Math.min(8.25,barWidth),gap=2,padding=4;
     const columns=Math.max(1,Math.floor((barWidth+gap)/(size+gap)));
     return Array.from({length:count},(_,i)=>({
-        size,x:-barWidth/2+(i%columns)*(size+gap),y:-barHeight/2-padding-size-Math.floor(i/columns)*(size+gap)
+        size,x:-barWidth/2+(i%columns)*(size+gap),
+        y:below?barHeight/2+padding+Math.floor(i/columns)*(size+gap):
+            -barHeight/2-padding-size-Math.floor(i/columns)*(size+gap)
     }));
 }
 function mlEffectIconOpacity(expires){
@@ -128,14 +166,20 @@ function mlEffectIconOpacity(expires){
 function mlDrawEffectIcons(bar,context,scale){
     const target=mlEffectBarTarget(bar);
     const effects=[...mlEffectMap(target)?.values()??[]];
-    if(!effects.length)return;
+    const binding=mlEffectBindings.get(bar);
+    if(!effects.length&&!binding?.bossName)return;
     const v=bar._uiSnapshot?.values;if(!v)return;
     const width=Math.max(1,Number(v.width)-2),height=Math.max(2,Number(v.height)||6);
     const unit=scale*bar.scale;
-    const positions=mlEffectIconLayout(width,height,effects.length);
+    const positions=mlEffectIconLayout(width,height,effects.length,binding?.iconsBelow===true);
     const baseOpacity=context.globalAlpha;
     context.save();
     try{
+        if(binding?.bossName){
+            uiDrawText(context,binding.bossName,0,(-height/2-7)*unit,{
+                size:8*unit,weight:"700",outline:unit,glyphCenter:true
+            });
+        }
         for(const [i,e] of effects.entries()){
             const path=typeof e.definition.icon==="string"?e.definition.icon.trim():"";
             if(path&&!mlEffectImages.has(path)){
@@ -167,11 +211,223 @@ function mlEffectSpriteOpacity(sprite){
     }
     return 1;
 }
+
+const mlEnemySpriteName=sprite=>sprite.isClone?sprite.cloneIdName:sprite.name;
+const mlEnemyAlive=sprite=>!sprite.deleted&&mlEffectResource(sprite,"health")>0;
+function mlEnemyRow(sprite,enemy){
+    const stats=Object.fromEntries(Object.keys(enemy.base).map(stat=>[stat,mlCombatStat(sprite,stat)]));
+    return {
+        sprite:mlEnemySpriteName(sprite),id:enemy.id,name:enemy.name,level:enemy.level,bar:enemy.mode,
+        base:{...enemy.base},stats,current:Object.fromEntries([...mlEffectPools].map(pool=>[pool,mlEffectResource(sprite,pool)])),
+        effects:[...mlEffectMap(sprite)??[]].filter(([,entry])=>entry.expires>ENGINE.clock)
+            .map(([id,entry])=>({id,stacks:entry.stacks})),
+        shield:(mlEffectEntry(sprite,"shield")?.capacity??0)+(mlEffectEntry(sprite,"ultimate-shield")?.capacity??0),
+        super_shield:mlEffectEntry(sprite,"super-shield")?.capacity??0
+    };
+}
+function mlActiveEnemies(){
+    return [...mlEnemies].filter(([sprite])=>mlEnemyAlive(sprite)).map(([sprite,enemy])=>mlEnemyRow(sprite,enemy));
+}
+function loadMLEnemyCatalog(){
+    if(mlEnemyCatalog)return Promise.resolve(mlEnemyCatalog);
+    mlEnemyCatalogLoading??=fetch(ML_ENEMY_PATH,{cache:"no-cache"}).then(response=>{
+        if(!response.ok)throw new Error("Cannot load "+ML_ENEMY_PATH);
+        return response.json();
+    }).then(catalog=>mlEnemyCatalog=catalog).catch(error=>{mlEnemyCatalogLoading=null;throw error;});
+    return mlEnemyCatalogLoading;
+}
+const mlEnemyId=value=>String(value??"").trim().toLowerCase();
+function mlReadEnemyData(id,field){
+    const key=mlEnemyId(id);
+    return mlEnemyCatalog&&Object.hasOwn(mlEnemyCatalog,key)?getNestedJson(mlEnemyCatalog[key],field)??"":"";
+}
+function mlEnemyProfile(id,catalog){
+    if(!Object.hasOwn(catalog,id))throw new Error("Unknown ML enemy ID: "+id);
+    return catalog[id];
+}
+async function mlRegisterEnemyActor(b,c){
+    const sprite=getContextSprite(b.sprite,c,false);
+    if(!sprite||sprite.isUI||sprite.deleted)return;
+    const template=mlEnemyId(resolveValue(b.template,c)),options=mlEffectOptions(b.stats,c);
+    const isCharacter=/^(?:c\d+[a-z]?|\d+)$/.test(template);
+    let profile=null,id="";
+    if(isCharacter){
+        if(!PLAYER.loaded&&!PLAYER.guest)await _loadPlayerData(c);
+        const library=await mlGameLibrary();
+        if(!contextActive(c))return;
+        profile=library.stats.computeCharacterStats(library.dbs,PLAYER.data,template);
+    }else if(template){
+        id=template;
+        profile=mlEnemyProfile(id,await loadMLEnemyCatalog());
+    }
+    const {PARTY_STAT_KEYS}=await mlGameStatModule();
+    if(contextActive(c)&&!sprite.deleted)mlAssignEnemyStats(sprite,id,profile,options,PARTY_STAT_KEYS,c);
+}
+function mlAssignEnemyStats(sprite,id,profile,options,statKeys,c){
+    const base=Object.fromEntries([...statKeys,"combat_power"].map(stat=>[stat,0]));
+    Object.assign(base,{health:1000},id?null:profile?.stats);
+    const catalogStats=id?Object.entries(profile.stats??{}):[];
+    for(const [key,value] of [...catalogStats,...Object.entries(options)]){
+        const stat=mlStatKey(key);
+        if(Object.hasOwn(base,stat)&&stat!=="combat_power")base[stat]=mlEffectNumber(value,base[stat]);
+    }
+    const enemy=mlEnemies.get(sprite)??{mode:"none",bar:null};
+    Object.assign(enemy,{base,id,name:String(options.name||(id&&profile.name)||sprite.name),level:mlEffectNumber(options.level,profile?.level??1)});
+    mlEnemies.set(sprite,enemy);
+    base.combat_power=mlTeamBaseStat(sprite,"combat_power");
+    for(const [stat,value] of Object.entries(base)){
+        sprite.variables[stat]=value;
+        if(mlEffectPools.has(stat))sprite.variables["max_"+stat]=value;
+    }
+    sprite.variables.team="enemy";
+    // Read the same stats that the combat blocks use, even immediately after a hit.
+    Object.defineProperty(ENGINE.lists,ML_ENEMY_LIST,{enumerable:true,configurable:true,get:mlActiveEnemies});
+    if(enemy.bar)mlSetEnemyBar(sprite,enemy.mode,c);
+}
+async function mlSpawnWave(b,c){
+    const entries=listValues(b.enemies,c);
+    if(!entries.length)return;
+    const [catalog,{PARTY_STAT_KEYS}]=await Promise.all([loadMLEnemyCatalog(),mlGameStatModule()]);
+    if(!contextActive(c))return;
+    const wave=entries.map(entry=>{
+        const options=mlEffectOptions(entry,c);
+        const id=mlEnemyId(typeof entry==="string"?entry:options.enemy);
+        return {id,profile:mlEnemyProfile(id,catalog),options,stats:mlEffectOptions(options.stats,c)};
+    });
+    const names=new Set(Object.keys(ENGINE.sprites));
+    for(const enemy of wave){
+        const name=String(enemy.options.sprite??"").trim();
+        if(!name)continue;
+        if(/^ui-/i.test(name)||names.has(name))throw new Error("Cannot spawn ML enemy with sprite name: "+name);
+        names.add(name);
+        enemy.name=name;
+    }
+    for(const {id,profile,options,stats,name} of wave){
+        const baseName=profile.name||id;
+        let spriteName=name||baseName;
+        if(!name)for(let i=2;names.has(spriteName);i++)spriteName=baseName+" "+i;
+        names.add(spriteName);
+        const sprite=new Sprite(spriteName);
+        ENGINE.sprites[spriteName]=sprite;
+        sprite.setCostume(profile.costume,profile.scale);
+        sprite.touchable=!!profile.costume;
+        moveSpriteWithSolids(sprite,mlEffectNumber(options.x),mlEffectNumber(options.y),c);
+        mlAssignEnemyStats(sprite,id,profile,stats,PARTY_STAT_KEYS,c);
+        mlSetEnemyBar(sprite,options.bar??"above",c);
+        ENGINE.spriteOrderDirty=true;
+    }
+}
+function mlSetEnemyBar(sprite,mode,c){
+    const enemy=mlEnemies.get(sprite);
+    if(!enemy)return;
+    enemy.mode=mode==="boss"||mode==="above"?mode:"none";
+    if(enemy.mode==="none"){
+        if(enemy.bar)removeSpriteObject(enemy.bar);
+        enemy.bar=null;
+        return;
+    }
+    const boss=mode==="boss",name=mlEnemySpriteName(sprite);
+    const bar=uiCreateElement("ui-enemy-hp-"+name,"health",{
+        width:boss?ML_BOSS_BAR_WIDTH:57,height:boss?8:5,color:"#df6262",lowColors:false,border:1,
+        value:activeTeamStats("health",name),max:activeTeamStats("max_health",name),
+        text:boss?"{value} / {max}":"",textSize:6.5
+    },c);
+    Object.assign(bar,{coordinateMode:boss?"screen":"world",coordinateHorizontal:"middle",coordinateVertical:"top",uiPassThrough:true,touchable:false});
+    mlEffectBindings.set(bar,{actor:sprite,iconsBelow:boss,bossName:boss?enemy.name:""});
+    enemy.bar=bar;
+    mlUpdateEnemyBars();
+}
+function mlUpdateEnemyBars(){
+    let bossY=24,bossWidth;
+    for(const [sprite,enemy] of mlEnemies){
+        const bar=enemy.bar;
+        if(sprite.deleted){
+            if(bar&&!bar.deleted)removeSpriteObject(bar);
+            mlEnemies.delete(sprite);
+        }else if(bar&&!bar.deleted){
+            bar.visible=sprite.visible&&mlEnemyAlive(sprite);
+            if(!bar.visible)continue;
+            if(enemy.mode==="boss"){
+                bar.x=0;bar.y=bossY;
+                if(bossWidth===undefined){
+                    const available=stageVisibleArea().width;
+                    // Touch layouts use 16 CSS pixels of padding at each visible stage edge.
+                    bossWidth=Math.max(4,touchScreen()
+                        ?available-32/ENGINE.displayScale
+                        :Math.min(ML_BOSS_BAR_WIDTH,available-20));
+                }
+                if(bar.uiData.width!==bossWidth)bar.setUIProperty("width",bossWidth);
+                const columns=Math.max(1,Math.floor(bossWidth/10.25));
+                bossY+=Math.max(1,Math.ceil((mlEffectMap(sprite)?.size??0)/columns))*12+26;
+            }else{
+                const {x,y,height}=getSpriteWorldGeometry(sprite);
+                bar.x=x;bar.y=y+height/2+7;
+            }
+        }
+    }
+}
+function mlSyncWorldBarLayers(){
+    for(const [bar,binding] of mlEffectBindings){
+        let owner=null;
+        if(bar.coordinateMode==="world"){
+            const actor=mlEffectBarTarget(bar);
+            owner=binding.actor??getContextSprite(binding.sprite,binding.context,false)??(typeof actor==="object"?actor:null);
+        }
+        bar.worldLayerOwner=owner&&!owner.deleted&&!owner.isUI?owner:null;
+        if(bar.worldLayerOwner&&bar.layer!==owner.layer){
+            bar.layer=owner.layer;
+            ENGINE.spriteOrderDirty=true;
+        }
+    }
+}
+function mlSortActorDepth(player,baseLayer){
+    const actors=[player,...[...mlEnemies.keys()].filter(sprite=>sprite!==player&&mlEnemyAlive(sprite))]
+        .filter(sprite=>sprite&&!sprite.deleted&&!sprite.isUI&&sprite.coordinateMode==="world")
+        .map(sprite=>{
+            const {y,height}=getSpriteWorldGeometry(sprite);
+            return {sprite,feet:y-height/2};
+        });
+    actors.sort((a,b)=>b.feet-a.feet||a.sprite.layer-b.sprite.layer);
+    for(const [index,{sprite}] of actors.entries()){
+        const layer=baseLayer+index;
+        if(sprite.layer===layer)continue;
+        sprite.layer=layer;
+        ENGINE.spriteOrderDirty=true;
+    }
+}
+function mlReadEnemyInfo(enemy,field,c){
+    if(typeof enemy==="number")return getNestedJson(mlActiveEnemies()[enemy-1],field)??"";
+    if(enemy&&typeof enemy==="object")return getNestedJson(enemy,field)??"";
+    const sprite=getContextSprite(enemy,c,false),entry=mlEnemies.get(sprite);
+    return entry?getNestedJson(mlEnemyRow(sprite,entry),field)??"":"";
+}
+function mlDrawEnemyHit(sprite,context,source,x,y,width,height){
+    const remaining=(mlEnemies.get(sprite)?.flashUntil??0)-ENGINE.clock;
+    if(remaining<=0)return;
+    const canvas=mlEnemyTintCanvas??=document.createElement("canvas"),mask=canvas.getContext("2d");
+    const w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;
+    if(!w||!h)return;
+    if(canvas.width!==w)canvas.width=w;
+    if(canvas.height!==h)canvas.height=h;
+    mask.clearRect(0,0,w,h);mask.drawImage(source,0,0);
+    mask.globalCompositeOperation="source-in";mask.fillStyle="#ff453f";mask.fillRect(0,0,w,h);
+    mask.globalCompositeOperation="source-over";
+    context.save();context.globalAlpha*=.53*remaining/150;
+    context.drawImage(canvas,x,y,width,height);
+    context.restore();
+}
 ENGINE.frameHooks.push(()=>{
     mlUpdateEffects();
+    const seconds=Math.floor((ENGINE.clock-mlManaRegenAt)/1000);
+    if(ENGINE.running&&!ENGINE.paused&&seconds>0){
+        mlManaRegenAt+=seconds*1000;
+        for(const actor of mlEffectActors("mana"))mlRestorePassiveMana(actor,seconds);
+    }
     for(const [bar,binding] of mlEffectBindings)if(bar.deleted||binding.context?.clone?.deleted)mlEffectBindings.delete(bar);
+    mlUpdateEnemyBars();
+    mlSyncWorldBarLayers();
 });
-ENGINE.resetHooks.push(()=>{mlEffectTargets.clear();mlEffectBindings.clear();});
+ENGINE.resetHooks.push(()=>{mlEffectTargets.clear();mlEffectBindings.clear();mlEnemies.clear();mlManaRegenAt=0;});
 
 // Read-only inspector snapshot. Read only loaded party stats so inspecting a
 // character never initializes its stats or changes game variables.

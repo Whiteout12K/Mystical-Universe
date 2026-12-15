@@ -1,0 +1,20 @@
+{
+  "training-dummy": {
+    "name": "Training Dummy",
+    "level": 100,
+    "costume": "images/world/training-dummy.png",
+    "scale": 0.46,
+    "stats": {
+      "health": 1000000,
+      "defense": 1500,
+      "attack": 450,
+      "mana": 1200,
+      "mana_regen": 5,
+      "stamina": 900,
+      "energy": 100,
+      "speed": 100,
+      "crit_rate": 10,
+      "crit_dmg": 25
+    }
+  }
+}

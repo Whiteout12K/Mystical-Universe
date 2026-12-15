@@ -55,7 +55,8 @@ function resolveHit(config,catalog,crit){
         stat==='flat'?percent:scaleStat(attackerStats[stat]??combat.mlCombatStat(attacker,stat),percent)
     ),0);
     const hp=combat.mlEffectResource(target,'health'),trace={};
-    const dealt=combat.mlEffectDamage(target,baseDamage,attacker,{...config.hit,crit},trace);
+    const canCrit=config.hit.canCrit??!config.hit.indirect;
+    const dealt=combat.mlEffectDamage(target,baseDamage,attacker,{...config.hit,canCrit,crit},trace);
     return {baseDamage,dealt,trace,hp,remaining:combat.mlEffectResource(target,'health'),attackerStats,targetStats,activeEffects,power};
 }
 

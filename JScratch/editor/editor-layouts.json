@@ -46,16 +46,16 @@
         {
           "type": "js_whenStart",
           "identity": "",
-          "fingerprint": "2806:fcd42aba:e9ad0492",
+          "fingerprint": "3168:3f429394:f7d0004e",
           "index": 5,
           "x": 48,
           "y": 48
         }
       ],
       "view": {
-        "scale": 0.785,
-        "scrollX": 111,
-        "scrollY": 49
+        "scale": 0.961,
+        "scrollX": 190,
+        "scrollY": -188
       }
     },
     "world.js": {
@@ -63,7 +63,7 @@
         {
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
-          "fingerprint": "14811:f8d68f66:d3bcbede",
+          "fingerprint": "14803:2e0894b3:6061bbed",
           "index": 0,
           "x": 48,
           "y": 48
@@ -74,21 +74,53 @@
           "fingerprint": "6547:a6e4ff1a:4134419a",
           "index": 1,
           "x": 1113.7028649992617,
-          "y": 54.128530380161145
+          "y": 54.12853038016115
         },
         {
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
-          "fingerprint": "14116:e0c942e2:4d74340",
+          "fingerprint": "3250:e1c7eb8f:434bcf8b",
           "index": 2,
           "x": 1114.4134819744186,
           "y": 1428.4255303207508
+        },
+        {
+          "type": "js_whenClicked",
+          "identity": "\"Player\"",
+          "fingerprint": "1281:12f24063:462911af",
+          "index": 3,
+          "x": 2215.588621291199,
+          "y": 2216.559878208177
+        },
+        {
+          "type": "js_whenBroadcast",
+          "identity": "\"World\"",
+          "fingerprint": "3716:1ab7d406:818bfd50",
+          "index": 4,
+          "x": 2262.5404940817834,
+          "y": 647.2885301740694
+        },
+        {
+          "type": "js_whenBroadcast",
+          "identity": "\"World\"",
+          "fingerprint": "1411:37c5636e:a6b54770",
+          "index": 5,
+          "x": 1096.3272958089347,
+          "y": 2460.7110845267766
+        },
+        {
+          "type": "js_whenClicked",
+          "identity": "\"Training Dummy\"",
+          "fingerprint": "1252:994bcb3f:b5a5d395",
+          "index": 6,
+          "x": 2211.0302411976254,
+          "y": 1860.742594557677
         }
       ],
       "view": {
-        "scale": 0.394,
-        "scrollX": 128,
-        "scrollY": 78
+        "scale": 0.812,
+        "scrollX": -1673,
+        "scrollY": -814
       }
     },
     "sample.js": {
@@ -136,7 +168,7 @@
         {
           "type": "js_whenClicked",
           "identity": "\"ui-play\"",
-          "fingerprint": "479:30f4bd38:7ea966b6",
+          "fingerprint": "444:6c4793ff:5bfefd65",
           "index": 5,
           "x": 3127,
           "y": 48
@@ -184,8 +216,8 @@
       ],
       "view": {
         "scale": 0.516,
-        "scrollX": 23,
-        "scrollY": 87
+        "scrollX": -140,
+        "scrollY": 328
       }
     }
   }

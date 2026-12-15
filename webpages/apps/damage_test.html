@@ -55,6 +55,7 @@
           <label><input type="checkbox" id="use-piercing" checked> Use piercing</label>
           <label><input type="checkbox" id="backside"> Back attack</label>
           <label><input type="checkbox" id="empowered"> Empowered hit</label>
+          <label id="indirect-crit-field" hidden><input type="checkbox" id="indirect-crit"> Can crit</label>
         </div>
         <div class="damage-subhead"><h3>Damage scaling</h3><output id="base-damage"></output></div>
         <div id="scaling"></div>
@@ -84,7 +85,7 @@
     </div>
     <aside class="damage-panel damage-results" aria-labelledby="result-title">
       <div class="damage-panel-title"><h2 id="result-title">Damage result</h2>
-        <label class="damage-mode"><span class="visually-hidden">Crit mode</span><select id="crit-mode"><option value="normal">Normal hit</option><option value="critical">Guaranteed crit</option><option value="average">Average per attempt</option></select></label>
+        <label class="damage-mode"><span class="visually-hidden">Crit mode</span><select id="crit-mode"><option value="normal">Normal hit</option><option value="critical" id="guaranteed-crit">Guaranteed crit</option><option value="average">Average per attempt</option></select></label>
       </div>
       <div class="damage-result-hero" aria-live="polite"><span id="damage-label">Opponent HP lost</span><output id="damage"></output><p id="damage-summary"></p></div>
       <div class="damage-comparison">

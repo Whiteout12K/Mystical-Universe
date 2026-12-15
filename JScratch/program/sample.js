@@ -686,7 +686,15 @@ mlRemoveEffect("enlightened", "C1"); // Clear one effect.
 mlEffectStacks("enlightened", "C1"); // 0 while absent.
 mlEffectiveStat("attack", "C1"); // Reads attack with the actor's current status effects.
 mlBindEffectBar("ui-hp", getVar("P1"), "Player"); // Follow P1 across swaps and use Player for world interactions.
+mlLoadEnemyData(); // Load the catalog before reading its fields.
+mlEnemyData("training-dummy", "stats.health"); // Read a catalog value, even if no enemy has spawned.
+mlRegisterEnemy("Training Dummy", "training-dummy", {}); // Assign a catalog profile to an existing sprite.
+mlSpawnEnemyWave([{enemy:"training-dummy", x:80, y:-7}, {enemy:"training-dummy", x:-80, y:-7, stats:{defense:2000}}]); // Spawn two independent dummies.
+mlEnemyHealthBar("Training Dummy", "boss"); // Top-screen bar with effects under it. Use "above" to follow the enemy.
+mlEnemyInfo(listItem("Active Enemies", 1), "stats.defense"); // Read live defense from the first registered living enemy.
+mlSortActorLayers("Player", 0); // Order the player and living enemies by foot position. Use inside a scene loop.
 mlChangeResource("mana", "C1", -15, "cost"); // Spend mana, respecting free-cost and mana-lock effects.
+mlDealScaledDamage("Enemy", "C1", 150, "defense", "water", "basic"); // Deal Water Basic Skill damage based on 150% of live defense.
 mlDealDamage(50, "Enemy", "C1", {element:"fire", skill:"basic", crit:false}); // Run the hit through combat effects.
 mlAction("movement", "C1"); // Movement multiplier, including Freeze and Marked.
 mlMove("C1", "Player", 3, 0); // Move with solids and tether restrictions. Pass scaled steps.

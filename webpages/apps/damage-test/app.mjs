@@ -258,7 +258,7 @@ function breakdown(result){
         return {rows,summary:reasons[trace.reason]};
     }
     if(trace.afterOffense!==undefined)rows.push(['After damage bonuses',fmt(trace.afterOffense)]);
-    if(trace.critMultiplier!==1)rows.push(['After critical hit',fmt(trace.afterCrit)+' · '+fmt(trace.critMultiplier)+'×']);
+    if(trace.critical)rows.push(['After critical hit',fmt(trace.afterCrit)+' · '+fmt(trace.critMultiplier)+'×']);
     if(trace.defenseFactor!==undefined){
         rows.push(['Defense ignored',pct(trace.defenseIgnored*100)+' · '+fmt(trace.effectivePiercing)+' piercing'],
             ['Effective defense',fmt(trace.effectiveDefense)],
@@ -266,8 +266,8 @@ function breakdown(result){
     }
     const element=elementOptions.find(([id])=>id===trace.baseElement)?.[1]??'Physical';
     rows.push([element+' damage taken',pct(trace.elementMultiplier*100),trace.baseElement]);
-    if(trace.reductionFactor!==1)rows.push(['Damage reduction',pct((1-trace.reductionFactor)*100)]);
-    rows.push(['Before shields',fmt(trace.beforeShields)]);
+    if(trace.damageReduction!==0)rows.push(['After damage reduction',fmt(trace.afterDamageReduction)+' · '+pct(trace.damageReduction)+' reduction']);
+    if(trace.damageReduction===0||trace.beforeShields!==trace.afterDamageReduction)rows.push(['Before shields',fmt(trace.beforeShields)]);
     if(trace.breakDamage!==undefined)rows.push(['Break gauge damage',fmt(trace.breakDamage)]);
     if(trace.superShield)rows.push(['Super Shield','Reduced incoming damage']);
     if(trace.shieldAbsorbed>0)rows.push(['Absorbed by shields',fmt(trace.shieldAbsorbed)]);
@@ -338,12 +338,16 @@ function calculate(){
         if(document.activeElement!==$('hit-resistance'))$('hit-resistance').value=state.target[resistance]??0;
     }
     const indirect=skill==='indirect'||skill==='periodic';
+    $('indirect-crit-field').hidden=!indirect;
     $('use-defense').disabled=$('backside').disabled=indirect;
     $('use-piercing').disabled=indirect||!$('use-defense').checked;
     state.hit={element,baseElement:reaction?$('base-element').value:undefined,skill,indirect,dot:skill==='periodic',
+        canCrit:!indirect||$('indirect-crit').checked,
         useDefense:$('use-defense').checked,usePiercing:$('use-piercing').checked,backside:$('backside').checked,empowered:$('empowered').checked};
     const bonus={stat:'damage_increase',operation:'add',value:Number($('bonus').value)||0};
     const preview=previewDamage({...state,adjustments:[...state.adjustments,bonus].filter(item=>item.value!==0)},catalog);
+    $('guaranteed-crit').disabled=!state.hit.canCrit;
+    if(!state.hit.canCrit&&$('crit-mode').value==='critical')$('crit-mode').value='normal';
     const {normal,critical,critChance,average}=preview,mode=$('crit-mode').value;
     const result=mode==='critical'?critical:normal;
     const {base,total}=normal.power,change=total-base;
@@ -357,7 +361,7 @@ function calculate(){
     $('mobile-damage-label').textContent=$('damage-label').textContent;
     $('mobile-damage').textContent=$('damage').textContent;
     $('normal-damage').textContent=fmt(normal.dealt);
-    $('crit-damage').textContent=fmt(critical.dealt);
+    $('crit-damage').textContent=state.hit.canCrit?fmt(critical.dealt):'—';
     $('crit-chance').textContent=pct(critChance*100);
     $('base-damage').textContent=fmt(result.baseDamage);
     $('breakdown-mode').hidden=mode!=='average';
@@ -396,7 +400,7 @@ bind('element','change',()=>{
     paintElement($('base-element').options[0],parent);
     calculate();
 });
-for(const id of ['base-element','skill','crit-mode','use-defense','use-piercing','backside','empowered'])bind(id,'change',calculate);
+for(const id of ['base-element','skill','crit-mode','use-defense','use-piercing','backside','empowered','indirect-crit'])bind(id,'change',calculate);
 bind('bonus','input',calculate);
 bind('hit-resistance','input',()=>{
     const key=hitResistanceKey();

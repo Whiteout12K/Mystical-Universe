@@ -128,14 +128,39 @@ defineJScratchBlock({name:"mlBindEffectBar",kind:"command",label:"show ML effect
     const bar=uiGetElement(b.bar,c);
     if(bar?.uiType==="health")mlEffectBindings.set(bar,{target:b.target,sprite:b.sprite,context:c});
 });
+defineJScratchBlock({name:"mlLoadEnemyData",kind:"command",label:"load ML enemy data",category:"mlgame",params:[]},loadMLEnemyCatalog);
+defineJScratchBlock({name:"mlEnemyData",kind:"reporter",label:"ML enemy data",category:"mlgame",params:[
+    {name:"enemy",label:"ID",default:"training-dummy"},{name:"field",label:"field",default:"stats.health"}
+]},(b,c)=>mlReadEnemyData(resolveValue(b.enemy,c),resolveValue(b.field,c)));
+defineJScratchBlock({name:"mlSpawnEnemyWave",kind:"command",label:"spawn ML enemy wave",category:"mlgame",params:[
+    {name:"enemies",label:"enemies",default:[{"enemy":"training-dummy","x":80,"y":-7,"bar":"above"}]}
+]},mlSpawnWave);
+defineJScratchBlock({name:"mlRegisterEnemy",kind:"command",label:"register ML enemy",category:"mlgame",params:[
+    {name:"sprite",default:"Training Dummy",picker:"sprite"},{name:"template",label:"stats from enemy or character",default:""},
+    {name:"stats",label:"stat overrides",default:{}}
+]},mlRegisterEnemyActor);
+defineJScratchBlock({name:"mlEnemyHealthBar",kind:"command",label:"set ML enemy bar",category:"mlgame",params:[
+    {name:"sprite",default:"Training Dummy",picker:"sprite"},{name:"mode",label:"style",default:"above",options:["above","boss","none"]}
+]},(b,c)=>mlSetEnemyBar(getContextSprite(b.sprite,c,false),resolveValue(b.mode,c),c));
+defineJScratchBlock({name:"mlEnemyInfo",kind:"reporter",label:"ML enemy info",category:"mlgame",params:[
+    {name:"enemy",default:1},{name:"field",label:"field",default:"sprite"}
+]},(b,c)=>mlReadEnemyInfo(resolveValue(b.enemy,c),resolveValue(b.field,c),c));
+defineJScratchBlock({name:"mlSortActorLayers",kind:"command",label:"sort ML actors by depth",category:"mlgame",params:[
+    {name:"sprite",label:"player sprite",default:"Player",picker:"sprite"},
+    {name:"baseLayer",label:"from layer",default:0}
+]},(b,c)=>mlSortActorDepth(getContextSprite(b.sprite,c,false),mlEffectNumber(resolveValue(b.baseLayer,c))));
 defineJScratchBlock({name:"mlChangeResource",kind:"command",label:"change ML resource",category:"mlgame",params:[{name:"resource",default:"health",options:["health","mana","stamina","energy"]},{name:"target",label:"of",default:"C1"},{name:"amount",label:"by",default:10},{name:"mode",default:"direct",options:["direct","cost"]}]},(b,c)=>{
     mlChangeEffectResource(mlEffectTarget(b.target,c),String(resolveValue(b.resource,c)),mlEffectNumber(resolveValue(b.amount,c)),resolveValue(b.mode,c));
 });
-defineJScratchBlock({name:"mlDealDamage",kind:"command",label:"deal ML damage",category:"mlgame",params:[{name:"amount",default:50},{name:"target",label:"to",default:"Enemy"},{name:"source",label:"from",default:"C1"},{name:"details",default:{}}]},(b,c)=>{
-    const details=mlEffectOptions(b.details,c);
-    if(Array.isArray(details.targets))details.targets=details.targets.map(value=>mlEffectTarget(value,c)).filter(Boolean);
-    mlEffectDamage(mlEffectTarget(b.target,c),mlEffectNumber(resolveValue(b.amount,c)),mlEffectTarget(b.source,c),details);
-});
+defineJScratchBlock({name:"mlDealScaledDamage",kind:"command",label:"deal ML damage",category:"mlgame",params:[
+    {name:"target",label:"to",default:"Enemy"},{name:"source",label:"from",default:"active"},
+    {name:"percent",label:"damage %",default:100},
+    {name:"stat",label:"of",default:"attack",options:["attack","health","defense","mana","stamina","energy","speed","piercing","crit_rate","crit_dmg","mana_regen","stamina_regen","healing_rate","combat_power"]},
+    {name:"element",default:"physical",options:["physical","light","shadow","fire","water","wind","earth","glass","lightning","ice","plant","true-light"]},
+    {name:"damageType",label:"damage type",default:"any",options:["any","normal","basic","special","ultimate","technical","passive","indirect","periodic"]},
+    {name:"details",label:"options",default:{}}
+]},(b,c)=>mlDealBlockHit(b,c,true));
+defineJScratchBlock({name:"mlDealDamage",kind:"command",label:"deal flat ML damage",category:"mlgame",params:[{name:"amount",default:50},{name:"target",label:"to",default:"Enemy"},{name:"source",label:"from",default:"C1"},{name:"details",label:"options",default:{}}]},(b,c)=>mlDealBlockHit(b,c));
 defineJScratchBlock({name:"mlAction",kind:"reporter",label:"ML action value",category:"mlgame",params:[{name:"query",default:"movement",options:["movement","can_move","can_attack","can_special","can_ultimate","can_spend_mana","basic_stage","attack_size","aura_duration","elemental_advantage","fire_infusion","extra_affinity","light_skill_ready","hidden"]},{name:"target",label:"of",default:"C1"}]},(b,c)=>mlActionValue(mlEffectTarget(b.target,c),String(resolveValue(b.query,c))));
 defineJScratchBlock({name:"mlMove",kind:"command",label:"move ML actor",category:"mlgame",params:[{name:"target",default:"C1"},{name:"sprite",label:"sprite",default:"Player",picker:"sprite"},{name:"x",label:"by x",default:0},{name:"y",label:"y",default:0}]},(b,c)=>{
     mlMoveAffected(mlEffectTarget(b.target,c),getContextSprite(b.sprite,c),mlEffectNumber(resolveValue(b.x,c)),mlEffectNumber(resolveValue(b.y,c)),c);

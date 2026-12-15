@@ -82,6 +82,11 @@
     "description": "Increases attack by +15% and receives +15% damage reduction for 20 seconds.",
     "stat_modifiers": [
       {
+        "stat": "damage_reduction",
+        "operation": "add",
+        "value": 15
+      },
+      {
         "stat": "attack",
         "operation": "percent",
         "value": 15,
@@ -409,6 +414,12 @@
     "description": "A specific action may occur with this effect (Infinite Stacks). Reduce movement speed by -20% per stack while this effect is active. Any gained <b class=\"shield\">[Shield]</b> will give damage reduction of +30% while the effect is active.",
     "stat_modifiers": [
       {
+        "stat": "damage_reduction",
+        "operation": "add",
+        "value": 30,
+        "requires_any_effects": ["shield", "ultimate-shield"]
+      },
+      {
         "stat": "speed",
         "operation": "percent",
         "value": -20,
@@ -515,13 +526,15 @@
 
 
   "super-shield": {
-    "jscratch": {"duration": "i", "scale": {"stat": "health", "percent": 20, "basis": "target"}},
+    "jscratch": {"duration": "i", "scale": {"stat": "health", "percent": 20, "basis": "target"}, "breakDamageTaken": 300},
     "name": "Super Shield",
     "class": "shield",
     "icon": "/images/mlg-assets/Effect-Icons/super-shield.svg",
     "type": "Unremovable Buff",
     "description": "A special shield that requires <span class=\"empowered\">empowered</span> attacks to break, otherwise all other incoming attacks are reduced by -75%. An orange break bar overlays health and any regular shield. Super Shield persists until broken. If the bar is broken, the active character will be frozen for 8 seconds and will take +300% increased incoming damage during the duration.",
-    "stat_modifiers": [],
+    "stat_modifiers": [
+      {"stat": "unempowered_reduction", "operation": "add", "value": 75}
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -990,7 +1003,10 @@
     "icon": "",
     "type": "Buff",
     "description": "Reduce incoming damage by -30% and increase movement speed by +20% for 10 seconds.",
-    "stat_modifiers": [],
+    "stat_modifiers": [
+      {"stat": "damage_reduction", "operation": "add", "value": 30},
+      {"stat": "speed", "operation": "percent", "value": 20}
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -1002,7 +1018,9 @@
     "icon": "",
     "type": "Buff",
     "description": "Creates an overshield that absorbs damage equal to a certain amount of health. If any remains for more than 5 seconds, it is then converted into healing equal to the value of the shield. Gains +20% damage reduction while having this buff.",
-    "stat_modifiers": [],
+    "stat_modifiers": [
+      {"stat": "damage_reduction", "operation": "add", "value": 20}
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -1036,7 +1054,9 @@
     "icon": "",
     "type": "Debuff",
     "description": "Decreases crit rate by -5% for 15 seconds (Stackable, up to 10 times).",
-    "stat_modifiers": [],
+    "stat_modifiers": [
+      {"stat": "crit_rate", "operation": "add", "value": -5, "per_stack": true}
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -1048,7 +1068,10 @@
     "icon": "",
     "type": "Buff",
     "description": "Gain +15% crit rate and +60% crit damage for 10 seconds.",
-    "stat_modifiers": [],
+    "stat_modifiers": [
+      {"stat": "crit_rate", "operation": "add", "value": 15},
+      {"stat": "crit_dmg", "operation": "add", "value": 60}
+    ],
     "description_style": {"paddingTop": 3}
   },
 
@@ -1108,7 +1131,9 @@
     "icon": "",
     "type": "Buff",
     "description": "Reduces incoming attacks’ chance to crit by -10% for 15 seconds, up to 5 stacks.",
-    "stat_modifiers": [],
+    "stat_modifiers": [
+      {"stat": "incoming_crit_reduction", "operation": "add", "value": 10, "per_stack": true}
+    ],
     "description_style": {"paddingTop": 3}
   },
 

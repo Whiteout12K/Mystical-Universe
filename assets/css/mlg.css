@@ -30,16 +30,28 @@
 
 
 /* Mystical Legends Game Elements */
-.normal { color: #5d5d5d; }
-.light, .light-element { color: #ea9999; }
-.dark { color: #674ea7; }
-.fire { color: #cc0000; }
-.water { color: #6ea3ff; }
-.wind { color: #d5a106; }
-.earth { color: #6aa84f; }
-.lightning, .lightning-element { color: #9173eb; }
-.plant-element { color: #38761d; }
-.glass-element { color: #f9cb9c; }
+:root {
+    --mlg-element-normal: #5d5d5d;
+    --mlg-element-light: #ea9999;
+    --mlg-element-dark: #674ea7;
+    --mlg-element-fire: #cc0000;
+    --mlg-element-water: #6ea3ff;
+    --mlg-element-wind: #d5a106;
+    --mlg-element-earth: #6aa84f;
+    --mlg-element-lightning: #9173eb;
+    --mlg-element-plant: #38761d;
+    --mlg-element-glass: #f9cb9c;
+}
+.normal { color: var(--mlg-element-normal); }
+.light, .light-element { color: var(--mlg-element-light); }
+.dark { color: var(--mlg-element-dark); }
+.fire { color: var(--mlg-element-fire); }
+.water { color: var(--mlg-element-water); }
+.wind { color: var(--mlg-element-wind); }
+.earth { color: var(--mlg-element-earth); }
+.lightning, .lightning-element { color: var(--mlg-element-lightning); }
+.plant-element { color: var(--mlg-element-plant); }
+.glass-element { color: var(--mlg-element-glass); }
 
 /* Mystical Legends Game Effect Types */
 

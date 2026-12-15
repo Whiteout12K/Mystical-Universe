@@ -1,4 +1,4 @@
-// World: an empty stage with c1 (Avery) in the default costume.
+// World: the player and a wooden combat training dummy.
 // This listener starts after the menu has faded out and cleaned up its sprites.
 whenBroadcast(
     "World",
@@ -86,27 +86,51 @@ whenBroadcast(
     wait(3),
     ifBlock(
         and(equal(getVar("Scene"), "World"), not(equal(getVar("P1"), ""))),
-        mlApplyEffect("enlightened", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("shield", getVar("P1"), "i", getVar("P1"), {stat: "health", percent: 40 }),
-        mlApplyEffect("angel-touch", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("angel-touch", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("infinity-beans", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("embrace-goddess", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("ice-prince", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("inferno", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("mana-recovery", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("invention", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("letm-cook", getVar("P1"), "i", getVar("P1")),
-        mlApplyEffect("super-shield", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
-        mlApplyEffect("blind", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
-        mlApplyEffect("charged", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
-        mlApplyEffect("magni-mage", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
-        mlApplyEffect("flash", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
-        mlApplyEffect("bandage", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
-        mlApplyEffect("fatigue", getVar("P1"), "i", getVar("P1"), {stacks: 99, percent: 5 }),
-        mlApplyEffect("icengon", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
-        mlApplyEffect("rouge", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
-        mlApplyEffect("jaune", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
-        mlApplyEffect("vert", getVar("P1"), "i", getVar("P1"), {percent: 5 }),
+        mlApplyEffect("vert", getVar("P1"), "i", "", {percent: 5 }),
+        mlApplyEffect("rouge", getVar("P1"), "i", "", {percent: 5 }),
+        mlApplyEffect("angel-touch", getVar("P1"), "i", "", {stacks: 25 }),
+        mlApplyEffect("angel-touch", getVar("P1"), "i", "", {stacks: 25 }),
     ),
+);
+
+whenClicked(
+    "Player",
+    mlDealScaledDamage(getVar("P1"), getVar("P1"), 100, "attack", "light", "indirect", {canCrit: true}),
+    mlChangeResource("mana", getVar("P1"), -50, "cost"),
+);
+
+// Start the training dummy independently of the player movement loop.
+whenBroadcast(
+    "World",
+    makeList("Active Enemies"),
+    mlLoadEnemyData(),
+    createSprite("Training Dummy"),
+    spriteCostume("Training Dummy", mlEnemyData("training-dummy", "costume"), mlEnemyData("training-dummy", "scale")),
+    moveTo("Training Dummy", 80, -7),
+    mlRegisterEnemy("Training Dummy", "training-dummy"),
+    // above: on head
+    // boss: bossbar
+    setVar("Dummy Bar Style", "boss"),
+    mlEnemyHealthBar("Training Dummy", getVar("Dummy Bar Style")),
+    wait(2),
+    mlApplyEffect("shield", "Training Dummy", "i", "", {percent: 30 }),
+    mlApplyEffect("burn", "Training Dummy", "i", "", {percent: 0.5}),
+    mlApplyEffect("embrace-goddess", "Training Dummy", "i", "", {percent: 30}),
+);
+
+// Lower feet are closer to the camera. Update the draw order as actors move.
+whenBroadcast(
+    "World",
+    waitUntil(equal(getVar("Scene"), "World")),
+    whileBlock(
+        equal(getVar("Scene"), "World"),
+        mlSortActorLayers("Player", 0),
+    ),
+);
+
+// Click to attack. Shift-click deals an empowered hit that can break Super Shield.
+whenClicked(
+    "Training Dummy",
+    mlDealScaledDamage("Training Dummy", getVar("P1"), 100, "attack", "light", "basic", {canCrit: true}),
+    mlChangeResource("mana", getVar("P1"), -50, "cost"),
 );

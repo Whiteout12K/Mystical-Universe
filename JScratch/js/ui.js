@@ -174,10 +174,14 @@ class UISprite extends Sprite{
         clone.uiType=this.uiType;clone.uiCreatedAs=this.uiCreatedAs;clone.uiData={...this.uiData};if(ML_UI.interactive.has(this))ML_UI.interactive.add(clone);clone.uiContexts=new Map();clone.uiContext=createScriptContext(clone);clone.uiBindings=new Map([...this.uiBindings].map(([key,binding])=>[key,{value:binding.value,context:clone.uiContext}]));clone._uiKey=null;clone.prepareFrame();
     }
     usesEffectHud(){
-        return this.uiType==="health"&&typeof mlEffectBarBound==="function"&&mlEffectBarBound(this);
+        return this.uiType==="damage"||
+            this.uiType==="health"&&typeof mlEffectBarBound==="function"&&mlEffectBarBound(this);
     }
     drawOverlay(context,scale){
-        if(this.uiType==="health"&&typeof mlDrawEffectIcons==="function")mlDrawEffectIcons(this,context,scale);
+        if(this.uiType!=="health")return;
+        const values=this._uiSnapshot?.values;
+        if(values?._breakFill>0)uiDrawSuperShieldGlow(context,values,scale*this.scale);
+        if(typeof mlDrawEffectIcons==="function")mlDrawEffectIcons(this,context,scale);
     }
     onDelete(){ML_UI.interactive.delete(this);ML_UI.bubbles.delete(this);uiForgetInput(this);if(ML_UI.elements[this.name]===this){delete ML_UI.elements[this.name];const i=ML_UI.order.indexOf(this.name);if(i>=0)ML_UI.order.splice(i,1);}}
 }
@@ -498,7 +502,10 @@ function uiDerive(e,v){
         v._pulse=uiTruthy(v.lowColors)&&target>0&&target<=Number(v.criticalAt)?Math.round((.5+.5*Math.sin(ENGINE.clock/170))*8)/8:0;
         const {shield,breakFraction}=type==="health"&&typeof mlEffectBarShields==="function"
             ?mlEffectBarShields(e):{shield:0,breakFraction:0};
-        if(breakFraction>0)v._breakFill=breakFraction;
+        if(breakFraction>0){
+            v._breakFill=breakFraction;
+            v._breakPulse=Math.round((.5+.5*Math.cos(ENGINE.clock/360))*16)/16;
+        }
         v._text=uiBarText(v.text,shield>0?value+shield:v.value,v.max,target);
         if(shield>0){
             v._shieldFill=max>0?clamp(shield/max,0,1):0;
@@ -565,22 +572,35 @@ function uiPaintBar(context,v,w,h){
     if(v._target>v._shown){context.fillStyle=uiAlpha(color,.4);context.fillRect(x,y,width*v._target,barHeight);}
     if(v._trail>v._shown){context.fillStyle=v.trailColor;context.fillRect(x,y,width*v._trail,barHeight);}
     context.fillStyle=color;context.fillRect(x,y,width*v._shown,barHeight);
-    if(v._shieldFill>0){context.fillStyle=UI_SHIELD_COLOR;context.fillRect(x,y,width*v._shieldFill,barHeight);}
+    if(v._shieldFill>0){
+        context.fillStyle=UI_SHIELD_COLOR;
+        // Keep a small remaining shield visible even on large HP pools.
+        const shieldWidth=Math.min(width,Math.max(3,width*v._shieldFill));
+        context.fillRect(x,y,shieldWidth,barHeight);
+    }
     if(v._breakFill>0){
-        context.fillStyle=uiAlpha(UI_SUPER_SHIELD_COLOR,.66);
+        context.fillStyle=uiAlpha(UI_SUPER_SHIELD_COLOR,.65+.18*v._breakPulse);
         context.fillRect(x,y,width*v._breakFill,barHeight);
     }
     context.restore();
     // Faint edge keeps the bar readable on any background (border 0 hides it); low health pulses it red.
     const border=Math.max(0,Number(v.border)||0);
     if(v._pulse||border){context.save();const line=Math.max(1,border);uiRounded(context,x+line/2,y+line/2,width-line,barHeight-line,r);context.lineWidth=line;context.strokeStyle=v._pulse?uiAlpha(v.criticalColor,.4+.6*v._pulse):v.borderColor;context.stroke();context.restore();}
-    if(v._breakFill>0){
-        context.save();uiRounded(context,x-.4,y-.4,width+.8,barHeight+.8,r+.4);
-        context.lineWidth=.8;context.strokeStyle=UI_SUPER_SHIELD_COLOR;context.stroke();context.restore();
-    }
     const soft={weight:"600",color:v.textColor||"#fff",outline:1,outlineColor:"rgba(0,0,0,.18)",shadow:true,shadowAlpha:.25,glyphCenter:true};
     if(v._text)uiPaintBarReadout(context,v,w/2,y+barHeight/2,soft);
     const label=String(v.label??"");if(label)uiDrawText(context,label,side-6,y+barHeight/2,{...soft,size:Number(v.labelSize)||11,align:"right"});
+}
+function uiDrawSuperShieldGlow(context,v,unit){
+    const width=Math.max(2,(Number(v.width)||240)-2)*unit;
+    const healthHeight=Math.max(2,Number(v.height)||6)*unit;
+    context.save();
+    uiRounded(context,-width/2,-healthHeight/2,width,healthHeight,healthHeight/2);
+    context.lineWidth=.7*unit;
+    context.shadowColor=uiAlpha(UI_SUPER_SHIELD_COLOR,.35+.3*v._breakPulse);
+    context.shadowBlur=(1.5+1.2*v._breakPulse)*unit;
+    context.strokeStyle=uiAlpha(UI_SUPER_SHIELD_COLOR,.4+.15*v._breakPulse);
+    context.stroke();
+    context.restore();
 }
 function uiPaintBarReadout(context,v,x,y,style){
     const size=Number(v.textSize)||9,soft={...style,size};
@@ -968,11 +988,20 @@ UI_EXTRA_DEFAULTS.iconButton={...UI_EXTRA_DEFAULTS.skill,size:56,key:""};
 UI_EXTRA_LAYOUTS.iconButton=UI_EXTRA_LAYOUTS.skill;UI_PAINTERS.iconButton=UI_PAINTERS.skill;
 
 /* DAMAGE NUMBERS: bold tight digits, light top fading to the element color, pop + rise + fade. */
-const UI_ELEMENT_COLORS={physical:"#ffffff",normal:"#ffffff",fire:"#ff8a3d",pyro:"#ff8a3d",water:"#33c3ff",hydro:"#33c3ff",wind:"#5fe8c6",anemo:"#5fe8c6",
-    lightning:"#d58cff",electro:"#d58cff",nature:"#9fd33a",dendro:"#9fd33a",ice:"#a8ecff",cryo:"#a8ecff",earth:"#f5c64b",geo:"#f5c64b",
-    light:"#fff2a8",dark:"#b07cff",shadow:"#b07cff",heal:"#8ff07a",crit:"#ffd36b"};
-function uiElementColor(value){const key=String(value??"").trim();return UI_ELEMENT_COLORS[key.toLowerCase()]??(key||"#ffffff");}
-const uiDamageFont=size=>`800 ${Math.max(1,size)}px ${UI_FONT}`;
+const UI_ELEMENT_PALETTE=new Set(["normal","light","dark","fire","water","wind","earth","lightning","plant","glass"]);
+const UI_ELEMENT_ALIASES=new Map(Object.entries({
+    physical:"normal",shadow:"dark","true-light":"light",pyro:"fire",hydro:"water",anemo:"wind",geo:"earth",
+    electro:"lightning",nature:"plant",dendro:"plant",ice:"water",cryo:"water"
+}));
+function uiElementColor(value){
+    const text=String(value??"").trim(),key=text.toLowerCase().replace(/-element$/,"");
+    const element=UI_ELEMENT_ALIASES.get(key)??key;
+    if(UI_ELEMENT_PALETTE.has(element)){
+        return window.getComputedStyle?.(document.documentElement).getPropertyValue("--mlg-element-"+element).trim()||"#ffffff";
+    }
+    return key==="heal"?"#8ff07a":key==="crit"?"#ffd36b":text||"#ffffff";
+}
+const uiDamageFont=size=>`italic 800 ${Math.max(1,size)}px ${UI_FONT}`;
 function uiDamageGlyphs(context,v){
     const size=Number(v.size)||22;context.font=uiDamageFont(size);
     const chars=[...String(v.text??"")],widths=chars.map(ch=>context.measureText(ch).width||size*.6),kern=size*.09; // Negative spacing keeps digits close together.
@@ -989,22 +1018,37 @@ UI_PAINTERS.damage=(context,v,w,h)=>{
     if(outline>0){context.lineWidth=outline;context.strokeStyle=outlineColor;each((ch,x)=>context.strokeText(ch,x,y));}
     context.shadowColor="transparent";
     const fill=context.createLinearGradient(0,y-g.size*.5,0,y+g.size*.5);
-    fill.addColorStop(0,uiMix(color,"#ffffff",.82));fill.addColorStop(.45,uiMix(color,"#ffffff",.38));fill.addColorStop(1,color);
+    fill.addColorStop(0,uiMix(color,"#ffffff",.62));fill.addColorStop(.48,uiMix(color,"#ffffff",.28));fill.addColorStop(1,color);
     context.fillStyle=fill;each((ch,x)=>context.fillText(ch,x,y));
 };
 let uiDamageCount=0;
 function uiDamageNumber(b,c){
-    const target=getContextSprite(b.name,c);if(!target||target.deleted)return null;
-    const geometry=getSpriteWorldGeometry(target),crit=uiTruthy(resolveValue(b.crit,c));
-    const size=(Number(resolveValue(b.size,c))||22)*(crit?1.35:1),color=uiElementColor(resolveValue(b.element,c)),text=String(resolveValue(b.amount,c));
-    const e=uiCreateElement("ui-damage-"+(++uiDamageCount),"damage",{text,color,size,crit,style:resolveValue(b.style,c)},c);
+    return uiSpawnDamageNumber(getContextSprite(b.name,c),{
+        amount:resolveValue(b.amount,c),element:resolveValue(b.element,c),size:resolveValue(b.size,c),
+        crit:uiTruthy(resolveValue(b.crit,c)),style:resolveValue(b.style,c)
+    },c);
+}
+function uiSpawnDamageNumber(target,{amount,element,size,crit,style,combat=false},c){
+    if(!target||target.deleted)return null;
+    const geometry=getSpriteWorldGeometry(target),color=uiElementColor(element);
+    const text=String(Number.isFinite(amount)?Math.round(amount):amount);
+    size=(Number(size)||22)*(crit?1.35:1);
+    const e=uiCreateElement("ui-damage-"+(++uiDamageCount),"damage",{text,color,size,crit,style},c);
     // A little random spread so several hits in a row stay readable instead of stacking exactly.
-    const x0=geometry.x+(Math.random()-.5)*Math.max(18,Math.abs(geometry.width)*.5),y0=geometry.y+Math.abs(geometry.height)*.3+Math.random()*8;
-    Object.assign(e,{uiPassThrough:true,touchable:false,coordinateMode:"world",x:x0,y:y0,layer:UI_TOP-1});ENGINE.spriteOrderDirty=true;
+    const spread=combat?(uiDamageCount%5)/5:Math.random();
+    const lift=combat?2+(uiDamageCount%4):Math.random()*5;
+    const x0=geometry.x+(spread-.5)*Math.max(18,Math.abs(geometry.width)*.5);
+    const y0=geometry.y+Math.abs(geometry.height)*(combat ? .5 : .26)+lift;
+    const keepInView=spriteInCameraView(target);
+    Object.assign(e,{uiCombatNumber:combat,uiPassThrough:true,touchable:false,coordinateMode:"world",x:x0,y:y0,layer:UI_TOP-1});ENGINE.spriteOrderDirty=true;
     const life=crit?1.15:.9;
     uiRunAnimation(c,life,t=>{
         const pop=t<.16?1.45-.45*UI_EASINGS.easeOut(t/.16):1;
-        e.setScale(pop);e.y=y0+30*UI_EASINGS.easeOut(t);e.opacity=t<.6?1:Math.max(0,1-(t-.6)/.4);
+        e.setScale(pop);
+        const y=y0+(combat?18:30)*UI_EASINGS.easeOut(t);
+        const top=ENGINE.camera.y+canvas.height/(2*ENGINE.unitScale);
+        e.y=keepInView?Math.min(y,top-e.height/2):y;
+        e.opacity=t<.6?1:Math.max(0,1-(t-.6)/.4);
     },{wait:false,owner:e,key:"damage",done:()=>removeSpriteObject(e)});
     return e;
 }

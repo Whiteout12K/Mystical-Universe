@@ -314,10 +314,11 @@ function mlCharacterKey(value){
     return text;
 }
 const mlLabel=key=>"C"+key.slice(1); // Variable prefix, e.g. "C1 health".
+const mlGameStatModule=()=>ML_GAME.library?.stats??import("/data/character-stats.mjs");
 async function mlGameLibrary(){
     if(ML_GAME.library)return ML_GAME.library;
     ML_GAME.loading??=(async()=>{
-        const stats=await import("/data/character-stats.mjs");
+        const stats=await mlGameStatModule();
         const dbs=Object.fromEntries(await Promise.all(Object.entries(stats.DATA_PATHS).map(async([key,path])=>{
             const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw new Error("Cannot load "+path);return [key,await response.json()];
         })));

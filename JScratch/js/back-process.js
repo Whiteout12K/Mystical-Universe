@@ -618,7 +618,7 @@ class Sprite{
         this.y=y;
     }
 
-    draw(context=ctx){
+    draw(context=ctx,occlude=false){
         this.prepareFrame?.();
         if(this.pendingPresentation||this.deleted||!this.visible||!this.image||this.opacity<=0||this.effects.ghost>=100)return;
 
@@ -628,16 +628,20 @@ class Sprite{
         }
 
         if(!this.loaded)return;
-        if(ENGINE.camera.offscreenCulling&&!spriteInCameraView(this)){ENGINE.renderStats.culled++;return;}
+        if(ENGINE.camera.offscreenCulling&&!spriteInCameraView(this)){
+            if(!occlude)ENGINE.renderStats.culled++;
+            return;
+        }
 
         const effect=applySpriteEffects(this);
         if(!effect)return;
 
         const fixed=isCanvasSprite(this),s=fixed?ENGINE.baseUnitScale:ENGINE.unitScale,anchor=fixed?spriteCanvasPosition(this):null;
-        ENGINE.renderStats.drawn++;
+        if(!occlude)ENGINE.renderStats.drawn++;
 
         context.save();
         try{
+            if(occlude)context.globalCompositeOperation="destination-out";
             context.globalAlpha=clamp(Number(this.opacity)||0,0,1)*(1-effect.ghost/100)*(typeof mlEffectSpriteOpacity==="function"?mlEffectSpriteOpacity(this):1);
             // x/y remain the visual center of the costume on either layer.
             context.translate(
@@ -647,7 +651,10 @@ class Sprite{
             if(this.rotation)context.rotate(this.rotation*Math.PI/180);
             if(this.flipX!==1||this.flipY!==1)context.scale(this.flipX,this.flipY);
             context.drawImage(effect.source,-this.width*s/2,-this.height*s/2,this.width*s,this.height*s);
-            this.drawOverlay?.(context,s);
+            if(!occlude&&!this.isUI&&typeof mlDrawEnemyHit==="function"){
+                mlDrawEnemyHit(this,context,effect.source,-this.width*s/2,-this.height*s/2,this.width*s,this.height*s);
+            }
+            if(!occlude)this.drawOverlay?.(context,s);
         }finally{context.restore();}
     }
 }
@@ -983,10 +990,35 @@ function render(){
     }
     try{
         drawBackground();updateSpriteOrder();
+        const damageNumbers=[],hud=[];
+        const attached=new Map();
         for(const sprite of ENGINE.spriteOrder){
-            if(spriteUsesEffectHud(sprite)){
-                try{sprite.draw(effectHudContext);}catch(error){sprite.reportUIError(error);}
-            }else sprite.draw();
+            const owner=sprite.worldLayerOwner;
+            if(!owner||owner.deleted||!sprite.visible)continue;
+            if(!attached.has(owner))attached.set(owner,[]);
+            attached.get(owner).push(sprite);
+        }
+        let drewAttached=false;
+        const drawDamage=ENGINE.spriteOrder.some(sprite=>sprite.uiType==="damage"&&!sprite.deleted&&sprite.visible);
+        for(const sprite of ENGINE.spriteOrder){
+            if(sprite.worldLayerOwner&&!sprite.worldLayerOwner.deleted)continue;
+            if(sprite.uiType==="damage")damageNumbers.push(sprite);
+            else if((drawDamage&&sprite.isUI)||spriteUsesEffectHud(sprite))hud.push(sprite);
+            else{
+                sprite.draw();
+                // Keep world HUD out of the stage buffer while allowing nearer
+                // sprites to cover its pixels in the same order as the scene.
+                if(drewAttached&&effectHudContext)sprite.draw(effectHudContext,true);
+                for(const overlay of attached.get(sprite)??[]){
+                    try{overlay.draw(effectHudContext??ctx);}catch(error){overlay.reportUIError(error);}
+                    drewAttached=true;
+                }
+            }
+        }
+        // Damage numbers stay above the scene and underneath the interface,
+        // independent of the sprite and UI layer values.
+        for(const sprite of [...damageNumbers,...hud]){
+            try{sprite.draw(effectHudContext??ctx);}catch(error){sprite.reportUIError(error);}
         }
         ctx.globalAlpha=1;ENGINE.renderUI?.();
     }finally{effectHudContext?.restore();ctx.restore();ctx.globalAlpha=1;}

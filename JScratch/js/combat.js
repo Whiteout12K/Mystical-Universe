@@ -9,13 +9,11 @@ const combatPower=stat=>1.2*stat("attack")+.2*stat("defense")+.1*stat("mana")+.5
 const mlEffectPools=new Set(["health","mana","stamina","energy"]);
 const mlBeans=new Set(["rouge","jaune","vert","bleu","violet","blanc","noir"]);
 const mlFixedBonuses={
-    enlightened:{damage_reduction:15},"magni-mage":{mana_regen:150},icengon:{mana_regen:150},
+    "magni-mage":{mana_regen:150},icengon:{mana_regen:150},
     "shadow-miasma":{shadow_damage:25,dodge:30,aura_duration:100},"speed-up":{attack_speed:25},
-    "mana-recovery":{mana_regen:150},inferno:{mana_regen:100},valiant:{damage_reduction:30,speed:20},
-    "ultimate-shield":{damage_reduction:20},"tactical-insight":{crit_rate:15,crit_dmg:60},
+    "mana-recovery":{mana_regen:150},inferno:{mana_regen:100},
     "debuff-contagion":{debuff_resistance:-50}
 };
-const mlPercentBonuses=new Set(["mana_regen","speed"]);
 const mlAllStats=["health","attack","defense","mana","mana_regen","stamina","stamina_regen","crit_rate","crit_dmg","speed","piercing","healing_rate","luck","gauge_gain","cooldown_red"];
 
 const mlEffectNumber=(value,fallback=0)=>value!==""&&Number.isFinite(Number(value))?Number(value):fallback;
@@ -41,7 +39,7 @@ function createCombat({
     getVariables=target=>target?.variables,variableKey=(_target,key)=>key,
     clock=()=>0,random=()=>Math.random(),goddessSource=target=>target,
     position=()=>null,distance=()=>Infinity,actors=()=>[],team=target=>target?.team,
-    knockback=()=>{},partyAffinity=()=>""
+    knockback=()=>{},partyAffinity=()=>"",onDamage=()=>{}
 }={}){
     const mlEffectTargets=new Map();
     const mlEffectVars=getVariables,mlEffectVar=variableKey;
@@ -90,6 +88,8 @@ function createCombat({
             const seen=new Set();
             for(const mod of e.definition.stat_modifiers??[]){
                 if(mlStatKey(mod.stat)!==stat)continue;
+                const required=mod.requires_any_effects;
+                if(Array.isArray(required)&&required.length&&!required.some(id=>mlStacks(target,id)))continue;
                 // Some catalog rows are repeated verbatim (Infinity Beans defense).
                 const signature=JSON.stringify(mod);if(seen.has(signature))continue;seen.add(signature);
                 const value=Number(mod.value)*(mod.per_stack?e.stacks:1);
@@ -99,17 +99,15 @@ function createCombat({
                 if(mod.operation==="from_stat")add+=mlTeamBaseStat(target,mlStatKey(mod.source))*value/100;
             }
             const bonus=mlFixedBonuses[id]?.[stat]??0;
-            if(mlPercentBonuses.has(stat))percent+=bonus;else add+=bonus;
+            if(stat==="mana_regen")percent+=bonus;else add+=bonus;
             if(mlAllStats.includes(stat)){
                 if(id==="holy-aura")percent+=3+Math.floor(mlEffectNumber(e.options.level)/10)*.5;
                 if(id==="pen-testing")percent-=2*e.stacks;
                 if(id==="infinity-beans"&&stat.endsWith("_regen"))percent+=10;
             }
             if(stat==="attack"&&/^attack-up(?:[1-5]|1-5)?$/.test(id))percent+=15*clamp(mlEffectNumber(e.options.tier,Number(id.at(-1))||1),1,5);
-            if(stat==="crit_rate"&&id==="miss")add-=5*e.stacks;
             if(stat==="damage_increase"&&id==="surge")add+=3*e.stacks*[...effects.values()].filter(effect=>effect.definition.type==="Buff").length;
             if(id==="lux-bound"&&stat===mlDamageBaseElement(e.options.element)+"_resistance")add-=30;
-            if(stat==="damage_reduction"&&id==="invention"&&(mlStacks(target,"shield")||mlStacks(target,"ultimate-shield")))add+=30;
         }
         return active+flat+base*percent/100+add;
     }
@@ -138,6 +136,16 @@ function createCombat({
         if(!target)return 0;
         if(stat.startsWith("max_")&&mlEffectPools.has(stat.slice(4)))return mlEffectStat(target,stat.slice(4));
         return mlEffectPools.has(stat)?mlEffectResource(target,stat):mlCombatStat(target,stat);
+    }
+    function mlRestorePassiveMana(target,seconds){
+        const vars=mlEffectVars(target);
+        if(vars?.[mlEffectVar(target,"mana")]===undefined)return;
+        const health=vars[mlEffectVar(target,"health")];
+        if(health!==undefined&&health<=0)return;
+        const regen=mlCombatStat(target,"mana_regen");
+        if(regen>0&&mlEffectResource(target,"mana")<mlCombatStat(target,"mana")){
+            mlChangeEffectResource(target,"mana",regen*seconds);
+        }
     }
     function mlSetResource(target,pool,value){
         const clamped=clamp(value,0,mlEffectStat(target,pool));
@@ -316,13 +324,11 @@ function createCombat({
     function mlConditionalStat(target,stat){
         switch(stat){
             case "attack_size_bonus":return mlStacks(target,"swing")?30:0;
-            case "incoming_crit_reduction":return 10*mlStacks(target,"firewall");
             case "incoming_piercing_reduction":return mlStacks(target,"resistance")?50:0;
             case "incoming_piercing_flat_reduction":return 20*mlStacks(target,"armor-plating");
             case "backside_damage_taken":return (mlStacks(target,"marked")?10:0)+(mlStacks(target,"vulnerable")?25:0);
             case "periodic_damage_taken":return mlStacks(target,"plant-tether")?150:0;
-            case "unempowered_reduction":return mlStacks(target,"super-shield")?75:0;
-            case "break_damage_taken":return mlStacks(target,"shield-break")?300:0;
+            case "break_damage_taken":return mlEffectNumber(mlEffectEntry(target,"shield-break")?.definition.jscratch?.breakDamageTaken);
             default:return undefined;
         }
     }
@@ -333,6 +339,7 @@ function createCombat({
     }
     function mlCombatStat(target,stat){
         stat=mlStatKey(stat);
+        if(stat.startsWith("max_")&&mlEffectPools.has(stat.slice(4)))stat=stat.slice(4);
         if(stat==="combat_power")return combatPower(key=>mlEffectStat(target,key));
         const match=/^(.+)_(resistance|damage)$/.exec(stat);
         if(match&&stat!=="debuff_resistance"){
@@ -345,41 +352,46 @@ function createCombat({
     }
     // A fresh simulation can request the hit stages without affecting combat decisions.
     function mlEffectDamage(target,amount,source,options={},trace){
-        if(!target||amount<=0||mlStacks(target,"indestructible")||mlStacks(target,"invincibility")){
-            if(trace)trace.reason=amount<=0?"zero":"immune";
-            return 0;
-        }
+        if(!target)return 0;
         const attack=!!source&&!options.indirect,skill=options.skill;
         const element=attack&&mlStacks(source,"inferno")&&["normal","basic"].includes(skill)
             ? "fire":mlDamageElement(options.element)||"physical";
+        const blocked=reason=>{
+            if(trace)trace.reason=reason;
+            onDamage(target,0,element,false);
+            return 0;
+        };
+        if(amount<=0)return blocked("zero");
+        if(mlStacks(target,"indestructible")||mlStacks(target,"invincibility"))return blocked("immune");
         const baseElement=mlDamageBaseElement(element,options.baseElement);
         const has=(id)=>!!mlStacks(target,id);
-        if(trace)Object.assign(trace,{element,baseElement,critChance:0,critMultiplier:1,shieldAbsorbed:0});
+        if(trace)Object.assign(trace,{element,baseElement,critChance:0,critical:false,critMultiplier:1,shieldAbsorbed:0});
         if(attack&&(!mlActionValue(source,"can_attack")||
             (skill==="special"&&!mlActionValue(source,"can_special"))||
             (skill==="ultimate"&&!mlActionValue(source,"can_ultimate")))){
-            if(trace)trace.reason="blocked";
-            return 0;
+            return blocked("blocked");
         }
+        let critical=false;
         if(attack){
             const dodgeChance=clamp(mlEffectStat(target,"dodge")/100,0,1);
             if(trace)trace.dodgeChance=dodgeChance;
-            if(random()<dodgeChance){
-                if(trace)trace.reason="dodged";
-                return 0;
-            }
+            if(random()<dodgeChance)return blocked("dodged");
         }
         if(attack){
             const stealth=mlEffectEntry(source,"stealth");
             amount*=1+(mlEffectStat(source,"damage_increase")+mlEffectStat(source,baseElement+"_damage"))/100;
             if(stealth){amount*=4;mlClearStatus(source,"stealth");}
             if(trace)trace.afterOffense=amount;
-            const critChance=()=>clamp((mlEffectStat(source,"crit_rate")-mlCombatStat(target,"incoming_crit_reduction"))/100,0,1);
-            const crit=options.crit??random()<critChance();
-            const dazed=has("dazed");
-            const critMultiplier=crit||dazed?1+mlEffectStat(source,"crit_dmg")/100:1;
+        }
+        if(source&&(options.canCrit??(attack||options.crit===true))){
+            const critChance=has("dazed")?1:
+                clamp((mlCombatStat(source,"crit_rate")-mlCombatStat(target,"incoming_crit_reduction"))/100,0,1);
+            critical=Boolean(options.crit??(random()<critChance));
+            const critMultiplier=critical?1+mlEffectStat(source,"crit_dmg")/100:1;
             amount*=critMultiplier;
-            if(trace)Object.assign(trace,{critChance:dazed?1:critChance(),critMultiplier,afterCrit:amount});
+            if(trace)Object.assign(trace,{critChance,critical,critMultiplier,afterCrit:amount});
+        }
+        if(attack){
             if(options.useDefense??true){
                 const piercing=options.usePiercing===false?0:
                     (1-clamp(mlCombatStat(target,"incoming_piercing_reduction")/100,0,1))*
@@ -404,26 +416,31 @@ function createCombat({
         const elementMultiplier=mlResistanceMultiplier(target,baseElement);
         amount*=elementMultiplier;
         if(options.dot)amount*=1+mlCombatStat(target,"periodic_damage_taken")/100;
-        const reductionFactor=1-clamp(mlEffectStat(target,"damage_reduction")/100,-Infinity,1);
-        amount*=reductionFactor;
+        const damageReduction=Math.min(100,mlCombatStat(target,"damage_reduction"));
+        amount*=(100-damageReduction)/100;
+        if(trace)Object.assign(trace,{elementMultiplier,damageReduction,afterDamageReduction:amount});
         amount*=1+mlCombatStat(target,"break_damage_taken")/100;
-        if(trace)Object.assign(trace,{elementMultiplier,reductionFactor,beforeShields:amount});
         const empowered=options.empowered||has("armor-weakness");
         if(has("armor-weakness"))mlClearStatus(target,"armor-weakness");
         const barrier=mlEffectEntry(target,"super-shield");
         if(barrier){
             if(empowered){
-                if(trace)trace.breakDamage=Math.min(barrier.capacity,amount);
+                if(trace)Object.assign(trace,{beforeShields:amount,breakDamage:Math.min(barrier.capacity,amount)});
                 barrier.capacity-=amount;
                 if(barrier.capacity<=0){
                     mlClearStatus(target,"super-shield");mlApplyStatus(target,"freeze",8,source);
-                    mlEffectMap(target).set("shield-break",{definition:mlEffectDefinition("super-shield"),stacks:1,options:{},expires:clock()+8000,next:Infinity});
+                    const definition={...barrier.definition,stat_modifiers:[]};
+                    mlEffectMap(target).set("shield-break",{definition,stacks:1,options:{},expires:clock()+8000,next:Infinity});
                 }
+                onDamage(target,amount,element,critical);
                 return 0;
             }
             amount*=1-clamp(mlCombatStat(target,"unempowered_reduction")/100,0,1);
             if(trace)trace.superShield=true;
         }
+        // Shields and HP share the same hit after all damage modifiers.
+        const hitAmount=amount;
+        if(trace)trace.beforeShields=hitAmount;
         for(const id of ["shield","ultimate-shield"]){
             const shield=mlEffectEntry(target,id);if(!shield)continue;
             const absorbed=Math.min(shield.capacity,amount);
@@ -433,6 +450,7 @@ function createCombat({
         }
         if(trace)trace.requestedDamage=amount;
         const dealt=Math.max(0,-mlChangeEffectResource(target,"health",-amount));
+        onDamage(target,hitAmount,element,critical);
         if(attack&&(dealt||amount===0))mlEffectOnHit(target,source,element,dealt,options);
         return dealt;
     }
@@ -473,11 +491,12 @@ function createCombat({
             let damage=mlEffectStat(attacker,"attack")*(aura==="lightning"?2.5:4);
             damage*=1+mlEffectStat(attacker,baseElement+"_damage")/100;
             damage*=(1+.15*mlEffectNumber(options.skillLevel))*(1+.01*mlEffectStat(attacker,"piercing"));
-            if(random()<mlEffectStat(attacker,"crit_rate")/100)damage*=1+.01*mlEffectStat(attacker,"crit_dmg");
             const nearby=options.targets??mlEffectActors();
             const victims=aura==="lightning"?[target,...nearby.filter(other=>other!==target&&mlEffectDistance(target,other)<=mlEffectNumber(charge.options.radius,5))]:[target];
             mlClearStatus(target,"charged");
-            for(const victim of new Set(victims))mlEffectDamage(victim,damage,attacker,{element:"lightning",baseElement,indirect:true});
+            for(const victim of new Set(victims))mlEffectDamage(victim,damage,attacker,{
+                element:"lightning",baseElement,indirect:true,canCrit:true
+            });
         }
         if(mlStacks(source,"swing"))mlClearStatus(source,"swing");
     }
@@ -560,7 +579,7 @@ function createCombat({
     }
     return {
         mlEffectId,mlEffectDefinition,mlEffectMap,mlEffectEntry,mlStacks,
-        mlTeamBaseStat,mlCombatStat,mlEffectResource,mlActiveTeamStat,mlChangeEffectResource,
+        mlTeamBaseStat,mlCombatStat,mlEffectResource,mlActiveTeamStat,mlChangeEffectResource,mlRestorePassiveMana,
         mlClearStatus,mlApplyStatus,mlActionValue,mlLinkedTargets,
         mlEffectDamage,mlUpdateEffects,mlEffectTargets,mlEffectEvent
     };

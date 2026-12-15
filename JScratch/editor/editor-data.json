@@ -8,6 +8,7 @@
       "World"
     ],
     "[\"variable\",\"\"]": [
+      "Dummy Bar Style",
       "Menu Ready",
       "P1",
       "Scene",
@@ -20,9 +21,9 @@
       "Logo",
       "Overlay",
       "Player",
-      "Sprite",
       "Start Button",
       "Torch",
+      "Training Dummy",
       "self",
       "ui-hp",
       "ui-mp"
@@ -77,6 +78,12 @@
     "[\"functionLocal\",\"Damage Player\"]": [
       "damage",
       "rate"
+    ],
+    "[\"list\",\"\"]": [
+      "Active Enemies"
+    ],
+    "[\"costume\",\"Training Dummy\"]": [
+      "images/world/training-dummy.png"
     ]
   }
 }
