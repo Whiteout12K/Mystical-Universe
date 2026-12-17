@@ -2539,7 +2539,7 @@
         "default": "\"#fff\""
       }
     ],
-    "rest": false,
+    "rest": true,
     "reporter": false,
     "container": false
   },
@@ -2576,7 +2576,7 @@
         "default": "10"
       }
     ],
-    "rest": false,
+    "rest": true,
     "reporter": false,
     "container": false
   },
@@ -2613,7 +2613,7 @@
         "default": "0"
       }
     ],
-    "rest": false,
+    "rest": true,
     "reporter": false,
     "container": false
   },
@@ -2650,7 +2650,7 @@
         "default": "\"#fff\""
       }
     ],
-    "rest": false,
+    "rest": true,
     "reporter": false,
     "container": false
   },
@@ -2679,7 +2679,7 @@
         "default": "\"#fff\""
       }
     ],
-    "rest": false,
+    "rest": true,
     "reporter": false,
     "container": false
   },
@@ -2724,7 +2724,7 @@
         "default": "\"#fff\""
       }
     ],
-    "rest": false,
+    "rest": true,
     "reporter": false,
     "container": false
   },
@@ -2769,7 +2769,7 @@
         "default": "\"#fff\""
       }
     ],
-    "rest": false,
+    "rest": true,
     "reporter": false,
     "container": false
   },
@@ -2810,7 +2810,7 @@
         "default": "\"#fff\""
       }
     ],
-    "rest": false,
+    "rest": true,
     "reporter": false,
     "container": false
   },
@@ -2843,7 +2843,7 @@
         "default": "100"
       }
     ],
-    "rest": false,
+    "rest": true,
     "reporter": false,
     "container": false
   },
@@ -3267,6 +3267,68 @@
     "params": []
   },
   {
+    "name": "framePaths",
+    "label": "frame paths",
+    "category": "canvas",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "pattern",
+        "default": "\"images/world/avery/idle_down_{n}.png\""
+      },
+      {
+        "name": "frames",
+        "default": "6"
+      }
+    ]
+  },
+  {
+    "name": "preloadImages",
+    "label": "preload images and wait",
+    "category": "canvas",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "images",
+        "default": "[\"images/world/arena-floor.png\"]"
+      },
+      {
+        "name": "progress",
+        "label": "progress variable",
+        "picker": "variable",
+        "default": "\"Loading\""
+      }
+    ]
+  },
+  {
+    "name": "setMaxPixelRatio",
+    "label": "limit render resolution to",
+    "category": "canvas",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "ratio",
+        "label": "× device pixels",
+        "default": "2"
+      }
+    ]
+  },
+  {
+    "name": "screenPixelScale",
+    "label": "screen pixels per unit",
+    "category": "canvas",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
     "name": "saveToD1",
     "label": "save to D1",
     "category": "data",
@@ -3317,6 +3379,2263 @@
           "off"
         ],
         "default": "\"dpad\""
+      }
+    ]
+  },
+  {
+    "name": "uiHealthBar",
+    "label": "UI health bar",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-health\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "width",
+        "default": "240"
+      },
+      {
+        "name": "height",
+        "default": "6"
+      },
+      {
+        "name": "value",
+        "default": "100"
+      },
+      {
+        "name": "max",
+        "default": "100"
+      },
+      {
+        "name": "text",
+        "default": "\"{value} / {max}\""
+      },
+      {
+        "name": "color",
+        "picker": "color",
+        "default": "\"#97d23c\""
+      },
+      {
+        "name": "label",
+        "default": "\"Lv.70\""
+      }
+    ]
+  },
+  {
+    "name": "uiManaBar",
+    "label": "UI mana bar",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-mana\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "width",
+        "default": "240"
+      },
+      {
+        "name": "height",
+        "default": "4"
+      },
+      {
+        "name": "value",
+        "default": "100"
+      },
+      {
+        "name": "max",
+        "default": "100"
+      },
+      {
+        "name": "text",
+        "default": "\"{value} / {max}\""
+      },
+      {
+        "name": "color",
+        "picker": "color",
+        "default": "\"#5ab8ff\""
+      },
+      {
+        "name": "label",
+        "default": "\"\""
+      }
+    ]
+  },
+  {
+    "name": "uiGlassPanel",
+    "label": "UI glass panel",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-panel\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "width",
+        "default": "260"
+      },
+      {
+        "name": "height",
+        "default": "140"
+      },
+      {
+        "name": "radius",
+        "default": "14"
+      }
+    ]
+  },
+  {
+    "name": "uiGlassButton",
+    "label": "UI glass button",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-button\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "width",
+        "default": "160"
+      },
+      {
+        "name": "height",
+        "default": "44"
+      },
+      {
+        "name": "text",
+        "default": "\"Start\""
+      }
+    ]
+  },
+  {
+    "name": "uiSkillButton",
+    "label": "UI skill button",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-skill\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "size",
+        "default": "64"
+      },
+      {
+        "name": "icon",
+        "label": "icon",
+        "default": "\"\""
+      },
+      {
+        "name": "key",
+        "default": "\"E\""
+      },
+      {
+        "name": "cooldown",
+        "default": "0"
+      },
+      {
+        "name": "cooldownMax",
+        "label": "of",
+        "default": "0"
+      },
+      {
+        "name": "energy",
+        "default": "0"
+      },
+      {
+        "name": "energyMax",
+        "label": "of",
+        "default": "0"
+      }
+    ]
+  },
+  {
+    "name": "uiKeyCap",
+    "label": "UI key hint",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-key\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "text",
+        "label": "key",
+        "default": "\"E\""
+      },
+      {
+        "name": "size",
+        "default": "6"
+      }
+    ]
+  },
+  {
+    "name": "uiIconButton",
+    "label": "UI round button",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-jump\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "size",
+        "default": "56"
+      },
+      {
+        "name": "icon",
+        "default": "\"\""
+      }
+    ]
+  },
+  {
+    "name": "uiSlider",
+    "label": "UI slider",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-slider\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "width",
+        "default": "200"
+      },
+      {
+        "name": "variable",
+        "picker": "variable",
+        "default": "\"Volume\""
+      },
+      {
+        "name": "min",
+        "default": "0"
+      },
+      {
+        "name": "max",
+        "default": "100"
+      },
+      {
+        "name": "step",
+        "default": "1"
+      }
+    ]
+  },
+  {
+    "name": "uiToggle",
+    "label": "UI toggle",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-toggle\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "variable",
+        "picker": "variable",
+        "default": "\"Music On\""
+      },
+      {
+        "name": "label",
+        "default": "\"Music\""
+      }
+    ]
+  },
+  {
+    "name": "uiTextInput",
+    "label": "UI text input",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-input\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "width",
+        "default": "220"
+      },
+      {
+        "name": "variable",
+        "picker": "variable",
+        "default": "\"Player Name\""
+      },
+      {
+        "name": "placeholder",
+        "default": "\"Type here…\""
+      }
+    ]
+  },
+  {
+    "name": "uiLabel",
+    "label": "UI wrapped text",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-label\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "width",
+        "default": "240"
+      },
+      {
+        "name": "text",
+        "default": "\"Text that wraps onto more lines when it gets too long.\""
+      },
+      {
+        "name": "size",
+        "default": "16"
+      },
+      {
+        "name": "align",
+        "options": [
+          "left",
+          "center",
+          "right"
+        ],
+        "default": "\"left\""
+      },
+      {
+        "name": "color",
+        "picker": "color",
+        "default": "\"#ffffff\""
+      }
+    ]
+  },
+  {
+    "name": "uiNineSlice",
+    "label": "UI nine-slice image",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-frame\""
+      },
+      {
+        "name": "path",
+        "default": "\"\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "width",
+        "default": "200"
+      },
+      {
+        "name": "height",
+        "default": "100"
+      },
+      {
+        "name": "border",
+        "default": "16"
+      }
+    ]
+  },
+  {
+    "name": "uiDialog",
+    "label": "UI dialog and wait",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "id",
+        "default": "\"ui-dialog\""
+      },
+      {
+        "name": "speaker",
+        "default": "\"Avery\""
+      },
+      {
+        "name": "text",
+        "default": "\"Hello! Click or press Enter to continue.\""
+      },
+      {
+        "name": "portrait",
+        "default": "\"\""
+      },
+      {
+        "name": "speed",
+        "label": "letters/sec",
+        "default": "40"
+      }
+    ]
+  },
+  {
+    "name": "uiArrange",
+    "label": "arrange",
+    "category": "ui",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "names",
+        "label": "sprites",
+        "default": "[\"ui-a\",\"ui-b\",\"ui-c\"]"
+      },
+      {
+        "name": "layout",
+        "options": [
+          "row",
+          "column",
+          "grid"
+        ],
+        "default": "\"row\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "gap",
+        "default": "10"
+      },
+      {
+        "name": "columns",
+        "default": "3"
+      }
+    ]
+  },
+  {
+    "name": "uiTooltip",
+    "label": "tooltip on hover",
+    "category": "ui",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"ui-button\""
+      },
+      {
+        "name": "text",
+        "default": "\"Shown while the pointer is over it\""
+      }
+    ]
+  },
+  {
+    "name": "whenClicked",
+    "label": "when sprite clicked",
+    "category": "control",
+    "hat": true,
+    "reporter": false,
+    "container": true,
+    "rest": true,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"ui-button\""
+      }
+    ]
+  },
+  {
+    "name": "whenKeyPressed",
+    "label": "when key pressed",
+    "category": "control",
+    "hat": true,
+    "reporter": false,
+    "container": true,
+    "rest": true,
+    "params": [
+      {
+        "name": "key",
+        "options": [
+          "space",
+          "enter",
+          "escape",
+          "w",
+          "a",
+          "s",
+          "d",
+          "e",
+          "q",
+          "r",
+          "f",
+          "uparrow",
+          "downarrow",
+          "leftarrow",
+          "rightarrow",
+          "shift",
+          "any"
+        ],
+        "default": "\"space\""
+      }
+    ]
+  },
+  {
+    "name": "spriteHovered",
+    "label": "pointer over sprite?",
+    "category": "sensing",
+    "output": "boolean",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"ui-button\""
+      }
+    ]
+  },
+  {
+    "name": "spritePressed",
+    "label": "sprite pressed?",
+    "category": "sensing",
+    "output": "boolean",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"ui-button\""
+      }
+    ]
+  },
+  {
+    "name": "tween",
+    "label": "tween",
+    "category": "motion",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"ui-button\""
+      },
+      {
+        "name": "property",
+        "options": [
+          "x",
+          "y",
+          "size",
+          "rotation",
+          "opacity",
+          "ghost",
+          "brightness",
+          "color",
+          "width",
+          "height",
+          "value"
+        ],
+        "default": "\"y\""
+      },
+      {
+        "name": "to",
+        "default": "50"
+      },
+      {
+        "name": "seconds",
+        "default": "0.5"
+      },
+      {
+        "name": "easing",
+        "options": [
+          "easeOut",
+          "easeIn",
+          "easeInOut",
+          "linear",
+          "back",
+          "bounce",
+          "elastic"
+        ],
+        "default": "\"easeOut\""
+      },
+      {
+        "name": "wait",
+        "picker": "boolean",
+        "default": "true"
+      }
+    ]
+  },
+  {
+    "name": "phaseInSprite",
+    "label": "phase in sprite (no wait)",
+    "category": "sprite",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "time",
+        "default": "0.3"
+      }
+    ]
+  },
+  {
+    "name": "phaseOutSprite",
+    "label": "phase out sprite (no wait)",
+    "category": "sprite",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "time",
+        "default": "0.3"
+      }
+    ]
+  },
+  {
+    "name": "say",
+    "label": "say",
+    "category": "sprite",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "text",
+        "default": "\"Hello!\""
+      }
+    ]
+  },
+  {
+    "name": "think",
+    "label": "think",
+    "category": "sprite",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "text",
+        "default": "\"Hmm…\""
+      }
+    ]
+  },
+  {
+    "name": "sayFor",
+    "label": "say for seconds",
+    "category": "sprite",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "text",
+        "default": "\"Hello!\""
+      },
+      {
+        "name": "seconds",
+        "default": "2"
+      }
+    ]
+  },
+  {
+    "name": "timer",
+    "label": "timer",
+    "category": "sensing",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "resetTimer",
+    "label": "reset timer",
+    "category": "sensing",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "ask",
+    "label": "ask and wait",
+    "category": "sensing",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "question",
+        "default": "\"What's your name?\""
+      }
+    ]
+  },
+  {
+    "name": "answer",
+    "label": "answer",
+    "category": "sensing",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "uiDefaultTextStyle",
+    "label": "default text style for all UI",
+    "category": "ui",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "outline",
+        "default": "1"
+      },
+      {
+        "name": "outlineColor",
+        "label": "outline color",
+        "picker": "color",
+        "default": "\"rgba(0,0,0,.25)\""
+      },
+      {
+        "name": "shadow",
+        "default": "3"
+      },
+      {
+        "name": "shadowColor",
+        "label": "shadow color",
+        "picker": "color",
+        "default": "\"rgba(0,0,0,.4)\""
+      }
+    ]
+  },
+  {
+    "name": "damageNumber",
+    "label": "show damage number",
+    "category": "ui",
+    "style": true,
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "amount",
+        "default": "1250"
+      },
+      {
+        "name": "element",
+        "options": [
+          "physical",
+          "fire",
+          "water",
+          "wind",
+          "lightning",
+          "nature",
+          "ice",
+          "earth",
+          "light",
+          "dark",
+          "heal"
+        ],
+        "default": "\"fire\""
+      },
+      {
+        "name": "size",
+        "default": "22"
+      },
+      {
+        "name": "crit",
+        "picker": "boolean",
+        "default": "false"
+      }
+    ]
+  },
+  {
+    "name": "loadCharacterStats",
+    "label": "load character stats",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "character",
+        "options": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C9",
+          "C10",
+          "C11",
+          "C12",
+          "C13",
+          "C14",
+          "C15",
+          "C16",
+          "C17",
+          "C18",
+          "C19",
+          "C20",
+          "C21",
+          "C22",
+          "C1b",
+          "C20b"
+        ],
+        "default": "\"C1\""
+      }
+    ]
+  },
+  {
+    "name": "loadActiveTeamStats",
+    "label": "load active team stats",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "resetCharacterStats",
+    "label": "reset character stats",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "character",
+        "options": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C9",
+          "C10",
+          "C11",
+          "C12",
+          "C13",
+          "C14",
+          "C15",
+          "C16",
+          "C17",
+          "C18",
+          "C19",
+          "C20",
+          "C21",
+          "C22",
+          "C1b",
+          "C20b"
+        ],
+        "default": "\"C1\""
+      }
+    ]
+  },
+  {
+    "name": "characterStat",
+    "label": "final stat of",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "character",
+        "options": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C9",
+          "C10",
+          "C11",
+          "C12",
+          "C13",
+          "C14",
+          "C15",
+          "C16",
+          "C17",
+          "C18",
+          "C19",
+          "C20",
+          "C21",
+          "C22",
+          "C1b",
+          "C20b"
+        ],
+        "default": "\"C1\""
+      },
+      {
+        "name": "stat",
+        "options": [
+          "health",
+          "attack",
+          "defense",
+          "mana",
+          "mana_regen",
+          "stamina",
+          "stamina_regen",
+          "crit_rate",
+          "crit_dmg",
+          "speed",
+          "piercing",
+          "healing_rate",
+          "luck",
+          "gauge_gain",
+          "cooldown_red"
+        ],
+        "default": "\"health\""
+      }
+    ]
+  },
+  {
+    "name": "characterInfo",
+    "label": "character info",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "character",
+        "options": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C9",
+          "C10",
+          "C11",
+          "C12",
+          "C13",
+          "C14",
+          "C15",
+          "C16",
+          "C17",
+          "C18",
+          "C19",
+          "C20",
+          "C21",
+          "C22",
+          "C1b",
+          "C20b"
+        ],
+        "default": "\"C1\""
+      },
+      {
+        "name": "field",
+        "options": [
+          "level",
+          "name",
+          "rarity",
+          "profile_image",
+          "costume",
+          "primary_affinity"
+        ],
+        "default": "\"level\""
+      }
+    ]
+  },
+  {
+    "name": "activeTeamCharacter",
+    "label": "active team",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "slot",
+        "options": [
+          "main 1",
+          "main 2",
+          "main 3",
+          "support 1"
+        ],
+        "default": "\"main 1\""
+      }
+    ]
+  },
+  {
+    "name": "activeTeamStats",
+    "label": "active team stats",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "stat",
+        "options": [
+          "health",
+          "max_health",
+          "attack",
+          "defense",
+          "mana",
+          "max_mana",
+          "mana_regen",
+          "stamina",
+          "max_stamina",
+          "stamina_regen",
+          "energy",
+          "max_energy",
+          "crit_rate",
+          "crit_dmg",
+          "speed",
+          "piercing",
+          "healing_rate",
+          "luck",
+          "gauge_gain",
+          "cooldown_red",
+          "combat_power"
+        ],
+        "default": "\"health\""
+      },
+      {
+        "name": "target",
+        "label": "of",
+        "default": "\"active\""
+      }
+    ]
+  },
+  {
+    "name": "teamStats",
+    "label": "team stats",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "stat",
+        "options": [
+          "health",
+          "attack",
+          "defense",
+          "mana",
+          "mana_regen",
+          "stamina",
+          "stamina_regen",
+          "energy",
+          "crit_rate",
+          "crit_dmg",
+          "speed",
+          "piercing",
+          "healing_rate",
+          "luck",
+          "gauge_gain",
+          "cooldown_red",
+          "combat_power"
+        ],
+        "default": "\"health\""
+      },
+      {
+        "name": "target",
+        "label": "of",
+        "default": "\"active\""
+      }
+    ]
+  },
+  {
+    "name": "mlApplyEffect",
+    "label": "apply ML effect",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "effect",
+        "default": "\"enlightened\""
+      },
+      {
+        "name": "target",
+        "label": "to",
+        "default": "\"C1\""
+      },
+      {
+        "name": "seconds",
+        "label": "seconds",
+        "default": "0"
+      },
+      {
+        "name": "source",
+        "label": "from",
+        "default": "\"\""
+      },
+      {
+        "name": "details",
+        "default": "{}"
+      }
+    ]
+  },
+  {
+    "name": "mlRemoveEffect",
+    "label": "remove ML effect",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "effect",
+        "default": "\"enlightened\""
+      },
+      {
+        "name": "target",
+        "label": "from",
+        "default": "\"C1\""
+      }
+    ]
+  },
+  {
+    "name": "mlEffectStacks",
+    "label": "ML effect stacks",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "effect",
+        "default": "\"enlightened\""
+      },
+      {
+        "name": "target",
+        "label": "on",
+        "default": "\"C1\""
+      }
+    ]
+  },
+  {
+    "name": "mlEffectiveStat",
+    "label": "ML effective stat",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "stat",
+        "default": "\"attack\""
+      },
+      {
+        "name": "target",
+        "label": "of",
+        "default": "\"C1\""
+      }
+    ]
+  },
+  {
+    "name": "mlBindEffectBar",
+    "label": "show ML effects above",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "bar",
+        "picker": "sprite",
+        "default": "\"ui-hp\""
+      },
+      {
+        "name": "target",
+        "label": "for",
+        "default": "\"C1\""
+      },
+      {
+        "name": "sprite",
+        "label": "body sprite",
+        "picker": "sprite",
+        "default": "\"\""
+      }
+    ]
+  },
+  {
+    "name": "mlLoadEnemyData",
+    "label": "load ML enemy data",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "mlEnemyData",
+    "label": "ML enemy data",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "enemy",
+        "label": "ID",
+        "default": "\"training-dummy\""
+      },
+      {
+        "name": "field",
+        "label": "field",
+        "default": "\"stats.health\""
+      }
+    ]
+  },
+  {
+    "name": "mlSpawnEnemyWave",
+    "label": "spawn ML enemy wave",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "enemies",
+        "label": "enemies",
+        "default": "[{\"enemy\":\"training-dummy\",\"x\":80,\"y\":-7,\"bar\":\"above\"}]"
+      }
+    ]
+  },
+  {
+    "name": "mlRegisterEnemy",
+    "label": "register ML enemy",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "sprite",
+        "picker": "sprite",
+        "default": "\"Training Dummy\""
+      },
+      {
+        "name": "template",
+        "label": "stats from enemy or character",
+        "default": "\"\""
+      },
+      {
+        "name": "stats",
+        "label": "stat overrides",
+        "default": "{}"
+      }
+    ]
+  },
+  {
+    "name": "mlEnemyHealthBar",
+    "label": "set ML enemy bar",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "sprite",
+        "picker": "sprite",
+        "default": "\"Training Dummy\""
+      },
+      {
+        "name": "mode",
+        "label": "style",
+        "options": [
+          "above",
+          "boss",
+          "none"
+        ],
+        "default": "\"above\""
+      }
+    ]
+  },
+  {
+    "name": "mlEnemyInfo",
+    "label": "ML enemy info",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "enemy",
+        "default": "1"
+      },
+      {
+        "name": "field",
+        "label": "field",
+        "default": "\"sprite\""
+      }
+    ]
+  },
+  {
+    "name": "whenMLEnemyDefeated",
+    "label": "when ML enemy defeated",
+    "category": "mlgame",
+    "hat": true,
+    "reporter": false,
+    "container": true,
+    "rest": true,
+    "params": []
+  },
+  {
+    "name": "mlDefeatedEnemy",
+    "label": "defeated ML enemy",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "mlNextLivingPartyCharacter",
+    "label": "next living main character after",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "character",
+        "default": "\"\""
+      }
+    ]
+  },
+  {
+    "name": "mlSortActorLayers",
+    "label": "sort ML actors by depth",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "sprite",
+        "label": "player sprite",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "baseLayer",
+        "label": "from layer",
+        "default": "0"
+      }
+    ]
+  },
+  {
+    "name": "mlChangeResource",
+    "label": "change ML resource",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "resource",
+        "options": [
+          "health",
+          "mana",
+          "stamina",
+          "energy"
+        ],
+        "default": "\"health\""
+      },
+      {
+        "name": "target",
+        "label": "of",
+        "default": "\"C1\""
+      },
+      {
+        "name": "amount",
+        "label": "by",
+        "default": "10"
+      },
+      {
+        "name": "mode",
+        "options": [
+          "direct",
+          "cost"
+        ],
+        "default": "\"direct\""
+      }
+    ]
+  },
+  {
+    "name": "mlDealScaledDamage",
+    "label": "deal ML damage",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "target",
+        "label": "to",
+        "default": "\"Enemy\""
+      },
+      {
+        "name": "source",
+        "label": "from",
+        "default": "\"active\""
+      },
+      {
+        "name": "percent",
+        "label": "damage %",
+        "default": "100"
+      },
+      {
+        "name": "stat",
+        "label": "of",
+        "options": [
+          "attack",
+          "health",
+          "defense",
+          "mana",
+          "stamina",
+          "energy",
+          "speed",
+          "piercing",
+          "crit_rate",
+          "crit_dmg",
+          "mana_regen",
+          "stamina_regen",
+          "healing_rate",
+          "combat_power"
+        ],
+        "default": "\"attack\""
+      },
+      {
+        "name": "element",
+        "options": [
+          "physical",
+          "light",
+          "shadow",
+          "fire",
+          "water",
+          "wind",
+          "earth",
+          "glass",
+          "lightning",
+          "ice",
+          "plant",
+          "true-light"
+        ],
+        "default": "\"physical\""
+      },
+      {
+        "name": "damageType",
+        "label": "damage type",
+        "options": [
+          "any",
+          "normal",
+          "basic",
+          "special",
+          "ultimate",
+          "technical",
+          "passive",
+          "indirect",
+          "periodic"
+        ],
+        "default": "\"any\""
+      },
+      {
+        "name": "details",
+        "label": "options",
+        "default": "{}"
+      }
+    ]
+  },
+  {
+    "name": "mlDealDamage",
+    "label": "deal flat ML damage",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "amount",
+        "default": "50"
+      },
+      {
+        "name": "target",
+        "label": "to",
+        "default": "\"Enemy\""
+      },
+      {
+        "name": "source",
+        "label": "from",
+        "default": "\"C1\""
+      },
+      {
+        "name": "details",
+        "label": "options",
+        "default": "{}"
+      }
+    ]
+  },
+  {
+    "name": "mlAction",
+    "label": "ML action value",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "query",
+        "options": [
+          "movement",
+          "can_move",
+          "can_attack",
+          "can_special",
+          "can_ultimate",
+          "can_spend_mana",
+          "basic_stage",
+          "attack_size",
+          "aura_duration",
+          "elemental_advantage",
+          "fire_infusion",
+          "extra_affinity",
+          "light_skill_ready",
+          "hidden"
+        ],
+        "default": "\"movement\""
+      },
+      {
+        "name": "target",
+        "label": "of",
+        "default": "\"C1\""
+      }
+    ]
+  },
+  {
+    "name": "mlMove",
+    "label": "move ML actor",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "target",
+        "default": "\"C1\""
+      },
+      {
+        "name": "sprite",
+        "label": "sprite",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "x",
+        "label": "by x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "label": "y",
+        "default": "0"
+      }
+    ]
+  },
+  {
+    "name": "mlSkillEvent",
+    "label": "run ML skill event",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "event",
+        "options": [
+          "dash",
+          "swap out",
+          "light finishing",
+          "lux bind"
+        ],
+        "default": "\"dash\""
+      },
+      {
+        "name": "target",
+        "label": "for actor",
+        "default": "\"C1\""
+      },
+      {
+        "name": "details",
+        "default": "{}"
+      }
+    ]
+  },
+  {
+    "name": "mlLoadSkills",
+    "label": "load ML party skills",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "mlSkillData",
+    "label": "ML skill info",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "character",
+        "default": "\"C1\""
+      },
+      {
+        "name": "slot",
+        "options": [
+          "basic",
+          "special1",
+          "special2",
+          "technical",
+          "ultimate"
+        ],
+        "default": "\"basic\""
+      },
+      {
+        "name": "field",
+        "default": "\"icon\""
+      }
+    ]
+  },
+  {
+    "name": "mlUseSkill",
+    "label": "prepare ML skill cast",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "character",
+        "default": "\"C1\""
+      },
+      {
+        "name": "slot",
+        "options": [
+          "basic",
+          "special1",
+          "special2",
+          "technical",
+          "ultimate"
+        ],
+        "default": "\"basic\""
+      },
+      {
+        "name": "stage",
+        "label": "stage",
+        "default": "\"auto\""
+      }
+    ]
+  },
+  {
+    "name": "mlSkillCast",
+    "label": "current ML skill cast",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "field",
+        "default": "\"stage\""
+      }
+    ]
+  },
+  {
+    "name": "mlSkillTechnique",
+    "label": "toggle or update ML technique",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "action",
+        "options": [
+          "aqua",
+          "portal",
+          "lightning",
+          "power",
+          "drain-power",
+          "light-sword",
+          "flash-step"
+        ],
+        "default": "\"aqua\""
+      }
+    ]
+  },
+  {
+    "name": "mlWorldDash",
+    "label": "dash with ML character",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "target",
+        "default": "\"active\""
+      },
+      {
+        "name": "distance",
+        "default": "34"
+      },
+      {
+        "name": "cost",
+        "label": "stamina cost",
+        "default": "20"
+      }
+    ]
+  },
+  {
+    "name": "mlDashResult",
+    "label": "last dash result",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "playFrames",
+    "label": "play costume frames",
+    "category": "combat",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "path",
+        "default": "\"images/world/avery/fx/swing_{n}.png\""
+      },
+      {
+        "name": "frames",
+        "default": "4"
+      },
+      {
+        "name": "fps",
+        "default": "10"
+      },
+      {
+        "name": "play",
+        "options": [
+          "once",
+          "once and wait",
+          "loop"
+        ],
+        "default": "\"once\""
+      }
+    ]
+  },
+  {
+    "name": "setAnimationSpeed",
+    "label": "set animation speed",
+    "category": "combat",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "multiplier",
+        "label": "× speed",
+        "default": "1"
+      }
+    ]
+  },
+  {
+    "name": "animationSpeed",
+    "label": "animation speed of",
+    "category": "combat",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      }
+    ]
+  },
+  {
+    "name": "angleToPoint",
+    "label": "angle from",
+    "category": "combat",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "x",
+        "label": "to x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "label": "y",
+        "default": "0"
+      }
+    ]
+  },
+  {
+    "name": "joystickActive",
+    "label": "joystick held?",
+    "category": "sensing",
+    "output": "boolean",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "joystickAngle",
+    "label": "joystick angle",
+    "category": "sensing",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "joystickStrength",
+    "label": "joystick strength",
+    "category": "sensing",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "mouseOnStage",
+    "label": "mouse on stage?",
+    "category": "sensing",
+    "output": "boolean",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "pointerOverUI",
+    "label": "pointer over UI?",
+    "category": "sensing",
+    "output": "boolean",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "isTouchScreen",
+    "label": "touch screen?",
+    "category": "sensing",
+    "output": "boolean",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "animationPlaying",
+    "label": "frames playing?",
+    "category": "combat",
+    "output": "boolean",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      }
+    ]
+  },
+  {
+    "name": "placeInFront",
+    "label": "place in front of",
+    "category": "combat",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Slash\""
+      },
+      {
+        "name": "of",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "distance",
+        "default": "30"
+      },
+      {
+        "name": "side",
+        "default": "0"
+      }
+    ]
+  },
+  {
+    "name": "facingAngle",
+    "label": "facing angle of",
+    "category": "combat",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      }
+    ]
+  },
+  {
+    "name": "pointTowards",
+    "label": "point towards",
+    "category": "combat",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Orb\""
+      },
+      {
+        "name": "target",
+        "picker": "sprite",
+        "default": "\"Training Dummy\""
+      }
+    ]
+  },
+  {
+    "name": "moveSteps",
+    "label": "move steps forward",
+    "category": "combat",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Orb\""
+      },
+      {
+        "name": "steps",
+        "default": "5"
+      }
+    ]
+  },
+  {
+    "name": "forEachHit",
+    "label": "for each hit by",
+    "category": "combat",
+    "reporter": false,
+    "container": true,
+    "rest": true,
+    "params": [
+      {
+        "name": "hitbox",
+        "picker": "sprite",
+        "default": "\"self\""
+      },
+      {
+        "name": "who",
+        "label": "on",
+        "default": "\"enemies\""
+      },
+      {
+        "name": "once",
+        "label": "once each",
+        "picker": "boolean",
+        "default": "true"
+      }
+    ]
+  },
+  {
+    "name": "hitTarget",
+    "label": "hit target",
+    "category": "combat",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "clearHits",
+    "label": "clear hits of",
+    "category": "combat",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "hitbox",
+        "picker": "sprite",
+        "default": "\"self\""
+      }
+    ]
+  },
+  {
+    "name": "nearestTarget",
+    "label": "nearest",
+    "category": "combat",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "who",
+        "default": "\"enemies\""
+      },
+      {
+        "name": "from",
+        "label": "to",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "range",
+        "label": "within",
+        "default": "200"
+      }
+    ]
+  },
+  {
+    "name": "targetsInRange",
+    "label": "how many",
+    "category": "combat",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "who",
+        "default": "\"enemies\""
+      },
+      {
+        "name": "from",
+        "label": "within range of",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "range",
+        "default": "120"
       }
     ]
   }

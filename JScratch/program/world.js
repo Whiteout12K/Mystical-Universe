@@ -1,16 +1,42 @@
-// World: the player and a wooden combat training dummy.
+// World: the scrolling arena scene. It starts after the menu has faded out (begin.js) and its assets are loaded
+// (loading.js). Other parts of the scene live in their own files:
+//   player.js  – movement, dash, sprint, stamina, basic rhythm     hud.js    – bars, buttons, layout, keys
+//   enemies.js – dummies and enemy attacks                         fx.js     – shared skill effects
+//   avery.js / kaden.js / kiara.js – each character's skills       skill.js  – casting and party helpers
+
+// ====================================================================================================
+// Scene start and the movement loop
+// ====================================================================================================
+
 // This listener starts after the menu has faded out and cleaned up its sprites.
 whenBroadcast(
     "World",
+    // Everything is preloaded first (loading.js); a loading screen covers the wait if it is not done yet.
+    setVar("Scene", "Loading"),
+    callFunction("Loading: Wait For Assets"),
     setVar("Scene", "World"),
-    touchControls("dpad"),
-    // Touch screens: pressing the lower-left shows a movement stick that presses the arrow keys used below.
-    canvasCostume("", 1),
-    canvasColor("#202833"),
+    // Mobile: pressing the lower-left shows a movement stick (turned on in hud.js only on touch-first devices).
+    // It walks in any direction (analog) and aims.
+    // The floor art is 1024 px at 2 game units per pixel, so it is 2048 units wide; the camera follows the player.
+    canvasColor("#35592f"),
+    canvasCostume("images/world/arena-floor.png", div(2048, canvasWidth())),
     createSprite("Player"),
-    moveTo("Player", 0, 0),
+    moveTo("Player", 0, -40),
+    setSpriteVar("Player", "Facing", "up"),
+    setSpriteVar("Player", "Moving", false),
+    setSpriteVar("Player", "Anim", ""),
+    setVar("Camera Offset Y", 0),
+    setVar("Next HUD Layout", 0),
+    // Movement, dash, stamina and basic attack settings live in player.js.
+    callFunction("Player: Settings"),
+    setSpriteVar("Player", "Dashing", false),
+    setSpriteVar("Player", "Sprinting", false),
+    setSpriteVar("Player", "Speed Boost", 1),
+    // Touch screens without the stick held aim at the nearest enemy within this range.
+    setVar("Aim Assist Range", 240),
+    cameraFollow("Player", 0, 0),
     callFunction("Game Setup: UI"),
-    setSpriteVar("Player", "Speed", 160),
+    setSpriteVar("Player", "Speed", getVar("Walk Speed")),
     phaseIn(0.3),
     whileBlock(
         equal(getVar("Scene"), "World"),
@@ -34,81 +60,76 @@ whenBroadcast(
                 or(keyPressed("s"), keyPressed("downarrow")),
                 changeSpriteVarBy("Player", "Input Y", -1),
             ),
-            setSpriteVar("Player", "Move Step", mult(getSpriteVar("Player", "Speed"), deltaTime())),
+            // The touch stick walks in any direction at the speed it is pushed (keys stay full speed).
+            setSpriteVar("Player", "Analog", joystickActive()),
+            ifBlock(
+                equal(getSpriteVar("Player", "Analog"), true),
+                setSpriteVar("Player", "Input X", mult(cos(joystickAngle()), joystickStrength())),
+                setSpriteVar("Player", "Input Y", mult(-1, mult(sin(joystickAngle()), joystickStrength()))),
+            ),
+            // While dashing the glide moves the player; sprinting multiplies the walk speed.
+            ifBlock(
+                equal(getSpriteVar("Player", "Dashing"), true),
+                setSpriteVar("Player", "Input X", 0),
+                setSpriteVar("Player", "Input Y", 0),
+            ),
+            setSpriteVar("Player", "Move Speed", mult(getSpriteVar("Player", "Speed"), getSpriteVar("Player", "Speed Boost"))),
             setSpriteVar("Player", "Effect Movement", mlAction("movement", getVar("Active Character"))),
             setSpriteVar("Player", "Input X", mult(getSpriteVar("Player", "Input X"), getSpriteVar("Player", "Effect Movement"))),
             setSpriteVar("Player", "Input Y", mult(getSpriteVar("Player", "Input Y"), getSpriteVar("Player", "Effect Movement"))),
             // Normalize diagonal movement; opposite keys cancel each other out.
             ifBlock(
-                and(not(equal(getSpriteVar("Player", "Input X"), 0)), not(equal(getSpriteVar("Player", "Input Y"), 0))),
-                setSpriteVar("Player", "Move Step", mult(getSpriteVar("Player", "Move Step"), 0.7071067811865476)),
+                and(not(equal(getSpriteVar("Player", "Analog"), true)), and(not(equal(getSpriteVar("Player", "Input X"), 0)), not(equal(getSpriteVar("Player", "Input Y"), 0)))),
+                setSpriteVar("Player", "Move Speed", mult(getSpriteVar("Player", "Move Speed"), 0.7071067811865476)),
             ),
+            // 360° aim. "Facing" (degrees: 0 right, 90 down, 180 left, 270 up) decides where skills appear and fly,
+            // beams turn with it, and dashes follow it. Touch screens aim with the movement stick, desktops with the
+            // mouse, and without either the last movement key decides.
+            setSpriteVar("Player", "Moving", or(not(equal(getSpriteVar("Player", "Input X"), 0)), not(equal(getSpriteVar("Player", "Input Y"), 0)))),
             ifBlock(
-                lThan(getSpriteVar("Player", "Input X"), 0),
-                facing("Player", "left"),
+                and(equal(getVar("Device"), "mobile"), joystickActive()),
+                setSpriteVar("Player", "Facing", joystickAngle()),
                 "else",
                 ifBlock(
-                    gThan(getSpriteVar("Player", "Input X"), 0),
-                    facing("Player", "right"),
+                    and(equal(getVar("Device"), "desktop"), mouseOnStage()),
+                    // Hold the aim while the pointer is on a skill button or other HUD.
+                    ifBlock(not(pointerOverUI()), setSpriteVar("Player", "Facing", angleToPoint("Player", mouseX(), mouseY()))),
+                    "else",
+                    ifBlock(
+                        lThan(getSpriteVar("Player", "Input X"), 0),
+                        setSpriteVar("Player", "Facing", "left"),
+                        "else",
+                        ifBlock(
+                            gThan(getSpriteVar("Player", "Input X"), 0),
+                            setSpriteVar("Player", "Facing", "right"),
+                            "else",
+                            ifBlock(
+                                gThan(getSpriteVar("Player", "Input Y"), 0),
+                                setSpriteVar("Player", "Facing", "up"),
+                                "else",
+                                ifBlock(
+                                    lThan(getSpriteVar("Player", "Input Y"), 0),
+                                    setSpriteVar("Player", "Facing", "down"),
+                                ),
+                            ),
+                        ),
+                    ),
                 ),
             ),
-            mlMove(getVar("Active Character"), "Player", mult(getSpriteVar("Player", "Input X"), getSpriteVar("Player", "Move Step")), mult(getSpriteVar("Player", "Input Y"), getSpriteVar("Player", "Move Step"))),
+            callFunction("Player: Smooth Move"),
         ),
     ),
 );
 
-defineFunction(
-    "Game Setup: UI",
-    [],
-    // World can also be broadcast directly before the menu runs.
-    ifBlock(
-        not(equal(getVar("Team Stats Ready"), true)),
-        loadActiveTeamStats(),
-        setVar("Team Stats Ready", true),
-    ),
-    // Start with the first main slot. P1 mirrors the active character for the ML engine.
-    setVar("Active Character", activeTeamCharacter("main 1")),
-    setVar("P1", getVar("Active Character")),
-    callFunction("Game: Update Player Costume"),
-    mlLoadSkills(),
-    callFunction("Game Setup: Skill Buttons"),
-    // HUD: thin health and mana bars at the bottom center. They track the active character's live health and mana.
-    uiHealthBar("ui-hp", 0, 0, 100, 5, activeTeamStats("health", getVar("Active Character")), activeTeamStats("max_health", getVar("Active Character")), "{value} / {max}", "#97d23c", join("Lv.", characterInfo(getVar("Active Character"), "level")), { textSize: 5, labelSize: 6, opacity: 0.85 }),
-    mlBindEffectBar("ui-hp", getVar("Active Character"), "Player"),
-    spriteCoordinateMode("ui-hp", "screen"),
-    coordinatePlane("ui-hp", "middle", "bottom"),
-    // Middle x: 0 stays centered at any window size.
-    moveTo("ui-hp", 0, 30),
-    uiManaBar("ui-mp", 0, 0, 95, 3, activeTeamStats("mana", getVar("Active Character")), activeTeamStats("max_mana", getVar("Active Character")), "{value} / {max}", "#88a1ff", "", { textSize: 5, opacity: 0.75 }),
-    spriteCoordinateMode("ui-mp", "screen"),
-    coordinatePlane("ui-mp", "middle", "bottom"),
-    moveTo("ui-mp", 0, 24),
-    uiIconButton("ui-party-1", 21, 52, 24, characterInfo(activeTeamCharacter("main 1"), "profile_image"), { portrait: true, selected: equal(activeTeamCharacter("main 1"), getVar("Active Character")), visible: not(equal(activeTeamCharacter("main 1"), "")), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-party-1", "right", "middle"),
-    uiBind("ui-party-1", "touchable", gThan(activeTeamStats("health", activeTeamCharacter("main 1")), 0)),
-    uiBind("ui-party-1", "opacity", add(0.3, mult(0.7, gThan(activeTeamStats("health", activeTeamCharacter("main 1")), 0)))),
-    uiIconButton("ui-party-2", 21, 22, 24, characterInfo(activeTeamCharacter("main 2"), "profile_image"), { portrait: true, selected: equal(activeTeamCharacter("main 2"), getVar("Active Character")), visible: not(equal(activeTeamCharacter("main 2"), "")), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-party-2", "right", "middle"),
-    uiBind("ui-party-2", "touchable", gThan(activeTeamStats("health", activeTeamCharacter("main 2")), 0)),
-    uiBind("ui-party-2", "opacity", add(0.3, mult(0.7, gThan(activeTeamStats("health", activeTeamCharacter("main 2")), 0)))),
-    uiIconButton("ui-party-3", 21, -8, 24, characterInfo(activeTeamCharacter("main 3"), "profile_image"), { portrait: true, selected: equal(activeTeamCharacter("main 3"), getVar("Active Character")), visible: not(equal(activeTeamCharacter("main 3"), "")), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-party-3", "right", "middle"),
-    uiBind("ui-party-3", "touchable", gThan(activeTeamStats("health", activeTeamCharacter("main 3")), 0)),
-    uiBind("ui-party-3", "opacity", add(0.3, mult(0.7, gThan(activeTeamStats("health", activeTeamCharacter("main 3")), 0)))),
-    uiIconButton("ui-ultimate-party-1", 44, 52, 15, mlSkillData(activeTeamCharacter("main 1"), "ultimate", "icon"), { portrait: true, selected: mlSkillData(activeTeamCharacter("main 1"), "ultimate", "ready"), glowElement: characterInfo(activeTeamCharacter("main 1"), "primary_affinity"), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-ultimate-party-1", "right", "middle"),
-    uiBind("ui-ultimate-party-1", "visible", mlSkillData(activeTeamCharacter("main 1"), "ultimate", "ready")),
-    uiIconButton("ui-ultimate-party-2", 44, 22, 15, mlSkillData(activeTeamCharacter("main 2"), "ultimate", "icon"), { portrait: true, selected: mlSkillData(activeTeamCharacter("main 2"), "ultimate", "ready"), glowElement: characterInfo(activeTeamCharacter("main 2"), "primary_affinity"), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-ultimate-party-2", "right", "middle"),
-    uiBind("ui-ultimate-party-2", "visible", mlSkillData(activeTeamCharacter("main 2"), "ultimate", "ready")),
-    uiIconButton("ui-ultimate-party-3", 44, -8, 15, mlSkillData(activeTeamCharacter("main 3"), "ultimate", "icon"), { portrait: true, selected: mlSkillData(activeTeamCharacter("main 3"), "ultimate", "ready"), glowElement: characterInfo(activeTeamCharacter("main 3"), "primary_affinity"), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-ultimate-party-3", "right", "middle"),
-    uiBind("ui-ultimate-party-3", "visible", mlSkillData(activeTeamCharacter("main 3"), "ultimate", "ready")),
-);
+// ====================================================================================================
+// Party: switching characters, defeat, quick ultimates
+// ====================================================================================================
 
 defineFunction(
     "Game: Update Player Costume",
     [],
+    // Clears the animator's memory so the new character's frames start fresh.
+    setSpriteVar("Player", "Anim", ""),
     ifBlock(
         equal(characterInfo(getVar("Active Character"), "costume"), ""),
         spriteCostume("Player", "images/world/costume1_idle1.gif", 0.3),
@@ -183,8 +204,49 @@ defineFunction(
 );
 
 whenClicked("ui-ultimate-party-1", callFunction("Game: Quick Ultimate", activeTeamCharacter("main 1")));
+
 whenClicked("ui-ultimate-party-2", callFunction("Game: Quick Ultimate", activeTeamCharacter("main 2")));
+
 whenClicked("ui-ultimate-party-3", callFunction("Game: Quick Ultimate", activeTeamCharacter("main 3")));
+
+// ====================================================================================================
+// Animation and camera
+// ====================================================================================================
+
+// Avery's front idle plays at "Avery Idle FPS" (set in avery.js; change it any time). Frames restart only
+// when another costume replaced them, for example after a party swap.
+whenBroadcast(
+    "World",
+    waitUntil(equal(getVar("Scene"), "World")),
+    whileBlock(
+        equal(getVar("Scene"), "World"),
+        ifBlock(
+            and(equal(getVar("Active Character"), "C1"), not(equal(getSpriteVar("Player", "Anim"), "idle"))),
+            setSpriteVar("Player", "Anim", "idle"),
+            playFrames("Player", "images/world/avery/idle_down_{n}.png", 6, getVar("Avery Idle FPS"), "loop"),
+        ),
+    ),
+);
+
+// Smooth camera: eases toward the player instead of snapping, so movement and dashes glide on screen.
+whenBroadcast(
+    "World",
+    waitUntil(equal(getVar("Scene"), "World")),
+    cameraStopFollowing(),
+    whileBlock(
+        equal(getVar("Scene"), "World"),
+        setVar("Camera Ease", mult(deltaTime(), 8)),
+        ifBlock(gThan(getVar("Camera Ease"), 1), setVar("Camera Ease", 1)),
+        cameraTo(
+            add(cameraX(), mult(sub(spriteX("Player"), cameraX()), getVar("Camera Ease"))),
+            add(cameraY(), mult(sub(add(spriteY("Player"), getVar("Camera Offset Y")), cameraY()), getVar("Camera Ease"))),
+        ),
+    ),
+);
+
+// ====================================================================================================
+// Demo: effects on the player and click damage (for testing)
+// ====================================================================================================
 
 whenBroadcast(
     "World",
@@ -210,106 +272,4 @@ defineFunction(
 whenClicked(
     "Player",
     callFunction("Game: Deal Click Damage", getVar("Active Character"), getVar("Active Character"), "indirect"),
-);
-
-// Start the training dummy independently of the player movement loop.
-whenBroadcast(
-    "World",
-    makeList("Active Enemies"),
-    mlLoadEnemyData(),
-    createSprite("Training Dummy"),
-    spriteCostume("Training Dummy", mlEnemyData("training-dummy", "costume"), mlEnemyData("training-dummy", "scale")),
-    moveTo("Training Dummy", 0, 45),
-    mlRegisterEnemy("Training Dummy", "training-dummy"),
-    // above: on head
-    // boss: bossbar
-    setVar("Dummy Bar Style", "boss"),
-    mlEnemyHealthBar("Training Dummy", getVar("Dummy Bar Style")),
-    wait(2),
-    mlApplyEffect("shield", "Training Dummy", "i", "", {percent: 30 }),
-    mlApplyEffect("burn", "Training Dummy", "i", "", {percent: 0.5}),
-    mlApplyEffect("embrace-goddess", "Training Dummy", "i", "", {percent: 30}),
-);
-
-// Lower feet are closer to the camera. Update the draw order as actors move.
-whenBroadcast(
-    "World",
-    waitUntil(equal(getVar("Scene"), "World")),
-    whileBlock(
-        equal(getVar("Scene"), "World"),
-        mlSortActorLayers("Player", 0),
-    ),
-);
-
-// Click to attack the dummy with the current party member.
-whenClicked(
-    "Training Dummy",
-    callFunction("Game: Deal Click Damage", "Training Dummy", getVar("Active Character"), "basic"),
-);
-
-whenMLEnemyDefeated(
-    ifBlock(
-        equal(getVar("Scene"), "World"),
-        // Add defeat animations, sounds, or drops here before removing the sprite.
-        deleteSprite(mlDefeatedEnemy()),
-    ),
-);
-
-defineFunction(
-    "Game Setup: Skill Buttons",
-    [],
-    setVar("Skill Page", 1),
-    uiSkillButton("ui-skill-basic", 33, 38, 39, mlSkillData(getVar("Active Character"), "basic", "icon"), "", 0, 0, 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "basic", "elements"), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-skill-basic", "right", "bottom"),
-    uiIconButton("ui-skill-dash", 20, 107, 18, "", { soft: true, caption: "»", captionSize: 8, captionColor: "rgba(255,255,255,.7)", coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-skill-dash", "right", "bottom"),
-    uiIconButton("ui-skill-page", 60, 53, 15, "", { soft: true, caption: "⇄", captionSize: 8, captionColor: "rgba(255,255,255,.7)", coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-skill-page", "right", "bottom"),
-    uiSkillButton("ui-skill-special1", 50, 79, 23, mlSkillData(getVar("Active Character"), "special1", "icon"), "", mlSkillData(getVar("Active Character"), "special1", "cooldown"), mlSkillData(getVar("Active Character"), "special1", "cooldownMax"), 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "special1", "elements"), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-skill-special1", "right", "bottom"),
-    uiBind("ui-skill-special1", "visible", equal(getVar("Skill Page"), 1)),
-    uiSkillButton("ui-skill-special2", 25, 79, 23, mlSkillData(getVar("Active Character"), "special2", "icon"), "", mlSkillData(getVar("Active Character"), "special2", "cooldown"), mlSkillData(getVar("Active Character"), "special2", "cooldownMax"), 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "special2", "elements"), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-skill-special2", "right", "bottom"),
-    uiBind("ui-skill-special2", "visible", equal(getVar("Skill Page"), 1)),
-    uiSkillButton("ui-skill-technical", 50, 79, 23, mlSkillData(getVar("Active Character"), "technical", "icon"), "", 0, 0, 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "technical", "elements"), coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-skill-technical", "right", "bottom"),
-    uiBind("ui-skill-technical", "visible", equal(getVar("Skill Page"), 2)),
-    uiSkillButton("ui-skill-ultimate", 25, 79, 26, mlSkillData(getVar("Active Character"), "ultimate", "icon"), "", 0, 0, activeTeamStats("energy", getVar("Active Character")), activeTeamStats("max_energy", getVar("Active Character")), { soft: true, elements: mlSkillData(getVar("Active Character"), "ultimate", "elements"), color: "#ffdb98", coordinateMode: "screen", layer: 10000 }),
-    coordinatePlane("ui-skill-ultimate", "right", "bottom"),
-    uiBind("ui-skill-ultimate", "visible", equal(getVar("Skill Page"), 2)),
-);
-
-whenClicked(
-    "ui-skill-page",
-    setVar("Skill Page", sub(3, getVar("Skill Page"))),
-);
-
-whenClicked(
-    "ui-skill-basic",
-    callFunction("Skills: Cast", getVar("Active Character"), "basic"),
-);
-
-whenClicked(
-    "ui-skill-special1",
-    callFunction("Skills: Cast", getVar("Active Character"), "special1"),
-);
-
-whenClicked(
-    "ui-skill-special2",
-    callFunction("Skills: Cast", getVar("Active Character"), "special2"),
-);
-
-whenClicked(
-    "ui-skill-technical",
-    callFunction("Skills: Cast", getVar("Active Character"), "technical"),
-);
-
-whenClicked(
-    "ui-skill-ultimate",
-    callFunction("Skills: Cast", getVar("Active Character"), "ultimate"),
-);
-
-whenClicked(
-    "ui-skill-dash",
-    callFunction("Skills: Dash", getVar("Active Character")),
 );

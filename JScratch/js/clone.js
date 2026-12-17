@@ -22,6 +22,7 @@ function copySpriteState(source,clone){
     clone.flipX=source.flipX;
     clone.flipY=source.flipY;
     clone.effects={...source.effects};
+    if(source.animationSpeed!==undefined)clone.animationSpeed=source.animationSpeed;
     clone.layer=source.layer;
     clone.touchable=source.touchable;
     clone.coordinateMode=source.coordinateMode;

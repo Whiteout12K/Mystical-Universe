@@ -494,7 +494,7 @@ function sharedSpriteEffect(sprite,frame){
 }
 
 function applySpriteEffects(sprite){
-    const frame=getImageFrame(sprite.image);
+    const frame=getImageFrame(sprite.image,spriteAnimationClock(sprite));
     const shared=sharedSpriteEffect(sprite,frame);if(shared)return shared;
     const c=createEffectCanvas(sprite);
 
@@ -1038,13 +1038,17 @@ function loadImageAsset(path){
     const asset={image,ready:null};
     asset.ready=imageReady.then(async()=>{await prepareImageAnimation(asset,path);return image;});
     imageAssets.set(path,asset);image.src=path;
-    while(imageAssets.size>128)imageAssets.delete(imageAssets.keys().next().value);
+    // Keep the cache bounded, but never drop preloaded ("pinned") images: they must stay ready to draw.
+    if(imageAssets.size>128)for(const key of imageAssets.keys()){if(imageAssets.size<=128)break;if(!pinnedImageAssets.has(key))imageAssets.delete(key);}
     return asset;
 }
-async function preloadAssets(paths){
+const pinnedImageAssets=new Set();
+// Loads images up front (6 at a time), decodes them so the first draw does not stall, and pins them in the cache.
+// onProgress(done, total) runs after each one.
+async function preloadAssets(paths,onProgress=null){
     const queue=[...new Set(paths)].filter(path=>typeof path==='string'&&path),results=[];
-    let index=0;
-    await Promise.all(Array.from({length:Math.min(4,queue.length)},async()=>{while(index<queue.length){const path=queue[index++];try{await loadImageAsset(path).ready;results.push({path,loaded:true});}catch(error){results.push({path,loaded:false,error:error.message});}}}));
+    let index=0,done=0;
+    await Promise.all(Array.from({length:Math.min(6,queue.length)},async()=>{while(index<queue.length){const path=queue[index++];try{const asset=loadImageAsset(path);pinnedImageAssets.add(path);const image=await asset.ready;try{await image.decode?.();}catch{}results.push({path,loaded:true});}catch(error){results.push({path,loaded:false,error:error.message});}done++;onProgress?.(done,queue.length);}}));
     return results;
 }
 function contextActive(c){return ENGINE.running&&!c?.ended&&(c?.runId===undefined||c.runId===ENGINE.runId)&&!c?.clone?.deleted;}

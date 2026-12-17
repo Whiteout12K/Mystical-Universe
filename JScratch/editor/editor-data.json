@@ -9,25 +9,123 @@
     ],
     "[\"variable\",\"\"]": [
       "Active Character",
+      "Afterimage Gap",
+      "Aim Assist Range",
+      "Assets Loading",
+      "Assets Ready",
+      "Attack Speed",
+      "Avery Aqua FPS",
+      "Avery Idle FPS",
+      "Basic Base Interval",
+      "Basic Interval",
+      "Basic Queued",
+      "Basic Stage",
+      "Camera Ease",
+      "Camera Offset Y",
+      "Combo Reset",
+      "Dash Cost",
+      "Dash Distance",
+      "Dash Time",
+      "Device",
+      "Dummies Fight Back",
       "Dummy Bar Style",
+      "FX Beam FPS",
+      "FX Bolt FPS",
+      "FX Burst FPS",
+      "FX Circle FPS",
+      "FX Field FPS",
+      "FX Impact FPS",
+      "FX Nova FPS",
+      "FX Orb FPS",
+      "FX Slash FPS",
+      "FX Spark FPS",
+      "FX Spear FPS",
+      "FX Swing FPS",
+      "HUD Cluster Width",
+      "HUD Scale",
+      "Kaden Beam FPS",
+      "Kaden Burst FPS",
+      "Kaden Cube FPS",
+      "Kaden Dagger FPS",
+      "Kaden Pillar FPS",
+      "Kaden Ring FPS",
+      "Kaden Spike FPS",
+      "Kaden Storm FPS",
+      "Kiara Aura FPS",
+      "Kiara Claw FPS",
+      "Kiara Pulse FPS",
+      "Kiara Shock FPS",
+      "Last Basic",
+      "Last Stamina Use",
+      "Loading Progress",
+      "Lynnhera FPS",
       "Menu Ready",
+      "Move Acceleration",
+      "Move Braking",
+      "Next Dummy Slam",
+      "Next HUD Layout",
       "P1",
       "Scene",
+      "Show Hitboxes",
       "Skill Page",
-      "Team Stats Ready"
+      "Sprint Bonus",
+      "Sprint Grace",
+      "Sprint Stamina Per Second",
+      "Stamina Regen Delay",
+      "Team Stats Ready",
+      "Walk Speed"
     ],
     "[\"sprite\",\"\"]": [
+      "Avery Aqua",
       "BG",
+      "FX Beam",
+      "FX Bolt",
+      "FX Circle",
+      "FX Claw",
+      "FX Enemy Ring",
+      "FX Field",
+      "FX Frost Storm",
+      "FX Ice Beam",
+      "FX Ice Burst",
+      "FX Ice Cube",
+      "FX Ice Dagger",
+      "FX Ice Pillar",
+      "FX Ice Ring",
+      "FX Ice Spike",
+      "FX Impact",
+      "FX Nova",
+      "FX Orb",
+      "FX Shock Ring",
+      "FX Slash",
+      "FX Spark",
+      "FX Spear",
+      "FX Swing",
+      "FX Volt Pulse",
       "Heroes",
+      "Kiara Volt Aura",
       "Line",
       "Logo",
+      "Lynnhera",
       "Overlay",
       "Player",
+      "Player Hitbox",
+      "Player Shadow",
       "Start Button",
       "Torch",
       "Training Dummy",
+      "Training Dummy 2",
+      "Training Dummy 3",
       "self",
       "ui-hp",
+      "ui-key-basic",
+      "ui-key-dash",
+      "ui-key-special1",
+      "ui-key-special2",
+      "ui-key-technical",
+      "ui-key-ultimate",
+      "ui-loading-bar",
+      "ui-loading-panel",
+      "ui-loading-text",
       "ui-mp",
       "ui-party-1",
       "ui-party-2",
@@ -76,22 +174,79 @@
       "images/world/costume1_idle1.gif"
     ],
     "[\"spriteVar\",\"Player\"]": [
+      "Afterimage",
+      "Analog",
+      "Anim",
+      "Dash Angle",
+      "Dash Left",
+      "Dashing",
       "Effect Movement",
+      "Facing",
       "Input X",
       "Input Y",
+      "Move Speed",
       "Move Step",
-      "Speed"
+      "Moving",
+      "Speed",
+      "Speed Boost",
+      "Sprinting",
+      "Still Time",
+      "Team",
+      "Vel X",
+      "Vel Y"
     ],
     "[\"function\",\"\"]": [
+      "Avery: Animate",
+      "Avery: Animation Speeds",
+      "Avery: Attack Pose",
+      "Avery: Aura",
+      "Avery: Cast Glow",
+      "Avery: Create Effects",
+      "Avery: Field Energy",
+      "Avery: Heal Party",
+      "Avery: Swing",
+      "Avery: Template",
       "Damage Player",
+      "Enemy: Slam",
+      "FX: Copy",
+      "FX: From Cast",
+      "FX: Hit",
+      "FX: Show",
+      "FX: Template",
       "Game Setup: Skill Buttons",
       "Game Setup: UI",
+      "Game: Aim Assist",
+      "Game: Basic Attack",
       "Game: Deal Click Damage",
       "Game: Handle Party Defeat",
+      "Game: Key Hint",
+      "Game: Layout HUD",
+      "Game: Place Button",
       "Game: Quick Ultimate",
+      "Game: Respawn Dummy",
+      "Game: Spawn Dummy",
+      "Game: Switch Device",
       "Game: Switch Party Character",
       "Game: Update Player Costume",
+      "Game: Use Skill",
+      "Kaden: Aim Beam",
+      "Kaden: Animation Speeds",
+      "Kaden: Create Effects",
+      "Kiara: Animation Speeds",
+      "Kiara: Aura",
+      "Kiara: Create Effects",
+      "Kiara: Lightning Burst",
+      "Loading: Preload",
+      "Loading: Team Images",
+      "Loading: Wait For Assets",
       "My block",
+      "Player: Basic Timing",
+      "Player: Dash",
+      "Player: Follow Body",
+      "Player: Restore Stamina",
+      "Player: Settings",
+      "Player: Smooth Move",
+      "Player: Sprint and Stamina",
       "Skills: Avery Field Energy",
       "Skills: Avery Heal Party",
       "Skills: Avery Shield Party",
@@ -101,7 +256,10 @@
       "Skills: C1 S2",
       "Skills: C1 S3",
       "Skills: C1 T1",
+      "Skills: C1 T2",
+      "Skills: C1 T3",
       "Skills: C1 U1",
+      "Skills: C1 U2",
       "Skills: C10 B1",
       "Skills: C10 S1",
       "Skills: C10 S2",
@@ -117,7 +275,8 @@
       "Skills: Cast",
       "Skills: Dash",
       "Skills: Enlighten Party",
-      "Skills: Equipped Alternate"
+      "Skills: Equipped Alternate",
+      "Skills: Gain Hit Energy"
     ],
     "[\"functionLocal\",\"@dynamic\"]": [
       "amount"
@@ -127,7 +286,8 @@
       "rate"
     ],
     "[\"list\",\"\"]": [
-      "Active Enemies"
+      "Active Enemies",
+      "Preload Team"
     ],
     "[\"costume\",\"Training Dummy\"]": [
       "images/world/training-dummy.png"
@@ -142,7 +302,8 @@
     ],
     "[\"functionLocal\",\"Skills: Cast\"]": [
       "character",
-      "slot"
+      "slot",
+      "stamina"
     ],
     "[\"functionLocal\",\"Skills: Dash\"]": [
       "character"
@@ -152,6 +313,275 @@
     ],
     "[\"functionLocal\",\"Game: Handle Party Defeat\"]": [
       "next character"
+    ],
+    "[\"functionLocal\",\"FX: Template\"]": [
+      "costume",
+      "layer",
+      "name",
+      "size"
+    ],
+    "[\"functionLocal\",\"FX: From Cast\"]": [
+      "effect",
+      "value"
+    ],
+    "[\"spriteVar\",\"@dynamic\"]": [
+      "Actor",
+      "Base Element",
+      "Element",
+      "Energy",
+      "Kind",
+      "Level",
+      "Light Art",
+      "Percent",
+      "Secondary",
+      "Stage",
+      "Stat"
+    ],
+    "[\"functionLocal\",\"FX: Copy\"]": [
+      "from",
+      "to"
+    ],
+    "[\"spriteVar\",\"@self\"]": [
+      "Actor",
+      "Base Element",
+      "Element",
+      "Empowered",
+      "Energy",
+      "Impact",
+      "Kind",
+      "Level",
+      "Light Art",
+      "Percent",
+      "Secondary",
+      "Side",
+      "Stat"
+    ],
+    "[\"functionLocal\",\"FX: Hit\"]": [
+      "target"
+    ],
+    "[\"spriteVar\",\"FX Slash\"]": [
+      "Actor",
+      "Reach",
+      "Size",
+      "Stage"
+    ],
+    "[\"spriteVar\",\"FX Bolt\"]": [
+      "Actor",
+      "Aim",
+      "Spread",
+      "Stage",
+      "Travel"
+    ],
+    "[\"spriteVar\",\"FX Orb\"]": [
+      "Actor",
+      "Aim",
+      "Life",
+      "Spread"
+    ],
+    "[\"spriteVar\",\"FX Circle\"]": [
+      "Actor",
+      "Duration",
+      "Field Energy",
+      "Heal",
+      "Hit Any",
+      "Self Shield"
+    ],
+    "[\"functionLocal\",\"Avery: Heal Party\"]": [
+      "heal percent",
+      "healer",
+      "shield percent"
+    ],
+    "[\"functionLocal\",\"Avery: Field Energy\"]": [
+      "amount"
+    ],
+    "[\"spriteVar\",\"FX Beam\"]": [
+      "Actor",
+      "Duration",
+      "Impact",
+      "Interval",
+      "Life",
+      "Tick"
+    ],
+    "[\"spriteVar\",\"FX Nova\"]": [
+      "Actor",
+      "Percent",
+      "Stat"
+    ],
+    "[\"spriteVar\",\"Lynnhera\"]": [
+      "Actor",
+      "Aim",
+      "Duration",
+      "Heal",
+      "Heal Ready",
+      "Kind",
+      "Life",
+      "Spear Ready"
+    ],
+    "[\"spriteVar\",\"FX Spear\"]": [
+      "Aim",
+      "Travel"
+    ],
+    "[\"costume\",\"@stage\"]": [
+      "images/world/arena-floor.png"
+    ],
+    "[\"functionLocal\",\"Game: Spawn Dummy\"]": [
+      "bar",
+      "name",
+      "x",
+      "y"
+    ],
+    "[\"functionLocal\",\"Game: Respawn Dummy\"]": [
+      "dummy"
+    ],
+    "[\"functionLocal\",\"Avery: Animate\"]": [
+      "path",
+      "wanted"
+    ],
+    "[\"functionLocal\",\"Game: Place Button\"]": [
+      "name",
+      "x",
+      "y"
+    ],
+    "[\"spriteVar\",\"FX Swing\"]": [
+      "Element",
+      "Stage"
+    ],
+    "[\"spriteVar\",\"FX Field\"]": [
+      "Actor",
+      "Duration",
+      "Field Energy",
+      "Heal",
+      "Hit Any",
+      "Self Shield"
+    ],
+    "[\"costume\",\"Player Shadow\"]": [
+      "images/world/common/shadow.png"
+    ],
+    "[\"costume\",\"Player Hitbox\"]": [
+      "images/world/common/hitbox.png"
+    ],
+    "[\"spriteVar\",\"Player Hitbox\"]": [
+      "Actor",
+      "HP",
+      "Team"
+    ],
+    "[\"functionLocal\",\"Player: Dash\"]": [
+      "step"
+    ],
+    "[\"functionLocal\",\"Player: Sprint and Stamina\"]": [
+      "holding dash"
+    ],
+    "[\"functionLocal\",\"Player: Restore Stamina\"]": [
+      "character"
+    ],
+    "[\"functionLocal\",\"Game: Basic Attack\"]": [
+      "stages"
+    ],
+    "[\"costume\",\"FX Enemy Ring\"]": [
+      "images/world/common/enemy_warn_1.png"
+    ],
+    "[\"functionLocal\",\"Enemy: Slam\"]": [
+      "damage %",
+      "enemy"
+    ],
+    "[\"spriteVar\",\"FX Enemy Ring\"]": [
+      "Percent",
+      "Source"
+    ],
+    "[\"functionLocal\",\"Game: Use Skill\"]": [
+      "slot"
+    ],
+    "[\"functionLocal\",\"Game: Aim Assist\"]": [
+      "target"
+    ],
+    "[\"functionLocal\",\"Player: Smooth Move\"]": [
+      "ease",
+      "target x",
+      "target y"
+    ],
+    "[\"functionLocal\",\"Game: Key Hint\"]": [
+      "name"
+    ],
+    "[\"functionLocal\",\"Loading: Team Images\"]": [
+      "character"
+    ],
+    "[\"functionLocal\",\"Avery: Template\"]": [
+      "costume",
+      "layer",
+      "name",
+      "size"
+    ],
+    "[\"spriteVar\",\"FX Ice Ring\"]": [
+      "Impact"
+    ],
+    "[\"spriteVar\",\"FX Ice Spike\"]": [
+      "Actor",
+      "Impact",
+      "Stage"
+    ],
+    "[\"spriteVar\",\"FX Ice Pillar\"]": [
+      "Angle",
+      "Duration",
+      "Energy",
+      "Impact",
+      "Linger Percent",
+      "Linger Stat",
+      "Percent",
+      "Stat"
+    ],
+    "[\"functionLocal\",\"Skills: C2 S1\"]": [
+      "angle"
+    ],
+    "[\"costume\",\"FX Ice Pillar\"]": [
+      "images/world/kaden/fx/ice_pillar_4.png"
+    ],
+    "[\"spriteVar\",\"FX Ice Dagger\"]": [
+      "Energy",
+      "Impact",
+      "Travel"
+    ],
+    "[\"spriteVar\",\"FX Ice Cube\"]": [
+      "Actor",
+      "Angle",
+      "Duration",
+      "Empowered",
+      "Life"
+    ],
+    "[\"spriteVar\",\"FX Ice Beam\"]": [
+      "Actor",
+      "Base Percent",
+      "Duration",
+      "Impact",
+      "Interval",
+      "Life",
+      "Percent",
+      "Side",
+      "Tick"
+    ],
+    "[\"spriteVar\",\"FX Frost Storm\"]": [
+      "Actor",
+      "Duration",
+      "Impact"
+    ],
+    "[\"spriteVar\",\"FX Shock Ring\"]": [
+      "Actor",
+      "Element",
+      "Energy",
+      "Kind",
+      "Percent"
+    ],
+    "[\"spriteVar\",\"FX Claw\"]": [
+      "Stage"
+    ],
+    "[\"functionLocal\",\"Skills: C10 S2\"]": [
+      "left",
+      "step"
+    ],
+    "[\"spriteVar\",\"FX Volt Pulse\"]": [
+      "Actor"
+    ],
+    "[\"functionLocal\",\"Game: Layout HUD\"]": [
+      "device"
     ]
   }
 }

@@ -1,7 +1,15 @@
 {
   "version": 1,
   "files": [
+    "avery.js",
     "begin.js",
+    "enemies.js",
+    "fx.js",
+    "hud.js",
+    "kaden.js",
+    "kiara.js",
+    "loading.js",
+    "player.js",
     "skill.js",
     "world.js"
   ],

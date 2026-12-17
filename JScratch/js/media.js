@@ -94,14 +94,23 @@ function createGifAnimation(gif){
         return {source:surface,width:surface.width,height:surface.height,version:revision};
     }};
 }
-function getImageFrame(image){
+function getImageFrame(image,clock=ENGINE.animationClock){
     const provider=imageMedia.get(image)?.frameProvider;if(provider)return provider();
     const animation=imageMedia.get(image)?.animation;
     if(animation){
-        try{return animation.frame(ENGINE.animationClock);}
+        try{return animation.frame(clock);}
         catch(error){imageMedia.get(image).animation=null;console.warn("GIF frame unavailable:",error.message);}
     }
     return {source:image,width:image?.naturalWidth||image?.width||0,height:image?.naturalHeight||image?.height||0,version:0};
+}
+// Per-sprite animation speed ("set animation speed"): a GIF costume runs on the sprite's own clock.
+function spriteAnimationSpeed(s){const v=Number(s?.animationSpeed);return Number.isFinite(v)&&v>=0?v:1;}
+function spriteAnimationClock(s){
+    const now=ENGINE.animationClock;
+    if(!s||s.animationSpeed===undefined)return now;
+    if(s._animationLast===undefined||s._animationLast>now){s._animationClock??=now;s._animationLast=now;}
+    s._animationClock+=(now-s._animationLast)*spriteAnimationSpeed(s);s._animationLast=now;
+    return s._animationClock;
 }
 function getImagePixels(image){
     const frame=getImageFrame(image);

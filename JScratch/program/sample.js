@@ -513,6 +513,7 @@ uiSet("ui-hp", "criticalAt", .2); // Extra bar fields: lowAt, warnAt, criticalAt
 uiGlassPanel("ui-card", 0, 0, 260, 140, 14); // Frosted translucent panel with a bright edge.
 uiGlassButton("ui-play", 0, -40, 160, 44, "Play"); // Pill button; brightens on hover and dips when pressed.
 uiSkillButton("ui-skill-e", 220, -130, 64, "/images/mlg-assets/mlg-logo.png", "E", getVar("Cooldown"), 8, getVar("Energy"), 60); // Round skill button: white glyph icon, key hint, cooldown sweep + seconds, energy ring (max 0 = none).
+uiKeyCap("ui-key-e", 50, 60, "E", 6); // A small key hint to place under a skill button (desktop).
 uiSet("ui-skill-e", "iconTint", ""); // Show the icon in its own colors instead of a white glyph.
 uiIconButton("ui-jump", 250, -60, 56, "/images/mlg-assets/mlg-logo.png"); // Round HUD button (jump, sprint, chat…).
 uiSlider("ui-volume", 0, 60, 200, "Volume", 0, 100, 1); // Drag to set the global variable "Volume".
@@ -664,6 +665,10 @@ spriteCoordinateMode("HUD", "screen"); // Follow cropped screen edges, but never
 moveTo("HUD", 10, 12); // Gaps in stage units, scaled by screen height, independent of camera.
 screenWidth(); // Visible horizontal span in logical stage units, independent of camera zoom.
 screenHeight(); // Visible vertical span, equal to the declared canvas height.
+screenPixelScale(); // Screen pixels per stage unit. Grow touch buttons when this is small (phones in landscape).
+framePaths("images/world/avery/idle_down_{n}.png", 6); // ["…idle_down_1.png", …, "…idle_down_6.png"]
+preloadImages(["images/world/arena-floor.png", framePaths("images/world/avery/idle_down_{n}.png", 6)], "Loading"); // Waits; "Loading" goes 0 → 1.
+setMaxPixelRatio(2); // Draw at most 2 pixels per device pixel (smoother on 3× phone screens).
 
 // <----- ML Game Specific (Mystical Legends website) ----->
 // Final stats use the same calculation as the Character Stats page: data-character.json base stats grown by the
@@ -706,7 +711,33 @@ mlSkillEvent("dash", "C1", {amount:100, targets:["Enemy"]}); // Inferno dash dam
 // Playable ML skills and the HUD.
 mlLoadSkills(); // Load the currently saved main party's skill records.
 mlSkillData("C1", "special1", "icon"); // Read a skill icon, level, elements or cooldown.
+mlUseSkill("C1", "basic", 2); // Stage 2 of a combo (use "auto" to let the engine count).
 mlUseSkill("C1", "basic"); // Check costs and record the cast for this script.
 mlSkillCast("value1"); // Read a JSON damage or resource value at the caster's skill level.
 mlSkillTechnique("aqua"); // Toggle Avery's transformation for the current cast.
 mlWorldDash("active"); // Dash with the active character.
+mlWorldDash("active", 0, 20); // Spend 20 stamina and run dash effects; the script moves the player itself.
+mlDashResult(); // "dash", "portal" or "" after the dash block above.
+
+
+// Combat & Animation: build skills from blocks. Effects are clones that only hurt what they touch.
+playFrames("Player", "images/world/avery/idle_down_{n}.png", 6, getVar("Avery Idle FPS"), "loop"); // Numbered images: {n} = 1..6. A variable fps changes speed live. Another costume stops it.
+setAnimationSpeed("Player", 1.5); // GIF costumes and costume frames on this sprite play 1.5× as fast (0 freezes).
+animationSpeed("Player"); // Its current multiplier, 1 by default.
+angleToPoint("Player", mouseX(), mouseY()); // Degrees from Player to the mouse (0 right, 90 down) — store it in "Facing" to aim.
+joystickActive(); // True while the touch stick is held.
+joystickAngle(); // 360° direction of the touch stick.
+joystickStrength(); // 0..1, how far the stick is pushed.
+mouseOnStage(); // The mouse has moved and is over the stage.
+isTouchScreen(); // Phones and tablets.
+pointerOverUI(); // The pointer is on a button or other UI.
+animationPlaying("Player"); // True while frames from "play costume frames" are running.
+placeInFront("FX Slash", "Player", 26, 0); // Move in front of Player (its "Facing" variable) and turn the same way.
+facingAngle("Player"); // 0 right, 90 down, 180 left, 270 up (from the sprite variable "Facing", else its direction).
+pointTowards("FX Bolt", nearestTarget("enemies", "FX Bolt", 170)); // Aim at a sprite.
+moveSteps("FX Bolt", mult(deltaTime(), 360)); // Move the way it points: 360 units per second here.
+forEachHit("self", "enemies", true, mlDealScaledDamage(hitTarget(), "C1", 100, "attack", "light", "basic")); // Each enemy touched, once per hitbox.
+hitTarget(); // The sprite being hit inside "for each hit by".
+clearHits("self"); // Let a lasting effect (a beam or field) hit the same enemies again.
+nearestTarget("enemies", "Player", 200); // Name of the closest living enemy within 200, or "" if none.
+targetsInRange("enemies", "Player", 120); // How many living enemies are within 120.

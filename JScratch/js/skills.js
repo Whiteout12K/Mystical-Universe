@@ -73,6 +73,8 @@ function mlSkillRead(b,c){
     if(field==="cooldownMax")return mlSkillCooldown(skill).duration;
     if(field==="elements")return skill.record.combat.elements;
     if(field==="energy")return skill.record.combat.energy??0;
+    if(field==="stamina")return skill.record.combat.stamina??0;
+    if(field==="combo")return skill.record.combat.combo??1;
     return skill[field]??"";
 }
 function mlSkillTarget(){
@@ -89,8 +91,8 @@ function mlUseWorldSkill(b,c){
     const {record,id,level}=skill,config=record.combat,timer=mlSkillCooldown(skill);
     const cost=mlSkillCost(skill);
     if(!mlCanUseSkill(skill,timer,cost))return;
+    // Basic attacks swing even with no enemy around: the skill script's hitboxes decide what gets hit.
     const enemy=mlSkillTarget(),mode=mlSkillModes.get(actor);
-    if(slot==="basic"&&!enemy)return;
     mlChangeEffectResource(actor,"mana",-cost.mana,"cost");
     mlChangeEffectResource(actor,"energy",-cost.energy,"cost");
     if(timer.duration>0){
@@ -98,7 +100,10 @@ function mlUseWorldSkill(b,c){
         mlSkillTimers.set(timer.ref,[...timer.readyAt,previous+timer.duration*1000]);
     }
     let stage=1;
-    if(config.combo){
+    // A stage given by the program (World's "Basic Stage") sets the combo step; otherwise the engine counts it.
+    const wanted=b.stage===undefined?NaN:Math.floor(Number(resolveValue(b.stage,c)));
+    if(config.combo&&wanted>=1)stage=(wanted-1)%config.combo+1;
+    else if(config.combo){
         const previous=mlSkillCombos.get(timer.ref);
         if(previous&&previous.expires>ENGINE.clock)stage=previous.stage%config.combo+1;
         stage=mlActionValue(actor,"basic_stage")||stage;
@@ -112,11 +117,9 @@ function mlUseWorldSkill(b,c){
     const lightning=mlSkillModes.get("c10")?.lightning&&(baseElement==="wind"&&actor==="c10"&&(slot!=="basic"||mode?.power>0));
     if(lightning)elements=["lightning",...elements.slice(1)];
     c.mlSkillCast={scripted:ENGINE.functions?.has("Skills: "+mlLabel(actor)+" "+id)??false,power:mode?.power??0,actor:mlLabel(actor),target:enemy?mlEnemySpriteName(enemy):"",stage,slot,id,record,level,
-        element:elements[0]??"physical",baseElement,secondary:elements.slice(1),config};
-    if(enemy&&(slot==="basic"||slot.startsWith("special"))){
-        const gain=slot==="basic"?8:15;
-        mlChangeEffectResource(actor,"energy",gain*(1+mlCombatStat(actor,"gauge_gain")/100));
-    }
+        element:elements[0]??"physical",baseElement,secondary:elements.slice(1),config,
+        // Energy a landed basic/special hit grants. Scripts give it with "change ML resource" when a hit connects.
+        hitEnergy:slot==="basic"||slot.startsWith("special")?(slot==="basic"?8:15)*(1+mlCombatStat(actor,"gauge_gain")/100):0};
 }
 function mlReadSkillCast(b,c){
     const cast=c?.mlSkillCast,field=String(resolveValue(b.field,c));
@@ -172,8 +175,10 @@ function mlRunTechnique(b,c){
             else mlClearStatus(actor,"lightning-discharge");
             break;
         case "flash-step":
-            if(player&&cast.actor===ENGINE.variables["Active Character"]&&mlStacks(actor,"golden-flash"))
-                player.x+=player.flipX*12;
+            if(player&&cast.actor===ENGINE.variables["Active Character"]&&mlStacks(actor,"golden-flash")){
+                const radians=spriteFacingAngle(player)*Math.PI/180;
+                player.x+=Math.cos(radians)*12;player.y-=Math.sin(radians)*12;
+            }
             break;
         case "light-sword":
             state.compressed=!state.compressed;
@@ -193,9 +198,14 @@ function mlRunTechnique(b,c){
             break;
     }
 }
+// Dash: portals, stamina cost, movement and dash effects. "distance" 0 leaves the movement to the program
+// (World glides the player itself). "last dash result" then reports "portal", "dash" or "" (could not dash).
 function mlDashInWorld(b,c){
+    if(c)c.mlDashResult="";
     const actor=mlEffectTarget(b.target,c),player=getContextSprite("Player",c,false);
     if(!actor||!player||!mlActionValue(actor,"can_move")||mlEffectResource(actor,"health")<=0)return;
+    const distanceInput=b.distance===undefined?34:Number(resolveValue(b.distance,c)),costInput=b.cost===undefined?20:Number(resolveValue(b.cost,c));
+    const distance=Number.isFinite(distanceInput)?distanceInput:34,cost=Number.isFinite(costInput)?Math.max(0,costInput):20;
     const portals=mlSkillModes.get("c2")?.portals;
     if(portals?.length===2){
         const entrance=portals.findIndex(p=>Math.hypot(p.x-player.x,p.y-player.y)<12);
@@ -203,12 +213,15 @@ function mlDashInWorld(b,c){
             const exit=portals[1-entrance];
             moveSpriteWithSolids(player,exit.x,exit.y,c);
             mlApplyStatus(actor,"shadow-miasma",0,"c2");
+            if(c)c.mlDashResult="portal";
             return;
         }
     }
-    if(mlEffectResource(actor,"stamina")<20&&!mlStacks(actor,"angels-enlightened")&&!mlStacks(actor,"deliciousness"))return;
-    mlChangeEffectResource(actor,"stamina",-20,"cost");
-    mlMoveAffected(actor,player,player.flipX*34,0,c);
+    if(mlEffectResource(actor,"stamina")<cost&&!mlStacks(actor,"angels-enlightened")&&!mlStacks(actor,"deliciousness"))return;
+    mlChangeEffectResource(actor,"stamina",-cost,"cost");
+    if(c)c.mlDashResult="dash";
+    const radians=spriteFacingAngle(player)*Math.PI/180; // Dash the way the player faces (sprite variable "Facing").
+    if(distance)mlMoveAffected(actor,player,Math.cos(radians)*distance,-Math.sin(radians)*distance,c);
     const enemy=mlSkillTarget();
     if(mlSkillModes.get(actor)?.aqua&&enemy&&mlEffectDistance(player,enemy)<30)
         mlEffectDamage(enemy,mlCombatStat(actor,"health")*.005*(1+mlCombatStat(actor,"healing_rate")/100),actor,{element:"water"});

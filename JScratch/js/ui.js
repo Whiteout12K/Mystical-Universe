@@ -194,7 +194,7 @@ function uiNormalizeName(name){
     const text=String(name??"").trim();if(!text)return "";
     return /^ui-/i.test(text)?UI_PREFIX+text.slice(3):UI_PREFIX+text;
 }
-const UI_KIND_LABELS={text:"text",panel:"panel",box:"box",line:"line",circle:"circle",progress:"progress bar",bar:"bar",button:"button",image:"image",health:"health bar",mana:"mana bar",glassPanel:"glass panel",glassButton:"glass button",skill:"skill button",iconButton:"round button",slider:"slider",toggle:"toggle",input:"text input",label:"label",nineSlice:"nine-slice panel",dialog:"dialog box",damage:"damage number",bubble:"speech bubble",tooltip:"tooltip"};
+const UI_KIND_LABELS={text:"text",panel:"panel",box:"box",line:"line",circle:"circle",progress:"progress bar",bar:"bar",button:"button",image:"image",health:"health bar",mana:"mana bar",glassPanel:"glass panel",glassButton:"glass button",skill:"skill button",keycap:"key hint",iconButton:"round button",slider:"slider",toggle:"toggle",input:"text input",label:"label",nineSlice:"nine-slice panel",dialog:"dialog box",damage:"damage number",bubble:"speech bubble",tooltip:"tooltip"};
 // Extra formatting from the editor's ⚙ panel arrives as one trailing object ({textOutline:1, border:0, caption:"Go"}).
 function uiStyleObject(style){return style&&typeof style==="object"&&!Array.isArray(style)&&!style.type?style:null;}
 function uiCreateElement(id,type="box",data={},c=null){
@@ -550,6 +550,8 @@ const UI_EXTRA_LAYOUTS={
     glassPanel:v=>({width:Math.max(1,Number(v.width)||260),height:Math.max(1,Number(v.height)||140)}),
     glassButton:v=>({width:Math.max(1,Number(v.width)||160),height:Math.max(1,Number(v.height)||44)}),
     skill:v=>{const size=Math.max(8,Number(v.size)||64);return {width:size,height:size};},
+    // Keyboard key hint under a skill button (Genshin-style): a small dark key with its label, at least square.
+    keycap:(v,context)=>{const size=Math.max(3,Number(v.size)||6),height=Math.round(size*1.7);context.font=uiGlassFont(size,"700");return {width:Math.max(height,Math.ceil((context.measureText(String(v.text??"")).width||0)+size*1.2)),height};},
     slider:v=>({width:Math.max(20,Number(v.width)||200),height:Math.max(12,Number(v.height)||24)}),
     toggle:(v,context)=>{context.font=uiGlassFont(v.textSize);const label=String(v.label??"");return {width:48+(label?10+(context.measureText(label).width||0)+4:0),height:30};},
     input:v=>({width:Math.max(40,Number(v.width)||220),height:Math.max(16,Number(v.height)||34)}),
@@ -654,6 +656,12 @@ function uiPaintLines(context,lines,x,y,size,{color="#fff",align="left",weight="
 }
 const UI_PAINTERS={
     health:uiPaintBar,mana:uiPaintBar,
+    keycap:(context,v,w,h)=>{
+        const size=Math.max(3,Number(v.size)||6),r=Math.min(h*.28,3);
+        uiRounded(context,.5,.5,w-1,h-1,r);context.fillStyle=v.tint||"rgba(12,14,24,.62)";context.fill();
+        context.lineWidth=.75;context.strokeStyle=v.borderColor||"rgba(255,255,255,.45)";context.stroke();
+        uiDrawText(context,String(v.text??""),w/2,h/2,{size,weight:"700",color:v.textColor||"rgba(255,255,255,.92)",shadow:false,glyphCenter:true});
+    },
     glassPanel:(context,v,w,h)=>uiGlass(context,.5,.5,w-1,h-1,Math.min(Number(v.radius)||0,w/2,h/2),{tint:v.tint}),
     glassButton:(context,v,w,h)=>{
         const pressed=v._pressed?1:0,hover=v._hover||0,inset=pressed?1.5:.75,r=Math.min(Number(v.radius)||h/2,h/2,w/2);

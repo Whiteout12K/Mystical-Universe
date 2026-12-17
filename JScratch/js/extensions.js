@@ -24,6 +24,26 @@ defineJScratchBlock({name:"canvasHeight",kind:"reporter",label:"canvas height",c
 
 defineJScratchBlock({name:"screenWidth",kind:"reporter",label:"visible screen width",category:"canvas",params:[]},()=>ENGINE.baseViewWidth);
 defineJScratchBlock({name:"screenHeight",kind:"reporter",label:"visible screen height",category:"canvas",params:[]},()=>ENGINE.baseViewHeight);
+// Loading: list every image a scene uses, then wait for them all (with a 0..1 progress variable for a loading bar).
+// Entries can be paths, lists of paths (by list name), or nested arrays such as framePaths(...).
+defineJScratchBlock({name:"framePaths",kind:"reporter",label:"frame paths",category:"canvas",params:[{name:"pattern",default:"images/world/avery/idle_down_{n}.png"},{name:"frames",default:6}]},(b,c)=>{const pattern=String(resolveValue(b.pattern,c)),count=Math.max(0,Math.floor(Number(resolveValue(b.frames,c))||0));return Array.from({length:count},(_,i)=>pattern.replace(/\{n\}/g,String(i+1)));});
+defineJScratchBlock({name:"preloadImages",kind:"command",label:"preload images and wait",category:"canvas",params:[{name:"images",default:["images/world/arena-floor.png"]},{name:"progress",label:"progress variable",default:"Loading",picker:"variable"}]},async(b,c)=>{
+    const paths=[],seen=new Set(),add=value=>{
+        value=resolveValue(value,c);
+        if(Array.isArray(value)){for(const item of value)add(item);return;}
+        const text=String(value??"").trim();if(!text||seen.has(text))return;seen.add(text);
+        if(Object.hasOwn(ENGINE.lists,text)){for(const item of ENGINE.lists[text])add(item);return;}
+        paths.push(text);
+    };
+    add(b.images);
+    const progress=String(resolveValue(b.progress,c)??"");
+    if(progress)ENGINE.variables[progress]=paths.length?0:1;
+    const results=await preloadAssets(paths,(done,total)=>{if(progress)ENGINE.variables[progress]=total?done/total:1;});
+    for(const result of results)if(!result.loaded)console.warn("Preload failed:",result.path,result.error);
+});
+// Render resolution cap: 2 keeps pixel art sharp on phones with 3× screens while drawing about half the pixels.
+defineJScratchBlock({name:"setMaxPixelRatio",kind:"command",label:"limit render resolution to",category:"canvas",params:[{name:"ratio",label:"× device pixels",default:2}]},(b,c)=>{const v=Number(resolveValue(b.ratio,c));configureRuntime({maxPixelRatio:Number.isFinite(v)&&v>0?v:Infinity});});
+defineJScratchBlock({name:"screenPixelScale",kind:"reporter",label:"screen pixels per unit",category:"canvas",params:[]},()=>ENGINE.displayScale||1);
 
 // Explicit cloud upload. Regular data writes only touch the browser save.
 defineJScratchBlock({name:"saveToD1",kind:"command",label:"save to D1",category:"data",params:[]},(_b,c)=>queuePlayerWrite(c,()=>uploadPlayerSave(c)));
@@ -47,6 +67,7 @@ defineJScratchBlock({name:"uiManaBar",kind:"command",style:true,label:"UI mana b
 defineJScratchBlock({name:"uiGlassPanel",kind:"command",style:true,label:"UI glass panel",category:"ui",params:[{name:"id",default:"ui-panel"},{name:"x",default:0},{name:"y",default:0},{name:"width",default:260},{name:"height",default:140},{name:"radius",default:14}]},(b,c)=>uiCreateElement(b.id,"glassPanel",b,c));
 defineJScratchBlock({name:"uiGlassButton",kind:"command",style:true,label:"UI glass button",category:"ui",params:[{name:"id",default:"ui-button"},{name:"x",default:0},{name:"y",default:0},{name:"width",default:160},{name:"height",default:44},{name:"text",default:"Start"}]},(b,c)=>uiCreateElement(b.id,"glassButton",b,c));
 defineJScratchBlock({name:"uiSkillButton",kind:"command",style:true,label:"UI skill button",category:"ui",params:[{name:"id",default:"ui-skill"},{name:"x",default:0},{name:"y",default:0},{name:"size",default:64},{name:"icon",label:"icon",default:""},{name:"key",default:"E"},{name:"cooldown",default:0},{name:"cooldownMax",label:"of",default:0},{name:"energy",default:0},{name:"energyMax",label:"of",default:0}]},(b,c)=>uiCreateElement(b.id,"skill",b,c));
+defineJScratchBlock({name:"uiKeyCap",kind:"command",style:true,label:"UI key hint",category:"ui",params:[{name:"id",default:"ui-key"},{name:"x",default:0},{name:"y",default:0},{name:"text",label:"key",default:"E"},{name:"size",default:6}]},(b,c)=>{const e=uiCreateElement(b.id,"keycap",b,c);if(e){e.touchable=false;e.uiPassThrough=true;}return e;});
 defineJScratchBlock({name:"uiIconButton",kind:"command",style:true,label:"UI round button",category:"ui",params:[{name:"id",default:"ui-jump"},{name:"x",default:0},{name:"y",default:0},{name:"size",default:56},{name:"icon",default:""}]},(b,c)=>uiCreateElement(b.id,"iconButton",{...b,key:"",cooldown:0,cooldownMax:0},c));
 defineJScratchBlock({name:"uiSlider",kind:"command",style:true,label:"UI slider",category:"ui",params:[{name:"id",default:"ui-slider"},{name:"x",default:0},{name:"y",default:0},{name:"width",default:200},{name:"variable",default:"Volume",picker:"variable"},{name:"min",default:0},{name:"max",default:100},{name:"step",default:1}]},(b,c)=>uiCreateElement(b.id,"slider",b,c));
 defineJScratchBlock({name:"uiToggle",kind:"command",style:true,label:"UI toggle",category:"ui",params:[{name:"id",default:"ui-toggle"},{name:"x",default:0},{name:"y",default:0},{name:"variable",default:"Music On",picker:"variable"},{name:"label",default:"Music"}]},(b,c)=>uiCreateElement(b.id,"toggle",b,c));
@@ -193,10 +214,33 @@ defineJScratchBlock({name:"mlSkillData",kind:"reporter",label:"ML skill info",ca
     {name:"character",default:"C1"},{name:"slot",default:"basic",options:["basic","special1","special2","technical","ultimate"]},{name:"field",default:"icon"}
 ]},mlSkillRead);
 defineJScratchBlock({name:"mlUseSkill",kind:"command",label:"prepare ML skill cast",category:"mlgame",params:[
-    {name:"character",default:"C1"},{name:"slot",default:"basic",options:["basic","special1","special2","technical","ultimate"]}
+    {name:"character",default:"C1"},{name:"slot",default:"basic",options:["basic","special1","special2","technical","ultimate"]},{name:"stage",label:"stage",default:"auto"}
 ]},mlUseWorldSkill);
 defineJScratchBlock({name:"mlSkillCast",kind:"reporter",label:"current ML skill cast",category:"mlgame",params:[{name:"field",default:"stage"}]},mlReadSkillCast);
 defineJScratchBlock({name:"mlSkillTechnique",kind:"command",label:"toggle or update ML technique",category:"mlgame",params:[
     {name:"action",default:"aqua",options:["aqua","portal","lightning","power","drain-power","light-sword","flash-step"]}
 ]},mlRunTechnique);
-defineJScratchBlock({name:"mlWorldDash",kind:"command",label:"dash with ML character",category:"mlgame",params:[{name:"target",default:"active"}]},mlDashInWorld);
+defineJScratchBlock({name:"mlWorldDash",kind:"command",label:"dash with ML character",category:"mlgame",params:[{name:"target",default:"active"},{name:"distance",default:34},{name:"cost",label:"stamina cost",default:20}]},mlDashInWorld);
+defineJScratchBlock({name:"mlDashResult",kind:"reporter",label:"last dash result",category:"mlgame",params:[]},(_b,c)=>c?.mlDashResult??"");
+
+// <----- Combat & Animation: build skills from visible blocks (animations, hitboxes, who gets hit). ----->
+defineJScratchBlock({name:"playFrames",kind:"command",label:"play costume frames",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"},{name:"path",default:"images/world/avery/fx/swing_{n}.png"},{name:"frames",default:4},{name:"fps",default:10},{name:"play",default:"once",options:["once","once and wait","loop"]}]},(b,c)=>actionPlayFrames(b,c));
+defineJScratchBlock({name:"setAnimationSpeed",kind:"command",label:"set animation speed",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"},{name:"multiplier",label:"× speed",default:1}]},(b,c)=>{const s=getContextSprite(b.name,c);if(s){spriteAnimationClock(s);const v=Number(resolveValue(b.multiplier,c));s.animationSpeed=Number.isFinite(v)?Math.max(0,v):1;}});
+defineJScratchBlock({name:"animationSpeed",kind:"reporter",label:"animation speed of",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"}]},(b,c)=>spriteAnimationSpeed(getContextSprite(b.name,c)));
+defineJScratchBlock({name:"angleToPoint",kind:"reporter",label:"angle from",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"},{name:"x",label:"to x",default:0},{name:"y",label:"y",default:0}]},(b,c)=>{const s=getContextSprite(b.name,c);if(!s)return 0;const p=getSpriteWorldGeometry(s);return aimDegrees(Number(resolveValue(b.x,c))-p.x,p.y-Number(resolveValue(b.y,c)));});
+defineJScratchBlock({name:"joystickActive",kind:"reporter",output:"boolean",label:"joystick held?",category:"sensing",params:[]},()=>stickHeld());
+defineJScratchBlock({name:"joystickAngle",kind:"reporter",label:"joystick angle",category:"sensing",params:[]},()=>stickAngle());
+defineJScratchBlock({name:"joystickStrength",kind:"reporter",label:"joystick strength",category:"sensing",params:[]},()=>stickStrength());
+defineJScratchBlock({name:"mouseOnStage",kind:"reporter",output:"boolean",label:"mouse on stage?",category:"sensing",params:[]},()=>pointerSeenOnStage());
+defineJScratchBlock({name:"pointerOverUI",kind:"reporter",output:"boolean",label:"pointer over UI?",category:"sensing",params:[]},()=>{UI_INPUT.wantsHover=true;const hit=uiPointerTarget();return !!hit&&!!hit.isUI;});
+defineJScratchBlock({name:"isTouchScreen",kind:"reporter",output:"boolean",label:"touch screen?",category:"sensing",params:[]},()=>touchScreen());
+defineJScratchBlock({name:"animationPlaying",kind:"reporter",output:"boolean",label:"frames playing?",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"}]},(b,c)=>!!getContextSprite(b.name,c)?.frameAnimation);
+defineJScratchBlock({name:"placeInFront",kind:"command",label:"place in front of",category:"combat",params:[{name:"name",default:"Slash",picker:"sprite"},{name:"of",default:"Player",picker:"sprite"},{name:"distance",default:30},{name:"side",default:0}]},(b,c)=>actionPlaceInFront(b,c));
+defineJScratchBlock({name:"facingAngle",kind:"reporter",label:"facing angle of",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"}]},(b,c)=>{const s=getContextSprite(b.name,c);return s?spriteFacingAngle(s):0;});
+defineJScratchBlock({name:"pointTowards",kind:"command",label:"point towards",category:"combat",params:[{name:"name",default:"Orb",picker:"sprite"},{name:"target",default:"Training Dummy",picker:"sprite"}]},(b,c)=>actionPointTowards(b,c));
+defineJScratchBlock({name:"moveSteps",kind:"command",label:"move steps forward",category:"combat",params:[{name:"name",default:"Orb",picker:"sprite"},{name:"steps",default:5}]},(b,c)=>actionMoveSteps(b,c));
+defineJScratchBlock({name:"forEachHit",kind:"container",label:"for each hit by",category:"combat",params:[{name:"hitbox",default:"self",picker:"sprite"},{name:"who",label:"on",default:"enemies"},{name:"once",label:"once each",default:true,picker:"boolean"}]},(b,c)=>combatForEachHit(b,c));
+defineJScratchBlock({name:"hitTarget",kind:"reporter",label:"hit target",category:"combat",params:[]},(_b,c)=>{const t=c?.hitTargets?.at(-1);return t?combatName(t):"";});
+defineJScratchBlock({name:"clearHits",kind:"command",label:"clear hits of",category:"combat",params:[{name:"hitbox",default:"self",picker:"sprite"}]},(b,c)=>{const s=getContextSprite(b.hitbox,c);if(s)s.hitMemory=new Set();});
+defineJScratchBlock({name:"nearestTarget",kind:"reporter",label:"nearest",category:"combat",params:[{name:"who",default:"enemies"},{name:"from",label:"to",default:"Player",picker:"sprite"},{name:"range",label:"within",default:200}]},(b,c)=>{const from=getContextSprite(b.from,c);if(!from)return "";const t=combatNearest(from,resolveValue(b.who,c),Number(resolveValue(b.range,c))||0);return t?combatName(t):"";});
+defineJScratchBlock({name:"targetsInRange",kind:"reporter",label:"how many",category:"combat",params:[{name:"who",default:"enemies"},{name:"from",label:"within range of",default:"Player",picker:"sprite"},{name:"range",default:120}]},(b,c)=>{const from=getContextSprite(b.from,c);if(!from)return 0;const range=Number(resolveValue(b.range,c))||0;return combatCandidates(resolveValue(b.who,c)).filter(s=>s!==from&&combatDistance(from,s)<=range).length;});

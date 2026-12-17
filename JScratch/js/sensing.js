@@ -129,9 +129,8 @@ function collisionRectanglesOverlap(a,b,axes){
     }
     return true;
 }
-function touchingSprite(sprite,sprite2){
-    return sensingValue("touchingSprite",c=>{
-        const a=sensingSprite(sprite,c),b=sensingSprite(sprite2,c);
+// Pixel-accurate overlap of two sprite objects. Shared by touchingSprite and combat hit tests.
+function spritesOverlap(a,b){
         if(!sensingTarget(a)||!sensingTarget(b))return false;
         // Reject separated full costume bounds before reading masks or building geometry.
         if(!collisionBoundsOverlap(spriteWorldBounds(a),spriteWorldBounds(b)))return false;
@@ -141,7 +140,9 @@ function touchingSprite(sprite,sprite2){
         for(const left of A.rectangles)for(const right of B.rectangles)
             if(collisionRectanglesOverlap(left,right,axes))return true;
         return false;
-    });
+}
+function touchingSprite(sprite,sprite2){
+    return sensingValue("touchingSprite",c=>spritesOverlap(sensingSprite(sprite,c),sensingSprite(sprite2,c)));
 }
 function spriteHasColor(sprite,color_hex){
     return sensingValue("spriteHasColor",c=>{
@@ -388,13 +389,17 @@ registerReporter("deltaTime",()=>ENGINE.deltaTime);
 const TOUCH_CONTROLS={mode:"off",element:null,pad:null,knob:null,pointerId:null,rect:null,keys:new Set()};
 function touchScreen(){
     try{
-        if(typeof window.matchMedia==="function")return window.matchMedia("(pointer: coarse)").matches;
+        // Touch-first devices (phones, tablets): the main pointer is a finger and nothing can hover.
+        // Laptops with a touch screen still have a mouse or trackpad, so they count as desktop.
+        if(typeof window.matchMedia==="function")return window.matchMedia("(pointer: coarse)").matches&&!window.matchMedia("(hover: hover)").matches;
         return typeof navigator!=="undefined"&&navigator.maxTouchPoints>0;
     }catch{return false;}
 }
 // x right / y down, in pad radii. Eight directions with a small dead zone.
 function setTouchDirection(x,y){
     const length=Math.hypot(Number(x)||0,Number(y)||0),next=new Set();
+    // Analog stick for 360° aiming (x right, y down, length 0..1); the arrow keys below stay 8-way.
+    TOUCH_CONTROLS.stick={x:Number(x)||0,y:Number(y)||0,length};
     if(length>.3){
         const nx=x/length,ny=y/length;
         if(nx<-.38)next.add("arrowleft");if(nx>.38)next.add("arrowright");
@@ -458,3 +463,55 @@ function setTouchControls(mode){
         releaseTouchPad();TOUCH_CONTROLS.element?.remove();
     }
 }
+
+
+/* COMBAT TARGETS: who a hitbox can hit. "enemies" = registered ML enemies that are still alive plus any sprite
+   whose sprite variable "Team" is "enemy"; "players" = the Player sprite plus Team "player"; any other text
+   matches that Team value, or the names stored in a list with that name. Clones are included. */
+function combatCandidates(who){
+    const key=String(who??"").trim(),lower=key.toLowerCase(),list=[];
+    const alive=s=>{const hp=s.variables?.HP;return hp===undefined||hp===""||Number(hp)>0;};
+    if(Object.hasOwn(ENGINE.lists,key)){
+        for(const name of ENGINE.lists[key]){const s=getContextSprite(String(name),null,false);if(s&&!s.deleted&&!s.isUI&&alive(s))list.push(s);}
+        return list;
+    }
+    for(const s of getAllSprites()){
+        if(s.deleted||s.isUI)continue;
+        const team=String(s.variables?.Team??"").trim().toLowerCase();
+        const mlEnemy=typeof mlEnemies!=="undefined"&&mlEnemies.has(s);
+        let match;
+        if(lower==="enemies"||lower==="enemy")match=mlEnemy?mlEnemyAlive(s):team==="enemy"&&alive(s);
+        else if(lower==="players"||lower==="player"||lower==="allies")match=(team==="player"||!team&&!s.isClone&&s.name==="Player")&&alive(s);
+        else if(lower==="anyone"||lower==="all")match=(mlEnemy?mlEnemyAlive(s):!!team&&alive(s));
+        else match=team===lower&&alive(s);
+        if(match)list.push(s);
+    }
+    return list;
+}
+const combatName=s=>s.isClone?s.cloneIdName:s.name;
+function combatDistance(a,b){const p=getSpriteWorldGeometry(a),q=getSpriteWorldGeometry(b);return Math.hypot(p.x-q.x,p.y-q.y);}
+function combatNearest(from,who,range){
+    let best=null,bestDistance=Infinity;
+    for(const s of combatCandidates(who)){if(s===from)continue;const d=combatDistance(from,s);if(d<=range&&d<bestDistance){best=s;bestDistance=d;}}
+    return best;
+}
+// Runs the body once for every target the hitbox is touching. With "once", each target is hit only once
+// per hitbox until "clear hits" (so a projectile or slash cannot hit the same enemy every frame).
+async function combatForEachHit(b,c){
+    const box=getContextSprite(b.hitbox,c);if(!box||box.deleted)return;
+    const once=mediaBoolean(b.once,c),memory=box.hitMemory??=new Set();
+    const targets=combatCandidates(resolveValue(b.who,c)).filter(t=>t!==box&&!(once&&memory.has(t))&&spritesOverlap(box,t));
+    for(const target of targets){
+        if(!contextActive(c))break;
+        if(once)memory.add(target);
+        (c.hitTargets??=[]).push(target);
+        try{await executeBlocks(b.blocks,c);}finally{c.hitTargets.pop();}
+    }
+}
+
+// 360° aiming: degrees with 0 = right, 90 = down, 180 = left, 270 = up (the same as "Facing" and direction).
+function aimDegrees(dx,dyDown){return normDeg(Math.atan2(dyDown,dx)*180/Math.PI);}
+function stickHeld(){const stick=TOUCH_CONTROLS.stick;return TOUCH_CONTROLS.pointerId!==null&&!!stick&&stick.length>.3;}
+function stickAngle(){const stick=TOUCH_CONTROLS.stick;return stick&&stick.length>0?aimDegrees(stick.x,stick.y):0;}
+function stickStrength(){const stick=TOUCH_CONTROLS.stick;return stickHeld()?Math.min(1,stick.length):0;}
+function pointerSeenOnStage(){return !!lastPointerClient&&pointerInStage();}
