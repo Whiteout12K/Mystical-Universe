@@ -13,7 +13,7 @@ export function argumentPicker(def,index,read,cloneOwner=null,functionOwner=null
     let owner=read(Math.max(0,ownerIndex));if(owner==='self')owner=cloneOwner??'@self';
     if(['defineFunction','callFunction'].includes(fn)&&index===0)return {kind:'function',scope:''};
     if(['functionValue','setFunctionValue'].includes(fn)&&index===0)return {kind:'functionLocal',scope:functionOwner??'@dynamic'};
-    if(def.category==='mlgame'&&['target','source'].includes(name))return {kind:'actor',allowEmpty:name==='source'};
+    if(def.category==='mlgame'&&['target','source'].includes(name))return {kind:'actor',allowEmpty:name==='source',...(param.options?{groups:param.options}:{})};
     if(param?.options)return {kind:'choice',options:param.options};
     if(param?.picker)return {kind:param.picker,scope:['costume','spriteVar'].includes(param.picker)?owner??'@dynamic':''};
     if(index===0&&['getData','updateData','changeDataBy','addField'].includes(fn))return {kind:'playerKey',wholeProfile:fn==='getData'};
@@ -38,6 +38,7 @@ export function argumentPicker(def,index,read,cloneOwner=null,functionOwner=null
 export const namedPicker=spec=>!!spec&&!['color','choice','boolean','playerKey','actor'].includes(spec.kind);
 export function referencePicker(spec,value){
     if(spec?.kind!=='actor')return spec;
+    if(spec.groups?.includes(value?.toLowerCase()))return null;
     return value===null||value&&!/^(?:active|self|c\d+[a-z]?|\d+)$/i.test(value)
         ?{kind:'sprite',scope:''}:null;
 }

@@ -471,8 +471,14 @@ function setTouchControls(mode){
 function combatCandidates(who){
     const key=String(who??"").trim(),lower=key.toLowerCase(),list=[];
     const alive=s=>{const hp=s.variables?.HP;return hp===undefined||hp===""||Number(hp)>0;};
+    if(typeof ML_ENEMY_LIST!=="undefined"&&key===ML_ENEMY_LIST&&Object.getOwnPropertyDescriptor(ENGINE.lists,key)?.get===mlActiveEnemies){
+        return mlLivingEnemySprites().filter(alive);
+    }
     if(Object.hasOwn(ENGINE.lists,key)){
-        for(const name of ENGINE.lists[key]){const s=getContextSprite(String(name),null,false);if(s&&!s.deleted&&!s.isUI&&alive(s))list.push(s);}
+        for(const item of ENGINE.lists[key]){
+            const s=getContextSprite(String(item?.sprite??item),null,false);
+            if(s&&!s.deleted&&!s.isUI&&alive(s))list.push(s);
+        }
         return list;
     }
     for(const s of getAllSprites()){

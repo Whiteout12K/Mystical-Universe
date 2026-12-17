@@ -92,6 +92,8 @@ Literal number/text defaults in the visual workspace behave as replaceable input
 
 The editor remembers each file's exact block coordinates, zoom and pan, and reopens the last file. Refreshing, switching files, reconnecting autosave, expanding scripts, applying code changes, creating custom blocks and renaming references preserve existing script positions. New scripts are placed in unused space beside the existing layout. Initial arrangement happens only when a file has no saved layout; reopening an older collapsed layout no longer triggers rearrangement. Home and Fit remain explicit view controls.
 
+Put `// @column Name` above the first top-level stack of a section to group its stacks vertically on first open. The next marker starts another column. Existing stack positions are preserved, and a new stack added through Code is placed below its section's saved stacks.
+
 Full workspace layouts are stored locally in the browser, including unfinished blocks, separately from JavaScript drafts. Closing or hiding the page flushes the current layout. Existing browser layouts migrate automatically. After folder autosave is enabled, `editor/editor-layouts.json` also stores per-file position anchors and canvas views so saved source can reopen with its layout in another browser. This file contains editor metadata and is never loaded as game code. Clearing browser storage removes local unfinished layouts; the folder backup preserves the saved-script placements.
 
 

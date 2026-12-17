@@ -364,6 +364,7 @@ stopScripts("Start Menu"); // Cancels active scripts registered under this broad
 // <----- Clone Blocks ----->
 
 makeClone("Player1"); // Creates 1 one of the sprite and inherits all of the sprite's current attributes.
+makeCloneWith("Player1", 40, -20, {stage: 1}, {stage: 2}); // Start a clone here with its own sprite variables.
 
 // Creates a broadcast instance where clones will run code on creation.
 whenClone("Player1", 
@@ -687,8 +688,14 @@ teamStats("defense", "active"); // Level and gear defense used as the reference 
 // Effects use aliases like "Enlightened" or IDs like "enlightened". Use 0 for the catalog duration.
 mlApplyEffect("enlightened", activeTeamCharacter("main 1"), 20, "", {}); // +15% ATK and damage reduction.
 mlApplyEffect("shield", "C1", "i", "C2", {stat:"defense", percent:50, basis:"source"}); // Half of C2’s defense, until absorbed or removed.
+mlApplyEffect("enlightened", "all party members", 5, "C1"); // Buff the main and support slots with one block.
 mlRemoveEffect("enlightened", "C1"); // Clear one effect.
+mlForEachActor("all enemies", // Use this for a different calculation for each living registered enemy.
+    mlDealDamage(mult(activeTeamStats("max_health", mlCurrentActor()), 0.05), mlCurrentActor(), "C1", {indirect:true, healthOnly:true}),
+);
 mlEffectStacks("enlightened", "C1"); // 0 while absent.
+mlShieldCapacity("shield", "C1"); // Read the remaining capacity of one shield.
+mlSpendShield("shield", "C1", 10); // Spend shield capacity directly, leaving HP alone.
 mlEffectiveStat("attack", "C1"); // Reads attack with the actor's current status effects.
 mlBindEffectBar("ui-hp", getVar("P1"), "Player"); // Follow P1 across swaps and use Player for world interactions.
 mlLoadEnemyData(); // Load the catalog before reading its fields.
@@ -699,10 +706,13 @@ mlEnemyHealthBar("Training Dummy", "boss"); // Top-screen bar with effects under
 mlEnemyInfo(listItem("Active Enemies", 1), "stats.defense"); // Read live defense from the first registered living enemy.
 whenMLEnemyDefeated(deleteSprite(mlDefeatedEnemy())); // Add defeat effects before the enemy is removed.
 mlNextLivingPartyCharacter("C1"); // Get the next living main member after C1.
-mlSortActorLayers("Player", 0); // Order the player and living enemies by foot position. Use inside a scene loop.
+mlSortActorLayers("Player", 0); // Sort actors by feet after movement. Set Feet Offset to keep an actor's anchor stable.
 mlChangeResource("mana", "C1", -15, "cost"); // Spend mana, respecting free-cost and mana-lock effects.
 mlDealScaledDamage("Enemy", "C1", 150, "defense", "water", "basic"); // Deal Water Basic Skill damage based on 150% of live defense.
 mlDealDamage(50, "Enemy", "C1", {element:"fire", skill:"basic", crit:false}); // Run the hit through combat effects.
+mlHitLanded(); // True if the last damage block in this script hit HP or a shield.
+mlCastPattern("sweep", "images/world/avery/fx/swing_{n}.png", 4, 18, 0.55, "value1", {offset:28, follow:true, effect:"blind"}); // After preparing a cast, run the common melee hitbox in World.
+mlCastPattern("field", "images/world/kaden/fx/ice_ring_{n}.png", 4, 14, 1.2, "value1", {duration:3, interval:0.5}); // A stationary area that can hit once per pulse.
 mlAction("movement", "C1"); // Movement multiplier, including Freeze and Marked.
 mlMove("C1", "Player", 3, 0); // Move with solids and tether restrictions. Pass scaled steps.
 mlSkillEvent("dash", "C1", {amount:100, targets:["Enemy"]}); // Inferno dash damage on enemies hit by the flames.
@@ -716,7 +726,7 @@ mlUseSkill("C1", "basic"); // Check costs and record the cast for this script.
 mlSkillCast("value1"); // Read a JSON damage or resource value at the caster's skill level.
 mlSkillTechnique("aqua"); // Toggle Avery's transformation for the current cast.
 mlWorldDash("active"); // Dash with the active character.
-mlWorldDash("active", 0, 20); // Spend 20 stamina and run dash effects; the script moves the player itself.
+mlWorldDash("active", 0, 20); // Spend 20 stamina; the program supplies movement and contact effects.
 mlDashResult(); // "dash", "portal" or "" after the dash block above.
 
 

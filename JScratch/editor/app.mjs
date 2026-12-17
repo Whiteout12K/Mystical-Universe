@@ -2,13 +2,13 @@ import {parseProgram,generateProgram} from './model.mjs';
 import {createEditorTheme} from './theme.mjs';
 import {installBlocks} from './blocks.mjs';
 import {saveProgramFile,saveProjectManifest,saveEditorData,readEditorData,saveEditorLayouts,readEditorLayouts,rememberDirectory} from './storage.mjs';
-import {validateProgramPath,validateFolderPath,makeProject,projectFiles,readProgramDirectory,folderHandle,projectDirectories} from './project.mjs';
+import {validateProgramPath,validateFolderPath,makeProject,projectFiles,readProgramDirectory,folderHandle,projectDirectories,newProgramDraft,canMergeProgramDraft} from './project.mjs';
 import {readBlockDefinitions,mergeDefinitions} from './definitions.mjs';
 import {renderExplorer} from './explorer.mjs';
 import {installRenderer} from './renderer.mjs';
 import {palettePlugins} from './palette.mjs';
 import {SymbolLibrary} from './symbols.mjs';
-import {indexReferences,renameReferences,functionDefinitions} from './references.mjs';
+import {indexReferences,renameReferences,functionDefinitions,checkUniqueFunctions} from './references.mjs';
 import {capturePositions,statePositions,restorePositions,captureView,restoreView} from './layout.mjs';
 import {migrateWorkspaceTypes} from './types.mjs';
 import {projectPaths,migrateEditorStorage} from './paths.mjs';
@@ -64,6 +64,7 @@ workspace.getToolbox().HtmlDiv.classList.add('jscratch-palette');
 new ResizeObserver(()=>Blockly.svgResize(workspace)).observe($('workspace'));
 const docs=new Map(),folders=new Set();let selectedFolder='',newKind='file',projectDirty=false;let current=null,muting=false,directory=null,editorDirectory=null,timer=null,captureTimer=null,codePending=false,noticeAction=null,savedDirectory=null;
 const draftIndex='jscratch-editor-files:'+storagePath;
+const detachedDrafts=new Set();
 const key=name=>'jscratch-editor-v1:'+storagePath+':'+name;
 const layoutKey=name=>'jscratch-layout-v1:'+storagePath+':'+name;
 const projectLayouts=new Map();let viewTimer=null,layoutTimer=null,layoutQueue=Promise.resolve(),layoutRevision=0,layoutSavedRevision=-1,loadRevision=0,restoringLayout=false;
@@ -96,7 +97,7 @@ function requestSaveAccess(){if(!directory||!editorDirectory)$('save-dialog').sh
 $('save-state').onclick=requestSaveAccess;
 $('save-later').onclick=()=>$('save-dialog').close();
 $('enable-save').onclick=async()=>{$('save-dialog').close();savedDirectory=null;await connectFolder();};
-function draft(doc){if(doc.pendingDraft)return;try{localStorage.setItem(key(doc.name),JSON.stringify({source:doc.source,base:doc.base,workspace:doc.layoutSource===doc.source?doc.layout:null}));localStorage.setItem(draftIndex,JSON.stringify([...docs.keys()]));}catch{notice('Browser draft storage is full or unavailable. Connect a program folder to save your changes.');}}
+function draft(doc){if(doc.pendingDraft)return;try{localStorage.setItem(key(doc.name),JSON.stringify({source:doc.source,base:doc.base,workspace:doc.layoutSource===doc.source?doc.layout:null}));localStorage.setItem(draftIndex,JSON.stringify([...new Set([...docs.keys(),...detachedDrafts])]));}catch{notice('Browser draft storage is full or unavailable. Connect a program folder to save your changes.');}}
 function loadRememberedLayout(doc){
     if(doc.layoutReady)return;
     let stored=null,legacy=null;try{stored=JSON.parse(localStorage.getItem(layoutKey(doc.name)));legacy=JSON.parse(localStorage.getItem(key(doc.name)));}catch{}
@@ -281,9 +282,16 @@ async function connectFolder(){
         if(handle.requestPermission&&await handle.requestPermission({mode:'readwrite'})!=='granted')throw new Error('Folder write permission was not granted. Browser drafts are still available.');
         const listing=await readProgramDirectory(handle),entries=listing.files;
         if(!entries.length){notice('Select the program folder containing begin.js and world.js.');return;}
-        if(!applyCode())return;capture();await save();directory=handle;editorDirectory=handles.editor;symbolsDirty=true;savedDirectory=null;symbols.merge(await readEditorData(editorDirectory??handle));mergeLayouts(await readEditorLayouts(editorDirectory??handle));layoutSavedRevision=-1;await rememberDirectory(grant).catch(()=>{});
+        if(!applyCode())return;capture();
         const previousDocs=new Map(docs);
-        const pending=[...docs.values()].filter(d=>d.source!==d.base&&(!entries.some(e=>e.name===d.name)||entries.find(e=>e.name===d.name).source===d.base)),draftFolders=[...folders];
+        const byName=new Map(entries.map(entry=>[entry.name,entry]));
+        const pending=[...docs.values()].filter(doc=>canMergeProgramDraft(doc,byName)),draftFolders=[...folders];
+        checkUniqueFunctions([...new Map([...byName,...pending.map(doc=>[doc.name,doc])]).values()]);
+        for(const doc of previousDocs.values())if(doc.base!==null&&!byName.has(doc.name)){
+            detachedDrafts.add(doc.name);
+            draft(doc);
+        }
+        directory=handle;editorDirectory=handles.editor;symbolsDirty=true;savedDirectory=null;symbols.merge(await readEditorData(editorDirectory??handle));mergeLayouts(await readEditorLayouts(editorDirectory??handle));layoutSavedRevision=-1;await rememberDirectory(grant).catch(()=>{});
         docs.clear();folders.clear();for(const path of [...listing.folders,...draftFolders]){folders.add(path);await folderHandle(directory,path,true);}
         for(const entry of entries)docs.set(entry.name,{...previousDocs.get(entry.name),...entry,base:entry.source,dirty:false});
         projectDirty=false;
@@ -348,7 +356,7 @@ async function directoryFile(path){const parts=path.split('/'),name=parts.pop();
 $('run-game').onclick=async event=>{
     event.preventDefault();
     if(!applyCode())return;
-    try{capture();}catch(e){notice(e.message);return;}
+    try{capture();checkUniqueFunctions([...docs.values()]);}catch(e){notice(e.message);return;}
     if(!directory&&[...docs.values()].some(d=>d.source!==d.base)){
         requestSaveAccess();return;
     }
@@ -387,9 +395,19 @@ try{
     try{for(const path of JSON.parse(localStorage.getItem(draftIndex+':folders')||'[]'))folders.add(validateFolderPath(path));}catch{}
     const entries=await Promise.all(names.map(async name=>{validateName(name);const r=await fetch(projectUrl('program/'+name),{cache:'no-store'});if(!r.ok)throw new Error('Cannot import '+name);return {name,source:await r.text()};}));
     for(const entry of entries)docs.set(entry.name,{...entry,base:entry.source,dirty:false});
-    try{for(const name of JSON.parse(localStorage.getItem(draftIndex)||'[]'))if(!docs.has(name)){
-        validateName(name);const stored=JSON.parse(localStorage.getItem(key(name)));if(stored?.source){parseProgram(stored.source,catalog);docs.set(name,{name,source:stored.source,base:null,dirty:false});}
-    }}catch{}
+    let savedDraftNames=[];
+    try{const names=JSON.parse(localStorage.getItem(draftIndex)||'[]');if(Array.isArray(names))savedDraftNames=names;}catch{}
+    for(const name of savedDraftNames)if(!docs.has(name))try{
+        validateName(name);
+        detachedDrafts.add(name);
+        const stored=JSON.parse(localStorage.getItem(key(name)));
+        if(!newProgramDraft(stored))continue;
+        parseProgram(stored.source,catalog);
+        const doc={name,source:stored.source,base:stored.base,dirty:false};
+        checkUniqueFunctions([...docs.values(),doc]);
+        docs.set(name,doc);
+        detachedDrafts.delete(name);
+    }catch{}
     for(const doc of docs.values())loadRememberedLayout(doc);
     let activeName=null;try{activeName=localStorage.getItem(draftIndex+':active');}catch{}
     symbols.refresh();updateFiles();storageMode();openDoc(docs.get(activeName)??docs.get('begin.js')??docs.values().next().value);

@@ -3213,6 +3213,39 @@
     ]
   },
   {
+    "name": "makeCloneWith",
+    "label": "create configured clone of",
+    "category": "clone",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Skill Effect\""
+      },
+      {
+        "name": "x",
+        "default": "0"
+      },
+      {
+        "name": "y",
+        "default": "0"
+      },
+      {
+        "name": "variables",
+        "label": "sprite variables",
+        "default": "{}"
+      },
+      {
+        "name": "overrides",
+        "label": "overrides",
+        "default": "{}"
+      }
+    ]
+  },
+  {
     "name": "canvasSize",
     "label": "set canvas size",
     "category": "canvas",
@@ -4637,6 +4670,12 @@
       {
         "name": "target",
         "label": "to",
+        "options": [
+          "all party members",
+          "main party",
+          "support party",
+          "all enemies"
+        ],
         "default": "\"C1\""
       },
       {
@@ -4670,7 +4709,148 @@
       {
         "name": "target",
         "label": "from",
+        "options": [
+          "all party members",
+          "main party",
+          "support party",
+          "all enemies"
+        ],
         "default": "\"C1\""
+      }
+    ]
+  },
+  {
+    "name": "mlForEachActor",
+    "label": "for each ML actor in",
+    "category": "mlgame",
+    "reporter": false,
+    "container": true,
+    "rest": true,
+    "params": [
+      {
+        "name": "group",
+        "options": [
+          "all party members",
+          "main party",
+          "support party",
+          "all enemies"
+        ],
+        "default": "\"all party members\""
+      }
+    ]
+  },
+  {
+    "name": "mlCurrentActor",
+    "label": "current ML actor",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "mlCastPattern",
+    "label": "cast ML hit pattern",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "pattern",
+        "options": [
+          "area",
+          "sweep",
+          "projectile",
+          "field"
+        ],
+        "default": "\"sweep\""
+      },
+      {
+        "name": "path",
+        "label": "frames at",
+        "default": "\"images/world/avery/fx/swing_{n}.png\""
+      },
+      {
+        "name": "frames",
+        "default": "4"
+      },
+      {
+        "name": "fps",
+        "default": "18"
+      },
+      {
+        "name": "size",
+        "default": "0.55"
+      },
+      {
+        "name": "value",
+        "label": "skill damage value",
+        "default": "\"value1\""
+      },
+      {
+        "name": "details",
+        "label": "options",
+        "default": "{}"
+      }
+    ]
+  },
+  {
+    "name": "mlShieldCapacity",
+    "label": "remaining ML shield",
+    "category": "mlgame",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "shield",
+        "options": [
+          "shield",
+          "ultimate-shield",
+          "super-shield"
+        ],
+        "default": "\"shield\""
+      },
+      {
+        "name": "target",
+        "label": "of",
+        "default": "\"C1\""
+      }
+    ]
+  },
+  {
+    "name": "mlSpendShield",
+    "label": "spend ML shield",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "shield",
+        "options": [
+          "shield",
+          "ultimate-shield",
+          "super-shield"
+        ],
+        "default": "\"shield\""
+      },
+      {
+        "name": "target",
+        "label": "of",
+        "options": [
+          "all party members",
+          "main party",
+          "support party",
+          "all enemies"
+        ],
+        "default": "\"C1\""
+      },
+      {
+        "name": "amount",
+        "label": "by",
+        "default": "10"
       }
     ]
   },
@@ -4926,6 +5106,12 @@
       {
         "name": "target",
         "label": "of",
+        "options": [
+          "all party members",
+          "main party",
+          "support party",
+          "all enemies"
+        ],
         "default": "\"C1\""
       },
       {
@@ -4954,6 +5140,12 @@
       {
         "name": "target",
         "label": "to",
+        "options": [
+          "all party members",
+          "main party",
+          "support party",
+          "all enemies"
+        ],
         "default": "\"Enemy\""
       },
       {
@@ -5043,6 +5235,12 @@
       {
         "name": "target",
         "label": "to",
+        "options": [
+          "all party members",
+          "main party",
+          "support party",
+          "all enemies"
+        ],
         "default": "\"Enemy\""
       },
       {
@@ -5056,6 +5254,16 @@
         "default": "{}"
       }
     ]
+  },
+  {
+    "name": "mlHitLanded",
+    "label": "last ML hit landed?",
+    "category": "mlgame",
+    "output": "boolean",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
   },
   {
     "name": "mlAction",
@@ -5556,6 +5764,12 @@
       {
         "name": "who",
         "label": "on",
+        "options": [
+          "enemies",
+          "players",
+          "anyone",
+          "Active Enemies"
+        ],
         "default": "\"enemies\""
       },
       {

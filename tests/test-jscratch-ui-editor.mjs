@@ -19,6 +19,26 @@ test('every palette block has its own written help with input explanations',()=>
     assert.equal(blockHelp(catalog.find(d=>d.name==='whenClicked')).kind,'Event — starts a script');
 });
 
+test('all playable programs open and save as editable block stacks',()=>{
+    const program=new URL('../JScratch/program/',import.meta.url);
+    const {files}=JSON.parse(fs.readFileSync(new URL('project.json',program),'utf8'));
+    const bridge=installBlocks(Blockly,catalog),ws=new Blockly.Workspace();
+    const commandShape=node=>{
+        assert.equal(node.kind,'call',node.text);
+        return [node.name,node.body.map(commandShape),node.elseBody.map(commandShape)];
+    };
+    try{
+        for(const file of files){
+            const source=fs.readFileSync(new URL(file,program),'utf8');
+            const model=parseProgram(source,catalog);
+            const expected=model.blocks.map(commandShape);
+            bridge.load(model,ws);
+            const saved=parseProgram(generateProgram(bridge.read(ws)),catalog);
+            assert.deepEqual(saved.blocks.map(commandShape),expected,file);
+        }
+    }finally{ws.dispose();}
+});
+
 test('click and key events are hat blocks that round-trip to the same JavaScript',()=>{
     const bridge=installBlocks(Blockly,catalog),ws=new Blockly.Workspace();
     try{
@@ -40,11 +60,13 @@ test('UI name pickers only offer ui- names and creating blocks require unique na
 
 test('combat actor pickers accept explicit characters and track enemy sprite references',()=>{
     const damage=catalog.find(d=>d.name==='mlDealScaledDamage');
-    assert.deepEqual(argumentPicker(damage,0,()=>null),{kind:'actor',allowEmpty:false});
+    assert.deepEqual(argumentPicker(damage,0,()=>null),{kind:'actor',allowEmpty:false,groups:['all party members','main party','support party','all enemies']});
     assert.deepEqual(argumentPicker(damage,1,()=>null),{kind:'actor',allowEmpty:true});
     const source='whenStart(mlDealScaledDamage("Training Dummy", "C10", 100));';
     const result=renameReferences([{name:'world.js',source}],catalog,{kind:'sprite',scope:''},'Training Dummy','Practice Dummy');
     assert.equal(result.changed[0].source,'whenStart(mlDealScaledDamage("Practice Dummy", "C10", 100));');
+    const groups='whenStart(mlApplyEffect("burn", "all enemies", 3, "C10"));';
+    assert.deepEqual(renameReferences([{name:'world.js',source:groups}],catalog,{kind:'sprite',scope:''},'all enemies','Other').changed,[]);
 });
 
 test('UI blocks keep extra formatting in a ⚙ style object that round-trips as one trailing argument',()=>{

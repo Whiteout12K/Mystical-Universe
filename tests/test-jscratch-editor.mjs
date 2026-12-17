@@ -82,6 +82,22 @@ test('new block metadata imports automatically without executing its handler',as
     try{const source='whenStart(testGroup(testPoints(8),setVar("Score",testPointsValue())));';b.load(parseProgram(source,merged),ws);assert.deepEqual(syntax(generateProgram(b.read(ws))),syntax(source));}finally{ws.dispose();}
     assert.throws(()=>readBlockDefinitions('defineJScratchBlock(getMetadata(),()=>{});'),/literal/);
 });
+test('folder recovery keeps removed scripts out of the game and catches duplicate block definitions',async()=>{
+    const {newProgramDraft,canMergeProgramDraft}=await import('../JScratch/editor/project.mjs');
+    const {checkUniqueFunctions}=await import('../JScratch/editor/references.mjs');
+    const source='defineFunction("Avery: Animation Speeds", []);';
+    const disk=new Map([['characters.js',{name:'characters.js',source}]]);
+    const removed={name:'avery.js',base:source,source:source+'\n// A draft edit'};
+    const created={name:'new.js',base:null,source:'whenStart();'};
+    assert.equal(newProgramDraft(removed),false);
+    assert.equal(canMergeProgramDraft(removed,disk),false);
+    assert.equal(newProgramDraft(created),true);
+    assert.equal(canMergeProgramDraft(created,disk),true);
+    assert.equal(canMergeProgramDraft({...removed,name:'characters.js'},disk),true);
+    assert.throws(()=>checkUniqueFunctions([...disk.values(),removed]),/characters\.js and avery\.js/);
+    assert.doesNotThrow(()=>checkUniqueFunctions([...disk.values(),created,{...removed,name:'reference/avery.js'}]));
+});
+
 test('nested project paths, references and recursive folder saves stay inside the program folder',async()=>{
     const {makeProject,validateProgramPath,validateFolderPath,readProgramDirectory}=await import('../JScratch/editor/project.mjs');
     const {saveProgramFile,saveProjectManifest}=await import('../JScratch/editor/storage.mjs');

@@ -24,6 +24,30 @@ test('renaming and editing hats preserves anchors, and old workspace snapshots m
         assert.deepEqual(legacy.map(({x,y})=>({x,y})),positions.map(({x,y})=>({x,y})));assert.deepEqual(statePositions({blocks:{blocks:'bad'}}),[]);
     }finally{ws.dispose();}
 });
+test('the combined character program gets one editable column per kit',()=>{
+    const bridge=installBlocks(Blockly,catalog),ws=new Blockly.Workspace();
+    const source=fs.readFileSync(new URL('../JScratch/program/characters.js',import.meta.url),'utf8');
+    try{
+        bridge.load(parseProgram(source,catalog),ws);bridge.arrange(ws);
+        let column=-1;
+        const groups=[[],[],[],[]];
+        for(const block of ws.getTopBlocks(false)){
+            if(block.getCommentText()?.includes('@column'))column++;
+            groups[column].push(point(block));
+        }
+        for(const group of groups){
+            assert.ok(group.length>5);
+            assert.ok(group.every((p,i)=>p.x===group[0].x&&(!i||p.y>group[i-1].y)));
+        }
+        assert.ok(groups.every((group,i)=>!i||group[0].x>groups[i-1][0].x));
+        const saved=capturePositions(ws,bridge);
+        bridge.load(parseProgram(source+'\ndefineFunction("FX: New Animation", [], wait(1));',catalog),ws);
+        restorePositions(ws,bridge,saved);
+        const newStack=point(ws.getTopBlocks(false).at(-1));
+        assert.equal(newStack.x,groups[3][0].x);
+        assert.ok(newStack.y>groups[3].at(-1).y);
+    }finally{ws.dispose();}
+});
 test('saved canvas views restore scale and scroll without focusing or fitting',()=>{
     const calls=[],workspace={setScale:s=>calls.push(['scale',s]),scroll:(x,y)=>calls.push(['scroll',x,y])};assert.equal(restoreView(workspace,{scale:1.12,scrollX:-351.5,scrollY:-194.25}),true);assert.deepEqual(calls,[['scale',1.12],['scroll',-351.5,-194.25]]);assert.equal(restoreView(workspace,{scale:NaN,scrollX:0,scrollY:0}),false);assert.equal(calls.length,2);
 });

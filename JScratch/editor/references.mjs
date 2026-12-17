@@ -12,6 +12,13 @@ export function functionDefinitions(sources){
     });}catch{}
     return definitions;
 }
+export function checkUniqueFunctions(sources){
+    const files=new Map();
+    for(const {name,file} of functionDefinitions(sources)){
+        if(files.has(name))throw new Error('Duplicate custom block "'+name+'" in '+files.get(name)+' and '+file+'.');
+        files.set(name,file);
+    }
+}
 export function indexReferences(sources,catalog){
     const definitions=new Map(catalog.map(d=>[d.name,d])),references=[],warnings=[],spriteLists=new Set();
     for(const {name,source} of sources.filter(s=>executable(s.name)))try{visit(parse(source,{ecmaVersion:'latest'}),node=>{if(node.type==='CallExpression'&&node.callee.name==='spriteCollisionTargets'&&node.arguments[1]?.callee?.name==='getList')spriteLists.add(literal(node.arguments[1].arguments[0]));});}catch{}

@@ -16,6 +16,10 @@ defineJScratchBlock({name:"beginGameAtBroadcast",kind:"command",label:"restart a
     if(ENGINE.suppressBroadcasts)return; // Replaying startup must not restart itself.
     const message=String(resolveValue(b.message,c));c.ended=true;void startRuntime({broadcast:message});
 });
+defineJScratchBlock({name:"makeCloneWith",kind:"command",label:"create configured clone of",category:"clone",params:[
+    {name:"name",default:"Skill Effect",picker:"sprite"},{name:"x",default:0},{name:"y",default:0},
+    {name:"variables",label:"sprite variables",default:{}},{name:"overrides",label:"overrides",default:{}}
+]},spawnConfiguredClone);
 
 // Fixed logical stage dimensions; browser fitting never changes these units.
 defineJScratchBlock({name:"canvasSize",kind:"command",label:"set canvas size",category:"canvas",params:[{name:"width",default:540},{name:"height",default:360}]},(b,c)=>setCanvasDimensions(resolveValue(b.width,c),resolveValue(b.height,c)));
@@ -141,16 +145,43 @@ defineJScratchBlock({name:"teamStats",kind:"reporter",label:"team stats",categor
     mlTeamBaseStat(mlEffectTarget(b.target,c),mlStatKey(resolveValue(b.stat,c))));
 
 // <----- Mystical Legends effects. Rules and timing live in effects.js. ----->
-defineJScratchBlock({name:"mlApplyEffect",kind:"command",label:"apply ML effect",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"to",default:"C1"},{name:"seconds",label:"seconds",default:0},{name:"source",label:"from",default:""},{name:"details",default:{}}]},async(b,c)=>{
-    const target=mlEffectTarget(b.target,c),source=mlEffectTarget(b.source,c);
+defineJScratchBlock({name:"mlApplyEffect",kind:"command",label:"apply ML effect",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"to",default:"C1",options:["all party members","main party","support party","all enemies"]},{name:"seconds",label:"seconds",default:0},{name:"source",label:"from",default:""},{name:"details",default:{}}]},async(b,c)=>{
+    const targets=mlSelectedActors(b.target,c),source=mlEffectTarget(b.source,c);
     const effect=resolveValue(b.effect,c),seconds=resolveValue(b.seconds,c),details=mlEffectOptions(b.details,c);
     await mlLoadEffects();
     if(!contextActive(c))return;
     const id=mlEffectId(effect);
     if(!mlEffectDefinition(id))throw new Error("Unknown Mystical Legends effect: "+effect);
-    mlApplyStatus(target,id,seconds,source,details);
+    for(const target of targets)mlApplyStatus(target,id,seconds,source,details);
 });
-defineJScratchBlock({name:"mlRemoveEffect",kind:"command",label:"remove ML effect",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"from",default:"C1"}]},(b,c)=>mlClearStatus(mlEffectTarget(b.target,c),mlEffectId(resolveValue(b.effect,c))));
+defineJScratchBlock({name:"mlRemoveEffect",kind:"command",label:"remove ML effect",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"from",default:"C1",options:["all party members","main party","support party","all enemies"]}]},(b,c)=>{
+    const id=mlEffectId(resolveValue(b.effect,c));
+    for(const target of mlSelectedActors(b.target,c))mlClearStatus(target,id);
+});
+defineJScratchBlock({name:"mlForEachActor",kind:"container",label:"for each ML actor in",category:"mlgame",params:[
+    {name:"group",default:"all party members",options:["all party members","main party","support party","all enemies"]}
+]},mlForEachSelectedActor);
+defineJScratchBlock({name:"mlCurrentActor",kind:"reporter",label:"current ML actor",category:"mlgame",params:[]},(_b,c)=>c?.mlActorStack?.at(-1)??"");
+defineJScratchBlock({name:"mlCastPattern",kind:"command",label:"cast ML hit pattern",category:"mlgame",params:[
+    {name:"pattern",default:"sweep",options:["area","sweep","projectile","field"]},
+    {name:"path",label:"frames at",default:"images/world/avery/fx/swing_{n}.png"},
+    {name:"frames",default:4},{name:"fps",default:18},{name:"size",default:0.55},
+    {name:"value",label:"skill damage value",default:"value1"},{name:"details",label:"options",default:{}}
+]},mlCastPatternFromBlocks);
+defineJScratchBlock({name:"mlShieldCapacity",kind:"reporter",label:"remaining ML shield",category:"mlgame",params:[
+    {name:"shield",default:"shield",options:["shield","ultimate-shield","super-shield"]},{name:"target",label:"of",default:"C1"}
+]},(b,c)=>mlShieldEntry(mlEffectTarget(b.target,c),mlEffectId(resolveValue(b.shield,c)))?.capacity??0);
+defineJScratchBlock({name:"mlSpendShield",kind:"command",label:"spend ML shield",category:"mlgame",params:[
+    {name:"shield",default:"shield",options:["shield","ultimate-shield","super-shield"]},{name:"target",label:"of",default:"C1",options:["all party members","main party","support party","all enemies"]},{name:"amount",label:"by",default:10}
+]},(b,c)=>{
+    const id=mlEffectId(resolveValue(b.shield,c)),amount=Math.max(0,mlEffectNumber(resolveValue(b.amount,c)));
+    for(const target of mlSelectedActors(b.target,c)){
+        const shield=mlShieldEntry(target,id);
+        if(!shield)continue;
+        shield.capacity-=amount;
+        if(shield.capacity<=0)mlClearStatus(target,id);
+    }
+});
 defineJScratchBlock({name:"mlEffectStacks",kind:"reporter",label:"ML effect stacks",category:"mlgame",params:[{name:"effect",default:"enlightened"},{name:"target",label:"on",default:"C1"}]},(b,c)=>mlStacks(mlEffectTarget(b.target,c),mlEffectId(resolveValue(b.effect,c))));
 defineJScratchBlock({name:"mlEffectiveStat",kind:"reporter",label:"ML effective stat",category:"mlgame",params:[{name:"stat",default:"attack"},{name:"target",label:"of",default:"C1"}]},(b,c)=>mlCombatStat(mlEffectTarget(b.target,c),resolveValue(b.stat,c)));
 defineJScratchBlock({name:"mlBindEffectBar",kind:"command",label:"show ML effects above",category:"mlgame",params:[{name:"bar",default:"ui-hp",picker:"sprite"},{name:"target",label:"for",default:"C1"},{name:"sprite",label:"body sprite",default:"",picker:"sprite"}]},(b,c)=>{
@@ -189,19 +220,21 @@ defineJScratchBlock({name:"mlNextLivingPartyCharacter",kind:"reporter",label:"ne
 defineJScratchBlock({name:"mlSortActorLayers",kind:"command",label:"sort ML actors by depth",category:"mlgame",params:[
     {name:"sprite",label:"player sprite",default:"Player",picker:"sprite"},
     {name:"baseLayer",label:"from layer",default:0}
-]},(b,c)=>mlSortActorDepth(getContextSprite(b.sprite,c,false),mlEffectNumber(resolveValue(b.baseLayer,c))));
-defineJScratchBlock({name:"mlChangeResource",kind:"command",label:"change ML resource",category:"mlgame",params:[{name:"resource",default:"health",options:["health","mana","stamina","energy"]},{name:"target",label:"of",default:"C1"},{name:"amount",label:"by",default:10},{name:"mode",default:"direct",options:["direct","cost"]}]},(b,c)=>{
-    mlChangeEffectResource(mlEffectTarget(b.target,c),String(resolveValue(b.resource,c)),mlEffectNumber(resolveValue(b.amount,c)),resolveValue(b.mode,c));
+]},(b,c)=>mlQueueActorDepth(getContextSprite(b.sprite,c,false),mlEffectNumber(resolveValue(b.baseLayer,c))));
+defineJScratchBlock({name:"mlChangeResource",kind:"command",label:"change ML resource",category:"mlgame",params:[{name:"resource",default:"health",options:["health","mana","stamina","energy"]},{name:"target",label:"of",default:"C1",options:["all party members","main party","support party","all enemies"]},{name:"amount",label:"by",default:10},{name:"mode",default:"direct",options:["direct","cost"]}]},(b,c)=>{
+    const resource=String(resolveValue(b.resource,c)),amount=mlEffectNumber(resolveValue(b.amount,c)),mode=resolveValue(b.mode,c);
+    for(const target of mlSelectedActors(b.target,c))mlChangeEffectResource(target,resource,amount,mode);
 });
 defineJScratchBlock({name:"mlDealScaledDamage",kind:"command",label:"deal ML damage",category:"mlgame",params:[
-    {name:"target",label:"to",default:"Enemy"},{name:"source",label:"from",default:"active"},
+    {name:"target",label:"to",default:"Enemy",options:["all party members","main party","support party","all enemies"]},{name:"source",label:"from",default:"active"},
     {name:"percent",label:"damage %",default:100},
     {name:"stat",label:"of",default:"attack",options:["attack","health","defense","mana","stamina","energy","speed","piercing","crit_rate","crit_dmg","mana_regen","stamina_regen","healing_rate","combat_power"]},
     {name:"element",default:"physical",options:["physical","light","shadow","fire","water","wind","earth","glass","lightning","ice","plant","true-light"]},
     {name:"damageType",label:"damage type",default:"any",options:["any","normal","basic","special","ultimate","technical","passive","indirect","periodic"]},
     {name:"details",label:"options",default:{}}
 ]},(b,c)=>mlDealBlockHit(b,c,true));
-defineJScratchBlock({name:"mlDealDamage",kind:"command",label:"deal flat ML damage",category:"mlgame",params:[{name:"amount",default:50},{name:"target",label:"to",default:"Enemy"},{name:"source",label:"from",default:"C1"},{name:"details",label:"options",default:{}}]},(b,c)=>mlDealBlockHit(b,c));
+defineJScratchBlock({name:"mlDealDamage",kind:"command",label:"deal flat ML damage",category:"mlgame",params:[{name:"amount",default:50},{name:"target",label:"to",default:"Enemy",options:["all party members","main party","support party","all enemies"]},{name:"source",label:"from",default:"C1"},{name:"details",label:"options",default:{}}]},(b,c)=>mlDealBlockHit(b,c));
+defineJScratchBlock({name:"mlHitLanded",kind:"reporter",output:"boolean",label:"last ML hit landed?",category:"mlgame",params:[]},(_b,c)=>c?.mlHitLanded===true);
 defineJScratchBlock({name:"mlAction",kind:"reporter",label:"ML action value",category:"mlgame",params:[{name:"query",default:"movement",options:["movement","can_move","can_attack","can_special","can_ultimate","can_spend_mana","basic_stage","attack_size","aura_duration","elemental_advantage","fire_infusion","extra_affinity","light_skill_ready","hidden"]},{name:"target",label:"of",default:"C1"}]},(b,c)=>mlActionValue(mlEffectTarget(b.target,c),String(resolveValue(b.query,c))));
 defineJScratchBlock({name:"mlMove",kind:"command",label:"move ML actor",category:"mlgame",params:[{name:"target",default:"C1"},{name:"sprite",label:"sprite",default:"Player",picker:"sprite"},{name:"x",label:"by x",default:0},{name:"y",label:"y",default:0}]},(b,c)=>{
     mlMoveAffected(mlEffectTarget(b.target,c),getContextSprite(b.sprite,c),mlEffectNumber(resolveValue(b.x,c)),mlEffectNumber(resolveValue(b.y,c)),c);
@@ -239,7 +272,7 @@ defineJScratchBlock({name:"placeInFront",kind:"command",label:"place in front of
 defineJScratchBlock({name:"facingAngle",kind:"reporter",label:"facing angle of",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"}]},(b,c)=>{const s=getContextSprite(b.name,c);return s?spriteFacingAngle(s):0;});
 defineJScratchBlock({name:"pointTowards",kind:"command",label:"point towards",category:"combat",params:[{name:"name",default:"Orb",picker:"sprite"},{name:"target",default:"Training Dummy",picker:"sprite"}]},(b,c)=>actionPointTowards(b,c));
 defineJScratchBlock({name:"moveSteps",kind:"command",label:"move steps forward",category:"combat",params:[{name:"name",default:"Orb",picker:"sprite"},{name:"steps",default:5}]},(b,c)=>actionMoveSteps(b,c));
-defineJScratchBlock({name:"forEachHit",kind:"container",label:"for each hit by",category:"combat",params:[{name:"hitbox",default:"self",picker:"sprite"},{name:"who",label:"on",default:"enemies"},{name:"once",label:"once each",default:true,picker:"boolean"}]},(b,c)=>combatForEachHit(b,c));
+defineJScratchBlock({name:"forEachHit",kind:"container",label:"for each hit by",category:"combat",params:[{name:"hitbox",default:"self",picker:"sprite"},{name:"who",label:"on",default:"enemies",options:["enemies","players","anyone","Active Enemies"]},{name:"once",label:"once each",default:true,picker:"boolean"}]},(b,c)=>combatForEachHit(b,c));
 defineJScratchBlock({name:"hitTarget",kind:"reporter",label:"hit target",category:"combat",params:[]},(_b,c)=>{const t=c?.hitTargets?.at(-1);return t?combatName(t):"";});
 defineJScratchBlock({name:"clearHits",kind:"command",label:"clear hits of",category:"combat",params:[{name:"hitbox",default:"self",picker:"sprite"}]},(b,c)=>{const s=getContextSprite(b.hitbox,c);if(s)s.hitMemory=new Set();});
 defineJScratchBlock({name:"nearestTarget",kind:"reporter",label:"nearest",category:"combat",params:[{name:"who",default:"enemies"},{name:"from",label:"to",default:"Player",picker:"sprite"},{name:"range",label:"within",default:200}]},(b,c)=>{const from=getContextSprite(b.from,c);if(!from)return "";const t=combatNearest(from,resolveValue(b.who,c),Number(resolveValue(b.range,c))||0);return t?combatName(t):"";});

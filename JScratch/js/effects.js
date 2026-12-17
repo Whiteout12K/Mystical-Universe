@@ -51,6 +51,26 @@ function mlEffectTarget(value,c){
     }
     return null;
 }
+function mlSelectedActors(value,c){
+    const selection=resolveValue(value,c);
+    const group=typeof selection==="string"?selection.trim().toLowerCase():"";
+    if(group==="all enemies")return mlLivingEnemySprites();
+    if(["all party members","main party","support party"].includes(group)){
+        const {main,support}=mlActiveTeam();
+        const members=[...(group==="support party"?[]:main),...(group==="main party"?[]:support)];
+        return [...new Set(members.map(member=>mlEffectTarget(member,c)).filter(Boolean))];
+    }
+    const actor=mlEffectTarget(selection,c);
+    return actor?[actor]:[];
+}
+async function mlForEachSelectedActor(b,c){
+    for(const actor of mlSelectedActors(b.group,c)){
+        if(!contextActive(c))break;
+        if(typeof actor==="object"&&!mlEnemyAlive(actor))continue;
+        (c.mlActorStack??=[]).push(typeof actor==="string"?mlLabel(actor):mlEnemySpriteName(actor));
+        try{await executeBlocks(b.blocks,c);}finally{c.mlActorStack.pop();}
+    }
+}
 function mlEffectOptions(value,c){
     const options=resolveValue(value,c);
     return options&&typeof options==="object"&&!Array.isArray(options)
@@ -65,8 +85,10 @@ function mlShowDamageDealt(target,amount,element,crit,secondaryElements){
     });
 }
 function mlDealBlockHit(block,c,scaling=false){
-    const target=mlEffectTarget(block.target,c),source=mlEffectTarget(block.source,c);
-    if(!target)return;
+    if(c)c.mlHitLanded=false;
+    const targets=mlSelectedActors(block.target,c);
+    if(!targets.length)return;
+    const source=mlEffectTarget(block.source,c);
     const details=mlEffectOptions(block.details,c);
     if(Array.isArray(details.targets))details.targets=details.targets.map(value=>mlEffectTarget(value,c)).filter(Boolean);
     if(scaling){
@@ -78,12 +100,19 @@ function mlDealBlockHit(block,c,scaling=false){
         if(["indirect","passive","periodic"].includes(kind))details.indirect=true;
         if(kind==="periodic")details.dot=true;
     }
-    const basis=details.basis==="target"?target:source??target;
-    const amount=details.stat===undefined?mlEffectNumber(resolveValue(block.amount,c)):
-        scaleStat(mlCombatStat(basis,details.stat),mlEffectNumber(details.percent,100));
-    const trace=c?.mlSkillCast?{}:undefined;
-    mlEffectDamage(target,amount,source,details,trace);
-    if(trace)c.mlSkillCast.lastDamage=trace.beforeShields??0;
+    const raw=details.stat===undefined?mlEffectNumber(resolveValue(block.amount,c)):0;
+    let total=0;
+    for(const target of targets){
+        const basis=details.basis==="target"?target:source??target;
+        const amount=details.stat===undefined?raw:scaleStat(mlCombatStat(basis,details.stat),mlEffectNumber(details.percent,100));
+        const trace=c?{}:undefined;
+        mlEffectDamage(target,amount,source,details,trace);
+        total+=trace?.beforeShields??0;
+    }
+    if(c){
+        c.mlHitLanded=total>0;
+        if(c.mlSkillCast)c.mlSkillCast.lastDamage=total;
+    }
 }
 function mlEffectPosition(target){
     const sprite=mlEffectSprite(target);
@@ -233,9 +262,8 @@ function mlEnemyRow(sprite,enemy){
         super_shield:mlEffectEntry(sprite,"super-shield")?.capacity??0
     };
 }
-function mlActiveEnemies(){
-    return [...mlEnemies].filter(([sprite])=>mlEnemyAlive(sprite)).map(([sprite,enemy])=>mlEnemyRow(sprite,enemy));
-}
+function mlLivingEnemySprites(){return [...mlEnemies.keys()].filter(mlEnemyAlive);}
+function mlActiveEnemies(){return mlLivingEnemySprites().map(sprite=>mlEnemyRow(sprite,mlEnemies.get(sprite)));}
 function loadMLEnemyCatalog(){
     if(mlEnemyCatalog)return Promise.resolve(mlEnemyCatalog);
     mlEnemyCatalogLoading??=fetch(ML_ENEMY_PATH,{cache:"no-cache"}).then(response=>{
@@ -388,19 +416,34 @@ function mlSyncWorldBarLayers(){
         }
     }
 }
+let mlDepthRequest=null;
+function mlQueueActorDepth(player,baseLayer){
+    mlDepthRequest={player,baseLayer};
+    mlSortActorDepth(player,baseLayer);
+}
 function mlSortActorDepth(player,baseLayer){
-    const actors=[player,...[...mlEnemies.keys()].filter(sprite=>sprite!==player&&mlEnemyAlive(sprite))]
-        .filter(sprite=>sprite&&!sprite.deleted&&!sprite.isUI&&sprite.coordinateMode==="world")
+    const actors=[...new Set([player,...mlEnemies.keys(),...ENGINE.clones.filter(sprite=>sprite.variables["Depth Trail"]===true)])]
+        .filter(sprite=>sprite?.visible&&!sprite.deleted&&!sprite.isUI&&sprite.coordinateMode==="world")
         .map(sprite=>{
             const {y,height}=getSpriteWorldGeometry(sprite);
-            return {sprite,feet:y-height/2};
+            const offset=sprite.variables["Feet Offset"];
+            return {sprite,feet:y-(typeof offset==="number"&&Number.isFinite(offset)?offset:height/2)};
         });
     actors.sort((a,b)=>b.feet-a.feet||a.sprite.layer-b.sprite.layer);
-    for(const [index,{sprite}] of actors.entries()){
-        const layer=baseLayer+index;
-        if(sprite.layer===layer)continue;
+    const assign=(sprite,layer)=>{
+        if(sprite.layer===layer)return;
         sprite.layer=layer;
         ENGINE.spriteOrderDirty=true;
+    };
+    const layers=new Map();
+    for(const [index,{sprite}] of actors.entries()){
+        assign(sprite,baseLayer+index);
+        if(!sprite.isClone)layers.set(sprite.name,sprite.layer);
+    }
+    for(const sprite of Object.values(ENGINE.sprites)){
+        const owner=layers.get(sprite.variables["Depth Owner"]);
+        if(owner===undefined||sprite.coordinateMode!=="world"||sprite.isUI)continue;
+        assign(sprite,owner+Math.max(-.49,Math.min(.49,mlEffectNumber(sprite.variables["Depth Offset"]))));
     }
 }
 function mlReadEnemyInfo(enemy,field,c){
@@ -408,6 +451,9 @@ function mlReadEnemyInfo(enemy,field,c){
     if(enemy&&typeof enemy==="object")return getNestedJson(enemy,field)??"";
     const sprite=getContextSprite(enemy,c,false),entry=mlEnemies.get(sprite);
     return entry?getNestedJson(mlEnemyRow(sprite,entry),field)??"":"";
+}
+function mlShieldEntry(target,id){
+    return target&&["shield","ultimate-shield","super-shield"].includes(id)?mlEffectEntry(target,id):null;
 }
 function mlDispatchEnemyDefeats(){
     const handlers=ENGINE.hats.whenMLEnemyDefeated;
@@ -450,9 +496,14 @@ ENGINE.frameHooks.push(()=>{
     for(const [bar,binding] of mlEffectBindings)if(bar.deleted||binding.context?.clone?.deleted)mlEffectBindings.delete(bar);
     mlUpdateEnemyBars();
     mlDispatchEnemyDefeats();
+    if(mlDepthRequest){
+        const {player,baseLayer}=mlDepthRequest;
+        mlDepthRequest=null;
+        mlSortActorDepth(player,baseLayer);
+    }
     mlSyncWorldBarLayers();
 });
-ENGINE.resetHooks.push(()=>{mlEffectTargets.clear();mlEffectBindings.clear();mlEnemies.clear();mlManaRegenAt=0;});
+ENGINE.resetHooks.push(()=>{mlEffectTargets.clear();mlEffectBindings.clear();mlEnemies.clear();mlManaRegenAt=0;mlDepthRequest=null;});
 
 // Read-only inspector snapshot. Read only loaded party stats so inspecting a
 // character never initializes its stats or changes game variables.

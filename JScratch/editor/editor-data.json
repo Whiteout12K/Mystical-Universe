@@ -11,6 +11,7 @@
       "Active Character",
       "Afterimage Gap",
       "Aim Assist Range",
+      "Aqua Next Shield Tick",
       "Assets Loading",
       "Assets Ready",
       "Attack Speed",
@@ -42,6 +43,7 @@
       "FX Spear FPS",
       "FX Swing FPS",
       "HUD Cluster Width",
+      "HUD Health Bar Width",
       "HUD Scale",
       "Kaden Beam FPS",
       "Kaden Burst FPS",
@@ -56,8 +58,10 @@
       "Kiara Pulse FPS",
       "Kiara Shock FPS",
       "Last Basic",
+      "Last HUD Width",
       "Last Stamina Use",
       "Loading Progress",
+      "Lynnhera Cast",
       "Lynnhera FPS",
       "Menu Ready",
       "Move Acceleration",
@@ -67,6 +71,7 @@
       "P1",
       "Scene",
       "Show Hitboxes",
+      "Skill Layout",
       "Skill Page",
       "Sprint Bonus",
       "Sprint Grace",
@@ -78,6 +83,7 @@
     "[\"sprite\",\"\"]": [
       "Avery Aqua",
       "BG",
+      "FX Alternate Swing",
       "FX Beam",
       "FX Bolt",
       "FX Circle",
@@ -110,6 +116,7 @@
       "Player",
       "Player Hitbox",
       "Player Shadow",
+      "Skill Effect",
       "Start Button",
       "Torch",
       "Training Dummy",
@@ -180,8 +187,10 @@
       "Dash Angle",
       "Dash Left",
       "Dashing",
+      "Depth Trail",
       "Effect Movement",
       "Facing",
+      "Feet Offset",
       "Input X",
       "Input Y",
       "Move Speed",
@@ -196,23 +205,57 @@
       "Vel Y"
     ],
     "[\"function\",\"\"]": [
+      "Avery: Aim Beam",
       "Avery: Animate",
       "Avery: Animation Speeds",
+      "Avery: Aqua Guard Member",
+      "Avery: Aqua Guard Party",
       "Avery: Attack Pose",
       "Avery: Aura",
+      "Avery: Beam Impact",
+      "Avery: Beam Tick",
       "Avery: Cast Glow",
       "Avery: Create Effects",
       "Avery: Field Energy",
       "Avery: Heal Party",
+      "Avery: Healing Field",
+      "Avery: Light Beam",
+      "Avery: Light Bolt",
+      "Avery: Light Spear",
+      "Avery: Light Sword",
+      "Avery: Lynnhera",
+      "Avery: Nova",
+      "Avery: Searching Sphere",
+      "Avery: Setup",
       "Avery: Swing",
+      "Avery: Sword Animation",
       "Avery: Template",
+      "Avery: Throw Spear",
       "Damage Player",
       "Enemy: Slam",
+      "FX: Alternate Swing",
+      "FX: Appearance",
+      "FX: Cast",
       "FX: Copy",
       "FX: From Cast",
       "FX: Hit",
+      "FX: Hit Enemies",
+      "FX: Hit With Effect",
+      "FX: Pattern Hit Enemies",
+      "FX: Pattern Projectile",
+      "FX: Pattern Strike",
+      "FX: Place Pattern",
+      "FX: Play Pattern",
+      "FX: Run Pattern",
+      "FX: Setup",
       "FX: Show",
+      "FX: Spark",
+      "FX: Start Forward",
       "FX: Template",
+      "FX: Template Aura",
+      "FX: Timed Hits",
+      "FX: Track Pattern",
+      "FX: Visual",
       "Game Setup: Skill Buttons",
       "Game Setup: UI",
       "Game: Aim Assist",
@@ -223,6 +266,7 @@
       "Game: Layout HUD",
       "Game: Place Button",
       "Game: Quick Ultimate",
+      "Game: Remove Defeated Enemy",
       "Game: Respawn Dummy",
       "Game: Spawn Dummy",
       "Game: Switch Device",
@@ -232,17 +276,35 @@
       "Kaden: Aim Beam",
       "Kaden: Animation Speeds",
       "Kaden: Create Effects",
+      "Kaden: Frost Storm",
+      "Kaden: Ice Beam",
+      "Kaden: Ice Beam Tick",
+      "Kaden: Ice Burst",
+      "Kaden: Ice Cube",
+      "Kaden: Ice Dagger",
+      "Kaden: Ice Pillar",
+      "Kaden: Ice Ring",
+      "Kaden: Ice Spike",
+      "Kaden: Launch Beam",
+      "Kaden: Setup",
       "Kiara: Animation Speeds",
       "Kiara: Aura",
+      "Kiara: Claw",
       "Kiara: Create Effects",
       "Kiara: Lightning Burst",
+      "Kiara: Setup",
+      "Kiara: Shock Ring",
+      "Kiara: Volt Pulse",
       "Loading: Preload",
       "Loading: Team Images",
       "Loading: Wait For Assets",
       "My block",
       "Player: Basic Timing",
+      "Player: Create Body",
       "Player: Dash",
+      "Player: Dash Contact",
       "Player: Follow Body",
+      "Player: Move Step",
       "Player: Restore Stamina",
       "Player: Settings",
       "Player: Smooth Move",
@@ -327,12 +389,16 @@
     "[\"spriteVar\",\"@dynamic\"]": [
       "Actor",
       "Base Element",
+      "Depth Offset",
+      "Depth Owner",
       "Element",
       "Energy",
+      "Feet Offset",
       "Kind",
       "Level",
       "Light Art",
       "Percent",
+      "Respawns",
       "Secondary",
       "Stage",
       "Stat"
@@ -343,18 +409,57 @@
     ],
     "[\"spriteVar\",\"@self\"]": [
       "Actor",
+      "Aim",
+      "Angle",
+      "Animation",
       "Base Element",
+      "Base Percent",
+      "Connected",
+      "Costume",
+      "Duration",
+      "Effect Seconds",
       "Element",
       "Empowered",
       "Energy",
+      "FPS",
+      "FPS Variable",
+      "Field Energy",
+      "Flip",
+      "Follow",
+      "Frames",
+      "Heal",
+      "Heal Ready",
+      "Hit Any",
       "Impact",
+      "Interval",
       "Kind",
+      "Layer",
       "Level",
+      "Life",
       "Light Art",
+      "Linger Percent",
+      "Linger Stat",
+      "Offset",
+      "On Hit",
+      "Orbit X",
+      "Orbit Y",
+      "Pattern",
       "Percent",
+      "Range",
+      "Reach",
       "Secondary",
+      "Self Shield",
       "Side",
-      "Stat"
+      "Size",
+      "Spear Ready",
+      "Speed",
+      "Stage",
+      "Stat",
+      "Tick",
+      "Travel",
+      "Upright",
+      "Variant",
+      "Water Tint"
     ],
     "[\"functionLocal\",\"FX: Hit\"]": [
       "target"
@@ -443,6 +548,7 @@
       "y"
     ],
     "[\"spriteVar\",\"FX Swing\"]": [
+      "Actor",
       "Element",
       "Stage"
     ],
@@ -466,6 +572,7 @@
       "Team"
     ],
     "[\"functionLocal\",\"Player: Dash\"]": [
+      "actor",
       "step"
     ],
     "[\"functionLocal\",\"Player: Sprint and Stamina\"]": [
@@ -571,9 +678,11 @@
       "Percent"
     ],
     "[\"spriteVar\",\"FX Claw\"]": [
+      "Actor",
       "Stage"
     ],
     "[\"functionLocal\",\"Skills: C10 S2\"]": [
+      "angle",
       "left",
       "step"
     ],
@@ -581,7 +690,107 @@
       "Actor"
     ],
     "[\"functionLocal\",\"Game: Layout HUD\"]": [
-      "device"
+      "device",
+      "layout",
+      "row width needed",
+      "ultimate x",
+      "width"
+    ],
+    "[\"functionLocal\",\"Avery: Aqua Guard Party\"]": [
+      "protected"
+    ],
+    "[\"functionLocal\",\"Avery: Aqua Guard Member\"]": [
+      "character",
+      "protected"
+    ],
+    "[\"functionLocal\",\"Game: Remove Defeated Enemy\"]": [
+      "dummy",
+      "respawns"
+    ],
+    "[\"functionLocal\",\"Player: Dash Contact\"]": [
+      "actor"
+    ],
+    "[\"functionLocal\",\"Skills: C1 B1\"]": [
+      "bonus",
+      "effect"
+    ],
+    "[\"costume\",\"@self\"]": [
+      "images/world/kaden/fx/ice_pillar_4.png"
+    ],
+    "[\"functionLocal\",\"Skills: C2 S3\"]": [
+      "angle"
+    ],
+    "[\"functionLocal\",\"Kaden: Launch Beam\"]": [
+      "side"
+    ],
+    "[\"spriteVar\",\"Skill Effect\"]": [
+      "Script"
+    ],
+    "[\"functionLocal\",\"FX: Template Aura\"]": [
+      "costume",
+      "depth",
+      "name",
+      "size"
+    ],
+    "[\"functionLocal\",\"FX: Cast\"]": [
+      "aim",
+      "damage value",
+      "overrides",
+      "script",
+      "variant",
+      "x",
+      "y"
+    ],
+    "[\"functionLocal\",\"FX: Appearance\"]": [
+      "costume",
+      "layer",
+      "size",
+      "water tint"
+    ],
+    "[\"functionLocal\",\"FX: Start Forward\"]": [
+      "distance"
+    ],
+    "[\"functionLocal\",\"FX: Visual\"]": [
+      "at",
+      "script"
+    ],
+    "[\"spriteVar\",\"Player Shadow\"]": [
+      "Depth Offset",
+      "Depth Owner"
+    ],
+    "[\"functionLocal\",\"Player: Move Step\"]": [
+      "actor",
+      "dx",
+      "dy"
+    ],
+    "[\"functionLocal\",\"FX: Hit Enemies\"]": [
+      "effect",
+      "seconds"
+    ],
+    "[\"functionLocal\",\"Skills: C2 B1\"]": [
+      "effect"
+    ],
+    "[\"functionLocal\",\"Skills: C2 S2\"]": [
+      "energy"
+    ],
+    "[\"functionLocal\",\"FX: Hit With Effect\"]": [
+      "effect",
+      "seconds",
+      "target"
+    ],
+    "[\"functionLocal\",\"FX: Place Pattern\"]": [
+      "origin"
+    ],
+    "[\"functionLocal\",\"FX: Play Pattern\"]": [
+      "mode"
+    ],
+    "[\"functionLocal\",\"FX: Timed Hits\"]": [
+      "hit",
+      "track"
+    ],
+    "[\"functionLocal\",\"FX: Pattern Projectile\"]": [
+      "remaining",
+      "step"
     ]
   }
 }

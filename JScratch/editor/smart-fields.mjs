@@ -55,12 +55,12 @@ export function smartFieldClass(Blockly,catalog,getLibrary){
             if(profile)try{profileKeys=cachedPlayerKeys().keys;}catch{}
             const actor=spec.kind==='actor';
             if(actor){
-                panel.firstElementChild.textContent='Choose a character or sprite';
-                search.placeholder='Find a character or enter a sprite name…';
+                panel.firstElementChild.textContent=spec.groups?'Choose a group, character or sprite':'Choose a character or sprite';
+                search.placeholder='Find or enter a target…';
             }
             const actorChoices=()=>{
                 const sprites=library?.names({kind:'sprite',scope:''})??[];
-                return [...new Set([...(spec.allowEmpty?['']:[]),'active',...characters,'self',...sprites.filter(name=>!/^ui-/i.test(name))])];
+                return [...new Set([...(spec.groups??[]),...(spec.allowEmpty?['']:[]),'active',...characters,'self',...sprites.filter(name=>!/^ui-/i.test(name))])];
             };
             const caption=value=>profile&&value===''&&spec.wholeProfile?'Whole profile':value||'(none)';
             const draw=(refresh=false)=>{

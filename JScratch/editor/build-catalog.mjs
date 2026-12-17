@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {parse} from './vendor/acorn.mjs';
 import {readBlockDefinitions,mergeDefinitions} from './definitions.mjs';
 import {makeProject} from './project.mjs';
+import {checkUniqueFunctions} from './references.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 function walk(n,fn){if(!n||typeof n!=='object')return;fn(n);for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(x=>walk(x,fn));else if(v&&typeof v==='object')walk(v,fn);}}
 const sample=fs.readFileSync(root+'program/sample.js','utf8'),names=new Set(),functions=new Map();
@@ -46,4 +47,6 @@ function scan(dir,prefix=''){
     return {files,folders};
 }
 const project=scan(root+'program');
-fs.writeFileSync(root+'program/project.json',JSON.stringify(makeProject(project.files,project.folders),null,2)+'\n');
+const manifest=makeProject(project.files,project.folders);
+checkUniqueFunctions(manifest.files.map(name=>({name,source:fs.readFileSync(root+'program/'+name,'utf8')})));
+fs.writeFileSync(root+'program/project.json',JSON.stringify(manifest,null,2)+'\n');

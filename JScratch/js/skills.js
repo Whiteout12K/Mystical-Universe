@@ -110,13 +110,15 @@ function mlUseWorldSkill(b,c){
         mlSkillCombos.set(timer.ref,{stage,expires:ENGINE.clock+1800});
     }
     let elements=config.elements??[];
-    if(mode?.aqua&&slot!=="technical")elements=["water",...elements.slice(1)];
+    if(mlStacks(actor,"aqua-form")&&slot!=="technical")elements=["water",...elements.slice(1)];
     if(actor==="c2"&&slot.startsWith("special")&&mlStacks(actor,"shadow-miasma"))elements=[...elements,"shadow"];
     if(actor==="c10"&&slot==="basic"&&mode?.power>0)elements=["wind"];
     const baseElement=elements[0]??"physical";
     const lightning=mlSkillModes.get("c10")?.lightning&&(baseElement==="wind"&&actor==="c10"&&(slot!=="basic"||mode?.power>0));
     if(lightning)elements=["lightning",...elements.slice(1)];
+    const player=getContextSprite("Player",c,false);
     c.mlSkillCast={scripted:ENGINE.functions?.has("Skills: "+mlLabel(actor)+" "+id)??false,power:mode?.power??0,actor:mlLabel(actor),target:enemy?mlEnemySpriteName(enemy):"",stage,slot,id,record,level,
+        originX:player?.x??0,originY:player?.y??0,originFacing:spriteFacingAngle(player),
         element:elements[0]??"physical",baseElement,secondary:elements.slice(1),config,
         // Energy a landed basic/special hit grants. Scripts give it with "change ML resource" when a hit connects.
         hitEnergy:slot==="basic"||slot.startsWith("special")?(slot==="basic"?8:15)*(1+mlCombatStat(actor,"gauge_gain")/100):0};
@@ -135,6 +137,30 @@ function mlReadSkillCast(b,c){
     if(field.startsWith("stat."))return cast.record.dynamic_values?.[field.slice(5)]?.basis?.stat??"attack";
     return cast[field]??cast.config[field]??"";
 }
+// Adapt the typed pattern block to the editable World commands. Evaluate all
+// options here, while their reporters still have access to the caller's locals.
+function mlCastPatternFromBlocks(b,c){
+    if(!c?.mlSkillCast)return;
+    const pattern=String(resolveValue(b.pattern,c)),path=String(resolveValue(b.path,c));
+    if(!["area","sweep","projectile","field"].includes(pattern))throw new Error("Unknown ML hit pattern: "+pattern);
+    if(!path)throw new Error("ML hit pattern needs an animation path");
+    const fps=resolveValue(b.fps,c),details=mlEffectOptions(b.details,c);
+    const {layer=50,waterTint=false,follow=false,upright=false,flip=false,
+        offset=pattern==="area"||pattern==="field"?0:28,angle=0,speed=360,range=170,effect="",seconds=0,duration=3,interval=1,
+        impact="",percent,stat,element,kind,energy,empowered}=details;
+    const variables={Pattern:pattern,Animation:path,Costume:path.replaceAll("{n}","1"),
+        Frames:Math.max(1,Math.floor(mlEffectNumber(resolveValue(b.frames,c),1))),
+        FPS:mlEffectNumber(fps),"FPS Variable":typeof fps==="string"&&Number.isNaN(Number(fps))?fps:"",
+        Size:Math.max(.01,mlEffectNumber(resolveValue(b.size,c),1)),Layer:layer,"Water Tint":waterTint,
+        Follow:follow,Upright:upright,Flip:flip,Offset:offset,Angle:angle,
+        Speed:Math.max(1,mlEffectNumber(speed,360)),Range:Math.max(0,mlEffectNumber(range,170)),
+        Duration:Math.max(0,mlEffectNumber(duration,3)),Interval:Math.max(.01,mlEffectNumber(interval,1)),
+        "On Hit":effect,"Effect Seconds":seconds,Impact:impact};
+    for(const [key,value] of Object.entries({Percent:percent,Stat:stat,Element:element,Kind:kind,Energy:energy,Empowered:empowered})){
+        if(value!==undefined)variables[key]=value;
+    }
+    return executeBlocks([createBlock("callFunction",{name:"FX: Cast",_args:["FX: Run Pattern",resolveValue(b.value,c),0,variables]})],c);
+}
 function mlRunTechnique(b,c){
     const cast=c.mlSkillCast;
     if(!cast)return;
@@ -144,14 +170,8 @@ function mlRunTechnique(b,c){
     const player=getContextSprite("Player",c,false);
     switch(resolveValue(b.action,c)){
         case "aqua":
-            state.aqua=!state.aqua;
-            if(state.aqua){
-                state.nextShieldDrain=ENGINE.clock+1000;
-                mlApplyStatus(actor,"aqua-form","i",actor);
-            }else{
-                mlClearStatus(actor,"aqua-form");
-                for(const member of mlAquaParty())mlClearStatus(member,"aqua-guard");
-            }
+            if(mlStacks(actor,"aqua-form"))mlClearStatus(actor,"aqua-form");
+            else mlApplyStatus(actor,"aqua-form","i",actor);
             break;
         case "portal":{
             const portals=state.portals??=[];
@@ -220,33 +240,15 @@ function mlDashInWorld(b,c){
     if(mlEffectResource(actor,"stamina")<cost&&!mlStacks(actor,"angels-enlightened")&&!mlStacks(actor,"deliciousness"))return;
     mlChangeEffectResource(actor,"stamina",-cost,"cost");
     if(c)c.mlDashResult="dash";
-    const radians=spriteFacingAngle(player)*Math.PI/180; // Dash the way the player faces (sprite variable "Facing").
-    if(distance)mlMoveAffected(actor,player,Math.cos(radians)*distance,-Math.sin(radians)*distance,c);
+    // A zero-distance dash hands movement and contact effects to the calling program.
+    if(!distance)return;
+    const radians=spriteFacingAngle(player)*Math.PI/180;
+    mlMoveAffected(actor,player,Math.cos(radians)*distance,-Math.sin(radians)*distance,c);
     const enemy=mlSkillTarget();
-    if(mlSkillModes.get(actor)?.aqua&&enemy&&mlEffectDistance(player,enemy)<30)
+    if(mlStacks(actor,"aqua-form")&&enemy&&mlEffectDistance(player,enemy)<30)
         mlEffectDamage(enemy,mlCombatStat(actor,"health")*.005*(1+mlCombatStat(actor,"healing_rate")/100),actor,{element:"water"});
     mlEffectEvent(actor,"dash",{amount:mlCombatStat(actor,"attack"),targets:enemy?[mlEnemySpriteName(enemy)]:[]},c);
 }
-function mlAquaParty(){
-    const team=mlActiveTeam();
-    return [...new Set([...team.main,...team.support].filter(Boolean).map(mlCharacterKey))];
-}
-ENGINE.frameHooks.push(()=>{
-    if(!ENGINE.running||ENGINE.paused)return;
-    const aqua=mlSkillModes.get("c1");
-    if(!aqua?.aqua||aqua.nextShieldDrain>ENGINE.clock)return;
-    const elapsed=1+Math.floor((ENGINE.clock-aqua.nextShieldDrain)/1000);
-    aqua.nextShieldDrain+=elapsed*1000;
-    const shield=mlEffectEntry("c1","shield");
-    if(shield){
-        shield.capacity-=mlTeamBaseStat("c1","health")*.01*elapsed;
-        if(shield.capacity<=0)mlClearStatus("c1","shield");
-    }
-    for(const member of mlAquaParty()){
-        if(shield?.capacity>0)mlApplyStatus(member,"aqua-guard",1.1,"c1");
-        else mlClearStatus(member,"aqua-guard");
-    }
-});
 ENGINE.resetHooks.push(()=>{
     mlSkillTimers.clear();mlSkillCombos.clear();mlSkillModes.clear();
     mlSkillLibrary=null;mlSkillLoading=null;

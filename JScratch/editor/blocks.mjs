@@ -10,6 +10,7 @@ import {styleable,parseStyleObject,styleSource} from './style-fields.mjs';
 import {openStylePanel} from './style-panel.mjs';
 import {effectBlocks} from './effect-help.mjs';
 import {installEffectInputs} from './effect-inputs.mjs';
+import {scriptColumns} from './layout.mjs';
 const helpIcon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#000" opacity=".28"/><text x="10" y="14" text-anchor="middle" fill="white" font-family="sans-serif" font-size="12" font-weight="bold">?</text></svg>');
 const gearIcon=active=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${active?'#ffd36b':'rgba(0,0,0,.28)'}"/><path fill="${active?'#2a2310':'#fff'}" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>`);
 export function installBlocks(Blockly,catalog,options={}){
@@ -163,11 +164,24 @@ export function installBlocks(Blockly,catalog,options={}){
     }
     function expandAll(workspace){for(const b of workspace.getAllBlocks(false)){if(workspace.rendered&&['js_expression','js_boolean_expression'].includes(b.type)&&b.getParent()&&isLiteralField(b.getFieldValue('VALUE')))b.setShadow(true);if(b.isCollapsed())b.setCollapsed(false);if(defs.has(b.type)){b.setInputsInline(true);b.syncFunction?.(false);b.refreshEffectInputs?.();}}}
     function arrange(workspace){
-        const tops=workspace.getTopBlocks(false).sort((a,b)=>a.type==='js_whenStart'?-1:b.type==='js_whenStart'?1:(JSON.parse(a.data||'{}').order??0)-(JSON.parse(b.data||'{}').order??0));
+        const tops=workspace.getTopBlocks(false).sort((a,b)=>(JSON.parse(a.data||'{}').order??0)-(JSON.parse(b.data||'{}').order??0));
+        const columns=scriptColumns(tops),groups=new Map();
+        if(!columns.some(Boolean))tops.sort((a,b)=>Number(b.type==='js_whenStart')-Number(a.type==='js_whenStart'));
+        tops.forEach((block,index)=>{
+            const column=columns[index]??block;
+            if(!groups.has(column))groups.set(column,[]);
+            groups.get(column).push(block);
+        });
         let x=48;
-        for(const b of tops){
-            const p=b.getRelativeToSurfaceXY();b.moveBy(x-p.x,48-p.y);
-            x+=(b.getHeightWidth?.().width??600)+96;
+        for(const group of groups.values()){
+            let y=48,width=0;
+            for(const b of group){
+                const p=b.getRelativeToSurfaceXY(),size=b.getHeightWidth?.()??{width:600,height:100};
+                b.moveBy(x-p.x,y-p.y);
+                y+=size.height+48;
+                width=Math.max(width,size.width);
+            }
+            x+=width+96;
         }
     }
     function read(workspace,footer=''){

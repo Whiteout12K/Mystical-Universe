@@ -61,13 +61,15 @@ function copySpriteState(source,clone){
     return clone;
 }
 
-function createClone(source){
+function createClone(source,position=null,variables=null){
     if(!source||source.deleted)return null;
     if(ENGINE.clones.length>=ENGINE.maxClones){reportRuntimeError(new Error("Clone limit reached ("+ENGINE.maxClones+")"),null,null);return null;}
 
     const CloneType=source.isUI?UISprite:Sprite;
     const clone=new CloneType(source.isClone?source.cloneName:source.name,true);
     copySpriteState(source,clone);
+    if(position)Object.assign(clone,position);
+    if(variables)Object.assign(clone.variables,variables);
 
     ENGINE.clones.push(clone);
     ENGINE.spriteOrderDirty=true;
@@ -81,6 +83,18 @@ function createClone(source){
     }
 
     return clone;
+}
+
+function spawnConfiguredClone(b,c){
+    const name=String(resolveValue(b.name,c));
+    const source=name==="self"?c?.clone:spriteByName(name);
+    if(!source)return;
+    const read=value=>{
+        const record=resolveValue(value,c);
+        return record&&typeof record==="object"&&!Array.isArray(record)
+            ?Object.fromEntries(Object.entries(record).map(([key,arg])=>[key,resolveValue(arg,c)])):{};
+    };
+    createClone(source,{x:num(b.x,source.x,c),y:num(b.y,source.y,c)},{...read(b.variables),...read(b.overrides)});
 }
 
 

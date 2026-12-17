@@ -14,6 +14,12 @@ export function makeProject(files,folders=[]){
     return {version:1,files:paths.filter(p=>!reference(p)),references:paths.filter(reference),folders:[...allFolders].sort()};
 }
 export function projectFiles(project){return [...new Set([...(project.files??[]),...(project.references??[])])].map(p=>validateProgramPath(p));}
+// A missing file with a saved baseline was removed or moved outside the
+// editor. Only drafts that began as new files can join the project on reload.
+export function newProgramDraft(stored){return stored?.base===null&&typeof stored.source==='string'&&stored.source.length>0;}
+export function canMergeProgramDraft(doc,entries){
+    return doc.source!==doc.base&&(entries.get(doc.name)?.source??null)===doc.base;
+}
 export async function readProgramDirectory(directory,prefix=''){
     const files=[],folders=[];
     for await(const [name,handle] of directory.entries()){
