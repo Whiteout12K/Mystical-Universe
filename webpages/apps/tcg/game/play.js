@@ -421,6 +421,7 @@ function inspect(card,{back=null,parent=null,extraActions=null}={}){
     section.append(box);
    }
    const pick=button(label,()=>open(section,pick),'tcg-command-choice');
+   if(section.classList.contains('tcg-attack-action'))pick.classList.add('tcg-command-attack');
    if(action){action.classList.add('tcg-confirm-card-action');pick.classList.toggle('is-unavailable',action.disabled);}
    return pick;
   });
@@ -769,10 +770,11 @@ function board(player,interactive,{own=interactive,ownIndex=game.players.indexOf
   const d=definition(c),card=cardView(d,c,player);
   if(c.rested)card.classList.add('tcg-resting');mountStatus(card,c,game,interactive);mountAttachments(card,c,{inspectItem:inspectAttachment,inspectCharacter:()=>inspect(card)});
   if(interactive)actionFactories.set(card,()=>{const actions=node('div','tcg-card-actions');const attacks=characterAttacks(c);for(const option of attacks.filter(o=>o.kind==='printed'))actions.append(attackSection(player,c,option));
-   appendAbilities(actions,player,c);appendArmoryEquip(actions,player,c);
+   appendAbilities(actions,player,c);
    for(const item of [...c.skills,...c.equipment])appendAbilities(actions,player,item,c);
    // Skill attacks and attacks printed on attached Skills/Equipment (they use this character's stats).
    for(const option of attacks.filter(o=>o.kind!=='printed'))actions.append(attackSection(player,c,option));
+   appendArmoryEquip(actions,player,c);
    return actions;
   });card.dataset.cardUid=c.uid;return card;
  }));
@@ -903,6 +905,7 @@ function attackSection(player,c,{id,d,source,kind}){
  const hit=button('',()=>previewAttack(c.uid,id,Number(count?.value||1)));formatText(hit,(d.name?'Attack: '+d.name+' · ':'')+attackButtonLabel(player,c,d).replace(/^Attack · /,''));const noTarget=d.targeted&&!targetedAttackTargets(game).length;hit.disabled=c.attacked||c.rested||statusPrevents(c,'attack')||noTarget||!pay(player.mana,d.attackCost||{},false);if(noTarget)hit.title='No non-leader enemy to target.';else if(d.attackCost&&!pay(player.mana,d.attackCost,false))hit.title='Not enough mana for this attack.';hit.classList.add('tcg-attack-button');
  const facts=[manaCostParts(d.attackCost||{}).length?'Costs '+manaCostParts(d.attackCost).join(' + '):'No extra cost',d.targeted?'You pick a non-leader enemy; no blocking':['enemy-board','entire-board'].includes(d.pattern)?'Hits every card in range; no blocking':d.pattern==='random-enemies'?'Hits random enemies':d.maxTargets>1?'Hits up to '+d.maxTargets+' cards; the opponent chooses blockers':'The opponent chooses who blocks',...(definition(c).type==='character'?['Rests '+definition(c).name]:[])];
  const section=actionSection('Attack',node('p','tcg-ability-source',kind==='item'?d.name+' · '+definition(source).name:d.name),formattedNode('p','tcg-ability-facts',facts.join(' · ')),...(count?[actionField('How many cards to hit',count)]:[]),hit);
+ section.classList.add('tcg-attack-action');
  section.dataset.commandName=d.name||definition(source).name;section.dataset.sourceUid=source.uid;section.dataset.abilityId=kind==='skill'?'@attack':'@printed-'+d.id;return section;
 }
 function attackButtonLabel(player,character,attack){const label=attackDamageLabel(player,character,attack),cost=manaCostParts(attack.attackCost||{});return cost.length?label+' · '+cost.join(' + '):label;}

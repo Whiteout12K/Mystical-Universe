@@ -14,7 +14,8 @@ export function attachmentDetails(character,{inspectItem,back}){
  for(const [label,items]of [['Skills',character.skills],['Equipment',character.equipment]]){
   if(!items.length)continue;section.append(el('h4','',label));
   for(const item of items){
-   const d=definition(item),entry=el('details','tcg-attachment-entry'),heading=el('summary','tcg-attachment-row'),copy=el('span','tcg-attachment-name'),open=el('button','tcg-attachment-arrow','↗'),rules=el('div','tcg-detail-rules tcg-attachment-rules');
+   const d=definition(item);
+   const entry=el('article','tcg-attachment-entry'),heading=el('div','tcg-attachment-row'),copy=el('span','tcg-attachment-name'),open=el('button','tcg-attachment-arrow','↗'),rules=el('div','tcg-detail-rules tcg-attachment-rules');
    open.type='button';open.setAttribute('aria-label','View attached '+d.name);open.title='Open '+d.name;open.onclick=e=>{e.preventDefault();inspectItem(item,back);};
    const type=el('small','');type.append(cardIcon(d),document.createTextNode(d.subtype||d.type));copy.append(el('strong','',d.name),type);heading.append(mini(item),copy,open);slots.set(item.uid,appendCardRules(rules,d));entry.append(heading,rules);section.append(entry);
   }
