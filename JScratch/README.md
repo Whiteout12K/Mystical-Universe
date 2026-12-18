@@ -411,7 +411,8 @@ In World, the arrow swaps Special 1 and 2 for Technical and Ultimate. Basic and 
 |---|---|
 | `begin.js` | Startup, main menu, asset preload and loading screen |
 | `world.js` | Arena, player movement, enemies, HUD and inputs |
-| `characters.js` | One Blocks-editor column per character, followed by shared casting and effects |
+| `characters/c1.js`, `c2.js`, `c10.js` | One file (and Blocks-editor column) per character: setup, skill scripts, effect scripts |
+| `skills.js` | Shared casting (`Skills: Cast`) and the effect blocks every character uses |
 
 Every skill deals damage only through effect sprites that touch their targets (see **Combat & Animation** below). The character JSON supplies the damage values, stat basis, costs, cooldowns, and elemental order. A colored asterisk marks each secondary element on the skill icon and damage number.
 
@@ -460,32 +461,43 @@ The shared [effect catalog](../images/mlg-assets/data-effects.json) drives the e
 
 The **Combat & Animation** palette builds skills from blocks instead of engine code:
 
-- `playFrames(sprite, "images/world/avery/fx/swing_{n}.png", 4, getVar("FX Swing FPS"), "once")` plays numbered images (`{n}` = 1…frames) once, once-and-wait, or looping. Setting any other costume stops it; `animationPlaying(sprite)` reports whether it is still running. The fps is read every frame, so a variable there changes the speed live.
+- `playFrames(sprite, "images/world/avery/fx/swing_{n}.png", 4, getVar("Avery: Swing FPS"), "once")` plays numbered images (`{n}` = 1…frames) once, once-and-wait, or looping. Setting any other costume stops it; `animationPlaying(sprite)` reports whether it is still running. The fps is read every frame, so a variable there changes the speed live.
 - `setAnimationSpeed(sprite, 1.5)` multiplies a sprite's animation speed (1 normal, 0 frozen). It applies to GIF costumes and to `playFrames`, and clones copy it; `animationSpeed(sprite)` reads it.
-- **Player body and movement (`program/world.js`).** All numbers are variables in `Player: Settings`.
+- **Player body and movement (`program/world.js`).** All numbers are variables in `Game: Settings`.
   - A `Player Shadow` follows the feet.
-  - `Player Hitbox` is a fixed box with `Team` = `player` and `Actor` = the active character. Enemy attacks hit it, not the animated costume, so a hit lands the same on every frame. Damage the character with `mlDealScaledDamage(getSpriteVar(hitTarget(), "Actor"), …)`. Set `Show Hitboxes` to true to see it.
-  - Training Dummy 3 uses `Enemy: Slam` (660% of its attack) when you come close. Set `Dummies Fight Back` to false to stop it.
-  - Walking is `Walk Speed` = 128 (100%).
-  - `Player: Dash` (Shift or the » button) glides `Dash Distance` = 110 in `Dash Time` = 0.2 s with afterimages, the way you move (or aim when standing still), for `Dash Cost` = 20 stamina. `mlWorldDash(actor, 0, cost)` handles portals and stamina, and `mlDashResult()` reports `"dash"`, `"portal"` or `""`. `Player: Dash Contact` applies Aqua Mode damage and Inferno on contact with each enemy.
-  - After a dash the player sprints at +`Sprint Bonus` (25%) in any direction, through turns, spending `Sprint Stamina Per Second` = 15; it ends only after `Sprint Grace` (0.15 s) with no movement input or when stamina runs out. Movement is smoothed by `Player: Smooth Move`: velocity eases toward the input (`Move Acceleration` 14, `Move Braking` 20), and a dash hands its speed to the sprint.
-  - Stamina refills by each main member's `stamina_regen` stat after `Stamina Regen Delay`. The green ring around the dash button is the active character's stamina out of `max_stamina`.
-  - Any skill can cost stamina: add `"stamina": 30` to its JSON combat record, or set the variable `Stamina Cost special1` (any slot).
+  - `Player Hitbox` is a fixed box with `Team` = `player` and `Actor` = the active character. Enemy attacks hit it, not the animated costume, so a hit lands the same on every frame. Damage the character with `mlDealScaledDamage(getSpriteVar(hitTarget(), "Actor"), …)`. Set `Debug: Show Hitboxes` to true to see it.
+  - Training Dummy 3 uses `Enemy: Slam` (660% of its attack) when you come close. Set `Enemy: Dummies Fight Back` to false to stop it.
+  - Walking is `Move: Walk Speed` = 128 (100%).
+  - `Player: Dash` (Shift or the » button) glides `Dash: Distance` = 110 in `Dash: Time` = 0.2 s with afterimages, the way you move (or aim when standing still), for `Dash: Cost` = 20 stamina. `mlWorldDash(actor, 0, cost)` handles portals and stamina, and `mlDashResult()` reports `"dash"`, `"portal"` or `""`. `Player: Dash Contact` applies Aqua Mode damage and Inferno on contact with each enemy.
+  - After a dash the player sprints at +`Move: Sprint Bonus` (25%) in any direction, through turns, spending `Stamina: Sprint Cost Per Second` = 15; it ends only after `Move: Sprint Grace` (0.15 s) with no movement input or when stamina runs out. Movement is smoothed by `Player: Smooth Move`: velocity eases toward the input (`Move: Acceleration` 14, `Move: Braking` 20), and a dash hands its speed to the sprint.
+  - Stamina refills by each main member's `stamina_regen` stat after `Stamina: Regen Delay`. The green ring around the dash button is the active character's stamina out of `max_stamina`.
+  - Any skill can cost stamina: add `"stamina": 30` to its JSON combat record, or set the variable `Stamina: Cost special1` (any slot).
 - **Skill buttons.** `Game: Layout HUD` uses the compact cluster with the ⇄ page button on touch screens and whenever the leftmost desktop skill would touch the health bar. Widening a desktop window brings back the row and key hints. Mouse and keyboard controls still work in the compact layout. `Game: Switch Device` enables the movement stick for touch input.
-- **Basic attack rhythm.** The time between swings is `Basic Base Interval` (0.4 s) ÷ (attack speed / 100). Attack speed is 100% plus the `attack_speed` stat from effects; landing hits never changes it.
-  - Stages run 1, 2, 3 in order (`Basic Stage`, passed as `mlUseSkill(character, "basic", stage)`) and restart after a `Combo Reset` pause.
+- **Basic attack rhythm.** The time between swings is `Basic: Base Interval` (0.4 s) ÷ (attack speed / 100). Attack speed is 100% plus the `attack_speed` stat from effects; landing hits never changes it.
+  - Stages run 1, 2, 3 in order (`Basic: Stage`, passed as `mlUseSkill(character, "basic", stage)`) and restart after a `Basic: Combo Reset` pause.
   - Avery's B1 stage 2 swings the other way and knocks back, and stage 3 is a wider finisher. B2's stage 3 fires three bolts.
   - The U1 beam is 1120 units long. `Impact` names a custom animation block, such as `Avery: Beam Impact`, to play where the hit lands.
-- **Touch and smoothness.** The touch stick walks in any direction at the speed it is pushed (`joystickStrength()`). With the stick released, a skill press turns toward the nearest enemy within `Aim Assist Range` (`Game: Aim Assist`). An early basic tap is queued, and holding the basic button or Space keeps swinging at the steady rhythm. The camera eases toward the player instead of snapping (`Camera Offset Y` lifts it above raised HUD bars on narrow screens).
+- **Touch and smoothness.** The touch stick walks in any direction at the speed it is pushed (`joystickStrength()`). With the stick released, a skill press turns toward the nearest enemy within `Aim: Assist Range` (`Game: Aim Assist`). An early basic tap is queued, and holding the basic button or Space keeps swinging at the steady rhythm. The camera eases toward the player instead of snapping (`Camera: Offset Y` lifts it above raised HUD bars on narrow screens).
 - Mythical Healing (S2) is a field of light flowers (`fx/field_bloom_1…3`, `fx/field_sway_1…6`) that blooms at Avery's feet, sways for its duration and fades out.
 - **360° aim.** World sets Player's **Facing** to a degree angle every frame: on touch screens from the movement stick (`joystickActive()`, `joystickAngle()`), on desktops toward the mouse (`mouseOnStage()`, `angleToPoint("Player", mouseX(), mouseY())`), held while `pointerOverUI()` so clicking a skill button does not turn Avery. Without either, the last movement key decides. Slashes, swings, bolts and the beam all point along it, and the beam sweeps while you aim. Desktop keys: Space basic, E/Q specials, F technical, R ultimate, Shift dash. `isTouchScreen()` tells the two apart.
 - Directions use the sprite variable **Facing** (`up`, `down`, `left`, `right` or degrees), falling back to the sprite's direction. `facingAngle` reads it (0 right, 90 down, 180 left, 270 up). `placeInFront(effect, of, distance, side)` moves an effect in front of a sprite and turns it the same way; `pointTowards` aims it; `moveSteps` moves it the way it points.
 - `forEachHit(hitbox, who, once, …)` runs its blocks for every target the hitbox touches (pixel accurate); `hitTarget()` names the target inside. **who** is `enemies` (registered ML enemies or sprites with `Team` = `enemy`), `players`/`allies` (Player or `Team` = `player`), `anyone`, any other Team name, or a list of sprite names. Targets with a sprite variable `HP` of 0 or less are skipped. With **once each**, a target is hit once per hitbox until `clearHits(hitbox)` — call it every tick for beams and fields.
 - `nearestTarget(who, from, range)` and `targetsInRange(who, from, range)` give range checks for aiming and AI.
-- Add a `Skills: C# …` custom block in `characters.js` for a move. The **cast ML hit pattern** block can run a sweep, one-shot area, projectile or pulsing field from that skill's animation frames and JSON damage key. For example, `mlCastPattern("projectile", "images/world/kaden/fx/ice_dagger_{n}.png", 2, "Kaden Dagger FPS", 0.3, "value1", {speed:420, range:220, effect:"freeze"})` fires in the cast direction. Use `offset` for placement, `follow` for caster tracking, `effect` and `seconds` for a status on contact, and `duration` and `interval` for field pulses. The pattern shares the same caster, aim, damage calculation and hitbox rules as the other skills.
+- **Skill scripts.** Each character file stores its skills with **define ML skill script**, one per skill, inside `<Name>: Skills`. `Skills: Cast` plays the stored script with **run ML skill script**: `start`, then the entry for the cast's stage from `stages` (stage 1 uses the first), then `steps`.
+  ```js
+  mlDefineSkillScript("C2", "B1", {
+      stages: [
+          {pattern:"sweep", art:"images/world/kaden/fx/ice_spike_{n}.png", frames:4, fps:"Kaden: Spike FPS", size:0.6, value:"value1", offset:34},
+          {pattern:"sweep", art:"images/world/kaden/fx/ice_spike_{n}.png", frames:4, fps:"Kaden: Spike FPS", size:0.6, value:"value2", offset:34, effect:"freeze"},
+          {pattern:"area", art:"images/world/kaden/fx/ice_ring_{n}.png", frames:4, fps:"Kaden: Ring FPS", size:1.2, value:"value3"},
+      ],
+  }),
+  ```
+  A step is a custom block name or one of: a hit pattern `{pattern, art, frames, fps, size, value, …cast ML hit pattern options}`, an effect script `{fx, value, variant, vars}`, `{run, with}`, `{apply, to, seconds, details}`, `{technique}`, `{wait}`. Add `repeat` and `gap` to run a step several times; `mlSkillCast("step")` counts the repeats from 0. Reporters in a step are read each time it runs. `boost: {effect, size, offset}` adds to every hit pattern while the caster has that effect. A custom block named `Skills: C# <skill id>` still works for a skill written entirely as blocks.
+- **cast ML hit pattern** runs a sweep, one-shot area, projectile or pulsing field from a skill's animation frames and JSON damage key, for example `mlCastPattern("projectile", "images/world/kaden/fx/ice_dagger_{n}.png", 2, "Kaden: Dagger FPS", 0.3, "value1", {speed:420, range:220, effect:"freeze"})`.
 - For a bespoke move such as a homing projectile or summon, call `FX: Cast` with an animation block name and a JSON damage key. Set the look with `FX: Appearance`, play frames, and use `FX: Hit` inside `forEachHit` during the damage window. `FX: Timed Hits` shares pulse timing between fields and beams. Add new frame paths to `Loading: Preload` in `begin.js`.
-- Each character’s `Animation Speeds` block sets the editable frame rates. Avery's idle is 2 fps, matching the original GIF. Art is drawn at 2 game units per pixel, so a sprite's scale is its pixel width ÷ 80.
-- The World HUD re-lays itself out every 0.25 s (`Game: Layout HUD`). `screenPixelScale()` reports screen pixels per stage unit; on phones the skill buttons grow until the small ones are about 36 screen pixels, and when the screen is too narrow for the health and mana bars to sit beside the button cluster they move above it and the camera shifts up.
+- Each character’s `Setup` block sets the editable frame rates (`Avery: Slash FPS`, `Kaden: Spike FPS`, …). Avery's idle is 2 fps, matching the original GIF. Art is drawn at 2 game units per pixel, so a sprite's scale is its pixel width ÷ 80.
+- The World HUD re-lays itself out every 0.25 s (`Game: Layout HUD`). `screenPixelScale()` reports screen pixels per stage unit; on phones the skill buttons grow until the small ones are about 36 screen pixels. The health and mana bars always stay at the bottom middle.
 
 ## Custom functions
 

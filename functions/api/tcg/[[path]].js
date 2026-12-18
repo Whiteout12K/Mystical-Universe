@@ -15,9 +15,9 @@ export async function onRequest({request,env}){
  if(!env.TCG_ROOMS)return response({error:'Online rooms are not configured on this deployment.'},503,cookie);
  let code,target;
  if(path==='rooms'&&request.method==='POST'){code=randomRoomCode();target='/create';}
- else{const match=/^rooms\/([^/]+)(?:\/(join|socket|view|replay|log))?$/.exec(path);if(!match)return response({error:'Room endpoint not found.'},404,cookie);code=normalizeRoomCode(match[1]);if(!supportedRoomCode(code))return response({error:'Enter the six-character room code.'},400,cookie);target='/'+(match[2]||'view');}
+ else{const match=/^rooms\/([^/]+)(?:\/(join|socket|view|replay|log|cards))?$/.exec(path);if(!match)return response({error:'Room endpoint not found.'},404,cookie);code=normalizeRoomCode(match[1]);if(!supportedRoomCode(code))return response({error:'Enter the six-character room code.'},400,cookie);target='/'+(match[2]||'view');}
  if(Number(request.headers.get('Content-Length')||0)>onlineLimits.maxBodyBytes)return response({error:'Room request is too large.'},413,cookie);
- const headers=new Headers();headers.set('x-tcg-actor',JSON.stringify(keys));if(request.headers.get('Upgrade'))headers.set('Upgrade','websocket');headers.set('Content-Type','application/json');
+ const headers=new Headers();headers.set('x-tcg-actor',JSON.stringify(keys));headers.set('x-tcg-origin',url.origin);if(request.headers.get('Upgrade'))headers.set('Upgrade','websocket');headers.set('Content-Type','application/json');
  const stub=env.TCG_ROOMS.getByName(code),body=target==='/create'?JSON.stringify({code}):request.method==='POST'?request.body:null;
  let upstream=await stub.fetch(new Request('https://room.internal'+target,{method:request.method,headers,body,...(body?{duplex:'half'}:{})}));
  // Six-character invitations can collide; choose another before responding.

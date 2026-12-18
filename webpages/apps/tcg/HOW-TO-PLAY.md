@@ -36,7 +36,7 @@ Against the computer you can take back your own moves this turn with ↶ Undo in
 
 Mana comes in seven colours: [Light], [Shadow], [Fire], [Water], [Wind], [Earth] and [Colorless]. Your district produces its printed mana each turn, and each location adds its own, even after the location is destroyed. New locations start producing next turn.
 
-Coloured costs need mana of that colour. [Colorless] costs can be paid with any colour: Choose Mana lets you pick which. Unspent mana lasts until your next turn begins.
+Coloured costs need mana of that colour. [Colorless] costs can be paid with any colour. With Pay automatically enabled, press the action button to spend the suggested mana. Choose any required cards or sacrifices first. Turn Pay automatically off in Settings to pick the mana yourself. Unspent mana lasts until your next turn begins.
 
 Some characters make extra mana by resting, and some cards create mana when something happens.
 
@@ -72,7 +72,7 @@ Area attacks hit every marked recipient without blockers; random patterns choose
 
 ## Abilities, reactions and resting
 
-Activated abilities are used from the card’s menu: pay the cost, choose targets, and resolve. Most are once per turn. Some say "Rest self" as part of the cost.
+Activated abilities are used from the card’s menu. In the open card, each ability you can use sits in its own box with one line telling you what it costs, how often it works and whether it works while resting. If it asks you to choose something, the steps are numbered: pick the options (1), then press the ability’s button (2). Abilities that cannot be used right now show why. Most are once per turn. Some say "Rest self" as part of the cost; any other ability still works while its card rests unless the card says otherwise.
 
 Automatic abilities trigger by themselves: on summon, at turn start or end, on attack, after attacking, on block, when damaged or healed, when a card is defeated, when equipped, and more. "While this card is in play" abilities are always-on auras.
 
@@ -114,7 +114,9 @@ Tempest Constructs (Kaden · Water / Wind / Shadow): block with Ice Pillars and 
 
 Your field is at the bottom and the opponent’s at the top. Each card shows HP, ATK, DEF and INT down its side; a small +N means a stat is changed. A red sword under the side stats means the card can still attack this turn.
 
-Tap a card to open it: rules, attachments, effect pills, stat-change pills and every action it can take right now. Board State (the Battlefield) shows both full fields, switches between players with their names, and while you choose blockers shows how many and how much damage is coming.
+Tap a card to inspect it. In Card Actions below the stats, choose an action, pick any required cards, then confirm.
+
+Board State shows both fields, incoming attacks and End Turn. Open What to do for a guide to the current turn.
 
 The log records every move. Auto lets the computer choose your moves until you stop it. Settings include computer skill, keyboard shortcuts, block confirmations, move explanations from the computer, and autosave.
 
@@ -122,4 +124,4 @@ The log records every move. Auto lets the computer choose your moves until you s
 
 VS AI: play the computer at Practice, Standard or Tactician skill. Shared screen: two players on one device, passing it at the covered hand-off screen. Online: create or join a room with a six-character code. Practice: ready-made scenarios that teach one situation at a time.
 
-Card makers can try changes with ▶ Quick Playtest in the card editor, which plays quick computer-vs-computer games with the current cards.
+Card makers can try changes with ▶ Quick Playtest in the card editor, which plays quick computer-vs-computer games with the current cards. Test <card> puts two copies of the card you are editing in both opening hands and decks, then reports how often it was played, attacked, used and triggered, and any effect that failed. New duels use the current website cards. An online room shares one card revision with both players for the full match, including after a reconnect.

@@ -142,6 +142,8 @@ export const BLOCK_HELP={
     mlRemoveEffect:'Clears a status and its stacks. Infinity Beans is permanent.',
     mlForEachActor:'Runs the enclosed blocks once per actor in the selected group. All party members includes main and support slots. All enemies selects living registered enemies anywhere in the scene. Use current ML actor inside to read that actor’s stats or choose a different action for them.',
     mlCurrentActor:'Reports the character ID or enemy sprite from the innermost for each ML actor block, or an empty value outside it.',
+    mlDefineSkillScript:'Stores the steps of one character skill, for example C1 B1. "start" runs first, then the step list for the cast\'s stage from "stages", then "steps". A step is a custom block name or an object: a hit pattern {pattern, art, frames, fps, size, value, ...options}, an effect script {fx, value, variant, vars}, {run, with}, {apply, to, seconds}, {technique} or {wait}. Steps can repeat with repeat and gap. "boost" adds numbers to hit patterns while the caster has an effect.',
+    mlRunSkillScript:'Plays the skill script stored for the current prepared ML skill cast, stage by stage. Does nothing when the skill has no script.',
     mlCastPattern:'Launches a hitbox for the current prepared ML skill. Area and field start at the caster. Sweep starts in the direction of aim. Projectile travels until contact or maximum range. Fields repeat their hits at the interval for their duration. Use a skill JSON damage key such as value1. FPS can be a number or an animation speed variable name.',
     mlEffectStacks:'Reports the number of active stacks. A missing effect has zero stacks.',
     mlShieldCapacity:'Reports the remaining capacity of the selected shield on the target, or zero when it is absent.',

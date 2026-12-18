@@ -27,12 +27,13 @@ function describe(game,action){
 const endingReason=message=>/12 District Points/.test(message||'')?'District Points':/opposing leader/.test(message||'')?'Leader defeated':/opposing district/.test(message||'')?'District destroyed':'Card victory effect';
 
 // decks: the two deck presets to play (default: the first two in the card file).
-export function playOneGame({seed=1,startingPlayer=0,difficulty='standard',decks=deckPresets.slice(0,2),maxTurns=36,maxActions=900}={}){
+// inject: card ids put twice in each opening hand and on top of each deck, so one card gets tested.
+export function playOneGame({seed=1,startingPlayer=0,difficulty='standard',decks=deckPresets.slice(0,2),maxTurns=36,maxActions=900,inject=[]}={}){
  let state=seed*1009;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
  // AI look-ahead copies lose the game's seeded random source and fall back to Math.random;
  // seed that too for the length of the game so a run repeats exactly.
  let side=seed*7919+startingPlayer;const systemRandom=Math.random;Math.random=()=>{side=(Math.imul(side,1664525)+1013904223)>>>0;return side/4294967296;};
- try{return play(createGame(decks,random,{startingPlayer}));}finally{Math.random=systemRandom;}
+ try{const game=createGame(decks,random,{startingPlayer});for(const id of inject)for(const p of game.players){p.hand.push(id,id);p.deck.push(id,id);}return play(game);}finally{Math.random=systemRandom;}
  function play(game){
  const used=new Map(),failures=[];
  const players=game.players.map(()=>({played:{},attacks:{},abilities:{},reactions:{},triggered:{},blocks:0}));
@@ -45,7 +46,7 @@ export function playOneGame({seed=1,startingPlayer=0,difficulty='standard',decks
   if(!used.has(key))used.set(key,new Set());
   // Same guard as the match screen: a turn that runs too long is wrapped up legally.
   const action=++steps>=64&&game.active===owner&&!game.pending&&game.responseOwner===null?wrapUpAction(game):chooseAIAction(game,{used:used.get(key),difficulty});
-  if(!action)break;
+  if(!action){failures.push('The computer found no legal move on turn '+game.turn+'.');break;}
   let move=null;try{move=describe(game,action);}catch{}
   try{applyAIAction(game,action);if(action.key)used.get(key).add(action.key);}
   catch(error){failures.push(error.message);break;}
@@ -56,7 +57,11 @@ export function playOneGame({seed=1,startingPlayer=0,difficulty='standard',decks
  // Automatic triggers come from the log, so passives and auras count even when no one chose them.
  for(const entry of game.log)if(entry.reaction&&entry.type==='Ability'&&entry.cardId&&entry.player!=null)bump(players[entry.player].triggered,nameOf({id:entry.cardId}));
  const ending=game.log.at(-1)?.message||'';
- return{seed,startingPlayer,winner:game.winner,turn:game.turn,actions,failures,ending,reason:game.winner===null?'Unfinished (turn limit)':endingReason(ending),finish,players,dp:game.players.map(p=>p.district?.hp)};
+ // Effects that could not resolve point at card data the engine cannot carry out.
+ const problems=game.log.filter(e=>/could not resolve/.test(e.message||'')).map(e=>e.message);
+ const midgameDefeats=[0,0];
+ for(const entry of game.log)if(entry.turn>=5&&entry.turn<=14&&entry.type==='Damage'&&entry.cardType==='Character'&&entry.message.endsWith(' — defeated.')&&entry.player!=null)midgameDefeats[entry.player]++;
+ return{midgameDefeats,seed,startingPlayer,winner:game.winner,turn:game.turn,actions,failures,problems,ending,reason:game.winner===null?'Unfinished (turn limit)':endingReason(ending),finish,players,dp:game.players.map(p=>p.district?.hp)};
  }
 }
 
@@ -70,12 +75,13 @@ export function summarize(records,{decks=deckPresets.slice(0,2),difficulty='stan
    finishers:sorted(wins.reduce((m,r)=>(r.finish?.by&&bump(m,r.finish.by),m),{})),blocks,
    played:sorted(merged.played),attacks:sorted(merged.attacks),abilities:sorted(merged.abilities),reactions:sorted(merged.reactions),triggered:sorted(merged.triggered)};
  });
- return{difficulty,games:records.length,unfinished:records.filter(r=>r.winner===null).length,failures:records.flatMap(r=>r.failures),meanTurns:records.reduce((t,r)=>t+r.turn,0)/Math.max(1,records.length),decks:per,records};
+ const problems={};for(const r of records)for(const m of r.problems||[])bump(problems,m);
+ return{difficulty,games:records.length,unfinished:records.filter(r=>r.winner===null).length,failures:records.flatMap(r=>r.failures),problems:sorted(problems),meanTurns:records.reduce((t,r)=>t+r.turn,0)/Math.max(1,records.length),decks:per,records};
 }
 
 // Plays `games` games, alternating who goes first. onGame(record,done,total) reports progress.
-export function runBalanceGames({games=4,difficulty='standard',firstSeed=1,decks=deckPresets.slice(0,2),onGame=null}={}){
+export function runBalanceGames({games=4,difficulty='standard',firstSeed=1,decks=deckPresets.slice(0,2),onGame=null,inject=[]}={}){
  const records=[];
- for(let i=0;i<games;i++){const record=playOneGame({seed:firstSeed+Math.floor(i/2),startingPlayer:i%2,difficulty,decks});records.push(record);onGame?.(record,i+1,games);}
+ for(let i=0;i<games;i++){const record=playOneGame({seed:firstSeed+Math.floor(i/2),startingPlayer:i%2,difficulty,decks,inject});records.push(record);onGame?.(record,i+1,games);}
  return summarize(records,{decks,difficulty});
 }

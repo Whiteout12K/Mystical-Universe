@@ -35,7 +35,7 @@ function mlSkillSelection(character,slot){
     const key=mlCharacterKey(character),[group,index,fallback]=spec;
     const kit=mlSkillLibrary.kits[key]??{},saved=PLAYER.data?.character_builds?.[key]?.loadout?.[group]?.[index];
     const savedRecord=kit[saved];
-    const runnable=ENGINE.functions?.has("Skills: "+mlLabel(key)+" "+saved)||savedRecord?.dynamic_values?.value1?.type==="damage";
+    const runnable=mlSkillScripts.has(mlLabel(key)+" "+saved)||ENGINE.functions?.has("Skills: "+mlLabel(key)+" "+saved)||savedRecord?.dynamic_values?.value1?.type==="damage";
     const id=savedRecord?.combat&&runnable?saved:fallback,record=kit[id];
     if(!record?.combat)return null;
     const level=mlSkillLibrary.values.skillLevel(PLAYER.data,key,id,record);
@@ -117,7 +117,7 @@ function mlUseWorldSkill(b,c){
     const lightning=mlSkillModes.get("c10")?.lightning&&(baseElement==="wind"&&actor==="c10"&&(slot!=="basic"||mode?.power>0));
     if(lightning)elements=["lightning",...elements.slice(1)];
     const player=getContextSprite("Player",c,false);
-    c.mlSkillCast={scripted:ENGINE.functions?.has("Skills: "+mlLabel(actor)+" "+id)??false,power:mode?.power??0,actor:mlLabel(actor),target:enemy?mlEnemySpriteName(enemy):"",stage,slot,id,record,level,
+    c.mlSkillCast={defined:mlSkillScripts.has(mlLabel(actor)+" "+id),scripted:ENGINE.functions?.has("Skills: "+mlLabel(actor)+" "+id)??false,power:mode?.power??0,actor:mlLabel(actor),target:enemy?mlEnemySpriteName(enemy):"",stage,slot,id,record,level,
         originX:player?.x??0,originY:player?.y??0,originFacing:spriteFacingAngle(player),
         element:elements[0]??"physical",baseElement,secondary:elements.slice(1),config,
         // Energy a landed basic/special hit grants. Scripts give it with "change ML resource" when a hit connects.
@@ -250,6 +250,87 @@ function mlDashInWorld(b,c){
     mlEffectEvent(actor,"dash",{amount:mlCombatStat(actor,"attack"),targets:enemy?[mlEnemySpriteName(enemy)]:[]},c);
 }
 ENGINE.resetHooks.push(()=>{
-    mlSkillTimers.clear();mlSkillCombos.clear();mlSkillModes.clear();
+    mlSkillTimers.clear();mlSkillCombos.clear();mlSkillModes.clear();mlSkillScripts.clear();
     mlSkillLibrary=null;mlSkillLoading=null;
 });
+
+/* SKILL SCRIPTS
+   A character file describes each skill as a short list of steps:
+     mlDefineSkillScript("C1", "B1", {start:"Avery: Swing", stages:[step, step, step], steps:[...], boost:{...}})
+   "run ML skill script" plays the current cast: "start", then the steps for the cast's stage
+   (stage 1 uses stages[0], and so on), then "steps". A step is the name of a custom block, or an object:
+     {pattern:"sweep"|"area"|"projectile"|"field", art, frames, fps, size, value, ...hit pattern options}
+     {fx:"custom block a Skill Effect clone runs", value, variant, vars:{...}}
+     {run:"custom block", with:[arguments]}
+     {apply:"effect", to, seconds, details}    {technique:"name"}    {wait:seconds}
+   Any step can also have repeat (how many times), gap (seconds between repeats) and wait (seconds after it).
+   Reporters in a step, such as mlSkillCast("hits") or randomNum(-70, 70), are read each time the step runs;
+   mlSkillCast("step") counts the repeats from 0.
+   "boost" adds its numbers to every hit pattern while the caster has its effect, for example
+     boost:{effect:"compressed-light-sword", size:0.15, offset:8}. */
+const mlSkillScripts=new Map();
+function mlSkillScriptValue(value,c){
+    if(Array.isArray(value))return value.map(item=>mlSkillScriptValue(item,c));
+    if(value&&typeof value==="object"&&value.type===undefined)
+        return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,mlSkillScriptValue(item,c)]));
+    return resolveValue(value,c);
+}
+const mlSkillScriptList=value=>value===undefined||value===null||value===""?[]:Array.isArray(value)?value:[value];
+function mlStoreSkillScript(b,c){
+    const character=mlLabel(mlCharacterKey(resolveValue(b.character,c)));
+    const skill=String(resolveValue(b.skill,c)).trim().toUpperCase();
+    const script=b.script;
+    if(!skill)throw new Error("A skill script needs a skill id such as B1");
+    if(!script||typeof script!=="object"||script.type!==undefined||Array.isArray(script))
+        throw new Error("Skill script "+character+" "+skill+" needs an object such as {stages:[...]}");
+    mlSkillScripts.set(character+" "+skill,script);
+}
+async function mlRunSkillStep(step,script,c){
+    const cast=c.mlSkillCast;
+    if(typeof step==="string")return executeBlocks([createBlock("callFunction",{name:step,_args:[]})],c);
+    if(!step||typeof step!=="object"||step.type!==undefined)throw new Error("A skill script step must be a custom block name or an object");
+    const {repeat=1,gap=0,wait:after=0,...rest}=step;
+    const times=Math.max(0,Math.floor(mlEffectNumber(mlSkillScriptValue(repeat,c),1)));
+    for(let i=0;i<times&&contextActive(c);i++){
+        cast.step=i; // mlSkillCast("step"): 0 for the first repeat, 1 for the next…
+        const s=mlSkillScriptValue(rest,c);
+        if(s.pattern!==undefined){
+            const {pattern,art,frames=4,fps=12,size=.5,value="value1",...options}=s;
+            const boost=script.boost?mlSkillScriptValue(script.boost,c):null;
+            let total=Number(size)||.5;
+            if(boost?.effect&&mlStacks(mlCharacterKey(cast.actor),boost.effect)>0){
+                for(const [key,amount] of Object.entries(boost)){
+                    if(key==="effect"||Number.isNaN(Number(amount)))continue;
+                    if(key==="size")total+=Number(amount);
+                    else options[key]=(Number(options[key])||0)+Number(amount);
+                }
+            }
+            await mlCastPatternFromBlocks({pattern,path:art,frames,fps,size:total,value,details:options},c);
+        }else if(s.fx!==undefined){
+            await executeBlocks([createBlock("callFunction",{name:"FX: Cast",_args:[s.fx,s.value??"",s.variant??0,s.vars??{}]})],c);
+        }else if(s.run!==undefined){
+            await executeBlocks([createBlock("callFunction",{name:s.run,_args:mlSkillScriptList(s.with)})],c);
+        }else if(s.apply!==undefined){
+            await executeBlocks([createBlock("mlApplyEffect",{effect:s.apply,target:s.to??cast.actor,seconds:s.seconds??0,source:cast.actor,details:s.details??{}})],c);
+        }else if(s.technique!==undefined){
+            await executeBlocks([createBlock("mlSkillTechnique",{action:s.technique})],c);
+        }
+        const pause=i<times-1?Number(mlSkillScriptValue(gap,c)):0;
+        if(pause>0)await runtimeWait(pause*1000,c);
+    }
+    const pause=Number(mlSkillScriptValue(after,c));
+    if(pause>0&&contextActive(c))await runtimeWait(pause*1000,c);
+}
+async function mlPlaySkillScript(_b,c){
+    const cast=c?.mlSkillCast;
+    const script=cast?mlSkillScripts.get(cast.actor+" "+cast.id):null;
+    if(!script)return;
+    const stages=mlSkillScriptList(script.stages);
+    const steps=[...mlSkillScriptList(script.start)];
+    if(stages.length)steps.push(...mlSkillScriptList(stages[(Math.max(1,Number(cast.stage)||1)-1)%stages.length]));
+    steps.push(...mlSkillScriptList(script.steps));
+    for(const step of steps){
+        if(!contextActive(c))return;
+        await mlRunSkillStep(step,script,c);
+    }
+}

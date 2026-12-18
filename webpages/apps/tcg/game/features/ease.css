@@ -1,0 +1,85 @@
+/* Easier card view and Board State (Dec 2026). Loaded last by play.html, so these rules win
+   over the older layers in game.css, clarity.css and field-polish.css. */
+
+/* ── Expanded card view ───────────────────────────────────────── */
+.tcg-inspect-actions h3{margin:0 0 6px;font-size:24px;line-height:1.2}
+.tcg-inspect-actions>h3{padding-bottom:8px}
+.tcg-detail-meta{display:grid;gap:3px;margin:0 0 12px;padding-block:12px;border-bottom:1px solid #d3b3c42b}
+:is(.tcg-inspection-commands,.tcg-inspection-stats,.tcg-expanded-effects)+.tcg-detail-meta{border-top:1px solid #d3b3c42b}
+:is(.tcg-inspection-stats,.tcg-expanded-effects)+.tcg-inspection-commands{border-top:1px solid #d3b3c42b;padding-top:12px}
+.tcg-detail-meta>.tcg-detail-section{margin:0 0 4px}
+.tcg-detail-meta>p{margin:0!important}
+.tcg-detail-meta .tcg-detail-cost{font-size:14px}
+.tcg-detail-meta .tcg-detail-identity{font-size:13px;line-height:1.6}
+.tcg-detail-meta .tcg-identity-note{font-size:12px;margin:0}
+/* The stat table shows current values; the pills under it show what changed (and open the sources). */
+.tcg-live-stats.tcg-inspection-stats{margin:4px 0 10px}
+.tcg-inspection-stats em{display:none}
+.tcg-field-status.tcg-expanded-effects{margin:0 0 8px}
+.tcg-detail-section,.tcg-attachment-details>h4{margin:18px 0 8px;font:700 11px/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#cdb98f}
+/* Attached cards fold away; one with something to do opens by itself. */
+details.tcg-attachment-entry{border-top:1px solid #d3b3c41f;padding:6px 0}
+details.tcg-attachment-entry>summary{list-style:none;cursor:pointer;border-radius:8px}
+details.tcg-attachment-entry>summary::-webkit-details-marker{display:none}
+details.tcg-attachment-entry>summary::after{content:'▾';align-self:center;margin-left:4px;color:#cdb98f;transition:rotate .15s}
+details.tcg-attachment-entry:not([open])>summary::after{rotate:-90deg}
+details.tcg-attachment-entry>summary:focus-visible{outline:2px solid #e4c985;outline-offset:2px}
+details.tcg-attachment-entry[open]>.tcg-attachment-rules{margin-top:8px}
+.tcg-card-inspection .tcg-inspect-actions>.tcg-dismiss-hint{margin:22px 0 4px;padding:0;border:0;text-align:center;opacity:.7}
+@media(max-width:700px){
+ .tcg-inspect-layout{grid-template-columns:1fr;gap:14px;align-items:start}
+ /* Small card first so the details start on screen; tapping the card shows it full size. */
+ .tcg-inspect-layout .tcg-card-enlarged{width:min(100%,calc(34dvh * 446 / 618));max-height:none;cursor:zoom-in}
+ .tcg-inspect-layout .tcg-card-enlarged.is-full{width:100%;cursor:zoom-out}
+ .tcg-inspect-actions h3{font-size:21px}
+}
+
+/* ── Board State ─────────────────────────────────────────────── */
+.tcg-board-overview:focus{outline:none}
+.tcg-board-guide{margin:0 0 12px;padding:10px 14px;border:1px solid #d6b77a55;border-radius:12px;background:linear-gradient(120deg,#3a2f22d9,#241f2ad9)}
+.tcg-board-guide>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer}
+.tcg-board-guide>summary::-webkit-details-marker{display:none}
+.tcg-board-guide-title{font:600 17px/1.3 Georgia,serif;color:#f0d49a}
+.tcg-board-guide-toggle{flex:none;font:12px/1.4 Arial,sans-serif;color:#cbb9a0}
+.tcg-board-guide-toggle::after{content:' ▾';display:inline-block;transition:rotate .15s}
+.tcg-board-guide:not([open]) .tcg-board-guide-toggle::after{rotate:-90deg}
+.tcg-board-guide ul{margin:8px 0 2px;padding-left:18px;display:grid;gap:4px}
+.tcg-board-guide li{font:13.5px/1.5 Arial,sans-serif;color:#e8dcc4}
+.tcg-board-guide li b{color:#f0d49a}
+.tcg-board-overview>.tcg-dismiss-hint{margin:14px 0 0;text-align:center;font-size:12px;opacity:.7}
+.tcg-board-overview-card>button.tcg-primary{background:linear-gradient(120deg,#8a6a35,#5a4428);border-color:#e4c98599;color:#fbe9c2;font-weight:600}
+@media(max-width:700px){
+ .tcg-board-guide{padding:9px 11px}
+ .tcg-board-guide-title{font-size:15px}
+ .tcg-board-guide li{font-size:13px}
+}
+
+.tcg-ability-facts{margin:2px 0 0;font:12px/1.5 Arial,sans-serif;color:#d7c6a6}
+/* Match the gold-accented card rules while keeping one action panel open. */
+.tcg-card-inspection .tcg-modal-heading{display:flex;justify-content:flex-end;background:#231c29}
+.tcg-inspection-commands{display:grid;gap:10px;margin:16px 0}
+.tcg-inspection-commands>.tcg-detail-section{margin:0 0 3px;color:#e4c985}
+.tcg-command-options{display:flex;flex-wrap:wrap;gap:6px}
+.tcg-inspect-actions button.tcg-command-choice{min-height:40px;padding:6px 10px;border-color:#d6b77a55;background:#332936;color:#e8dcc4;font-size:13px}
+.tcg-inspect-actions button.tcg-command-choice[aria-pressed="true"]{background:linear-gradient(120deg,#735e3a,#493d2e);border-color:#e4c985;color:#fff2d4}
+.tcg-command-options .is-unavailable:not([aria-pressed="true"]){color:#b5a997}
+.tcg-command-panel .tcg-card-actions{display:block}
+.tcg-command-panel [hidden]{display:none!important}
+.tcg-command-panel fieldset{margin:0;padding:0;border:0}
+.tcg-command-copy{display:grid;gap:9px;padding:14px;border:1px solid #d6b77a55;border-left:3px solid #e4c985;border-radius:10px;background:linear-gradient(120deg,#3a2f227a,#241f2a7a)}
+.tcg-command-heading{margin:0 0 3px;padding-bottom:8px;border-bottom:1px solid #d6b77a45;color:#e9ce96;font:600 17px/1.25 Georgia,serif}
+.tcg-command-copy :is(.tcg-ability-source,.tcg-ability-description,.tcg-ability-facts){margin:0;color:inherit}
+.tcg-command-copy .tcg-ability-facts{opacity:.675}
+.tcg-command-copy .tcg-action-field{margin:0}
+.tcg-command-panel fieldset.is-unavailable .tcg-action-field{display:none}
+.tcg-inspect-actions button.tcg-choice-undo:not([hidden]){display:block;width:100%;min-height:30px;margin-top:3px;padding:3px 10px;border-color:#d6b77a55;background:#332936;color:#f0ddba;font-size:12px;line-height:1.35}
+.tcg-inspect-actions .tcg-confirm-card-action{justify-self:stretch;width:100%;min-height:44px;margin-top:3px;background:linear-gradient(120deg,#735e3a,#493d2e);border-color:#d6b77a;color:#fff2d4}
+.tcg-inspect-actions .tcg-confirm-card-action:not(:disabled):hover{background:#775934}
+.tcg-card-picker-grid .tcg-picker-option[hidden]{display:none}
+.tcg-picker-label{color:#fff8ed;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .tcg-inspect-layout{display:flex;flex-direction:column;align-items:stretch}
+ .tcg-inspect-layout .tcg-inspect-actions{order:-1}
+ .tcg-inspect-layout .tcg-card-enlarged{align-self:center}
+ .tcg-command-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}

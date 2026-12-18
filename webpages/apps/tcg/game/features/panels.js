@@ -46,6 +46,11 @@ export function featurePanels({
         'Preserve elements needed by other cards in your hand.',
       ],
       [
+        'quickPay',
+        'Pay automatically',
+        'Spend the suggested mana right away instead of opening Choose Mana. A message says what was paid. You still choose cards used as costs.',
+      ],
+      [
         'handLock',
         'Keep a mobile hand card selected',
         'Sliding raises a card; releasing opens it. It stays raised until you choose another or dismiss selection.',

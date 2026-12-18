@@ -535,9 +535,9 @@ test('World skill pages share Basic and Dash, use JSON stages and costs, and sho
     const first=Number(last().text);
     // A tap during the swing is queued and swung once the basic interval has passed.
     await click('skill-basic');
-    assert.equal(e.run('ENGINE.variables["Basic Queued"]'),true);
+    assert.equal(e.run('ENGINE.variables["Basic: Queued"]'),true);
     for(let i=0;i<5;i++)await e.tick(100);
-    assert.equal(e.run('ENGINE.variables["Basic Queued"]'),false);
+    assert.equal(e.run('ENGINE.variables["Basic: Queued"]'),false);
     assert.ok(Number(last().text)>first);
     assert.equal(e.run('resolveValue(activeTeamStats("energy","C1"))'),16);
     const mana=e.run('ENGINE.variables["C1 mana"]');
@@ -573,7 +573,7 @@ test('World skill pages share Basic and Dash, use JSON stages and costs, and sho
     assert.ok(Math.abs(painting.iconOpacity-.56)<1e-8);
     assert.equal(painting.ringWidth,1.2);
     await click('party-2');
-    assert.equal(e.run('ENGINE.variables["Skill Page"]'),1);
+    assert.equal(e.run('ENGINE.variables["HUD: Skill Page"]'),1);
     assert.equal(skill('special1').visible,true);
     await click('party-1');
     const shortcut=e.run('ENGINE.sprites["ui-ultimate-party-2"]');
@@ -593,7 +593,7 @@ test('World skill pages share Basic and Dash, use JSON stages and costs, and sho
     await click('skill-page');
     await click('ultimate-party-2');
     assert.equal(e.run('ENGINE.variables["Active Character"]'),'C2');
-    assert.equal(e.run('ENGINE.variables["Skill Page"]'),1);
+    assert.equal(e.run('ENGINE.variables["HUD: Skill Page"]'),1);
     assert.equal(shortcut.visible,false);
     assert.equal(shortcut._uiSnapshot.values.selected,false);
     assert.equal(e.run('ENGINE.variables["C2 energy"]'),0);
@@ -635,8 +635,10 @@ test('World switches to the compact skill pages when the desktop row reaches the
     e.run('render()');
     assert.equal(readUI('skill-ultimate','visible'),true);
     assert.equal(readUI('skill-special1','visible'),false);
+    // The bars never move: bottom middle even on the narrowest screens, with the camera centered on the player.
     await resize(225);
-    assert.ok(readUI('hp','y')>readUI('skill-dash','y'));
+    assert.equal(readUI('hp','y'),30);assert.equal(readUI('mp','y'),24);assert.equal(readUI('hp','x'),0);
+    assert.equal(e.run('ENGINE.variables["Camera: Offset Y"]'),0);
     await resize(600);
     assert.equal(readUI('skill-page','visible'),false);
     assert.equal(readUI('key-ultimate','visible'),true);
@@ -1726,7 +1728,8 @@ test('World clicks hit P1 before its demo effects start',async()=>{
     assert.equal(critNumber.color,number.color);
     assert.ok(critNumber.readVisual('size')>number.readVisual('size'));
     for(let i=0;i<38;i++)await e.tick(100);
-    assert.ok(e.run('resolveValue(mlEffectStacks("angel-touch",getVar("P1")))')>0);
+    // World no longer applies demo effects to the player.
+    assert.equal(e.run('resolveValue(mlEffectStacks("angel-touch",getVar("P1")))'),0);
     assert.equal(number.deleted,true);
     assert.equal(critNumber.deleted,true);
     assert.equal(e.run('ENGINE.errors.length'),0);
@@ -2367,17 +2370,17 @@ test('World player body, dash glide, sprint stamina and basic stages at a steady
     assert.equal(e.run('ENGINE.sprites["Player Hitbox"].variables.Actor'),'C1');
     assert.deepEqual(JSON.parse(e.run('JSON.stringify(combatCandidates("players").map(s=>s.name))')),['Player Hitbox']);
     // At 100% attack speed basic attacks swing every 0.4 s and go through stages 1, 2, 3, 1.
-    assert.equal(e.run('ENGINE.variables["Basic Interval"]'),.4);
+    assert.equal(e.run('ENGINE.variables["Basic: Interval"]'),.4);
     const stages=[];
     for(let i=0;i<4;i++){
         e.run('executeBlock(callFunction("Game: Basic Attack"),createScriptContext())');await e.tick();
-        stages.push(e.run('ENGINE.variables["Basic Stage"]'));
+        stages.push(e.run('ENGINE.variables["Basic: Stage"]'));
         for(let k=0;k<5;k++)await e.tick(100);
     }
     assert.deepEqual(stages,[1,2,3,1]);
     // Dash glides about 110 units the way the player faces and costs 20 stamina.
     for(let i=0;i<20;i++)await e.tick(100);
-    e.run('ENGINE.sprites.Player.x=0;ENGINE.sprites.Player.y=-200;ENGINE.sprites.Player.variables.Facing=0;ENGINE.variables["Dummies Fight Back"]=false');
+    e.run('ENGINE.sprites.Player.x=0;ENGINE.sprites.Player.y=-200;ENGINE.sprites.Player.variables.Facing=0;ENGINE.variables["Enemy: Dummies Fight Back"]=false');
     const stamina=()=>e.run('ENGINE.variables["C1 stamina"]');const before=stamina();
     e.run('executeBlock(callFunction("Player: Dash"),createScriptContext())');
     await e.tick(16);assert.equal(e.run('ENGINE.sprites.Player.variables.Dashing'),true);
@@ -2410,10 +2413,10 @@ test('World player body, dash glide, sprint stamina and basic stages at a steady
     assert.ok(keys.every(k=>k.y===keys[0].y));assert.equal(ui('ui-key-technical').y,ui('ui-key-dash').y);
     assert.ok(tech.y>basic.y&&dash.y>basic.y&&tech.visible);assert.equal(ui('ui-skill-page').visible,false);
     // At a wide desktop width, a different pixel scale leaves button sizes and keyboard hints intact.
-    assert.equal(e.run('ENGINE.variables.Device'),'desktop');assert.equal(e.run('ENGINE.variables["HUD Scale"]'),1);
+    assert.equal(e.run('ENGINE.variables.Device'),'desktop');assert.equal(e.run('ENGINE.variables["HUD: Scale"]'),1);
     assert.equal(e.run('TOUCH_CONTROLS.mode'),'off');
     e.run('ENGINE.displayScale=.6;executeBlock(callFunction("Game: Layout HUD"),createScriptContext())');await e.tick();
-    assert.equal(e.run('ENGINE.variables["HUD Scale"]'),1);assert.deepEqual(ui('ui-skill-basic'),basic);
+    assert.equal(e.run('ENGINE.variables["HUD: Scale"]'),1);assert.deepEqual(ui('ui-skill-basic'),basic);
     assert.deepEqual(['basic','special1','special2','ultimate','technical','dash'].map(id=>ui('ui-key-'+id).text),['Space','E','Q','R','F','Shift']);
     assert.ok(ui('ui-key-special1').y<s1.y&&ui('ui-key-special1').x===s1.x&&ui('ui-key-special1').visible);
     // Stamina refills by the stamina regen stat after the pause.
@@ -2428,7 +2431,7 @@ test('Kaden and Kiara skills only land through their effects, and pillars, beams
     for(const file of PROGRAM_FILES)e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
     e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]));Math.random=()=>.99;broadcastMessage("World")');
     await e.flush();for(let i=0;i<20;i++)await e.tick(100);
-    e.run('ENGINE.variables["Dummies Fight Back"]=false');
+    e.run('ENGINE.variables["Enemy: Dummies Fight Back"]=false');
     // Training Dummy 2 (at -170, 30) has no shield, so its health shows every hit.
     const hp=()=>e.run('resolveValue(mlEnemyInfo("Training Dummy 2","current.health"))');
     const cast=async(character,slot,ticks=8)=>{
@@ -2467,7 +2470,7 @@ test('a skill can use the shared projectile and field commands with cast stats a
     for(const file of PROGRAM_FILES)e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
     e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]));Math.random=()=>.99;broadcastMessage("World")');
     for(let i=0;i<20;i++)await e.tick();
-    e.run('ENGINE.variables["Dummies Fight Back"]=false;ENGINE.sprites.Player.x=-170;ENGINE.sprites.Player.y=-100;ENGINE.sprites.Player.variables.Facing="up"');
+    e.run('ENGINE.variables["Enemy: Dummies Fight Back"]=false;ENGINE.sprites.Player.x=-170;ENGINE.sprites.Player.y=-100;ENGINE.sprites.Player.variables.Facing="up"');
     const hp=()=>e.run('resolveValue(mlEnemyInfo("Training Dummy 2","current.health"))');
     const cast=recipe=>e.settle(e.run(`executeBlocks([mlUseSkill("C1","basic",1),${recipe}],createScriptContext())`));
     let before=hp();

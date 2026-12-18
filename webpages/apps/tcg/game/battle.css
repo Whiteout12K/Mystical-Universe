@@ -19,7 +19,7 @@ body.tcg-match{background:#17121c}
 .tcg-card-inspection[open]{animation:none;transform:none;scale:none;filter:none;background:#241c28;scroll-padding-block:66px 24px;touch-action:pan-y}
 .tcg-card-inspection .tcg-inspect-actions{contain:none;content-visibility:visible;overflow:visible}
 .tcg-card-inspection .tcg-inspect-layout{content-visibility:visible;contain:none}
-.tcg-card-inspection .tcg-modal-heading{position:sticky;top:-24px;z-index:100;min-height:48px;margin:-1px 0 12px;padding:7px 0;background:#241c28}
+.tcg-card-inspection .tcg-modal-heading{min-height:48px;margin:-1px 0 12px;padding:7px 0;background:#241c28}
 .tcg-card-inspection .tcg-modal-heading button{background:#3b2b3c;border-color:#9db2be55;min-height:44px;min-width:80px}
 .tcg-card-inspection .tcg-inspection-stats{background:#382a3b;backdrop-filter:none;-webkit-backdrop-filter:none}
 .tcg-card-inspection .tcg-detail-rules{white-space:normal}
@@ -38,7 +38,7 @@ body.tcg-match{background:#17121c}
  .tcg-table .tcg-card>.tcg-live-stats{right:-21px;width:34px}
  .tcg-table .tcg-card .maker-shell{filter:none}
  .tcg-card-inspection.tcg-zoom{width:100%;max-width:100%;max-height:100dvh;margin:0;inset:auto 0 0;border-width:1px 0 0;border-radius:16px 16px 0 0;padding:0 16px max(24px,env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto}
- .tcg-card-inspection .tcg-modal-heading{top:0;margin:0 -1px 14px;padding:8px 0;border-bottom:1px solid #b7a2732b}
+ .tcg-card-inspection .tcg-modal-heading{margin:0 -1px 14px;padding:8px 0;border-bottom:1px solid #b7a2732b}
  .tcg-card-inspection .tcg-inspect-layout{gap:20px;padding-bottom:12px}
  .tcg-card-inspection .tcg-card-enlarged{width:min(100%,280px);position:relative;top:auto}
  .tcg-card-inspection .tcg-card-enlarged .maker-shell{filter:none}

@@ -1,3 +1,5 @@
+import {discardCostText} from '../shared/ability-costs.js';
+import {applyCardLibrary,cardLibraryRevision} from '../shared/card-library.js';
 import {renderEffectDescription} from '../shared/effect-description.js';
 import {nameCase,bracketCase} from '../shared/name-case.js';
 import {setEffectContext} from '../shared/effect-glossary.js';
@@ -45,7 +47,6 @@ import {fanPose} from './card-layout.js';
 import {movable,unmount,clearPlacements,releasePlacements,flushPlacements,arrangeField,announce} from './table-motion.js';
 import {fanHand,releaseHands} from './hand-fan.js';
 import {fitCard,unfitCard,releaseCardSizing,refitCards,unfitCards,cardFace} from '../shared/card-face.js';
-import {hydrateCardArt} from '../shared/card-art.js';
 import {confirmTurn} from './turn-confirm.js';
 import {animateDraws,releaseDrawMotion} from './draw-motion.js';
 import {showPassiveTriggers,releasePassiveMotion} from './passive-motion.js';
@@ -53,10 +54,10 @@ import {logTurns} from './battle-log.js';
 import {logCardState} from './log-card-state.js';
 import {effectText} from '../shared/effect-text.js';
 import {howToPlay} from './how-to-play.js';
-import {formatText,appendCardRules,appendIdentity,formatParagraphs,appendReactionRules} from '../shared/formatter.js';
+import {formatText,appendCardRules,appendIdentity,formatParagraphs,appendReactionRules,clearFormatCache} from '../shared/formatter.js';
 import {shieldValue,modifierStats} from '../shared/modifiers.js';
 import {cardAbilities,attachmentAbility,triggerLabel,abilityText,manaCostParts} from '../shared/abilities.js';
-import {cards,districts,catalog} from '../shared/cards.js';
+import {cards,districts,catalog,deckPresets} from '../shared/cards.js';
 import {cardFilters} from './deck-menu.js';
 import {matchingCards,availableDecks} from './deck-tools.js';
 import {releaseStatusHUD,pinStatus,pinPoints,scheduleStatusHUD,repinStatus,unpinStatus} from './status-hud.js';
@@ -75,7 +76,7 @@ function reviewBlock(label,commit,unit=null){
  const content=node('div','tcg-action-review');if(unit){const damage=damagePreview(game,unit);content.append(formattedNode('h3','',definition(unit).name),formattedNode('p','',unit.hp+' HP → '+Math.max(0,unit.hp-damage)+' HP after this hit'),node('p','tcg-muted',damage>=unit.hp?'This blocker would be defeated.':'This blocker survives the current attack.'+((game.pendingReactions||[]).length?' Optional reactions may change the result.':'')));}content.append(formattedNode('p','',label),button('← Back',()=>dialog.close(),'tcg-small-action'),button('Confirm Block',()=>{dialog.close();commit();},'tcg-primary'));const dialog=popup('Choose Blocker',content,{parent:zoomDialog,closeOnly:true});
 }
 function actionButton(label,fn,definition={},cls=''){
- const b=button(label,()=>{if(b.beforeAction&&!b.beforeAction())return;needsManaChoice(definition.cost)?choosePayment(definition.cost,fn,b.paymentOwner,{context:b,label,extraCostText:additionalCostText(definition)}):fn(null);},cls),parts=manaCostParts(definition.cost);if(parts.length){const price=node('span','tcg-button-cost');formatText(price,parts.join(' + '));b.append(document.createTextNode(' · '),price);}return b;
+ const b=button(label,()=>{if(b.beforeAction&&!b.beforeAction())return;needsManaChoice(definition.cost)?choosePayment(definition.cost,fn,b.paymentOwner,{context:b,label,extraCostText:[additionalCostText(definition),discardCostText(definition)].filter(Boolean).join(' · ')}):fn(null);},cls),parts=manaCostParts(definition.cost);if(parts.length){const price=node('span','tcg-button-cost');formatText(price,parts.join(' + '));b.append(document.createTextNode(' · '),price);}return b;
 }
 async function previewAttack(uid,attackId,count=1,overcharge=false){
  try{const forecast=online?await online.preview(uid,attackId,count,{overcharge}):attackForecast(game,uid,attackId,count,{overcharge}),content=node('div','tcg-attack-preview');const attacker=findUnit(uid)?.card,element=attacker?attackElement(attacker,characterAttacks(attacker).find(o=>o.id===attackId)?.d):'';content.append(formattedNode('h3','','Incoming attack · '+(forecast.variable?'Target-based '+(element?element+' ':'')+'damage':forecast.power+' '+(element?element+' ':'')+'ATK')),node('p','tcg-muted',forecast.notice));if(forecast.onHit?.length)content.append(formattedNode('p','tcg-forecast-on-hit','After dealing damage: '+forecast.onHit.join(' ')));
@@ -109,7 +110,7 @@ function undoMove(){
  lastMove=null;error='';render();announce('Move undone.');
 }
 function undoControl(){const b=button('↶ Undo',undoMove,'tcg-undo-button');b.disabled=!undoStack.length||!undoAllowed();b.title=b.disabled?'Nothing to undo since the computer’s last move.':'Take back your last move.';return b;}
-const execute=fn=>{if(matchOptions.ai&&(game.active!==0||game.pending||game.phase==='opening'))return;lastMove=null;let notice='';try{error='';fn();const entry=game?.log.at(-1);notice=entry?.message;}catch(e){error=e.message;}if(notice)lastMove={text:notice};render();};
+const execute=fn=>{if(matchOptions.ai&&(game.active!==0||game.pending||game.phase==='opening'))return;lastMove=null;let notice='';try{error='';fn();const entry=game?.log.at(-1);notice=entry?.message;}catch(e){error=e.message;}if(online&&!error){closeZoom();return;}if(notice)lastMove={text:notice};render();};
 function select(options,label){const s=node('select');s.setAttribute('aria-label',label);for(const [value,text]of options){const o=node('option','',text);o.value=value;s.append(o);}return s;}
 function actionSection(title,...controls){const section=node('fieldset','tcg-action-section');section.append(node('legend','',title),...controls);return section;}
 function actionField(label,control){const field=node('label','tcg-action-field');field.append(node('span','',label),control);return field;}
@@ -121,7 +122,7 @@ function effectSection(ability,sourceName=''){
 function findUnit(value){for(const player of game.players)for(const card of [player.district,...player.characters,...player.locations,...(player.spells||[]),...player.armory].flatMap(c=>[c,...(c.skills||[]),...(c.equipment||[])]))if(card.uid===value)return{card,player};return null;}
 function chooseButton(label,fn){const b=button('Choose',fn);b.setAttribute('aria-label','Choose '+label);return b;}
 function cardChoice(options,label,{requireExplicit=false}={}){
- const initial=defaultChoice(options,{requireExplicit}),control=button(initial.text||label,()=>open()),undo=button('Undo',()=>control.undoChoice?.(),'tcg-small-action');
+ const initial=defaultChoice(options,{requireExplicit}),control=button(initial.text||label,()=>open()),undo=button('Undo',()=>control.undoChoice?.(),'tcg-small-action tcg-choice-undo');
  control.className='tcg-card-choice';control.setAttribute('aria-label',label);control.setAttribute('aria-haspopup','dialog');control.options=options.map(([value,text])=>({value,text}));control.value=initial.value;control.confirmed=initial.confirmed;
  undo.setAttribute('aria-label','Undo Selection');undo.disabled=true;undo.hidden=true;
  queueMicrotask(()=>{if(control.parentNode)control.after(undo);});
@@ -131,20 +132,60 @@ function cardChoice(options,label,{requireExplicit=false}={}){
   control.value=value;control.confirmed=true;control.textContent=options.find(([id])=>id===value)?.[1]||label;control.classList.remove('is-choice-required');control.onchange?.();
  }
  function open(){
-  const content=node('div','tcg-card-picker'),grid=node('div','tcg-library-grid tcg-card-picker-grid');let dialog;
-  const search=node('input','tcg-target-search'),count=node('p','tcg-muted');search.type='search';search.placeholder='Find a card or attached item';search.setAttribute('aria-label','Search eligible targets');count.textContent=options.length+' eligible choices · Select a card, or open Details.';content.append(search,count);
-  for(const [value,text]of options){const cell=node('div','tcg-picker-option');cell.dataset.value=value;cell.classList.toggle('is-selected',value===control.value&&control.confirmed);const choiceUnit=value.startsWith('armory:')?value.slice(7):value,handCard=value.startsWith('hand:')?catalog[game.players[revealedOwner??game.active].hand[Number(value.slice(5))]]:null,unit=findUnit(choiceUnit),definitionValue=unit?definition(unit.card):handCard||catalog[value]||Object.values(catalog).find(d=>d.name===text);
+  const content=node('div','tcg-card-picker'),grid=node('div','tcg-library-grid tcg-card-picker-grid');
+  const search=node('input','tcg-target-search'),count=node('p','tcg-muted');
+  let dialog;
+  search.type='search';search.placeholder='Find an eligible card';search.setAttribute('aria-label','Search eligible targets');
+  count.setAttribute('role','status');
+  const hand=game.players[revealedOwner??game.active].hand;
+  const tiles=options.map(([value,text])=>{
+   const tile=node('div','tcg-picker-option');
+   const selected=control.confirmed&&value===control.value;
+   tile.classList.toggle('is-selected',selected);
+   const unit=findUnit(value.startsWith('armory:')?value.slice(7):value.split('|')[0]);
+   const handIndex=value.startsWith('hand:')?Number(value.slice(5)):label.startsWith('Discard')?Number(value):-1;
+   const card=unit?definition(unit.card):handIndex>=0?catalog[hand[handIndex]]:catalog[value];
    const finish=()=>{choose(value);dialog.close();};
-   if(definitionValue){const preview=cardView(definitionValue,unit?.card,unit?.player,{onInspect:finish});preview.setAttribute('aria-label','Choose '+text);preview.title='Choose '+text;if(unit){mountStatus(preview,unit.card,game,false);mountAttachments(preview,unit.card,{inspectItem:inspectAttachment,inspectCharacter:finish});}cell.append(preview);if(unit){const current=stats(unit.player,unit.card),details=node('p','tcg-target-context');formatText(details,unit.player.name+' · '+(definitionValue.type==='character'?unit.card.hp+' HP · '+current.atk+' ATK · '+current.def+' DEF':'')+((unit.card.skills||[]).length?' · Skills: '+unit.card.skills.map(c=>definition(c).name).join(', '):'')+((unit.card.equipment||[]).length?' · Equipment: '+unit.card.equipment.map(c=>definition(c).name).join(', '):''));cell.append(details);}const tools=node('div','tcg-picker-tools');tools.append(chooseButton(text,finish),button('Details',()=>inspect(preview,{parent:dialog,back:()=>zoomDialog?.close()}),'tcg-small-action'));cell.append(tools);}
-   else cell.append(node('strong','',text),chooseButton(text,finish));grid.append(cell);
+   const pick=chooseButton(text,finish);
+   pick.setAttribute('aria-pressed',String(selected));
+   tile.append(formattedNode('strong','tcg-picker-label',text));
+   if(card){
+    const preview=cardView(card,unit?.card,unit?.player,{onInspect:finish});
+    preview.setAttribute('aria-label','Select '+text);preview.title='Select '+text;
+    if(unit){
+     mountStatus(preview,unit.card,game,false);
+     mountAttachments(preview,unit.card,{inspectItem:inspectAttachment,inspectCharacter:finish});
+    }
+    tile.append(preview);
+    if(unit?.card.hp!==undefined){
+     const current=stats(unit.player,unit.card);
+     const combat=card.type==='character'?' · '+current.atk+' ATK · '+current.def+' DEF':'';
+     tile.append(formattedNode('p','tcg-target-context',unit.player.name+' · '+unit.card.hp+' HP'+combat));
+    }
+    const details=button('Details',()=>inspect(preview,{parent:dialog}),'tcg-small-action');
+    details.setAttribute('aria-label','Details for '+text);
+    const tools=node('div','tcg-picker-tools');tools.append(pick,details);tile.append(tools);
+   }else tile.append(pick);
+   return {tile,searchText:[text,card?.name,unit?.player.name].filter(Boolean).join(' ').toLowerCase()};
+  });
+  const empty=node('p','tcg-muted','No matching choices.');
+  function filter(){
+   const term=search.value.trim().toLowerCase();let shown=0;
+   for(const {tile,searchText} of tiles){tile.hidden=!searchText.includes(term);if(!tile.hidden)shown++;}
+   empty.hidden=shown>0;count.textContent=shown+' eligible choice'+(shown===1?'':'s');
   }
-  search.oninput=()=>{const term=search.value.trim().toLowerCase();let shown=0;for(const cell of grid.children){cell.hidden=!cell.textContent.toLowerCase().includes(term);if(!cell.hidden)shown++;}count.textContent=shown+' eligible choice'+(shown===1?'':'s');};content.append(grid);dialog=popup(label,content,{parent:zoomDialog,closeOnly:true});
+  search.oninput=filter;
+  if(tiles.length>6)content.append(search);
+  grid.append(...tiles.map(({tile})=>tile));
+  content.append(count,grid,empty);filter();
+  dialog=popup(label,content,{parent:zoomDialog,closeOnly:true});
  }
  return control;
 }
 function ensureChoices(controls){
  if(choicesReady(controls))return true;
- for(const control of controls.filter(Boolean))if(!control.confirmed||!control.options.some(option=>option.value===control.value)){control.classList.add('is-choice-required');control.focus({preventScroll:true});}
+ const first=controls.find(control=>control&&(!control.confirmed||!control.options.some(option=>option.value===control.value)));
+ first.classList.add('is-choice-required');first.focus({preventScroll:true});first.click();
  return false;
 }
 function refreshResponses(){
@@ -161,7 +202,11 @@ function optionalActions(owner){
  for(const {ticket,entry,ability,targets,choices}of rows){
   const row=node('div','tcg-optional-action');row.append(node('span','tcg-optional-action-source',definition(entry.source).name+(ability.name?' · '+ability.name:'')));
   if(local){const label=reactionActionLabel(ability),needsPick=choices.length||['ally','self-and-ally','self-or-ally','enemy-character','enemy','event-target'].includes(ability.target)&&targets.length>1;
-   const act=needsPick?button(label+' …',()=>{const unit=findUnit(entry.source.uid)||findUnit(entry.host?.uid);if(unit)inspect(cardView(definition(unit.card),unit.card,unit.player));},'tcg-primary'):actionButton(label,payment=>{try{activateReaction(game,ticket.id,{payment,targetUid:targets.length===1?targets[0].uid:'',choices:{}});error='';render();}catch(e){error=e.message;render();}},ability,'tcg-primary');
+   const act=needsPick?button(label+' …',()=>{const unit=findUnit(entry.source.uid)||findUnit(entry.host?.uid);if(unit){
+    const face=cardView(definition(unit.card),unit.card,unit.player);
+    actionFactories.set(face,()=>{const controls=node('div','tcg-card-actions');appendReactions(controls,unit.card);return controls;});
+    inspect(face);
+   }},'tcg-primary'):actionButton(label,payment=>{try{activateReaction(game,ticket.id,{payment,targetUid:targets.length===1?targets[0].uid:'',choices:{}});error='';render();}catch(e){error=e.message;render();}},ability,'tcg-primary');
    act.paymentOwner=owner;const text=act.firstChild;if(text?.nodeType===3){const formatted=node('span');formatText(formatted,text.data);text.replaceWith(formatted);}row.append(act);}
   box.append(row);
  }
@@ -170,10 +215,10 @@ function optionalActions(owner){
 }
 function appendReactions(actions,source){
  const tickets=(game.pendingReactions||[]).filter(r=>r.sourceUid===source.uid),seen=new Set();
- for(const ticket of tickets){if(seen.has(ticket.abilityId))continue;seen.add(ticket.abilityId);const details=reactionDetails(game,ticket.id);if(!details)continue;const {ability,state,targets,choices}=details,section=effectSection(ability),controls=[],values={};let target=null;section.dataset.sourceUid=source.uid;section.dataset.abilityId=ability.id;
+ for(const ticket of tickets){if(seen.has(ticket.abilityId))continue;seen.add(ticket.abilityId);const details=reactionDetails(game,ticket.id);if(!details)continue;const {ability,state,targets,choices}=details,section=effectSection(ability),controls=[],values={};let target=null;section.dataset.sourceUid=source.uid;section.dataset.abilityId=ability.id;section.dataset.commandName=ability.name||'Reaction';
   if(['ally','self-and-ally','self-or-ally','enemy-character','enemy','event-target'].includes(ability.target)){target=cardChoice(targets.map(c=>[c.uid,definition(c).name+' · '+c.hp+' HP']),'Choose Reaction Target');controls.push(target);section.append(target);}
   for(const choice of choices){values[choice.key]=cardChoice(choice.options,choice.label,{requireExplicit:choice.key==='attach'||choice.key.startsWith('cost:')||choice.key.startsWith('discard:')||choice.label==='Discard From Hand'});controls.push(values[choice.key]);section.append(values[choice.key]);}
-  const activate=actionButton('Pay & Resolve · '+tickets.filter(r=>r.abilityId===ticket.abilityId).length+' available',payment=>{try{activateReaction(game,ticket.id,{payment,targetUid:target?.value||'',choices:Object.fromEntries(Object.entries(values).map(([key,c])=>[key,c.value]))});error='';render();}catch(e){error=e.message;render();}},ability);activate.paymentOwner=ticket.owner;activate.beforeAction=()=>ensureChoices(controls);activate.disabled=!state.enabled;activate.title=state.reason;if(state.reason)section.append(node('p','tcg-unavailable-reason',state.reason));section.append(activate);actions.append(section);
+  const activate=actionButton('Pay & Resolve · '+tickets.filter(r=>r.abilityId===ticket.abilityId).length+' available',payment=>{try{activateReaction(game,ticket.id,{payment,targetUid:target?.value||'',choices:Object.fromEntries(Object.entries(values).map(([key,c])=>[key,c.value]))});error='';render();}catch(e){error=e.message;render();}},ability);activate.paymentOwner=ticket.owner;activate.beforeAction=()=>ensureChoices(controls);activate.disabled=!state.enabled;activate.title=state.reason;if(state.reason){section.classList.add('is-unavailable');section.append(node('p','tcg-unavailable-reason',state.reason));}section.append(activate);actions.append(section);
  }
 }
 function resolveDefense(uid,{confirmed=false}={}){const unit=findUnit(uid)?.card;if(!unit)return;if(settings.confirmBlocks&&!confirmed){reviewBlock('Block · '+damagePreview(game,unit)+' damage',()=>resolveDefense(uid,{confirmed:true}),unit);return;}try{const damage=damagePreview(game,unit);defend(game,uid);lastMove={text:definition(unit).name+' blocks · '+damage+' damage',sourceUid:uid};if(game.winner!==null){view='play';render();}else if(game.pending){view='defend';render();}else handoff(game.active,'Attack resolved. Resume your turn.','play');}catch(e){error=e.message;render();}}
@@ -211,10 +256,44 @@ function showPause(){
  saved.textContent=online?'Room '+displayRoomCode(online.code)+' · Saved online':settings.autosave?(saveStatus||'Saved on this device'):'Autosave off';
  menu.append(node('p','tcg-pause-turn',game.players[game.active].name+' · Turn '+game.turn),button('Board State',()=>showBoard(game.players[online?onlineView.seat:matchOptions.ai?0:game.active])),button('Battle Log',showBattleLog,'tcg-log-button'),button('Replay',showReplay),button('Balance Notebook',()=>panels.balance()),button('Rules',()=>popup('How to play',rules())),connection,saved,menuReturnButton());popup('Pause',menu);
 }
+// "What to do now" at the top of Board State, written for new players. It reads the live
+// game, so its counts always match the hand, the red swords and the abilities on the field.
+let boardGuideOpen=null;
+// What the player can still do this turn, shown on request in Board State.
+function turnCounts(viewer){
+ const me=game.players[viewer],units=[...me.characters,...me.locations];
+ return {playable:me.hand.filter((_,i)=>handAvailability(game,i,viewer).enabled).length,ready:units.filter(u=>readyToAttack(me,u)).length,
+  usable:[me.district,...units,...(me.spells||[])].filter(u=>u&&[u,...(u.skills||[]),...(u.equipment||[])].some(source=>cardAbilities(definition(source)).some(a=>['activated','on-summon','on-play'].includes(a.trigger)&&abilityState(game,source,a).enabled))).length};
+}
+function boardGuide(viewer,blockerMode){
+ const box=node('details','tcg-board-guide'),summary=node('summary'),list=node('ul');
+ const me=game.players[viewer],foe=game.players[1-viewer],myTurn=game.active===viewer;let title,lines=[];
+ const count=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
+ if(game.winner!==null)title=game.players[game.winner].name+' wins the game.';
+ else if(blockerMode&&game.pending){const n=game.pending.remaining||1;title='Block the attack';lines=['Pick '+count(n,'card')+' below with **Block with this**. That card takes the hit.','Each card shows the damage it would take after its DEF. Greyed-out cards cannot block this attack.'];}
+ else if(game.pending)title=myTurn?'Your attack is under way':'Waiting for '+foe.name+' to respond';
+ else if(!myTurn){title='Waiting for '+foe.name;lines=['It is '+foe.name+'’s turn. You can look at both boards with the names above.','When they attack, you choose which of your cards block.'];}
+ else{
+  const {playable,ready,usable}=turnCounts(viewer);
+  const mana=manaColors.filter(c=>me.mana[c]>0).map(c=>me.mana[c]+' ['+nameCase(c)+']');
+  title='Your turn · Turn '+game.turn;
+  lines=['**Mana:** '+(mana.length?mana.join(' + '):'none left this turn')+'.',
+   '**1. Play cards.** '+(playable?count(playable,'card')+' in your hand can be played now. Tap one, then press **Play** (or Attach, Cast).':'No card in your hand can be played right now.'),
+   '**2. Attack.** '+(ready?count(ready,'card')+' can attack (red sword). Tap it on the field and pick an attack.':'Nothing can attack right now.'),
+   '**3. Use abilities.** '+(usable?count(usable,'card')+' on your field '+(usable===1?'has':'have')+' an ability you can use. Open it with **View card**.':'No ability can be used right now.'),
+   '**4. End Turn** when you are done (tap it twice).'];
+ }
+ summary.append(formattedNode('span','tcg-board-guide-title',title),node('span','tcg-board-guide-toggle','What to do'));
+ for(const line of lines)list.append(formattedNode('li','',line.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')));
+ box.append(summary);if(lines.length)box.append(list);
+ // Open by default; the player's own choice to fold it is remembered for this match.
+ box.open=boardGuideOpen??false;box.addEventListener('toggle',()=>{boardGuideOpen=box.open;});
+ return box;
+}
 function showBoard(player=game.players[0],{blockers=false}={}){
  const content=node('div','tcg-board-overview'),tabs=node('div','tcg-board-tabs'),grid=node('div','tcg-library-grid tcg-board-grid');let dialog,selected=game.players.indexOf(player);const blockerMode=blockers||!!(game.pending&&!game.pending.needsRoll&&!game.pending.areaTargets&&revealedOwner===1-game.active);
  const buttons=game.players.map((owner,index)=>button(owner.name+' · '+dp(owner)+' DP',()=>{selected=index;paint();},'tcg-board-tab'));tabs.append(...buttons);tabs.setAttribute('aria-label','Show a player’s field');
- const note=node('p','tcg-muted','Public boards · Open a card for its stats, effects and attached cards.');
+ const viewer=online?onlineView.seat:matchOptions.ai?0:game.active,note=boardGuide(viewer,blockerMode);
  function paint(){
   releaseCardImages(grid);for(const card of grid.querySelectorAll('.tcg-card'))unfitCard(card);grid.replaceChildren();buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
   const owner=game.players[selected],legal=new Set(game.pending&&selected===1-game.active?legalTargets(game).map(c=>c.uid):[]);
@@ -223,12 +302,12 @@ function showBoard(player=game.players[0],{blockers=false}={}){
   grid.style.setProperty('--board-stack-space',Math.max(0,...units.map(unit=>Math.min(5,(unit.equipment?.length||0)+(unit.skills?.length||0))*14))+8+'px');
   for(const unit of units){
    const cell=node('section','tcg-board-overview-card'),source=app.querySelector('[data-card-uid="'+unit.uid+'"]'),preview=cardView(definition(unit),unit,owner,{onInspect:c=>inspect(source||c,{parent:dialog,back:()=>zoomDialog?.close()})});
-   mountStatus(preview,unit,game,false);const frame=node('div','tcg-board-card-frame'),status=preview.querySelector(':scope>.tcg-field-status');if(status){const slot=node('div','tcg-board-status-slot');slot.append(status);frame.append(slot);}mountAttachments(preview,unit,{inspectItem:inspectAttachment,inspectCharacter:()=>inspect(source||preview,{parent:dialog})});frame.append(preview);cell.append(frame);const choosingBlocker=blockerMode&&legal.has(unit.uid);if(choosingBlocker)cell.append(formattedNode('p','tcg-target-context',damagePreview(game,unit)+' incoming damage'));const choose=chooseButton(definition(unit).name,()=>{if(choosingBlocker){dialog.close();resolveDefense(unit.uid);}else inspect(source||preview,{parent:dialog});});choose.disabled=blockerMode&&!choosingBlocker;if(choose.disabled)choose.title='This card cannot block the incoming attack. Click its preview to inspect effects.';cell.append(choose);grid.append(cell);
+   mountStatus(preview,unit,game,false);const frame=node('div','tcg-board-card-frame'),status=preview.querySelector(':scope>.tcg-field-status');if(status){const slot=node('div','tcg-board-status-slot');slot.append(status);frame.append(slot);}mountAttachments(preview,unit,{inspectItem:inspectAttachment,inspectCharacter:()=>inspect(source||preview,{parent:dialog})});frame.append(preview);cell.append(frame);const choosingBlocker=blockerMode&&legal.has(unit.uid);if(choosingBlocker)cell.append(formattedNode('p','tcg-target-context',damagePreview(game,unit)+' incoming damage'));const choose=chooseButton(definition(unit).name,()=>{if(choosingBlocker){dialog.close();resolveDefense(unit.uid);}else inspect(source||preview,{parent:dialog});});choose.disabled=blockerMode&&!choosingBlocker;choose.textContent=choosingBlocker?'Block with this':choose.disabled?'Can’t block':'View card';if(choosingBlocker)choose.classList.add('tcg-primary');if(choose.disabled)choose.title='This card cannot block the incoming attack. Click its preview to inspect effects.';cell.append(choose);grid.append(cell);
   }
  }
  // While blockers are being chosen: how many, and how much damage is coming.
  const blockNote=blockerMode&&game.pending?formattedNode('p','tcg-blocker-note','Choose '+(game.pending.remaining||1)+' blocker'+((game.pending.remaining||1)===1?'':'s')+' · '+game.pending.power+' '+(attackElement(null,{affinity:game.pending.affinity,subElement:game.pending.subElement})?attackElement(null,{affinity:game.pending.affinity,subElement:game.pending.subElement})+' ':'')+'ATK incoming from '+game.pending.name+'’s '+game.pending.skill):null;
- const controls=node('div','tcg-board-state-actions');controls.append(endTurnControl());if(matchOptions.ai&&!online)controls.append(undoControl());if(!online)controls.append(autoControl());content.append(controls,tabs,...(blockNote?[blockNote]:[]),note,grid);dialog=popup('Battlefield',content,{closeOnly:true});dialog.addEventListener('close',()=>resetEndTurn(),{once:true});paint();
+ const controls=node('div','tcg-board-state-actions');controls.append(endTurnControl());if(matchOptions.ai&&!online)controls.append(undoControl());if(!online)controls.append(autoControl());content.tabIndex=-1;content.autofocus=true;content.append(note,controls,tabs,...(blockNote?[blockNote]:[]),grid,node('p','tcg-dismiss-hint','Tap outside the battlefield to return.'));dialog=popup('Battlefield',content,{closeButton:false});dialog.addEventListener('close',()=>resetEndTurn(),{once:true});paint();
 }
 
 function appendArmoryEquip(actions,player,host){
@@ -237,30 +316,41 @@ function appendArmoryEquip(actions,player,host){
  const equipButton=button('Pay & Equip',()=>{if(!ensureChoices([choice]))return;const item=player.armory.find(c=>c.uid===choice.value);if(!item)return;const d=definition(item),commit=payment=>execute(()=>equip(game,item.uid,host.uid,{payment}));if(needsManaChoice(d.cost))choosePayment(d.cost,commit,game.active,{label:'Equip',context:equipButton});else commit(null);});
  actions.append(actionSection('Equip from Armory',choice,equipButton));
 }
+// One short line under an ability's controls: what it costs, how often, and when it works.
+// New players see at a glance what the button does and whether resting matters.
+function abilityFacts(ability,host){
+ const facts=[],mana=manaCostParts(ability.cost||{}),extra=[additionalCostText(ability),discardCostText(ability)].filter(Boolean),limit=ability.limit||(['on-summon','on-play'].includes(ability.trigger)?'summon':'turn'),character=definition(host).type==='character';
+ if(mana.length||extra.length)facts.push('Costs '+[...mana,...extra].join(' + '));
+ if(ability.exhaust)facts.push('Rests '+definition(host).name);
+ if(limit==='turn')facts.push('Once per turn');else if(limit==='summon')facts.push('Only right after it is played');else if(limit!=='none')facts.push('Once per match');
+ if(ability.resting==='only')facts.push('Only while resting');else if(ability.resting==='never')facts.push('Not while resting');else if(character&&!ability.exhaust&&limit!=='summon')facts.push('Works while resting');
+ return formattedNode('p','tcg-ability-facts',facts.join(' · '));
+}
 function appendAbilities(actions,player,source,host=source){
  for(const ability of cardAbilities(definition(source))){
   if(!['activated','on-summon','on-play'].includes(ability.trigger))continue;
   const section=effectSection(ability,source===host?'':definition(source).name),state=abilityState(game,source,ability),selectors={};let target=null;
-  section.dataset.abilityId=ability.id;section.dataset.sourceUid=source.uid;
+  section.dataset.commandName=ability.name||triggerLabel(ability.trigger);section.dataset.abilityId=ability.id;section.dataset.sourceUid=source.uid;section.append(abilityFacts(ability,host));
   if(['character','ally','self-and-ally','self-or-ally','enemy-character','enemy'].includes(ability.target)){
-   target=cardChoice([...(ability.target==='self-and-ally'?[['','No additional ally']]:[]),...abilityTargets(game,source.uid,ability).map(c=>[c.uid,definition(c).name+(c.leader?' · Leader':'')])],'Choose a target');section.append(actionField(ability.target.startsWith('enemy')?'Choose Opponent':'Choose Ally',target));
+   target=cardChoice([...(ability.target==='self-and-ally'?[['','No additional ally']]:[]),...abilityTargets(game,source.uid,ability).map(c=>[c.uid,definition(c).name+(c.leader?' · Leader':'')])],'Choose a target');section.append(actionField(ability.target.startsWith('enemy')?'Choose an opponent':ability.target==='self-and-ally'?'Also choose an ally (optional)':'Choose an ally',target));
   }
   for(const descriptor of abilityChoices(game,source.uid,ability)){selectors[descriptor.key]=cardChoice(descriptor.options,descriptor.label,{requireExplicit:descriptor.key==='attach'||descriptor.key.startsWith('cost:')||descriptor.key.startsWith('discard:')||descriptor.label==='Discard From Hand'});section.append(actionField(descriptor.label,selectors[descriptor.key]));}
-  const activate=actionButton(definition(source).spellMode==='mage'?'Resolve Mage':ability.exhaust?(cardAbilities(definition(source)).filter(a=>a.exhaust).length>1?ability.name||'Rest':'Rest'):'Activate',payment=>execute(()=>activateAbility(game,source.uid,ability.id,{payment,targetUid:target?.value||'',choices:Object.fromEntries(Object.entries(selectors).map(([key,value])=>[key,value.value]))})),ability);
-  activate.beforeAction=()=>ensureChoices([target,...Object.values(selectors)]);activate.disabled=!state.enabled;activate.title=state.reason;if(state.reason)section.append(node('p','tcg-unavailable-reason',state.reason));section.append(activate);actions.append(section);
+  const activate=actionButton(definition(source).spellMode==='mage'?'Resolve Mage':ability.exhaust?(ability.name?'Rest: '+ability.name:'Rest'):ability.name?'Use '+ability.name:'Activate',payment=>execute(()=>activateAbility(game,source.uid,ability.id,{payment,targetUid:target?.value||'',choices:Object.fromEntries(Object.entries(selectors).map(([key,value])=>[key,value.value]))})),ability);
+  activate.beforeAction=()=>ensureChoices([target,...Object.values(selectors)]);activate.disabled=!state.enabled;activate.title=state.reason;if(state.reason){section.classList.add('is-unavailable');section.append(node('p','tcg-unavailable-reason',state.reason));}section.append(activate);actions.append(section);
  }
  appendReactions(actions,source);
 }
 let zoomDialog=null,libraryDialog=null;
 function closeZoom(){for(const dialog of [...document.querySelectorAll('dialog.tcg-zoom[open]')].reverse())dialog.close();zoomDialog=libraryDialog=null;}
-function popup(title,content,{showTitle=true,parent=null,closeOnly=false}={}){cancelAI();resetEndTurn();endTurnArmedUntil=0;if(!parent)closeZoom();const dialog=node('dialog','tcg-zoom');zoomDialog=dialog;dialog.setAttribute('aria-label',title);
+function popup(title,content,{showTitle=true,parent=null,closeOnly=false,closeButton=true}={}){cancelAI();resetEndTurn();endTurnArmedUntil=0;if(!parent)closeZoom();const dialog=node('dialog','tcg-zoom');zoomDialog=dialog;dialog.setAttribute('aria-label',title);
  if(content.matches?.('p,.tcg-rules'))dialog.classList.add('tcg-prose-dialog');
- const heading=node('header','tcg-modal-heading');if(showTitle)heading.append(node('h2','',bracketCase(title)));else dialog.classList.add('tcg-card-inspection');if(showTitle)heading.append(button('Close ×',()=>dialog.close()));dialog.append(heading,content);document.body.append(dialog);
+ const heading=node('header','tcg-modal-heading');if(showTitle)heading.append(node('h2','',bracketCase(title)));else dialog.classList.add('tcg-card-inspection');if(showTitle&&closeButton)heading.append(button('Close ×',()=>dialog.close()));dialog.append(heading,content);document.body.append(dialog);
  dialog.addEventListener('click',e=>{if(e.target===dialog&&!closeOnly)dialog.close();});dialog.addEventListener('cancel',e=>{if(closeOnly)e.preventDefault();});dialog.addEventListener('close',()=>{releaseCardImages(dialog);for(const card of dialog.querySelectorAll('.tcg-card,.tcg-discard-slot,.tcg-mini-face'))unfitCard(card);dialog.remove();if(zoomDialog===dialog)zoomDialog=parent?.isConnected?parent:null;if(libraryDialog===dialog)libraryDialog=null;scheduleAI();},{once:true});formatParagraphs(dialog);bindEffectGlossary(dialog,(name,text)=>popup(name,effectDescription(name,text),{parent:dialog,closeOnly:true}));dialog.showModal();return dialog;
 }
 function choosePayment(cost,commit,owner=game.pending?1-game.active:game.active,{context=null,label='Activate',extraCostText=''}={}){
  const p=game.players[owner],initial=paymentPlan(p.mana,cost,suggestedPayment(p,cost,settings));
  if(!initial){error='Not enough mana.';render();return;}
+ if(settings.quickPay){commit(initial.payment);if(!online&&!error)announce('Paid '+manaCostParts(initial.payment).join(' + ')+'.');return;}
  let lastPayment=null;const paymentHistory=[];
  const content=node('div','tcg-payment'),inputs=new Map(),status=node('p','tcg-muted'),payButton=button('Pay & '+label.replace(/^Pay\s*&\s*/, ''),()=>{},'tcg-primary');
  if(extraCostText)content.append(formattedNode('p','tcg-payment-additional-costs','Also pay: '+extraCostText+'.'));
@@ -286,18 +376,72 @@ function showStatSources(player,instance,key,parent=null){
 }
 function inspect(card,{back=null,parent=null,extraActions=null}={}){
  const image=card.cloneNode(true);image.removeAttribute('role');image.removeAttribute('tabindex');image.removeAttribute('aria-label');image.querySelectorAll('.tcg-field-delta').forEach(n=>n.remove());image.classList.remove('tcg-move-source','tcg-move-target','tcg-movable','tcg-dragging','tcg-resting','tcg-field-card','tcg-passive-triggered');image.removeAttribute('style');image.classList.add('tcg-card-enlarged');fitCard(image);
- hydrateCardArt(image,{quality:'full'});
  image.querySelectorAll('button,select,.tcg-card-actions,.tcg-passive-flash,.tcg-equipment-underlay,.tcg-field-status,.tcg-skill-strip,.tcg-awakening-indicator').forEach(n=>n.remove());
  const layout=node('div','tcg-inspect-layout'),actions=node('aside','tcg-inspect-actions');layout.append(image,actions);
- const d=cardDefinitions.get(card)||catalog[card.dataset.definitionId];image.querySelector('.maker-shell')?.replaceWith(cardImage(d,{immediate:true,quality:'full'}));actions.append(node('p','tcg-dismiss-hint','Tap or click outside the card view to return.'),node('p','tcg-eyebrow','CARD DETAILS'),node('h3','',d.name));if(extraActions)actions.append(extraActions(d));const costText=card.dataset.manaCost;if(costText){const costLine=node('p','tcg-detail-cost');formatText(costLine,costText);actions.append(costLine);}const identity=node('p','tcg-detail-identity');appendIdentity(identity,d);actions.append(identity);if(d.type==='character'){const elements=manaIdentity(d);actions.append(formattedNode('p','tcg-identity-note','Element identity: '+(elements.length?elements.map(e=>'['+e+']').join(' + '):'Colorless')));}else if(d.type==='skill')actions.append(formattedNode('p','tcg-identity-note',skillIdentityText(d)));const live=image.querySelector('.tcg-live-stats');if(live){live.classList.add('tcg-inspection-stats');actions.append(live);}const rulesText=node('div','tcg-detail-rules'),slots=appendCardRules(rulesText,d);if(d.minion)appendReactionRules(rulesText,d);actions.append(rulesText);
+ const d=cardDefinitions.get(card)||catalog[card.dataset.definitionId];
+ image.querySelector('.maker-shell')?.replaceWith(cardImage(d,{immediate:true,quality:'full'}));
+ actions.append(node('h3','',d.name));
+ if(extraActions)actions.append(extraActions(d));
+ const live=image.querySelector('.tcg-live-stats');
+ if(live){live.classList.add('tcg-inspection-stats');actions.append(live);}
+ const meta=node('section','tcg-detail-meta');
+ meta.setAttribute('aria-label','Details');
+ meta.append(node('h4','tcg-detail-section','Details'));
+ const costText=card.dataset.manaCost;
+ if(costText)meta.append(formattedNode('p','tcg-detail-cost',costText));
+ const identity=node('p','tcg-detail-identity');appendIdentity(identity,d);
+ if(identity.textContent.trim())meta.append(identity);
+ if(d.type==='character'){
+  const elements=manaIdentity(d);
+  meta.append(formattedNode('p','tcg-identity-note','Element: '+(elements.length?elements.map(e=>'['+e+']').join(' + '):'Colorless')));
+ }else if(d.type==='skill')meta.append(formattedNode('p','tcg-identity-note',skillIdentityText(d)));
+ actions.append(meta);
+ const rulesText=node('div','tcg-detail-rules');
+ appendCardRules(rulesText,d);if(d.minion)appendReactionRules(rulesText,d);
+ if(rulesText.childElementCount)actions.append(node('h4','tcg-detail-section','Abilities'));
+ actions.append(rulesText);
  const instance=cardInstances.get(card);setEffectContext(actions,[d,...(instance?.skills||[]).map(definition),...(instance?.equipment||[]).map(definition)]);if(instance&&d.type==='character'){const player=findUnit(instance.uid)?.player;if(player){const state=awakeningState(player,instance,catalog,{showHand:player===game.players[revealedOwner]});if(state){const badge=node('p','tcg-awakening-summary is-'+state.state,'✦ Awakening · '+state.label);badge.title=state.description;const summary=node('section','tcg-awakening-area');summary.append(node('p','tcg-awakening-description',state.description),badge);actions.append(summary);}}}
- let attachmentSlots=new Map();if(instance){const holder=node('div');const owner=findUnit(instance.uid)?.player;mountStatus(holder,instance,game,false,label=>showEffect(instance,label,zoomDialog),owner?{statChanges:statChanges(owner,instance),onStat:stat=>showStatSources(owner,instance,stat,zoomDialog)}:{});const effects=holder.firstElementChild;if(effects){effects.classList.add('tcg-expanded-effects');if(live)live.after(effects);else identity.after(effects);}}if(instance&&d.type==='character'){const details=attachmentDetails(instance,{inspectItem:inspectAttachment,back:()=>inspect(card,{back})});actions.append(details.element);attachmentSlots=details.slots;}
- const controls=actionFactories.get(card)?.(),moves=[...card.children].filter(n=>n.matches('button,select,.tcg-card-actions'));let hasActions=!!extraActions||!!controls?.children.length||!!moves.length;
- if(controls){for(const section of [...controls.children]){const slot=(section.dataset.sourceUid===card.dataset.cardUid?slots:attachmentSlots.get(section.dataset.sourceUid))?.get(section.dataset.abilityId);if(!slot)continue;const legend=section.querySelector('legend');section.setAttribute('aria-label',legend?.textContent||'Activate effect');legend?.remove();section.querySelector('.tcg-ability-description')?.remove();section.querySelector('.tcg-ability-source')?.remove();section.classList.add('tcg-inline-controls');slot.append(section);}
-  if(controls.children.length){const remainder=node('div','tcg-inspect-controls');remainder.append(controls);actions.append(remainder);}}
- if(moves.length){const other=node('div','tcg-inspect-controls');other.append(...moves);actions.append(other);}
- if(!hasActions)actions.append(node('p','tcg-muted','This card has no available actions in this view.'));
+ if(instance){const holder=node('div');const owner=findUnit(instance.uid)?.player;mountStatus(holder,instance,game,false,label=>showEffect(instance,label,zoomDialog),owner?{statChanges:statChanges(owner,instance),onStat:stat=>showStatSources(owner,instance,stat,zoomDialog)}:{});const effects=holder.firstElementChild;if(effects){effects.classList.add('tcg-expanded-effects');meta.before(effects);}}if(instance&&d.type==='character'){const details=attachmentDetails(instance,{inspectItem:inspectAttachment,back:()=>inspect(card,{back})});actions.append(details.element);}
+ const controls=actionFactories.get(card)?.();
+ const commandSections=controls?[...controls.children].filter(child=>child.matches('fieldset,button,select')):[];
+ const moves=[...card.children].filter(n=>n.matches('button,select,.tcg-card-actions'));
+ const commands=node('section','tcg-inspection-commands');
+ if(commandSections.length){
+  const options=commandSections,choices=node('div','tcg-command-options'),panel=node('div','tcg-command-panel');
+  const buttons=options.map(section=>{
+   const legend=section.querySelector(':scope > legend');
+   const action=section.matches('button')?section:[...section.children].filter(child=>child.matches('button')).at(-1);
+   const label=section.dataset.commandName||legend?.textContent||action?.textContent||'Action';
+   if(legend){
+    const heading=node('h5','tcg-command-heading',legend.textContent);
+    const box=node('div','tcg-command-copy tcg-detail-rules');
+    legend.remove();
+    section.setAttribute('aria-label',label);
+    box.append(heading,...section.children);
+    section.append(box);
+   }
+   const pick=button(label,()=>open(section,pick),'tcg-command-choice');
+   if(action){action.classList.add('tcg-confirm-card-action');pick.classList.toggle('is-unavailable',action.disabled);}
+   return pick;
+  });
+  function open(section,pick){
+   for(const option of options)option.hidden=option!==section;
+   for(const choice of buttons)choice.setAttribute('aria-pressed',String(choice===pick));
+  }
+  if(buttons.length>1)commands.append(choices);choices.append(...buttons);
+  panel.append(controls);commands.append(panel);
+  const first=buttons.findIndex(choice=>!choice.classList.contains('is-unavailable'));
+  open(options[Math.max(0,first)],buttons[Math.max(0,first)]);
+ }
+ if(moves.length)commands.append(...moves);
+ if(commands.children.length){
+  commands.setAttribute('aria-label','Card actions');
+  commands.prepend(node('h4','tcg-detail-section','Card Actions'));
+  meta.before(commands);
+ }
  const dialog=popup(d.name,layout,{showTitle:false,parent});dialog.dataset.cardOrigin=card.dataset.keyboardId||'';
+ image.addEventListener('click',()=>image.classList.toggle('is-full'));
+ const close=button('Close',()=>dialog.close(),'tcg-card-inspection-close');dialog.firstElementChild.append(close);close.focus({preventScroll:true});
  dialog.addEventListener('close',()=>{unfitCard(image);for(const n of moves)card.append(n);},{once:true});
 }
 function inspectAttachment(item,back){
@@ -358,6 +502,8 @@ function autoControl(owner=matchOptions.ai?0:decisionOwner(game)){
 
 function scheduleAI(){
  cancelAI();if(view==='covered'||!aiNeedsAction()||zoomDialog?.open)return;const current=game,ticket=automationRevision;
+ const combat=['attack','defend','roll-crit','resolve-area'].includes(lastMove?.kind);
+ const delay=settings.explainAI?moveHoldMs:combat?850:500;
  aiTimer=setTimeout(async()=>{
   aiTimer=0;if(game!==current||!aiNeedsAction())return;
   const owner=decisionOwner(game);let state=automationStates.get(owner);
@@ -381,7 +527,7 @@ function scheduleAI(){
    view=game.pending&&(!matchOptions.ai||game.active===1)?'defend':'play';render();
    if(previous===1&&game.active===0&&!game.pending)announce(autoPlayers.has(0)?'Your turn · Auto is on':'Your turn');
   }catch(e){autoPlayers.delete(owner);error='Automatic play paused. Retry or continue manually.';view='play';render();cancelAI();const retry=button('Retry Auto',()=>{error='';render();});app.append(retry);}
- },game.phase==='opening'?350:game.turn===1&&!automationStates.get(decisionOwner(game))?3000:moveHoldMs);
+ },delay);
 }
 
 function clearBattleNotice(){document.querySelector('body>.tcg-status-box')?.remove();}
@@ -440,7 +586,7 @@ function setup(ai=false){
   for(const [label,input]of [['Name',name],['Deck',picker]]){const field=node('label','tcg-field',label);field.append(input);fields.append(field);}
   picker.onchange=paint;fill();deckProfile.initialize().then(()=>{if(panel.isConnected)fill();});
   panel.append(fields,summary,strategy,preview);form.append(panel);
-  configs.push(()=>({name:name.value,deckId:chosen.id,deckName:chosen.name,leader:chosen.leader,district:chosen.district,deck:[...chosen.deck]}));
+  configs.push(()=>({name:name.value,deckId:chosen.id,presetId:chosen.preset?chosen.id:null,deckName:chosen.name,leader:chosen.leader,district:chosen.district,deck:[...chosen.deck]}));
  }
  if(ai){const difficulty=select(Object.entries(aiLevels).map(([key,d])=>[key,d.label]),'AI difficulty');difficulty.value=settings.aiDifficulty;difficulty.onchange=()=>{settings=writeSettings({...settings,aiDifficulty:difficulty.value},featureStorage).value;};form.append(actionField('AI difficulty',difficulty));}
  const opening=node('input');opening.type='checkbox';opening.checked=matchOptions.mulligan;const openingLabel=node('label','tcg-opening-option');openingLabel.append(opening,node('span','','Opening Redraw'),node('small','','Each player may replace cards once.'));form.append(openingLabel);
@@ -480,7 +626,10 @@ function warmMatchCards(){
  const step=deadline=>{while(queue.length&&deadline.timeRemaining()>2){try{cardFace(catalog[queue.pop()],{hydrate:false});}catch{}}if(queue.length)idle(step);};idle(step);
 }
 function beginDuel(configs,options,resume=null){
- cancelAI();deferredHandoff=null;lastMove=null;autoPlayers=new Set();automationStates=new Map();matchConfigs=structuredClone(configs);matchOptions={...options};error='';undoStack=[];clearPlacements();if(resume){game=restoreGame(session.restore(resume));}else{game=createGame(matchConfigs,Math.random,matchOptions);if(options.practice)preparePractice(game,options.practice);session.begin(matchConfigs,matchOptions);}captureMatch();session.flush();try{sessionStorage.setItem('ml-tcg-active-duel',session.record.id);}catch{}warmMatchCards();
+ cancelAI();deferredHandoff=null;lastMove=null;autoPlayers=new Set();automationStates=new Map();matchConfigs=structuredClone(configs);matchOptions={...options};error='';undoStack=[];clearPlacements();if(resume){game=restoreGame(session.restore(resume));}else{matchConfigs=matchConfigs.map(config=>{
+  const preset=deckPresets.find(deck=>deck.id===config.presetId);
+  return preset?{...config,deckName:preset.name,leader:preset.leader,district:preset.district,deck:[...preset.deck]}:config;
+ });game=createGame(matchConfigs,Math.random,matchOptions);if(options.practice)preparePractice(game,options.practice);session.begin(matchConfigs,matchOptions);}captureMatch();session.flush();try{sessionStorage.setItem('ml-tcg-active-duel',session.record.id);}catch{}warmMatchCards();
  if(resume?.game.winner!==null&&resume){view='play';render();return;}
  handoff(game.phase==='opening'?game.openingPlayer:decisionOwner(game),game.phase==='opening'?'Review your opening hand privately.':'Your first turn awaits.',game.phase==='opening'?'opening':game.pending&&!game.pending.needsRoll?'defend':'play');
 }
@@ -651,7 +800,8 @@ function render(){clearBattleNotice();if(!game){modes();return;}if(view==='cover
  place(pauseControl());
  const mana=node('aside','tcg-mana');mana.setAttribute('aria-label','Available mana');mana.append(node('span','','MANA'));for(const color of elements){if(!(p.mana[color]>0))continue;const orb=node('span','mana-'+color);orb.classList.add((p.mana[color]||0)>0?'has-mana':'is-empty');orb.title=color+' mana';orb.setAttribute('aria-label',(p.mana[color]||0)+' '+color+' mana');orb.append(node('strong','',String(p.mana[color]||0)));const image=node('img');image.src=color==='colorless'?'/webpages/apps/tcg/shared/mana-colorless.svg':'/images/mlg-assets/Characters/c-roles/'+color+'.svg';image.alt=color;orb.append(image);mana.append(orb);}place(mana);
 
- {const theirs=placeBoard(game.players[1-ownIndex],false,{own:false,ownIndex,canAct}),mine=placeBoard(p,canAct,{own:true,ownIndex,canAct});if(!theirs.isConnected){if(mine.isConnected)app.insertBefore(theirs,mine);else app.append(theirs);}if(!mine.isConnected)app.append(mine);}
+ {const theirs=placeBoard(game.players[1-ownIndex],false,{own:false,ownIndex,canAct}),mine=placeBoard(p,canAct,{own:true,ownIndex,canAct});if(!theirs.isConnected){if(mine.isConnected)app.insertBefore(theirs,mine);else app.append(theirs);}if(!mine.isConnected)app.append(mine);
+ }
  const armory=area('Armory',p.armory,item=>{const d=definition(item),card=cardView(d);actionFactories.set(card,()=>{if(!canAct)return node('div');const target=cardChoice(p.characters.map(c=>[c.uid,definition(c).name+' · '+c.hp+' HP']),'Equip '+d.name+' to'),actions=node('div','tcg-card-actions'),equipButton=actionButton('Equip',payment=>execute(()=>equip(game,item.uid,target.value,{payment})),d);equipButton.beforeAction=()=>ensureChoices([target]);actions.append(actionSection('Equip '+d.subtype,actionField('Equip to',target),equipButton));return actions;});return card;});
  const hand=area('Your private hand',[],()=>{});hand.querySelector('.tcg-card-row').replaceChildren();
  p.hand.forEach((id,index)=>{const d=catalog[id],card=cardView(d),available=handAvailability(game,index,ownIndex);card.dataset.actionReason=available.reason;card.title=d.name+' · '+available.reason;card.classList.toggle('tcg-playable',available.enabled);if(!available.enabled)card.dataset.unavailable=available.reason;actionFactories.set(card,()=>{
@@ -709,13 +859,28 @@ function waitingRoom(room){
 async function startOnline(code){
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
  enterMenu('tcg-setup-screen');app.append(node('h2','','Connecting to Your Room…'));let initial=null;try{initial=JSON.parse(sessionStorage.getItem('tcg-online-config:'+code)||'null');sessionStorage.removeItem('tcg-online-config:'+code);}catch{}
- const client=new OnlineClient(code,{onError:onlineError,onStatus:message=>{onlineStatus=message;app.inert=false;onlineConnection();},onState:room=>{
+ let revision=cardLibraryRevision(),loading=null,newest=null;
+ function receive(room){
+  newest=room;
+  if(!room.cardRevision||room.cardRevision===revision){renderRoom(room);return;}
+  if(loading)return;
+  app.inert=true;
+  loading=roomAPI('rooms/'+code+'/cards').then(({revision:remote,cards})=>{
+   if(remote!==newest.cardRevision||cardLibraryRevision(cards)!==remote)throw Error('The room’s card library could not be verified.');
+   applyCardLibrary(cards);clearFormatCache();revision=remote;renderRoom(newest);
+  }).catch(error=>{
+   closeZoom();app.replaceChildren(node('p','tcg-error',error.message),button('Retry Card Sync',()=>receive(newest),'tcg-primary'),button('Exit to Website',leaveDuel));
+  }).finally(()=>{loading=null;app.inert=false;});
+ }
+ function renderRoom(room){
   onlineView=room;rememberRoom(code);const presence=document.querySelector('[data-connection]');if(presence)presence.textContent=onlineStatus+' · '+(room.players[1-room.seat]?.connected?'Opponent connected':'Waiting for opponent to reconnect');if(initial&&room.status==='waiting'){const config=initial;initial=null;queueMicrotask(()=>client.command({kind:'configure',...config}).catch(onlineError));}
   if(room.revision===onlineRevision&&game)return;onlineRevision=room.revision;
   if(room.status==='waiting'){waitingRoom(room);return;}
   if(room.status==='ended'&&!room.game?.winner&&room.game?.winner!==0){enterMenu('tcg-setup-screen');app.append(node('h2','','Room Closed'),node('p','',room.endedReason||'This room has ended.'),button('Battle Replay',showReplay),button('Go Back to Menu',leaveDuel,'tcg-exit-button'));return;}
   const previous=game?.active;matchOptions={online:true,ai:false};if(game&&game.online)Object.assign(game,room.game);else game=room.game;error='';view=game.pending&&game.active!==room.seat?'defend':'play';lastMove=game.log.at(-1)?{text:game.log.at(-1).message}:null;render();if(previous!==undefined&&previous!==game.active)announce(game.players[game.active].name+'’s turn');
- }});online=client;setOnlineEngine({command:action=>{const request=client.command(action);app.inert=client.busy;return request.finally(()=>app.inert=false);},onError:onlineError});try{await client.start();}catch(e){onlineError(e);}
+ }
+ const client=new OnlineClient(code,{onError:onlineError,onStatus:message=>{onlineStatus=message;app.inert=!!loading||client.busy;onlineConnection();},onState:receive});
+ online=client;setOnlineEngine({command:action=>{const request=client.command(action);app.inert=client.busy;return request.finally(()=>app.inert=false);},onError:onlineError});try{await client.start();}catch(e){onlineError(e);}
 }
 
 if(embeddedLobby)app.append(node('p','tcg-muted','Preparing your saved decks…'));
@@ -735,9 +900,10 @@ function resolveCombatAction(action){try{error='';action();if(online){render();r
 // or an attack printed on an attached Skill or Equipment.
 function attackSection(player,c,{id,d,source,kind}){
  const count=d.maxTargets>1?select(Array.from({length:d.maxTargets},(_,i)=>[String(i+1),String(i+1)]),kind==='skill'?'Number of skill recipients':'Number of recipients'):null;if(count)count.value=String(d.maxTargets);
- const hit=button('',()=>previewAttack(c.uid,id,Number(count?.value||1)));formatText(hit,attackButtonLabel(player,c,d));const noTarget=d.targeted&&!targetedAttackTargets(game).length;hit.disabled=c.attacked||c.rested||statusPrevents(c,'attack')||noTarget||!pay(player.mana,d.attackCost||{},false);if(noTarget)hit.title='No non-leader enemy to target.';else if(d.attackCost&&!pay(player.mana,d.attackCost,false))hit.title='Not enough mana for this attack.';hit.classList.add('tcg-attack-button');
- const section=actionSection('Attack',node('p','tcg-ability-source',kind==='item'?d.name+' · '+definition(source).name:d.name),...(count?[actionField('Recipients',count)]:[]),hit);
- section.dataset.sourceUid=source.uid;section.dataset.abilityId=kind==='skill'?'@attack':'@printed-'+d.id;return section;
+ const hit=button('',()=>previewAttack(c.uid,id,Number(count?.value||1)));formatText(hit,(d.name?'Attack: '+d.name+' · ':'')+attackButtonLabel(player,c,d).replace(/^Attack · /,''));const noTarget=d.targeted&&!targetedAttackTargets(game).length;hit.disabled=c.attacked||c.rested||statusPrevents(c,'attack')||noTarget||!pay(player.mana,d.attackCost||{},false);if(noTarget)hit.title='No non-leader enemy to target.';else if(d.attackCost&&!pay(player.mana,d.attackCost,false))hit.title='Not enough mana for this attack.';hit.classList.add('tcg-attack-button');
+ const facts=[manaCostParts(d.attackCost||{}).length?'Costs '+manaCostParts(d.attackCost).join(' + '):'No extra cost',d.targeted?'You pick a non-leader enemy; no blocking':['enemy-board','entire-board'].includes(d.pattern)?'Hits every card in range; no blocking':d.pattern==='random-enemies'?'Hits random enemies':d.maxTargets>1?'Hits up to '+d.maxTargets+' cards; the opponent chooses blockers':'The opponent chooses who blocks',...(definition(c).type==='character'?['Rests '+definition(c).name]:[])];
+ const section=actionSection('Attack',node('p','tcg-ability-source',kind==='item'?d.name+' · '+definition(source).name:d.name),formattedNode('p','tcg-ability-facts',facts.join(' · ')),...(count?[actionField('How many cards to hit',count)]:[]),hit);
+ section.dataset.commandName=d.name||definition(source).name;section.dataset.sourceUid=source.uid;section.dataset.abilityId=kind==='skill'?'@attack':'@printed-'+d.id;return section;
 }
 function attackButtonLabel(player,character,attack){const label=attackDamageLabel(player,character,attack),cost=manaCostParts(attack.attackCost||{});return cost.length?label+' · '+cost.join(' + '):label;}
 function attackDamageLabel(player,character,attack){return attack.damageFormula?.of==='target'?'Attack · Target '+attack.damageFormula.stat.toUpperCase():attack.damageFormula?.of?.startsWith('opponent')?'Attack · Opponent stat':'Attack · '+(attackPower(player,character,attack)+resonanceBonus(player,attack,game.turn))+' '+(attackElement(character,attack)?attackElement(character,attack)+' ':'')+'dmg';}

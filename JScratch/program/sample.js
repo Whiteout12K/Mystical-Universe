@@ -713,6 +713,11 @@ mlDealDamage(50, "Enemy", "C1", {element:"fire", skill:"basic", crit:false}); //
 mlHitLanded(); // True if the last damage block in this script hit HP or a shield.
 mlCastPattern("sweep", "images/world/avery/fx/swing_{n}.png", 4, 18, 0.55, "value1", {offset:28, follow:true, effect:"blind"}); // After preparing a cast, run the common melee hitbox in World.
 mlCastPattern("field", "images/world/kaden/fx/ice_ring_{n}.png", 4, 14, 1.2, "value1", {duration:3, interval:0.5}); // A stationary area that can hit once per pulse.
+mlDefineSkillScript("C1", "B1", {start:"Avery: Swing", stages:[
+    {pattern:"sweep", art:"images/world/avery/fx/slash_{n}.png", frames:4, fps:20, size:0.5, value:"value1"},
+    {pattern:"sweep", art:"images/world/avery/fx/slash_{n}.png", frames:4, fps:20, size:0.5, value:"value2", flip:true},
+]}); // Store a skill as steps: each basic stage picks its own entry.
+mlRunSkillScript(); // After preparing a cast, play that skill's stored steps.
 mlAction("movement", "C1"); // Movement multiplier, including Freeze and Marked.
 mlMove("C1", "Player", 3, 0); // Move with solids and tether restrictions. Pass scaled steps.
 mlSkillEvent("dash", "C1", {amount:100, targets:["Enemy"]}); // Inferno dash damage on enemies hit by the flames.

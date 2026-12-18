@@ -168,6 +168,11 @@ defineJScratchBlock({name:"mlCastPattern",kind:"command",label:"cast ML hit patt
     {name:"frames",default:4},{name:"fps",default:18},{name:"size",default:0.55},
     {name:"value",label:"skill damage value",default:"value1"},{name:"details",label:"options",default:{}}
 ]},mlCastPatternFromBlocks);
+defineJScratchBlock({name:"mlDefineSkillScript",kind:"command",label:"define ML skill script",category:"mlgame",params:[
+    {name:"character",default:"C1"},{name:"skill",label:"skill",default:"B1"},
+    {name:"script",label:"steps",default:{stages:[{pattern:"sweep",art:"images/world/avery/fx/slash_{n}.png",frames:4,fps:18,size:0.5,value:"value1"}]}}
+]},mlStoreSkillScript);
+defineJScratchBlock({name:"mlRunSkillScript",kind:"command",label:"run ML skill script",category:"mlgame",params:[]},mlPlaySkillScript);
 defineJScratchBlock({name:"mlShieldCapacity",kind:"reporter",label:"remaining ML shield",category:"mlgame",params:[
     {name:"shield",default:"shield",options:["shield","ultimate-shield","super-shield"]},{name:"target",label:"of",default:"C1"}
 ]},(b,c)=>mlShieldEntry(mlEffectTarget(b.target,c),mlEffectId(resolveValue(b.shield,c)))?.capacity??0);

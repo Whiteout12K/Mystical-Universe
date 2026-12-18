@@ -2,13 +2,17 @@
   "version": 1,
   "files": [
     "begin.js",
-    "characters.js",
+    "characters/c1.js",
+    "characters/c10.js",
+    "characters/c2.js",
+    "skills.js",
     "world.js"
   ],
   "references": [
     "sample.js"
   ],
   "folders": [
+    "characters",
     "scenes",
     "shared"
   ]

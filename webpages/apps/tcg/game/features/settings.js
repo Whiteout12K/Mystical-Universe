@@ -2,6 +2,7 @@
 export const featureDefaults = Object.freeze({
   confirmBlocks: true,
   smartMana: true,
+  quickPay: true,
   preserveMana: [],
   handLock: true,
   keyboardCards: true,

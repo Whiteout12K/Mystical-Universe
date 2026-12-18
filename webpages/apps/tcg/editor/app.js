@@ -225,32 +225,50 @@ let playtestWorker=null;
 // Plays 4–10 AI-vs-AI games in a worker with the draft library (unsaved edits included).
 function quickPlaytest(){
  flushEditing();if(document.querySelector('.editor-playtest[open]'))return;
+ const focus=card()?.game?.id&&!['district'].includes(card().game.type)?card():null;
  const dialog=el('dialog','editor-modal editor-playtest');dialog.setAttribute('aria-labelledby','playtest-title');const heading=el('h2','','Quick Playtest');heading.id='playtest-title';
  const count=el('input');count.type='number';count.min='4';count.max='10';count.step='2';count.value='4';count.id='playtest-games';
  const level=select([['practice','Practice AI'],['standard','Standard AI'],['tactician','Tactician AI']],'standard','Opponent skill');
  const deckChoices=(db.decks||[]).map(d=>[d.id,d.name]),deckA=select(deckChoices,deckChoices[0]?.[0]||'','First deck'),deckB=select(deckChoices,deckChoices[1]?.[0]||deckChoices[0]?.[0]||'','Second deck');
  const form=el('div','editor-playtest-form'),countLabel=el('label','','Games ');countLabel.append(count);const levelLabel=el('label','','Opponent skill ');levelLabel.append(level);const aLabel=el('label','','Deck ');aLabel.append(deckA);const bLabel=el('label','','vs ');bLabel.append(deckB);form.append(aLabel,bLabel,countLabel,levelLabel);
- const progress=el('p','editor-note','Pick two preset decks. The games use your current cards, including unsaved changes, and each deck goes first in half the games.'),results=el('div','editor-playtest-results');
- const start=button('Run Games',run,'editor-primary'),close=button('Close',()=>dialog.close());
- const actions=el('div','editor-row-actions');actions.append(close,start);dialog.append(heading,form,progress,results,actions);document.body.append(dialog);
+ const progress=el('p','editor-note','Pick two preset decks. The games use your current cards, including unsaved changes, and each deck goes first in half the games.'+(focus?' Test '+focus.name+' puts two copies of it in both opening hands and on top of both decks, then reports whether every effect worked.':'')),results=el('div','editor-playtest-results');
+ const start=button('Run Games',()=>run([]),'editor-primary'),close=button('Close',()=>dialog.close());
+ // Test this card: the same games with two copies of the card you are editing in both opening hands
+ // and on top of both decks, then a check of every time it was played, used or triggered.
+ const check=focus?button('Test '+focus.name,()=>run([focus.game.id]),'editor-primary'):null;
+ const actions=el('div','editor-row-actions');actions.append(close,...(check?[check]:[]),start);dialog.append(heading,form,progress,results,actions);document.body.append(dialog);
  dialog.addEventListener('close',()=>{playtestWorker?.terminate();playtestWorker=null;dialog.remove();});dialog.showModal();
- function run(){
+ function run(inject){
   let database;try{validateDatabase(db);for(const c of Object.values(db.cards))synchronize(c);database=JSON.parse(compactDatabase(db));}catch(e){progress.textContent=e.message;progress.classList.add('is-error');return;}
   const games=Math.max(4,Math.min(10,Math.round(Number(count.value)||4)));count.value=String(games);
-  playtestWorker?.terminate();start.disabled=true;results.replaceChildren();progress.classList.remove('is-error');progress.textContent='Playing game 1 of '+games+'…';
+  playtestWorker?.terminate();start.disabled=true;if(check)check.disabled=true;results.replaceChildren();progress.classList.remove('is-error');progress.textContent='Playing game 1 of '+games+'…';
   const worker=playtestWorker=new Worker(new URL('../game/balance-worker.js',import.meta.url),{type:'module'});
   worker.onmessage=({data})=>{
    if(data.kind==='progress'){progress.textContent=data.done<data.total?'Playing game '+(data.done+1)+' of '+data.total+'…':'Summarizing…';return;}
-   start.disabled=false;worker.terminate();if(playtestWorker===worker)playtestWorker=null;
+   start.disabled=false;if(check)check.disabled=false;worker.terminate();if(playtestWorker===worker)playtestWorker=null;
    if(data.kind==='error'){progress.textContent='The games stopped: '+data.message;progress.classList.add('is-error');return;}
-   showReport(data.report);
+   showReport(data.report,inject.length?focus:null);
   };
-  worker.onerror=e=>{start.disabled=false;progress.textContent='The games could not start: '+(e.message||'worker error');progress.classList.add('is-error');};
-  worker.postMessage({database,games,difficulty:level.value,deckIds:[deckA.value,deckB.value]});
+  worker.onerror=e=>{start.disabled=false;if(check)check.disabled=false;progress.textContent='The games could not start: '+(e.message||'worker error');progress.classList.add('is-error');};
+  worker.postMessage({database,games,difficulty:level.value,deckIds:[deckA.value,deckB.value],inject});
  }
- function showReport(report){
+ function showReport(report,tested=null){
   progress.textContent=report.games+' games · average '+report.meanTurns.toFixed(1)+' turns'+(report.unfinished?' · '+report.unfinished+' hit the turn limit':'')+(report.failures.length?' · '+report.failures.length+' stopped on an error: '+report.failures[0]:'');
   const top=(list,n)=>list.length?list.slice(0,n).map(x=>x.name+' ×'+x.count).join(' · '):'None';
+  if(tested){
+   // Card check: did the card get used, and did all of its effects work?
+   // Plays and triggers are named after the card; attacks and abilities read "Card · Name".
+   const attackNames=(tested.game.attacks||[]).map(a=>a.name).filter(Boolean),abilityNames=(tested.game.abilities||[]).map(a=>a.name).filter(Boolean);
+   const mine=(key,name)=>name===tested.name||name.startsWith(tested.name+' · ')||(key==='attacks'&&attackNames.some(n=>name.endsWith(' · '+n)))||(key==='abilities'&&abilityNames.some(n=>name.endsWith(' · '+n)));
+   const count=key=>report.decks.reduce((n,d)=>n+d[key].filter(x=>mine(key,x.name)).reduce((t,x)=>t+x.count,0),0);
+   const ok=!report.problems.length&&!report.failures.length,box=el('section','editor-playtest-deck editor-card-check '+(ok?'is-ok':'is-error'));
+   box.append(el('h3','',(ok?'✓ ':'⚠ ')+tested.name+(ok?' worked in every game':' needs a look')));
+   for(const [label,value]of [['Played',count('played')+' times'],['Attacks used',count('attacks')+' times'],['Abilities used',count('abilities')+' times'],['Triggered by itself',count('triggered')+' times']]){const row=el('p','editor-playtest-row');row.append(el('strong','',label+': '),el('span','',value));box.append(row);}
+   for(const p of report.problems){const row=el('p','editor-playtest-row is-error');row.append(el('strong','','Effect failed ×'+p.count+': '),el('span','',p.name));box.append(row);}
+   for(const f of [...new Set(report.failures)]){const row=el('p','editor-playtest-row is-error');row.append(el('strong','','Game stopped: '),el('span','',f));box.append(row);}
+   if(ok&&!count('played'))box.append(el('p','editor-note','The computer never chose to play it. That is not an error, but check its cost and what it does.'));
+   results.append(box);
+  }else if(report.problems.length){const box=el('section','editor-playtest-deck editor-card-check is-error');box.append(el('h3','','⚠ Effects that failed'));for(const p of report.problems.slice(0,8))box.append(el('p','editor-playtest-row is-error',p.name+' ×'+p.count));results.append(box);}
   for(const deck of report.decks){
    const box=el('section','editor-playtest-deck');box.append(el('h3','',deck.deck+' — '+deck.wins+' win'+(deck.wins===1?'':'s')+' of '+report.games));
    for(const [label,value]of [['Won by',top(deck.winReasons,3)],['Lost by',top(deck.lossReasons,3)],['Finishing moves',top(deck.finishers,3)],['Cards played',top(deck.played,8)],['Attacks used',top(deck.attacks,6)],['Abilities used',top(deck.abilities,6)],['Reactions chosen',top(deck.reactions,5)],['Auto-triggered',top(deck.triggered,6)]]){const row=el('p','editor-playtest-row');row.append(el('strong','',label+': '),el('span','',value));box.append(row);}

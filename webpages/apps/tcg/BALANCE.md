@@ -150,3 +150,10 @@ Across the same 32 seeds and both starting seats, the Standard AI sample moved f
 - At 20+ total allied INT, IT Tower can sacrifice one construct once per turn to give its remaining allied characters +4 ATK and make enemy characters take +2 Water attack damage for the rest of that turn.
 
 The 64-game Standard AI audit finished 33–31 for Vanguard with no unfinished games or rejected actions. Tempest used Construct Overclock 183 times across the sample. The eight-game Tactician sample finished 4–4.
+
+### Ramp, card access and midgame combat
+
+- Radiant Vanguard adds Mana Conduit and a second Field Journal. Study Session rests an ally to draw and add permanent INT, Field Notes trades a card for two draws and permanent INT, and Dawn Tutor can search for a Skill by spending HP. Ember Foundry turns HP into permanent ATK.
+- Tempest Constructs adds a second Charlotte, Echo Capacitor, Aquia Harbor and Reclamation Dock. IT Tower produces two Water. Charlotte draws without a mana payment, while Shadow Severance, Tempest Cascade and Storm Rod convert constructs into cards, mana or permanent stats. Kiara can charge the opposing field by resting, and Storm Conductor can hit a Charged target for one Shadow.
+
+In 64 paired Standard AI games, Vanguard and Tempest finished 34–30 with no unfinished games or rejected actions. The previous lists finished 28–36 on the same seeds. Mean match length fell from 14.0 to 11.7 turns. Across turns 5–14, combat and damaging effects defeated 215 characters and constructs, up from 194. The defeat rate per played midgame turn increased on both sides.

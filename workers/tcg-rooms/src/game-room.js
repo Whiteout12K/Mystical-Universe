@@ -1,6 +1,6 @@
 import {createGame,restoreGame,play,equip,attack,defend,rollCritical,resolveAreaAttack,discardSpell,endTurn,resolveOpening,activateAbility,activateReaction,definition,abilityState,abilityTargets,abilityChoices,attachmentChoices,summonCandidates,reactionDetails,legalTargets,damagePreview} from '../../../webpages/apps/tcg/game/engine.js';
 import {cardAbilities} from '../../../webpages/apps/tcg/shared/abilities.js';
-import {catalog} from '../../../webpages/apps/tcg/shared/cards.js';
+import {catalog,deckPresets} from '../../../webpages/apps/tcg/shared/cards.js';
 import {validateOnlineDeck} from '../../../webpages/apps/tcg/shared/deck-code.js';
 import {handAvailability,attackForecast} from '../../../webpages/apps/tcg/game/features/action-guidance.js';
 import {replayFrame,librarySignature} from '../../../webpages/apps/tcg/game/features/match-session.js';
@@ -32,11 +32,17 @@ export function applyRoomCommand(room,seat,message,now=Date.now()){
  const copy=structuredClone(room),p=copy.players[seat],a=message.action||{};
  if(a.kind==='configure'){
   if(copy.status!=='waiting')throw Error('Decks are locked after the match starts.');
-  p.name=String(a.name||'Guest').trim().slice(0,28)||'Guest';p.config=validateOnlineDeck(a.deck);p.ready=false;
+  p.name=String(a.name||'Guest').trim().slice(0,28)||'Guest';const preset=deckPresets.find(deck=>deck.id===a.presetId);
+  if(a.presetId&&!preset)throw Error('That starter deck has changed. Choose a deck again.');
+  p.config=validateOnlineDeck(preset||a.deck);p.presetId=preset?.id||null;p.ready=false;
  }else if(a.kind==='ready'){
   if(copy.status!=='waiting'||!p.config)throw Error('Choose a valid deck first.');p.ready=!!a.ready;
   if(copy.players.every(p=>p?.ready&&p.config)){
-   const configs=copy.players.map(p=>({...p.config,name:p.name}));
+   const configs=copy.players.map(p=>{
+    const preset=deckPresets.find(deck=>deck.id===p.presetId);
+    if(p.presetId&&!preset)throw Error('A starter deck has changed. Choose a deck again.');
+    return {...validateOnlineDeck(preset||p.config),name:p.name};
+   });
    copy.game=createGame(configs,secureRandom,{mulligan:false,startingPlayer:Math.floor(secureRandom()*2)});refreshReactions(copy.game);copy.status='playing';
   }
  }else{
@@ -77,9 +83,10 @@ export function projectGame(source,seat){
  for(const ticket of game.pendingReactions||[])if(ticket.owner===seat){const d=reactionDetails(game,ticket.id);if(d)meta.reactions[ticket.id]={sourceUid:d.entry.source.uid,hostUid:d.entry.host.uid,ability:d.ability,state:d.state,targetUids:d.targets.map(c=>c.uid),choices:choiceDescriptors(d.choices)};}
  game.active=seat;
  const hosts=[p.district,...p.characters,...p.locations,...(p.spells||[])];
- for(const host of hosts)for(const source of [host,...(host.skills||[]),...(host.equipment||[])])for(const ability of cardAbilities(definition(source))){
-  const state=canAct?abilityState(game,source,ability):{enabled:false,reason:'Wait for your action window.'};
-  meta.abilities[source.uid]||={};meta.abilities[source.uid][ability.id]={state,targetUids:abilityTargets(game,source.uid,ability).map(c=>c.uid),choices:choiceDescriptors(abilityChoices(game,source.uid,ability))};
+ if(canAct)for(const host of hosts)for(const source of [host,...(host.skills||[]),...(host.equipment||[])])for(const ability of cardAbilities(definition(source))){
+  if(!['activated','on-summon','on-play'].includes(ability.trigger))continue;
+  const state=abilityState(game,source,ability);
+  meta.abilities[source.uid]||={};meta.abilities[source.uid][ability.id]={state,targetUids:state.enabled?abilityTargets(game,source.uid,ability).map(c=>c.uid):[],choices:state.enabled?choiceDescriptors(abilityChoices(game,source.uid,ability)):[]};
  }
  for(const id of new Set(p.hand)){meta.summons[id]=canAct?summonCandidates(game,id).map(c=>c.uid):[];meta.attachments[id]=canAct?attachmentChoices(game,catalog[id]).map(e=>({sourceUid:e.source.uid,hostUid:e.host.uid,ability:e.ability})):[];}
  game.active=originalActive;

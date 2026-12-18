@@ -286,3 +286,8 @@ body[data-editor-locked]>.editor-app{display:none}.editor-access-message{max-wid
 .editor-paragraph-move select{width:100%;min-width:0;font-size:12px}
 .editor-paragraph-move .editor-note{white-space:normal;line-height:1.45;margin:6px 0}
 .editor-paragraph-move button{width:100%}
+/* Test this card: a green or red summary at the top of the playtest report. */
+.editor-card-check{border:1px solid var(--editor-line);border-radius:10px;padding:10px 12px;margin-top:12px}
+.editor-card-check.is-ok{border-color:#79c28a88;background:#79c28a14}.editor-card-check.is-ok h3{color:#9ddcaa}
+.editor-card-check.is-error{border-color:#e0707088;background:#e0707014}.editor-card-check.is-error h3{color:#f0a0a0}
+.editor-playtest-row.is-error span{color:#f3c1c1}

@@ -1867,6 +1867,39 @@
     "container": false
   },
   {
+    "name": "mlDefineSkillScript",
+    "label": "define ML skill script",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "character",
+        "default": "\"C1\""
+      },
+      {
+        "name": "skill",
+        "label": "skill",
+        "default": "\"B1\""
+      },
+      {
+        "name": "script",
+        "label": "steps",
+        "default": "{\"stages\":[{\"pattern\":\"sweep\",\"art\":\"images/world/avery/fx/slash_{n}.png\",\"frames\":4,\"fps\":18,\"size\":0.5,\"value\":\"value1\"}]}"
+      }
+    ]
+  },
+  {
+    "name": "mlRunSkillScript",
+    "label": "run ML skill script",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
     "name": "spriteSolid",
     "category": "solid",
     "params": [

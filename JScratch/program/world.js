@@ -1,4 +1,5 @@
-// The arena, the player body, enemy behavior and the HUD. Character casts are in characters.js.
+// The arena, the player body, enemy behavior and the HUD. Every setting you can tune is in "Game: Settings"
+// (Player movement column). Character skills are in characters/c1.js, c2.js and c10.js; casting is in skills.js.
 // @column Arena
 // ====================================================================================================
 // Scene start and the movement loop
@@ -6,6 +7,8 @@
 // This listener starts after the menu has faded out and cleaned up its sprites.
 whenBroadcast(
     "World",
+    // Every tunable number first, so the other World scripts can read them.
+    callFunction("Game: Settings"),
     // Everything is preloaded first (begin.js); a loading screen covers the wait if it is not done yet.
     setVar("Scene", "Loading"),
     callFunction("Loading: Wait For Assets"),
@@ -24,19 +27,15 @@ whenBroadcast(
     setSpriteVar("Player", "Facing", "up"),
     setSpriteVar("Player", "Moving", false),
     setSpriteVar("Player", "Anim", ""),
-    setVar("Camera Offset Y", 0),
-    setVar("Next HUD Layout", 0),
-    // Movement, dash, stamina and basic attack settings live in the Player movement column.
-    callFunction("Player: Settings"),
+    setVar("Camera: Offset Y", 0),
+    setVar("HUD: Next Layout", 0),
     callFunction("Player: Create Body"),
     setSpriteVar("Player", "Dashing", false),
     setSpriteVar("Player", "Sprinting", false),
     setSpriteVar("Player", "Speed Boost", 1),
-    // Touch screens without the stick held aim at the nearest enemy within this range.
-    setVar("Aim Assist Range", 240),
     cameraFollow("Player", 0, 0),
     callFunction("Game Setup: UI"),
-    setSpriteVar("Player", "Speed", getVar("Walk Speed")),
+    setSpriteVar("Player", "Speed", getVar("Move: Walk Speed")),
     phaseIn(0.3),
     whileBlock(
         equal(getVar("Scene"), "World"),
@@ -152,9 +151,9 @@ defineFunction(
         ),
         setVar("Active Character", functionValue("character")),
         setVar("P1", getVar("Active Character")),
-        setVar("Skill Page", 1),
-        setVar("Basic Stage", 0),
-        setVar("Basic Queued", false),
+        setVar("HUD: Skill Page", 1),
+        setVar("Basic: Stage", 0),
+        setVar("Basic: Queued", false),
         callFunction("Game: Update Player Costume"),
         spriteShow("Player"),
     ),
@@ -231,12 +230,12 @@ whenBroadcast(
     cameraStopFollowing(),
     whileBlock(
         equal(getVar("Scene"), "World"),
-        setVar("Camera Ease", mult(deltaTime(), 8)),
+        setVar("Camera: Ease", mult(deltaTime(), 8)),
         ifBlock(
-            gThan(getVar("Camera Ease"), 1),
-            setVar("Camera Ease", 1),
+            gThan(getVar("Camera: Ease"), 1),
+            setVar("Camera: Ease", 1),
         ),
-        cameraTo(add(cameraX(), mult(sub(spriteX("Player"), cameraX()), getVar("Camera Ease"))), add(cameraY(), mult(sub(add(spriteY("Player"), getVar("Camera Offset Y")), cameraY()), getVar("Camera Ease")))),
+        cameraTo(add(cameraX(), mult(sub(spriteX("Player"), cameraX()), getVar("Camera: Ease"))), add(cameraY(), mult(sub(add(spriteY("Player"), getVar("Camera: Offset Y")), cameraY()), getVar("Camera: Ease")))),
     ),
 );
 
@@ -256,37 +255,46 @@ whenClicked(
 );
 
 // @column Player movement
-// Player: settings, the body under the animation (shadow and hitbox), dash and sprint with stamina, and the
-// basic attack rhythm. Every number here is a variable you can change.
+// Game: Settings holds every number you can tune, grouped by the prefix of its variable name
+// (Move:, Dash:, Stamina:, Basic:, Aim:, HUD:, Enemy:, Debug:). Below it: the body under the animation
+// (shadow and hitbox), dash and sprint with stamina, and the basic attack rhythm.
 defineFunction(
-    "Player: Settings",
+    "Game: Settings",
     [],
     // Movement. 100% walking speed in units per second; sprinting (after a dash, while moving) adds the bonus.
-    setVar("Walk Speed", 128),
-    setVar("Sprint Bonus", 25),
+    setVar("Move: Walk Speed", 128),
+    setVar("Move: Sprint Bonus", 25),
     // Smoothing: how quickly the player reaches full speed and how quickly they stop (per second; higher = snappier).
-    setVar("Move Acceleration", 14),
-    setVar("Move Braking", 20),
+    setVar("Move: Acceleration", 14),
+    setVar("Move: Braking", 20),
     // Sprinting survives quick direction changes: it only ends after this long with no movement input.
-    setVar("Sprint Grace", 0.15),
+    setVar("Move: Sprint Grace", 0.15),
     // Dash: how far it glides, how long it takes, its stamina cost, and how close the afterimages are.
-    setVar("Dash Distance", 110),
-    setVar("Dash Time", 0.2),
-    setVar("Dash Cost", 20),
-    setVar("Afterimage Gap", 0.035),
+    setVar("Dash: Distance", 110),
+    setVar("Dash: Time", 0.2),
+    setVar("Dash: Cost", 20),
+    setVar("Dash: Afterimage Gap", 0.035),
     // Stamina: spent per second while sprinting; it refills by each character's stamina regen stat after a pause.
-    setVar("Sprint Stamina Per Second", 15),
-    setVar("Stamina Regen Delay", 1),
-    setVar("Last Stamina Use", -10),
+    setVar("Stamina: Sprint Cost Per Second", 15),
+    setVar("Stamina: Regen Delay", 1),
+    setVar("Stamina: Last Use", -10),
     // Basic attack: seconds between swings at 100% attack speed. Effects that raise attack speed shorten it;
-    // landing hits never does. A pause longer than "Combo Reset" starts the combo again at stage 1.
-    setVar("Basic Base Interval", 0.4),
-    setVar("Combo Reset", 1),
-    setVar("Basic Stage", 1),
-    setVar("Last Basic", -10),
-    setVar("Basic Queued", false),
-    // Show the red player hitbox while testing.
-    setVar("Show Hitboxes", false),
+    // landing hits never does. A pause longer than "Basic: Combo Reset" starts the combo again at stage 1.
+    setVar("Basic: Base Interval", 0.4),
+    setVar("Basic: Combo Reset", 1),
+    setVar("Basic: Stage", 1),
+    setVar("Basic: Last Swing", -10),
+    setVar("Basic: Queued", false),
+    // Aim: touch screens without the stick held turn toward the nearest enemy within this range.
+    setVar("Aim: Assist Range", 240),
+    // HUD: width of the health and mana bars at the bottom middle.
+    setVar("HUD: Health Bar Width", 100),
+    // Enemy: the first dummy's health bar ("boss" = boss bar at the top, "above" = over its head), and whether
+    // Training Dummy 3 slams players who come close.
+    setVar("Enemy: Dummy Bar Style", "boss"),
+    setVar("Enemy: Dummies Fight Back", true),
+    // Debug: show the red player hitbox while testing.
+    setVar("Debug: Show Hitboxes", false),
 );
 
 // ---------- Body: a shadow on the ground and a fixed hitbox ----------
@@ -326,7 +334,7 @@ defineFunction(
         spriteShow("Player Hitbox"),
         // Invisible but still hittable (ghost does not change collisions).
         ifBlock(
-            equal(getVar("Show Hitboxes"), true),
+            equal(getVar("Debug: Show Hitboxes"), true),
             spriteEffect("Player Hitbox", "ghost", 30),
             "else",
             spriteEffect("Player Hitbox", "ghost", 100),
@@ -344,9 +352,9 @@ defineFunction(
     setFunctionValue("target y", mult(getSpriteVar("Player", "Input Y"), getSpriteVar("Player", "Move Speed"))),
     ifBlock(
         equal(getSpriteVar("Player", "Moving"), true),
-        setFunctionValue("ease", mult(deltaTime(), getVar("Move Acceleration"))),
+        setFunctionValue("ease", mult(deltaTime(), getVar("Move: Acceleration"))),
         "else",
-        setFunctionValue("ease", mult(deltaTime(), getVar("Move Braking"))),
+        setFunctionValue("ease", mult(deltaTime(), getVar("Move: Braking"))),
     ),
     ifBlock(
         gThan(functionValue("ease"), 1),
@@ -376,7 +384,7 @@ defineFunction(
 );
 
 // ---------- Dash: a smooth glide with afterimages ----------
-// It goes the way you move (or aim when standing still), eases out, and costs "Dash Cost" stamina.
+// It goes the way you move (or aim when standing still), eases out, and costs "Dash: Cost" stamina.
 defineFunction(
     "Player: Dash",
     [],
@@ -384,7 +392,7 @@ defineFunction(
         and(equal(getVar("Scene"), "World"), not(equal(getSpriteVar("Player", "Dashing"), true))),
         setFunctionValue("actor", getVar("Active Character")),
         // Portals and stamina use the ML block. Movement and contact effects are editable here.
-        mlWorldDash(functionValue("actor"), 0, getVar("Dash Cost")),
+        mlWorldDash(functionValue("actor"), 0, getVar("Dash: Cost")),
         ifBlock(
             equal(mlDashResult(), "dash"),
             ifBlock(
@@ -394,15 +402,15 @@ defineFunction(
                 setSpriteVar("Player", "Dash Angle", facingAngle("Player")),
             ),
             setSpriteVar("Player", "Dashing", true),
-            setVar("Last Stamina Use", timer()),
-            setSpriteVar("Player", "Dash Left", getVar("Dash Distance")),
+            setVar("Stamina: Last Use", timer()),
+            setSpriteVar("Player", "Dash Left", getVar("Dash: Distance")),
             setSpriteVar("Player", "Afterimage", 0),
             clearHits("Player Hitbox"),
             spriteEffect("Player", "ghost", 35),
             repeatUntil(
                 or(not(gThan(getSpriteVar("Player", "Dash Left"), 0)), or(not(equal(functionValue("actor"), getVar("Active Character"))), not(gThan(activeTeamStats("health", functionValue("actor")), 0)))),
-                // Fast at the start (1.5×), slowing to 0.5× at the end: about "Dash Time" in total.
-                setFunctionValue("step", mult(deltaTime(), mult(div(getVar("Dash Distance"), getVar("Dash Time")), add(0.5, div(getSpriteVar("Player", "Dash Left"), getVar("Dash Distance")))))),
+                // Fast at the start (1.5×), slowing to 0.5× at the end: about "Dash: Time" in total.
+                setFunctionValue("step", mult(deltaTime(), mult(div(getVar("Dash: Distance"), getVar("Dash: Time")), add(0.5, div(getSpriteVar("Player", "Dash Left"), getVar("Dash: Distance")))))),
                 ifBlock(
                     gThan(functionValue("step"), getSpriteVar("Player", "Dash Left")),
                     setFunctionValue("step", getSpriteVar("Player", "Dash Left")),
@@ -412,7 +420,7 @@ defineFunction(
                 changeSpriteVarBy("Player", "Dash Left", mult(-1, functionValue("step"))),
                 changeSpriteVarBy("Player", "Afterimage", deltaTime()),
                 ifBlock(
-                    gThan(getSpriteVar("Player", "Afterimage"), getVar("Afterimage Gap")),
+                    gThan(getSpriteVar("Player", "Afterimage"), getVar("Dash: Afterimage Gap")),
                     setSpriteVar("Player", "Afterimage", 0),
                     makeClone("Player"),
                 ),
@@ -422,8 +430,8 @@ defineFunction(
             // Come out of the dash already running, then sprint while you keep moving ("Player: Sprint and Stamina").
             ifBlock(
                 and(equal(functionValue("actor"), getVar("Active Character")), gThan(activeTeamStats("health", functionValue("actor")), 0)),
-                setSpriteVar("Player", "Vel X", mult(cos(getSpriteVar("Player", "Dash Angle")), mult(getVar("Walk Speed"), add(1, div(getVar("Sprint Bonus"), 100))))),
-                setSpriteVar("Player", "Vel Y", mult(-1, mult(sin(getSpriteVar("Player", "Dash Angle")), mult(getVar("Walk Speed"), add(1, div(getVar("Sprint Bonus"), 100)))))),
+                setSpriteVar("Player", "Vel X", mult(cos(getSpriteVar("Player", "Dash Angle")), mult(getVar("Move: Walk Speed"), add(1, div(getVar("Move: Sprint Bonus"), 100))))),
+                setSpriteVar("Player", "Vel Y", mult(-1, mult(sin(getSpriteVar("Player", "Dash Angle")), mult(getVar("Move: Walk Speed"), add(1, div(getVar("Move: Sprint Bonus"), 100)))))),
                 setSpriteVar("Player", "Sprinting", true),
                 setSpriteVar("Player", "Still Time", 0),
             ),
@@ -464,7 +472,7 @@ whenClone(
 );
 
 // ---------- Sprint and stamina ----------
-// Dash (button, Shift) starts a sprint at +"Sprint Bonus"; see "Player: Sprint and Stamina".
+// Dash (button, Shift) starts a sprint at +"Move: Sprint Bonus"; see "Player: Sprint and Stamina".
 whenBroadcast(
     "World",
     waitUntil(equal(getVar("Scene"), "World")),
@@ -478,18 +486,18 @@ defineFunction(
     "Player: Sprint and Stamina",
     [],
     // After a dash the player sprints in any direction, through turns, until there is no movement input for
-    // "Sprint Grace" seconds or stamina runs out.
+    // "Move: Sprint Grace" seconds or stamina runs out.
     ifBlock(
         equal(getSpriteVar("Player", "Sprinting"), true),
         ifBlock(
             equal(getSpriteVar("Player", "Moving"), true),
             setSpriteVar("Player", "Still Time", 0),
-            mlChangeResource("stamina", getVar("Active Character"), mult(-1, mult(getVar("Sprint Stamina Per Second"), deltaTime())), "cost"),
-            setVar("Last Stamina Use", timer()),
+            mlChangeResource("stamina", getVar("Active Character"), mult(-1, mult(getVar("Stamina: Sprint Cost Per Second"), deltaTime())), "cost"),
+            setVar("Stamina: Last Use", timer()),
             "else",
             changeSpriteVarBy("Player", "Still Time", deltaTime()),
             ifBlock(
-                gThan(getSpriteVar("Player", "Still Time"), getVar("Sprint Grace")),
+                gThan(getSpriteVar("Player", "Still Time"), getVar("Move: Sprint Grace")),
                 setSpriteVar("Player", "Sprinting", false),
             ),
         ),
@@ -500,13 +508,13 @@ defineFunction(
     ),
     ifBlock(
         equal(getSpriteVar("Player", "Sprinting"), true),
-        setSpriteVar("Player", "Speed Boost", add(1, div(getVar("Sprint Bonus"), 100))),
+        setSpriteVar("Player", "Speed Boost", add(1, div(getVar("Move: Sprint Bonus"), 100))),
         "else",
         setSpriteVar("Player", "Speed Boost", 1),
     ),
     // After a short pause, every main member refills stamina by their own stamina regen stat (per second).
     ifBlock(
-        and(not(equal(getSpriteVar("Player", "Dashing"), true)), and(not(equal(getSpriteVar("Player", "Sprinting"), true)), gThan(sub(timer(), getVar("Last Stamina Use")), getVar("Stamina Regen Delay")))),
+        and(not(equal(getSpriteVar("Player", "Dashing"), true)), and(not(equal(getSpriteVar("Player", "Sprinting"), true)), gThan(sub(timer(), getVar("Stamina: Last Use")), getVar("Stamina: Regen Delay")))),
         mlForEachActor(
             "main party",
             ifBlock(
@@ -519,16 +527,16 @@ defineFunction(
 
 // ---------- Basic attack rhythm ----------
 // Attack speed is 100% plus the character's "attack_speed" from effects. The time between swings is
-// "Basic Base Interval" ÷ (attack speed / 100), so it stays constant while you attack.
+// "Basic: Base Interval" ÷ (attack speed / 100), so it stays constant while you attack.
 defineFunction(
     "Player: Basic Timing",
     [],
-    setVar("Attack Speed", add(100, mlEffectiveStat("attack_speed", getVar("Active Character")))),
+    setVar("Basic: Attack Speed", add(100, mlEffectiveStat("attack_speed", getVar("Active Character")))),
     ifBlock(
-        lThan(getVar("Attack Speed"), 10),
-        setVar("Attack Speed", 10),
+        lThan(getVar("Basic: Attack Speed"), 10),
+        setVar("Basic: Attack Speed", 10),
     ),
-    setVar("Basic Interval", div(getVar("Basic Base Interval"), div(getVar("Attack Speed"), 100))),
+    setVar("Basic: Interval", div(getVar("Basic: Base Interval"), div(getVar("Basic: Attack Speed"), 100))),
 );
 
 // Stages run 1, 2, 3 in order at that steady rhythm. A press too soon is remembered and swung on time.
@@ -537,22 +545,22 @@ defineFunction(
     [],
     callFunction("Player: Basic Timing"),
     ifBlock(
-        lThan(sub(timer(), getVar("Last Basic")), getVar("Basic Interval")),
-        setVar("Basic Queued", true),
+        lThan(sub(timer(), getVar("Basic: Last Swing")), getVar("Basic: Interval")),
+        setVar("Basic: Queued", true),
         "else",
-        setVar("Basic Queued", false),
+        setVar("Basic: Queued", false),
         setFunctionValue("stages", mlSkillData(getVar("Active Character"), "basic", "combo")),
         ifBlock(
             not(gThan(functionValue("stages"), 0)),
             setFunctionValue("stages", 1),
         ),
         ifBlock(
-            gThan(sub(timer(), getVar("Last Basic")), getVar("Combo Reset")),
-            setVar("Basic Stage", 1),
+            gThan(sub(timer(), getVar("Basic: Last Swing")), getVar("Basic: Combo Reset")),
+            setVar("Basic: Stage", 1),
             "else",
-            setVar("Basic Stage", add(mod(getVar("Basic Stage"), functionValue("stages")), 1)),
+            setVar("Basic: Stage", add(mod(getVar("Basic: Stage"), functionValue("stages")), 1)),
         ),
-        setVar("Last Basic", timer()),
+        setVar("Basic: Last Swing", timer()),
         callFunction("Game: Use Skill", "basic"),
     ),
 );
@@ -565,7 +573,7 @@ whenBroadcast(
         equal(getVar("Scene"), "World"),
         callFunction("Player: Basic Timing"),
         ifBlock(
-            and(not(lThan(sub(timer(), getVar("Last Basic")), getVar("Basic Interval"))), or(equal(getVar("Basic Queued"), true), or(spritePressed("ui-skill-basic"), keyPressed("space")))),
+            and(not(lThan(sub(timer(), getVar("Basic: Last Swing")), getVar("Basic: Interval"))), or(equal(getVar("Basic: Queued"), true), or(spritePressed("ui-skill-basic"), keyPressed("space")))),
             callFunction("Game: Basic Attack"),
         ),
     ),
@@ -582,10 +590,7 @@ whenBroadcast(
     waitUntil(equal(getVar("Scene"), "World")),
     makeList("Active Enemies"),
     mlLoadEnemyData(),
-    // above: on head
-    // boss: bossbar
-    setVar("Dummy Bar Style", "boss"),
-    callFunction("Game: Spawn Dummy", "Training Dummy", 0, 90, getVar("Dummy Bar Style")),
+    callFunction("Game: Spawn Dummy", "Training Dummy", 0, 90, getVar("Enemy: Dummy Bar Style")),
     callFunction("Game: Spawn Dummy", "Training Dummy 2", -170, 30, "above"),
     callFunction("Game: Spawn Dummy", "Training Dummy 3", 170, -60, "above"),
     wait(2),
@@ -657,23 +662,22 @@ defineFunction(
 // ====================================================================================================
 // Enemies attack through "Player Hitbox". Demo: Training Dummy 3 slams the ground when you
 // come within 140 units (660% of its attack, 11× the original 60%): a red ring warns for a moment, then everyone on the player team inside it is hit.
-// Set "Dummies Fight Back" to false to turn it off.
+// Set "Enemy: Dummies Fight Back" to false to turn it off.
 whenBroadcast(
     "World",
     waitUntil(equal(getVar("Scene"), "World")),
-    setVar("Dummies Fight Back", true),
     createSprite("FX Enemy Ring"),
     spriteCostume("FX Enemy Ring", "images/world/common/enemy_warn_1.png", 0.8),
     spriteLayer("FX Enemy Ring", -5),
     spriteHide("FX Enemy Ring"),
     // First slam no sooner than 3 seconds in, then at most one every 3.5 seconds.
-    setVar("Next Dummy Slam", add(timer(), 3)),
+    setVar("Enemy: Next Dummy Slam", add(timer(), 3)),
     whileBlock(
         equal(getVar("Scene"), "World"),
         ifBlock(
-            and(equal(getVar("Dummies Fight Back"), true), and(gThan(timer(), getVar("Next Dummy Slam")), and(gThan(mlEnemyInfo("Training Dummy 3", "current.health"), 0), gThan(targetsInRange("players", "Training Dummy 3", 140), 0)))),
+            and(equal(getVar("Enemy: Dummies Fight Back"), true), and(gThan(timer(), getVar("Enemy: Next Dummy Slam")), and(gThan(mlEnemyInfo("Training Dummy 3", "current.health"), 0), gThan(targetsInRange("players", "Training Dummy 3", 140), 0)))),
             callFunction("Enemy: Slam", "Training Dummy 3", 660),
-            setVar("Next Dummy Slam", add(timer(), 3.5)),
+            setVar("Enemy: Next Dummy Slam", add(timer(), 3.5)),
         ),
     ),
 );
@@ -728,8 +732,7 @@ defineFunction(
     callFunction("Game: Update Player Costume"),
     mlLoadSkills(),
     // HUD: thin health and mana bars at the bottom center. They track the active character's live health and mana.
-    setVar("HUD Health Bar Width", 100),
-    uiHealthBar("ui-hp", 0, 0, getVar("HUD Health Bar Width"), 5, activeTeamStats("health", getVar("Active Character")), activeTeamStats("max_health", getVar("Active Character")), "{value} / {max}", "#97d23c", join("Lv.", characterInfo(getVar("Active Character"), "level")), { textSize: 5, labelSize: 6, opacity: 0.85 }),
+    uiHealthBar("ui-hp", 0, 0, getVar("HUD: Health Bar Width"), 5, activeTeamStats("health", getVar("Active Character")), activeTeamStats("max_health", getVar("Active Character")), "{value} / {max}", "#97d23c", join("Lv.", characterInfo(getVar("Active Character"), "level")), { textSize: 5, labelSize: 6, opacity: 0.85 }),
     mlBindEffectBar("ui-hp", getVar("Active Character"), "Player"),
     spriteCoordinateMode("ui-hp", "screen"),
     coordinatePlane("ui-hp", "middle", "bottom"),
@@ -769,7 +772,7 @@ defineFunction(
 defineFunction(
     "Game Setup: Skill Buttons",
     [],
-    setVar("Skill Page", 1),
+    setVar("HUD: Skill Page", 1),
     uiSkillButton("ui-skill-basic", 33, 38, 39, mlSkillData(getVar("Active Character"), "basic", "icon"), "", 0, 0, 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "basic", "elements"), coordinateMode: "screen", layer: 10000 }),
     coordinatePlane("ui-skill-basic", "right", "bottom"),
     // The green ring around Dash is the active character's stamina.
@@ -778,19 +781,19 @@ defineFunction(
     uiIconButton("ui-skill-page", 60, 53, 15, "", { soft: true, caption: "⇄", captionSize: 8, captionColor: "rgba(255,255,255,.7)", coordinateMode: "screen", layer: 10000 }),
     coordinatePlane("ui-skill-page", "right", "bottom"),
     // The compact layout switches between two pages; the wide layout shows every skill.
-    uiBind("ui-skill-page", "visible", equal(getVar("Skill Layout"), "compact")),
+    uiBind("ui-skill-page", "visible", equal(getVar("HUD: Skill Layout"), "compact")),
     uiSkillButton("ui-skill-special1", 50, 79, 23, mlSkillData(getVar("Active Character"), "special1", "icon"), "", mlSkillData(getVar("Active Character"), "special1", "cooldown"), mlSkillData(getVar("Active Character"), "special1", "cooldownMax"), 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "special1", "elements"), coordinateMode: "screen", layer: 10000 }),
     coordinatePlane("ui-skill-special1", "right", "bottom"),
-    uiBind("ui-skill-special1", "visible", or(equal(getVar("Skill Layout"), "row"), equal(getVar("Skill Page"), 1))),
+    uiBind("ui-skill-special1", "visible", or(equal(getVar("HUD: Skill Layout"), "row"), equal(getVar("HUD: Skill Page"), 1))),
     uiSkillButton("ui-skill-special2", 25, 79, 23, mlSkillData(getVar("Active Character"), "special2", "icon"), "", mlSkillData(getVar("Active Character"), "special2", "cooldown"), mlSkillData(getVar("Active Character"), "special2", "cooldownMax"), 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "special2", "elements"), coordinateMode: "screen", layer: 10000 }),
     coordinatePlane("ui-skill-special2", "right", "bottom"),
-    uiBind("ui-skill-special2", "visible", or(equal(getVar("Skill Layout"), "row"), equal(getVar("Skill Page"), 1))),
+    uiBind("ui-skill-special2", "visible", or(equal(getVar("HUD: Skill Layout"), "row"), equal(getVar("HUD: Skill Page"), 1))),
     uiSkillButton("ui-skill-technical", 50, 79, 23, mlSkillData(getVar("Active Character"), "technical", "icon"), "", 0, 0, 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "technical", "elements"), coordinateMode: "screen", layer: 10000 }),
     coordinatePlane("ui-skill-technical", "right", "bottom"),
-    uiBind("ui-skill-technical", "visible", or(equal(getVar("Skill Layout"), "row"), equal(getVar("Skill Page"), 2))),
+    uiBind("ui-skill-technical", "visible", or(equal(getVar("HUD: Skill Layout"), "row"), equal(getVar("HUD: Skill Page"), 2))),
     uiSkillButton("ui-skill-ultimate", 25, 79, 26, mlSkillData(getVar("Active Character"), "ultimate", "icon"), "", 0, 0, activeTeamStats("energy", getVar("Active Character")), activeTeamStats("max_energy", getVar("Active Character")), { soft: true, elements: mlSkillData(getVar("Active Character"), "ultimate", "elements"), color: "#ffdb98", coordinateMode: "screen", layer: 10000 }),
     coordinatePlane("ui-skill-ultimate", "right", "bottom"),
-    uiBind("ui-skill-ultimate", "visible", or(equal(getVar("Skill Layout"), "row"), equal(getVar("Skill Page"), 2))),
+    uiBind("ui-skill-ultimate", "visible", or(equal(getVar("HUD: Skill Layout"), "row"), equal(getVar("HUD: Skill Page"), 2))),
     // Desktop key hints under each button (positions are set in "Game: Layout HUD").
     uiKeyCap("ui-key-basic", 0, 0, "Space", 6, { coordinateMode: "screen", layer: 10000 }),
     callFunction("Game: Key Hint", "ui-key-basic"),
@@ -806,13 +809,13 @@ defineFunction(
     callFunction("Game: Key Hint", "ui-key-dash"),
     // Place everything for this device now; the HUD loop keeps it right after resizes.
     setVar("Device", ""),
-    setVar("Skill Layout", ""),
+    setVar("HUD: Skill Layout", ""),
     callFunction("Game: Layout HUD"),
 );
 
 whenClicked(
     "ui-skill-page",
-    setVar("Skill Page", sub(3, getVar("Skill Page"))),
+    setVar("HUD: Skill Page", sub(3, getVar("HUD: Skill Page"))),
 );
 
 whenClicked(
@@ -857,8 +860,8 @@ whenBroadcast(
         equal(getVar("Scene"), "World"),
         // Apply resizes on the next frame. The timer also catches changes in input mode.
         ifBlock(
-            or(not(equal(screenWidth(), getVar("Last HUD Width"))), not(lThan(timer(), getVar("Next HUD Layout")))),
-            setVar("Next HUD Layout", add(timer(), 0.25)),
+            or(not(equal(screenWidth(), getVar("HUD: Last Width"))), not(lThan(timer(), getVar("HUD: Next Layout")))),
+            setVar("HUD: Next Layout", add(timer(), 0.25)),
             callFunction("Game: Layout HUD"),
         ),
     ),
@@ -869,13 +872,13 @@ defineFunction(
     "Game: Key Hint",
     ["name"],
     coordinatePlane(functionValue("name"), "right", "bottom"),
-    uiBind(functionValue("name"), "visible", equal(getVar("Skill Layout"), "row")),
+    uiBind(functionValue("name"), "visible", equal(getVar("HUD: Skill Layout"), "row")),
 );
 
 defineFunction(
     "Game: Layout HUD",
     [],
-    setVar("Last HUD Width", screenWidth()),
+    setVar("HUD: Last Width", screenWidth()),
     // The input device still decides whether to show the movement stick and assist aim.
     ifBlock(
         isTouchScreen(),
@@ -896,7 +899,7 @@ defineFunction(
     ),
     setFunctionValue("ultimate x", 130),
     // The leftmost button is the Ultimate. Compare the unscaled row against the centered health bar.
-    setFunctionValue("row width needed", add(mult(2, functionValue("ultimate x")), add(uiGet("ui-skill-ultimate", "size"), getVar("HUD Health Bar Width")))),
+    setFunctionValue("row width needed", add(mult(2, functionValue("ultimate x")), add(uiGet("ui-skill-ultimate", "size"), getVar("HUD: Health Bar Width")))),
     ifBlock(
         or(equal(functionValue("device"), "mobile"), lEqThan(functionValue("width"), functionValue("row width needed"))),
         setFunctionValue("layout", "compact"),
@@ -904,27 +907,27 @@ defineFunction(
         setFunctionValue("layout", "row"),
     ),
     ifBlock(
-        not(equal(functionValue("layout"), getVar("Skill Layout"))),
-        setVar("Skill Layout", functionValue("layout")),
-        setVar("Skill Page", 1),
+        not(equal(functionValue("layout"), getVar("HUD: Skill Layout"))),
+        setVar("HUD: Skill Layout", functionValue("layout")),
+        setVar("HUD: Skill Page", 1),
     ),
     // Touch buttons grow until the small ones are about 36 screen pixels.
     ifBlock(
         equal(getVar("Device"), "mobile"),
-        setVar("HUD Scale", div(36, mult(23, screenPixelScale()))),
+        setVar("HUD: Scale", div(36, mult(23, screenPixelScale()))),
         ifBlock(
-            lThan(getVar("HUD Scale"), 1),
-            setVar("HUD Scale", 1),
+            lThan(getVar("HUD: Scale"), 1),
+            setVar("HUD: Scale", 1),
         ),
         ifBlock(
-            gThan(getVar("HUD Scale"), 1.6),
-            setVar("HUD Scale", 1.6),
+            gThan(getVar("HUD: Scale"), 1.6),
+            setVar("HUD: Scale", 1.6),
         ),
         "else",
-        setVar("HUD Scale", 1),
+        setVar("HUD: Scale", 1),
     ),
     ifBlock(
-        equal(getVar("Skill Layout"), "compact"),
+        equal(getVar("HUD: Skill Layout"), "compact"),
         // The ⇄ button swaps Special 1/2 with Technical/Ultimate.
         callFunction("Game: Place Button", "ui-skill-basic", 33, 38),
         callFunction("Game: Place Button", "ui-skill-dash", 20, 107),
@@ -950,25 +953,14 @@ defineFunction(
         callFunction("Game: Place Button", "ui-key-technical", 50, 64),
         callFunction("Game: Place Button", "ui-key-dash", 22, 64),
     ),
-    // Keep the bars beside the skills until even the compact cluster needs the space.
-    ifBlock(
-        or(equal(getVar("Skill Layout"), "row"), gThan(functionValue("width"), add(mult(2, add(mult(70, getVar("HUD Scale")), 8)), getVar("HUD Health Bar Width")))),
-        moveTo("ui-hp", 0, 30),
-        moveTo("ui-mp", 0, 24),
-        setVar("Camera Offset Y", 0),
-        "else",
-        moveTo("ui-hp", 0, add(mult(118, getVar("HUD Scale")), 16)),
-        moveTo("ui-mp", 0, add(mult(118, getVar("HUD Scale")), 10)),
-        // Keep the player above the raised bars.
-        setVar("Camera Offset Y", -50),
-    ),
+    // The health and mana bars always stay at the bottom middle (set in "Game Setup: UI"), on desktop and mobile.
 );
 
 // Turns the movement stick on for touch input.
 defineFunction(
     "Game: Switch Device",
     [],
-    setVar("Skill Page", 1),
+    setVar("HUD: Skill Page", 1),
     ifBlock(
         equal(getVar("Device"), "mobile"),
         touchControls("dpad"),
@@ -980,8 +972,8 @@ defineFunction(
 defineFunction(
     "Game: Place Button",
     ["name", "x", "y"],
-    spriteSetSize(functionValue("name"), getVar("HUD Scale")),
-    moveTo(functionValue("name"), mult(functionValue("x"), getVar("HUD Scale")), mult(functionValue("y"), getVar("HUD Scale"))),
+    spriteSetSize(functionValue("name"), getVar("HUD: Scale")),
+    moveTo(functionValue("name"), mult(functionValue("x"), getVar("HUD: Scale")), mult(functionValue("y"), getVar("HUD: Scale"))),
 );
 
 // ====================================================================================================
@@ -1033,7 +1025,7 @@ defineFunction(
     [],
     ifBlock(
         and(equal(getVar("Device"), "mobile"), not(joystickActive())),
-        setFunctionValue("target", nearestTarget("enemies", "Player", getVar("Aim Assist Range"))),
+        setFunctionValue("target", nearestTarget("enemies", "Player", getVar("Aim: Assist Range"))),
         ifBlock(
             not(equal(functionValue("target"), "")),
             setSpriteVar("Player", "Facing", angleToPoint("Player", spriteX(functionValue("target")), spriteY(functionValue("target")))),

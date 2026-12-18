@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {env,runInDurableObject,runDurableObjectAlarm} from 'cloudflare:test';
-import {deckPresets} from '../../../webpages/apps/tcg/shared/cards.js';
+import {cardDatabase,deckPresets} from '../../../webpages/apps/tcg/shared/cards.js';
+import {cardLibraryRevision} from '../../../webpages/apps/tcg/shared/card-library.js';
 import {newRoom,setParticipant,applyRoomCommand,projectGame,participantSeat} from '../src/game-room.js';
 import {onlineLimits} from '../../../webpages/apps/tcg/game/online/protocol.js';
 const host=['guest:'+'a'.repeat(64)],guest=['guest:'+'b'.repeat(64)];
@@ -13,6 +14,25 @@ describe('authoritative matches',()=>{
  it('retries a command exactly once and links account identity to a guest seat',()=>{let r=started(),seat=r.game.active;r=command(r,seat,{kind:'end'},'retry');const result=applyRoomCommand(r,seat,{id:'retry',revision:r.revision-1,action:{kind:'end'}});expect(result.duplicate).toBe(true);expect(result.room.revision).toBe(r.revision);const linked=setParticipant(r,[...host,'user:1']).room;expect(participantSeat(linked,['user:1'])).toBe(0);});
 });
 describe('Durable Object runtime',()=>{
+ it('serves the persisted match library to participants across reloads',async()=>{
+  const stub=env.ROOMS.getByName(crypto.randomUUID()),headers={'x-tcg-actor':JSON.stringify(host)};
+  await stub.fetch('https://room/create',{method:'POST',headers,body:JSON.stringify({code:'ABCD23'})});
+  const snapshot=structuredClone(cardDatabase),current=started();
+  const leader=Object.values(snapshot.cards).find(entry=>entry.game?.id===current.game.players[0].characters[0].id);
+  leader.name+=' (Match revision)';
+  const revision=cardLibraryRevision(snapshot);
+  await runInDurableObject(stub,async(instance,state)=>{
+   instance.cards=snapshot;
+   instance.save(current);
+   const {MatchRoom}=await import('../src/worker.js');
+   const restored=new MatchRoom(state,env);
+   expect(restored.view(0,[false,false]).cardRevision).toBe(revision);
+  });
+  expect((await stub.fetch('https://room/cards',{headers:{'x-tcg-actor':JSON.stringify(['guest:'+'c'.repeat(64)])}})).status).toBe(403);
+  const result=await(await stub.fetch('https://room/cards',{headers})).json();
+  expect(result.revision).toBe(revision);
+  expect(result.cards).toEqual(snapshot);
+ });
  it('persists rooms, connects private sockets, and expires an abandoned room with an alarm',async()=>{
   const stub=env.ROOMS.getByName(crypto.randomUUID()),headers={'x-tcg-actor':JSON.stringify(host)};
   expect((await stub.fetch('https://room/create',{method:'POST',headers,body:JSON.stringify({code:'ABCD23'})})).status).toBe(201);

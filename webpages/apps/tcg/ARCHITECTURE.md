@@ -108,8 +108,8 @@ No turn may stall: after 64 decisions in one turn, the match screen, the stress 
 - **Optional actions.** While a player has optional paid reactions, the status panel says "Player 1 can take an action." with one button per reaction named for what it does (`optionalActions`; label from the ability's effect text, cost appended). A reaction that needs a target or choice opens its card instead.
 - **Ready to attack.** A red sword in a small box under a card's side stats means it can still attack this turn (`readyToAttack`: its owner's turn, unused, not resting or prevented, and an attack it can pay for).
 - **Battlefield (Board State).** Players' fields switch with small clickable text; while blockers are chosen, a note shows how many and the incoming damage with its element.
-- Action menus are built lazily: each card registers a factory in `actionFactories`, called only when the card is opened. `attackSection`, `appendAbilities` and `appendArmoryEquip` build the menus.
-- Paid actions go through one mana screen (`choosePayment`, backed by `shared/mana-payment.js`).
+- Each card builds its action controls on inspection. The inspector shows one selected action below the stats and above the printed abilities. Target and deck choices show card faces in a grid with a Details view.
+- `choosePayment` commits the suggested payment when automatic payment is enabled. Otherwise it presents the mana allocation and the same final action.
 - `previewAttack` shows the attack forecast from `game/features/action-guidance.js`, which runs the real attack on a copy.
 - Animations and feedback are separate modules: `field-motion.js`, `draw-motion.js`, `damage-feedback.js`, `battle-feedback.js`, `status-hud.js`, `move-cues.js`.
 - Shared-screen games use `handoff` to hide the next player's hand. Solo games call `scheduleAI`.
@@ -127,6 +127,7 @@ browser <──── projected view for this seat (own hand, public board, lega
 - `engine-bridge.js` re-exports the engine. When a match is online, each action function sends a command instead of changing the local state, and the read helpers answer from server-provided metadata.
 - `applyRoomCommand` checks the seat, turn and revision, then calls the same engine function. Command kinds: `play`, `equip`, `attack`, `defend`, `ability`, `reaction`, `skip-reactions`, `roll-crit`, `resolve-area`, `discard-spell`, `opening`, `end`, `forfeit`, plus the lobby's `configure` and `ready`.
 - `projectGame(game,seat)` builds each player's view. It removes the opponent's hand and deck order and adds the legal options for the player's own cards.
+- **Card revisions.** Local modes load the current website library in the duel tab. Online, the Pages Function passes the site origin. The room checks the website library before it accepts Ready and saves that revision atomically with the first game frame. The room sends a revision identifier with its board state. A client with a different revision loads the room’s library once through its participant-only endpoint before it renders the board. Card data updates reach new online duels without a room worker deployment once this synchronization code is deployed.
 
 ## Card editor (`editor/`)
 
@@ -136,6 +137,7 @@ browser <──── projected view for this seat (own hand, public board, lega
 - `model.js`: templates and compact serialisation; `validation.js`: diagnostics shown while editing.
 - `storage.js`: saves the file through the browser's folder permission, or downloads it.
 - **Quick Playtest** (toolbar): plays 4–10 AI-vs-AI games with the draft library, unsaved edits included, in a module worker (`game/balance-worker.js`), then shows the balance report.
+- **Test <card>** (in Quick Playtest): the same games with two copies of the card being edited in both opening hands and on top of both decks (`inject` in `playOneGame`). The report starts with a card check: times played, attacks, abilities and automatic triggers, plus every effect that logged "could not resolve" and any game that stopped (including the computer finding no legal move).
 
 Shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or Y redo.
 
