@@ -1,5 +1,5 @@
 // Run from the repository root: node scripts/tcg-balance-audit.mjs [result.json] [difficulty] [seeds] [deck id] [deck id]
-// Without deck ids it plays the first two presets (Radiant Vanguard vs Tempest Constructs).
+// Without deck ids it plays the first two presets.
 // Fixed seeds provide regression evidence, not a human-play win-rate estimate.
 // Each seed plays twice (each deck goes first once). The report lists wins, how games ended,
 // and per deck the cards played, attacks used, abilities/reactions fired and finishing moves.

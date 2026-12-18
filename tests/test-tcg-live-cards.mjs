@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog,cardDatabase,deckPresets,minionDefinition} from '../webpages/apps/tcg/shared/cards.js';
-import {createGame,restoreGame,play,attack,defend,endTurn,activateAbility,abilityState,abilityTargets,abilityChoices,rollCritical,resolveAreaAttack,legalTargets,definition} from '../webpages/apps/tcg/game/engine.js';
+import {createGame,restoreGame,play,attack,defend,endTurn,activateAbility,abilityState,abilityTargets,abilityChoices,rollCritical,resolveAreaAttack,legalTargets,definition,characterAttacks,targetedAttackTargets} from '../webpages/apps/tcg/game/engine.js';
 import {chooseAIAction,applyAIAction} from '../webpages/apps/tcg/game/ai.js';
 import {decisionOwner} from '../webpages/apps/tcg/game/automation.js';
 import {reactionDetails} from '../webpages/apps/tcg/game/engine.js';
@@ -15,9 +15,10 @@ import {effectText} from '../webpages/apps/tcg/shared/effect-text.js';
 import {glossaryEntry} from '../webpages/apps/tcg/shared/effect-glossary.js';
 import {cardAbilities} from '../webpages/apps/tcg/shared/abilities.js';
 import {canAttachSkill} from '../webpages/apps/tcg/shared/mana-identity.js';
-import {isAttackSkill,isSpell} from '../webpages/apps/tcg/shared/spells.js';
+import {isAttackSkill,skillHasAttack,isSpell} from '../webpages/apps/tcg/shared/spells.js';
 import {prepareDatabase,validateDatabase,compactDatabase} from '../webpages/apps/tcg/editor/model.js';
 import {inspectDeck} from '../webpages/apps/tcg/game/features/deck-insights.js';
+import {newRoom,applyRoomCommand,projectGame} from '../workers/tcg-rooms/src/game-room.js';
 
 const colors=['colorless','light','shadow','fire','water','wind','earth'];
 const rich=()=>Object.fromEntries(colors.map(c=>[c,99]));
@@ -43,6 +44,12 @@ function place(g,d){
  return null;
 }
 const roundTrip=g=>restoreGame(JSON.parse(JSON.stringify(g)));
+function onlineCommand(g,action){
+ const room=newRoom('ABCD23',['test-player']);
+ room.status='playing';
+ room.game=roundTrip(g);
+ return applyRoomCommand(room,0,{id:'live-card',revision:room.revision,action}).room.game;
+}
 function finishAttack(g){
  for(let i=0;i<8&&g.pending;i++){
   if(g.pending.needsRoll)rollCritical(g);
@@ -92,7 +99,13 @@ test('every ability the game says is usable resolves without errors',t=>{
   if(!state.enabled){skipped.push(d.name+' / '+(ability.name||ability.id)+' ('+state.reason+')');continue;}
   try{
    const choices=Object.fromEntries(abilityChoices(g,source.uid,ability).map(c=>[c.key,c.options[0][0]])),target=abilityTargets(g,source.uid,ability)[0];
-   activateAbility(g,source.uid,ability.id,{targetUid:target?.uid||'',choices});used++;roundTrip(g);
+   const options={targetUid:target?.uid||'',choices};
+   const online=onlineCommand(g,{kind:'ability',uid:source.uid,abilityId:ability.id,...options});
+   activateAbility(g,source.uid,ability.id,options);used++;roundTrip(g);
+   const event=state=>state.log.findLast(entry=>entry.type==='Ability'&&entry.sourceUid===source.uid&&entry.abilityId===ability.id);
+   assert.ok(event(g),'locally recorded the ability');
+   assert.deepEqual(event(online),event(g),'the room applied the same ability to the same target');
+   assert(projectGame(online,1).players[0].hand.every(card=>card===null),'the room keeps effects’ private card choices private');
   }catch(error){failures.push(d.name+' / '+(ability.name||ability.id)+': '+error.message);}
  }
  if(skipped.length)t.diagnostic('Not usable in the test setup: '+skipped.join('; '));
@@ -102,14 +115,36 @@ test('every ability the game says is usable resolves without errors',t=>{
 
 test('every printed attack and attack Skill can be declared and resolved',t=>{
  const failures=[],skipped=[];let used=0;
- const attacks=[...characters.flatMap(c=>(c.attacks||[]).map(a=>({owner:c,id:'card:'+a.id,name:c.name+' / '+a.name}))),...ofType('skill').filter(isAttackSkill).map(s=>({skill:s,name:s.name}))];
+ const attacks=[...all.filter(d=>!isSpell(d)).flatMap(d=>(d.attacks||[]).map(a=>({owner:d,id:a.id,name:d.name+' / '+a.name}))),...ofType('skill').filter(skillHasAttack).map(s=>({owner:s,name:s.name}))];
  for(const item of attacks){
-  const g=fresh(),p=g.players[0];let host,attackId=item.id;
-  if(item.skill){const owner=characters.find(c=>canAttachSkill(item.skill,c));if(!owner){skipped.push(item.name+' (no character can use it)');continue;}host=place(g,owner);const s=unit(item.skill.id);host.skills.push(s);attackId=s.uid;}
-  else host=place(g,item.owner);
-  p.mana=rich();
-  try{attack(g,host.uid,attackId,{targetCount:1});}catch(error){if(crash(error))failures.push(item.name+': '+error.message);else skipped.push(item.name+' ('+error.message+')');continue;}
-  try{finishAttack(g);used++;roundTrip(g);}catch(error){failures.push(item.name+' while resolving: '+error.message);}
+  const g=fresh(),source=place(g,item.owner);
+  if(!source)continue;
+  const p=g.players[0],foe=g.players[1],host=[...p.characters,...p.locations].find(c=>c===source||c.skills.includes(source)||c.equipment.includes(source));
+  if(!host){failures.push(item.name+' has no legal attack host');continue;}
+  const option=characterAttacks(host).find(o=>o.source===source&&(item.id?o.d.id===item.id:o.kind==='skill'));
+  if(!option){failures.push(item.name+' is missing from the attack list');continue;}
+  foe.characters.push(unit(characters[0].id));foe.locations.push(unit(ofType('location')[0].id));
+  const targetUid=option.d.targeted?targetedAttackTargets(g,host,option.d)[0]?.uid:undefined;
+  const options={targetCount:1,targetUid};
+  let online;
+  try{online=onlineCommand(g,{kind:'attack',uid:host.uid,attackId:option.id,...options});}catch(error){online=error;}
+  try{attack(g,host.uid,option.id,options);}catch(error){
+   if(crash(error)||!(online instanceof Error)||error.message!==online.message)failures.push(item.name+': '+error.message);
+   else skipped.push(item.name+' ('+error.message+')');
+   continue;
+  }
+  try{
+   if(online instanceof Error)throw online;
+   assert.equal(online.pending?.forcedTarget,g.pending?.forcedTarget);
+   assert.equal(online.pending?.remaining,g.pending?.remaining);
+   assert.deepEqual(online.players[0].mana,p.mana);
+   if(option.d.targeted){
+    assert.equal(online.pending,null);
+    assert.equal(g.pending,null);
+    assert.equal(online.log.findLast(e=>e.type==='Attack').targetUid,targetUid);
+   }
+   finishAttack(g);used++;roundTrip(g);
+  }catch(error){failures.push(item.name+' while resolving: '+error.message);}
  }
  if(skipped.length)t.diagnostic('Not declared in the test setup: '+skipped.join('; '));
  assert.deepEqual(failures,[],'Attacks that failed');

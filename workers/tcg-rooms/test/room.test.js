@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {env,runInDurableObject,runDurableObjectAlarm} from 'cloudflare:test';
-import {cardDatabase,deckPresets} from '../../../webpages/apps/tcg/shared/cards.js';
+import {cardDatabase,catalog,deckPresets} from '../../../webpages/apps/tcg/shared/cards.js';
 import {cardLibraryRevision} from '../../../webpages/apps/tcg/shared/card-library.js';
 import {newRoom,setParticipant,applyRoomCommand,projectGame,participantSeat} from '../src/game-room.js';
 import {onlineLimits} from '../../../webpages/apps/tcg/game/online/protocol.js';
@@ -46,6 +46,47 @@ describe('Durable Object runtime',()=>{
 });
 
 describe('engine and transport coverage',()=>{
+ it('forecasts and broadcasts an immediate targeted hit to both sockets',async()=>{
+  const stub=env.ROOMS.getByName(crypto.randomUUID());
+  const headers=keys=>({'x-tcg-actor':JSON.stringify(keys)});
+  await stub.fetch('https://room/create',{method:'POST',headers:headers(host),body:JSON.stringify({code:'ABCD23'})});
+  const room=started(),game=room.game,seat=game.active;
+  const d=Object.values(catalog).find(c=>c.type==='character'&&c.attacks?.some(a=>a.targeted&&!a.condition));
+  const attack=d.attacks.find(a=>a.targeted&&!a.condition);
+  const own=game.players[seat],foe=game.players[1-seat];
+  const make=(uid,id)=>({...structuredClone(own.characters[0]),uid,id,leader:false,hp:30,rested:false,attacked:false,skills:[],equipment:[],statuses:[],modifiers:[]});
+  own.characters.push(make('socket-attacker',d.id));
+  foe.locations.push(make('socket-target',Object.values(catalog).find(c=>c.type==='location').id));
+  own.mana={light:9,shadow:9,fire:9,water:9,wind:9,earth:9,colorless:9};
+  await runInDurableObject(stub,instance=>instance.save(room));
+  const next=(socket,match)=>new Promise(resolve=>{
+   const receive=event=>{const packet=JSON.parse(event.data);if(match(packet)){socket.removeEventListener('message',receive);resolve(packet);}};
+   socket.addEventListener('message',receive);
+  });
+  const sockets=[];
+  try{
+   for(const keys of [host,guest]){
+    const result=await stub.fetch('https://room/socket',{headers:{...headers(keys),Upgrade:'websocket'}});
+    const socket=result.webSocket,initial=next(socket,packet=>packet.type==='state');
+    sockets.push(socket);socket.accept();await initial;
+   }
+   const attacker=sockets[seat],action={kind:'attack',uid:'socket-attacker',attackId:'card:'+attack.id,targetCount:1};
+   const preview=next(attacker,packet=>packet.id==='preview-hit');
+   attacker.send(JSON.stringify({type:'preview',id:'preview-hit',revision:room.revision,action}));
+   const forecast=(await preview).forecast;
+   expect(forecast.rows.map(row=>row.uid)).toEqual(['socket-target']);
+   const states=sockets.map(socket=>next(socket,packet=>packet.type==='state'&&packet.room.revision>room.revision));
+   const ack=next(attacker,packet=>packet.id==='hit');
+   attacker.send(JSON.stringify({type:'command',id:'hit',revision:room.revision,action:{...action,targetUid:'socket-target'}}));
+   expect((await ack).type).toBe('ack');
+   for(const [viewer,message] of (await Promise.all(states)).entries()){
+    const state=message.room.game;
+    expect(state.pending).toBe(null);
+    expect(state.players[1-seat].locations[0].hp).toBe(30-forecast.rows[0].damage);
+    expect(state.players[1-viewer].hand.every(id=>id===null)).toBe(true);
+   }
+  }finally{for(const socket of sockets)socket.close();}
+ });
  it('plays a complete strategic game using only accepted server commands',async()=>{
   const {chooseAIAction}=await import('../../../webpages/apps/tcg/game/ai.js');
   const {decisionOwner}=await import('../../../webpages/apps/tcg/game/automation.js');

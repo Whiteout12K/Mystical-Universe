@@ -10,7 +10,7 @@ Mystical Legends is a two-player card battle. Each player has a leader character
 - You destroy the opposing district.
 - You control 12 District Points (DP) or more.
 
-DP is counted live, not saved up: each of your active locations gives its DP (usually +2), and some characters add DP while resting. A destroyed location stops giving DP.
+Each active location contributes its printed District Points. Locations give 1 to 3 DP, and some characters add DP while resting. A destroyed location stops contributing.
 
 ## Setting up
 
@@ -62,7 +62,7 @@ Blocking means choosing which of your cards takes the incoming hit: any eligible
 
 Damage from an attack is its damage minus the recipient’s DEF (never below zero). Shield is used up before HP. Guard and similar effects reduce damage while defending. Effect damage (for example [Burn] ticks) ignores DEF.
 
-Targeted attacks ("to a non-leader enemy you choose") skip blocking: the attacker picks one enemy character or location and the hit lands at once. Leaders and districts can never be targeted.
+Targeted attacks hit one enemy character or location you choose. Select its card or press Hit on the target screen. The attack pays its cost and resolves immediately, including any [Crit] roll, without a blocker. If you choose mana manually, the hit lands when you confirm payment. Leaders and districts cannot be chosen.
 
 [Invisible]: opponents cannot choose the affected card for a targeted attack or ability. Neither player can return it to hand. Allies may still choose it for support, it can still block, and untargeted area or random effects still hit it. It lasts 2 turns unless the source says otherwise.
 
@@ -106,9 +106,9 @@ A reaction only works if one of your cards in play holds it (for example Canopy 
 
 ## Decks
 
-Radiant Vanguard (Avery · Light / Water / Fire): play Cinder Forge or Aquia Harbor early for mana. At 30 total allied INT, Regnum Academy permanently improves your characters’ ATK and DEF at the start of your turn.
+Regnum Legends (Avery · Light / Water / Fire) builds early mana at the Bourn Factory or Atalanta Harbor. At 30 total allied INT, Regnum Academy permanently improves your characters’ ATK and DEF at the start of your turn.
 
-Tempest Constructs (Kaden · Water / Wind / Shadow): block with Ice Pillars and Mirror Guards while you build toward 20 total allied INT. Then IT Tower can sacrifice a construct for a teamwide ATK boost and a [Water] weakness on enemy characters this turn.
+Districts' Rally (Kaden · Water / Wind / Shadow) uses Ice Pillars and Mirror Guards while you build toward 20 total allied INT. Then IT Tower can sacrifice a construct for a teamwide ATK boost and a [Water] weakness on enemy characters this turn.
 
 ## Reading the table
 

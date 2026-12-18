@@ -4,10 +4,10 @@ let adapter=null;
 export function setOnlineEngine(value){adapter=value;}
 const units=g=>g.players.flatMap(p=>[p.district,...p.characters,...p.locations,...(p.spells||[]),...p.armory].flatMap(c=>[c,...(c.skills||[]),...(c.equipment||[])]));
 const find=(g,id)=>units(g).find(c=>c.uid===id);
-function issue(kind,data,original,args){if(!adapter)return original(...args);adapter.command({kind,...data}).catch(adapter.onError);}
+function issue(kind,data,original,args,revision){if(!adapter)return original(...args);return adapter.command({kind,...data},revision).catch(adapter.onError);}
 export function play(g,index,targetUid,options={}){return issue('play',{index,targetUid,...options},local.play,[g,index,targetUid,options]);}
 export function equip(g,uid,targetUid,options={}){return issue('equip',{uid,targetUid,...options},local.equip,[g,uid,targetUid,options]);}
-export function attack(g,uid,attackId,options={}){return issue('attack',{uid,attackId,...options},local.attack,[g,uid,attackId,options]);}
+export function attack(g,uid,attackId,{revision,...options}={}){return issue('attack',{uid,attackId,...options},local.attack,[g,uid,attackId,options],revision);}
 export function defend(g,uid,options={}){return issue('defend',{uid,...options},local.defend,[g,uid,options]);}
 export function endTurn(g){return issue('end',{},local.endTurn,[g]);}
 export function resolveOpening(g,indexes){return issue('opening',{indexes},local.resolveOpening,[g,indexes]);}
@@ -23,6 +23,11 @@ export function reactionDetails(g,id){
  return{ticket,entry:{source:find(g,d.sourceUid),host:find(g,d.hostUid),owner:ticket.owner},ability:d.ability,state:d.state,targets:d.targetUids.map(uid=>find(g,uid)).filter(Boolean),choices:d.choices};
 }
 export function legalTargets(g){return g.online?g.online.legalTargets.map(uid=>find(g,uid)).filter(Boolean):local.legalTargets(g);}
+export function targetedAttackTargets(g,attacker,definition,id){
+ const targets=g.online?.attackTargets;
+ if(!targets)return local.targetedAttackTargets(g,attacker,definition);
+ return (targets[attacker?.uid]?.[id]||[]).map(uid=>find(g,uid)).filter(Boolean);
+}
 export function damagePreview(g,card){return g.online?g.online.damage[card?.uid]||0:local.damagePreview(g,card);}
 
 export function rollCritical(g){return issue('roll-crit',{},local.rollCritical,[g]);}

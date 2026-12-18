@@ -47,7 +47,7 @@ Only do this when no existing type or combination can express the behaviour. Tou
 
 ## Add an attack with a cost, a chosen target or fixed damage
 
-All are attack fields, set in the editor's attack panel: `attackCost` (mana per use), `targeted: true` (choose one enemy character or location; leaders and districts are never legal; it hits at once with no blocking step), `fixedDamage` (damage that ignores ATK, for locations). `attack()` handles all three, and the AI, forecast and online server go through it. Do not add a second targeting rule in the interface; use `targetedAttackTargets`.
+Set `attackCost` for mana paid on use, `targeted: true` for an immediate hit on an enemy character or location, or `fixedDamage` for an attack that does not use ATK. Use `targetedAttackTargets(game, attacker, attackDefinition)` for eligibility and pass the chosen UID to `attack()`. The AI, forecast, and room server use these same rules. The browser bridge uses the room's eligible target list while online.
 
 ## Make an ability work only while resting (or never while resting)
 

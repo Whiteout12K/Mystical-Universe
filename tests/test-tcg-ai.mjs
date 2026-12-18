@@ -47,13 +47,21 @@ test('an available attack is preferred over channeling away the same action',()=
 }));
 
 test('AI attaches an affordable matching attack skill and uses it before ending the turn',()=>withoutAuras('regnum',()=>{
- const g=createGame(configs(),()=>.4,{startingPlayer:1}),p=g.players[1];p.hand=['skill-frost'];p.mana={water:8,colorless:8};const used=new Set();let attached=false,attacked=false;
- for(let i=0;i<20&&g.winner===null;i++){
-  const action=chooseAIAction(g,{used});if(action.kind==='end')break;
-  applyAIAction(g,action);if(action.key)used.add(action.key);
-  attached ||= p.characters.some(c=>c.skills.some(s=>s.id==='skill-frost'));attacked ||= action.kind==='attack';
- }
- assert.equal(attached,true);assert.equal(attacked,true);
+ const opponent={leader:'pyrus',district:'regnum'},starter=configs()[1];
+ const definition=catalog[starter.leader],previous=definition.abilities;
+ // Isolate the attach-and-attack sequence from competing control and summon effects.
+ definition.abilities=[];
+ try{
+  const g=createGame([opponent,starter],()=>.4,{startingPlayer:1}),p=g.players[1];
+  const skillId='skill-frost',leader=p.characters[0],used=new Set();
+  p.hand=[skillId];p.mana={water:8,colorless:8};
+  const attach=chooseAIAction(g,{used});assert.equal(attach.kind,'play');
+  applyAIAction(g,attach);if(attach.key)used.add(attach.key);
+  assert.equal(leader.skills[0]?.id,skillId);
+  const strike=chooseAIAction(g,{used});assert.equal(strike.kind,'attack');
+  assert.equal(strike.attackId,leader.skills[0].uid);
+  applyAIAction(g,strike);
+ }finally{definition.abilities=previous;}
 }));
 test('AI prepares equipment and equips it instead of wasting an otherwise useful turn',async()=>{
  const {cardAbilities}=await import('../webpages/apps/tcg/shared/abilities.js');

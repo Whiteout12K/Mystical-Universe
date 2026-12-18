@@ -67,13 +67,13 @@ In the expanded card view, every stat change shows as a pill next to the effect 
 
 ### Attacks with costs and chosen targets
 
-Attacks may cost mana (`attackCost`), let the attacker choose one enemy character or location (`targeted`; leaders and districts are never offered), or deal fixed damage (`fixedDamage`, used by location attacks). A targeted attack hits its chosen card immediately, with no blocking step, in solo, shared-screen and online games; the log reads "Player 1 targets Pyrus with Lucy’s Static Snipe, dealing 3 [Wind] ATK." A targeted attack with nothing to hit is shown disabled with "No non-leader enemy to target." Locations with attacks show them in their card menu during your turn.
+Attacks may cost mana (`attackCost`), let the attacker choose one enemy character or location (`targeted`), or deal fixed damage (`fixedDamage`). Targeted attacks show eligible cards with individual damage estimates. Choosing a card hits it immediately once any mana payment is confirmed, including an automatic critical roll when required. Leaders and districts stay protected. Locations with attacks show them in their card menu during your turn.
 
 Every attack names its element: card text ("Deal [Water] ATK + 1"), attack buttons ("Attack · 3 [Wind] dmg"), the attack preview, move cues, the block prompt and the log.
 
 ### Decks and new effects (2026-12-10)
 
-The presets are Radiant Vanguard (Avery) and Tempest Constructs (Kaden). Ten more themed decks were built and balanced on 2026-12-10, then removed from the presets at the user's request; their cards stay in the gallery. Four new districts were added for them: Cinderhold Keep (Fire), Bedrock Citadel (Earth), Galehaven Spire (Wind) and Umbral Crypt (Shadow). New built-in effects: [Poison], [Bleed], [Marked] (must be hit first), [Armor Break], [Silence], [Rooted]; new reactions Wildfire and Mud; new steps Unequip and Win the Game. The computer values Sage spells in play (much more when its deck can win by counting them).
+The current presets are Regnum Legends (Avery) and Districts' Rally (Kaden). Ten more themed decks were built and balanced on 2026-12-10, then removed from the presets at the user's request; their cards stay in the gallery. Four new districts were added for them: Cinderhold Keep (Fire), Bedrock Citadel (Earth), Galehaven Spire (Wind) and Umbral Crypt (Shadow). New built-in effects: [Poison], [Bleed], [Marked] (must be hit first), [Armor Break], [Silence], [Rooted]; new reactions Wildfire and Mud; new steps Unequip and Win the Game. The computer values Sage spells in play (much more when its deck can win by counting them).
 
 ### Optional actions, ready attackers and the Battlefield
 

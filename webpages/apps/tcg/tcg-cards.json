@@ -19,7 +19,7 @@
         ]
       }
     },
-    "102":{"id":"102","card_number":"059 S1","name":"Dazzling Flare","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},
+    "102":{"id":"102","card_number":"059 S1","name":"Seeking Light Sphere","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
         {"text":"","generated":true,"abilityId":"aura-renewal"}
@@ -139,7 +139,7 @@
       "game":{"id":"avery","type":"character","affinity":"light","cost":{"water":2,"light":3},"passive":"","useAuthoredRules":true,"restBlock":1,"restDP":1,"allyBlockDraw":false,"artFallback":"/images/character_art/avery_obtainia_winged.png","canBlockResting":true,
         "abilities":[
           {"id":"summon-attachment","name":"Lux Conjure","trigger":"on-summon","limit":"summon","effects":[{"type":"search","filter":{"type":"equipment"},"destination":"hand"}]},
-          {"id":"channel","name":"Mythical Heal","trigger":"activated","limit":"none","cost":{},"effects":[{"type":"mana","amounts":{"light":2}},{"type":"heal","amount":2}],"exhaust":true,"target":"self-and-ally","text":"Rest self: create {{effects.0.amounts.light}} [Light] mana and restore {{effects.1.amount}} HP to self and up to one other ally."},
+          {"id":"channel","name":"Light Healing","trigger":"activated","limit":"none","cost":{},"effects":[{"type":"mana","amounts":{"light":2}},{"type":"heal","amount":2}],"exhaust":true,"target":"self-and-ally","text":"Rest self: create {{effects.0.amounts.light}} [Light] mana and restore {{effects.1.amount}} HP to self and up to one other ally."},
           {"id":"rallying-faith","name":"Rallying Light","trigger":"on-attack","triggerScope":"ally","target":"self","limit":"none","condition":{"not":{"subject":"event","filter":{"id":"avery"}}},"cost":{"light":1},"effects":[{"type":"draw","amount":1}],"text":"After another ally attacks, you may pay {{cost.light}} [Light] to draw {{effects.0.amount}} card.","resting":"only"},
           {"id":"heavens-mandate","name":"Heaven’s Mandate","trigger":"while-active","target":"ally","limit":"none","condition":{"left":{"of":"self","stat":"rested"},"operator":"gte","right":1},"effects":[{"type":"stat-aura","stats":{"atk":1,"def":2},"filter":{}}]}
         ]
@@ -175,15 +175,15 @@
     },
     "kaden":{"id":"kaden","card_number":"004 S1","sample":true,"name":"Kaden Icelander","rarity":"LR","category":"Character","art":"/images/ai_ML/kaden1.jpeg","stats":{"hp":13,"attack":3,"defense":1,"intelligence":8},"design":{"full_art_rules":true},"character_tags":["C2"],"subtype":"<span class=\"box;species-icelorian\">Icelorian</span> / Mystical Legends / Blue Legion / IT Agency","role":"/images/mlg-assets/Characters/c-roles/c2_role.svg",
       "additional":[
-        {"text":"Pay {{abilities.frostwork.cost.water}} [Water]: make a facedown Ice Pillar ({{abilities.frostwork.effects.0.hp}} HP / {{abilities.frostwork.effects.0.def}} DEF / {{abilities.frostwork.effects.0.atk}} ATK) with an attack. Max {{abilities.frostwork.condition.right}} constructs, once per turn.","generated":false,"abilityId":"frostwork"},
+        {"text":"Pay {{abilities.frostwork.cost.water}} [Water]: make a facedown Ice Pillar ({{abilities.frostwork.effects.0.hp}} HP / {{abilities.frostwork.effects.0.def}} DEF / {{abilities.frostwork.effects.0.atk}} ATK) that ignores {{abilities.frostwork.effects.0.attacks.0.pierceDefense}} DEF when attacking. Max {{abilities.frostwork.condition.right}} constructs, once per turn.","generated":false,"abilityId":"frostwork"},
         {"text":"Rest self to choose one: create 1 [Water] and 1 [Wind] mana and restore 2 HP to self, apply [Frozen] to an enemy character for {{abilities.ice-lock.effects.0.turns}} turns, or pay 1 [Shadow] to attach a Skill or Artifact from hand or armory.","generated":false,"abilityIds":["channel","ice-lock","icy-defense"]},
         {"text":"<span class=\"flavor\">\"Stubborn world... don't toy with me!\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"kaden","type":"character","affinity":"water","cost":{"colorless":1,"water":2,"shadow":2},"passive":"","summonDraw":0,"onAttackHeal":0,"guard":1,"affinityAttack":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"channel","name":"Channel","trigger":"activated","limit":"none","cost":{},"effects":[{"type":"mana","amounts":{"water":1,"wind":1}},{"type":"heal","amount":2}],"exhaust":true,"text":"Rest self: create {{effects.0.amounts.water}} [Water] and {{effects.0.amounts.wind}} [Wind] mana and restore {{effects.1.amount}} HP to self."},
-          {"id":"frostwork","name":"Ice Copy","trigger":"activated","limit":"turn","cost":{"water":2},"effects":[{"type":"summon-minions","amount":1,"hp":4,"def":2,"atk":2,"attacks":[{"id":"construct-strike","name":"Ice Blast","affinity":"water","bonus":1,"pattern":"single"}],"name":"Ice Pillar"}],"text":"Pay {{cost.water}} [Water]: create a facedown {{effects.0.name}} construct ({{effects.0.hp}} HP / {{effects.0.def}} DEF / {{effects.0.atk}} ATK). Max {{condition.right}} facedown constructs. Once per turn.","condition":{"left":{"of":"allies","filter":{"id":"body-minion"}},"operator":"lt","right":3}},
-          {"id":"ice-lock","name":"Frigid Lock","trigger":"activated","limit":"none","cost":{"water":0,"wind":0},"effects":[{"type":"status","id":"frozen","amount":0,"turns":2}],"target":"enemy-character","exhaust":true,"text":"Rest self: apply [Frozen] to an enemy character for {{effects.0.turns}} turns."},
+          {"id":"frostwork","name":"Supreme Ice Pillar","trigger":"activated","limit":"turn","cost":{"water":2},"effects":[{"type":"summon-minions","amount":1,"hp":4,"def":2,"atk":2,"attacks":[{"id":"construct-strike","name":"Needle Style","affinity":"water","bonus":1,"pierceDefense":1,"pattern":"single"}],"name":"Ice Pillar"}],"text":"Pay {{cost.water}} [Water]: create a facedown {{effects.0.name}} construct ({{effects.0.hp}} HP / {{effects.0.def}} DEF / {{effects.0.atk}} ATK). Its attack ignores {{effects.0.attacks.0.pierceDefense}} DEF. Max {{condition.right}} facedown constructs. Once per turn.","condition":{"left":{"of":"allies","filter":{"id":"body-minion"}},"operator":"lt","right":3}},
+          {"id":"ice-lock","name":"Ice Prison","trigger":"activated","limit":"none","cost":{"water":0,"wind":0},"effects":[{"type":"status","id":"frozen","amount":0,"turns":2}],"target":"enemy-character","exhaust":true,"text":"Rest self: apply [Frozen] to an enemy character for {{effects.0.turns}} turns."},
           {"name":"Icy Defense","trigger":"activated","target":"self","cost":{"fire":0,"shadow":1},"effects":[{"type":"attach","cardTypes":["skill","artifact"],"zone":"hand-or-armory"}],"id":"icy-defense","limit":"none","exhaust":true}
         ]
       }
@@ -214,7 +214,7 @@
         ]
       }
     },
-    "site-light":{"id":"site-light","card_number":"069 S1","sample":true,"name":"Luminous Sanctuary","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C1","C20"],
+    "site-light":{"id":"site-light","card_number":"069 S1","sample":true,"name":"Regnum Infirmary","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C1","C20"],
       "additional":[
         {"text":"","generated":true,"abilityId":"sanctuary-prayer"},
         {"text":"","generated":true,"abilityId":"@printed-dawnbreak-ray"},
@@ -231,26 +231,26 @@
         ]
       }
     },
-    "site-shadow":{"id":"site-shadow","card_number":"070 S1","sample":true,"name":"Shadow Observatory","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C10","C8","C16"],
+    "site-shadow":{"id":"site-shadow","card_number":"070 S1","sample":true,"name":"IT Agency Intel Office","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":1},"character_tags":["C10","C8","C16"],
       "additional":[
         {"text":"","generated":true,"abilityId":"storm-array"},
         {"text":"[Lightning] Once per turn, when any ally’s [Wind] damage hits a [Charged] enemy: remove 1 [Charged] stack and apply 1 [Lightning] for 2 turns.","generated":false,"reactionIds":["observatory-lightning"]},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
-      "game":{"id":"site-shadow","type":"location","affinity":"shadow","cost":{"shadow":1,"colorless":1},"dp":2,"production":{"shadow":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
+      "game":{"id":"site-shadow","type":"location","affinity":"shadow","cost":{"shadow":1,"colorless":1},"dp":1,"production":{"shadow":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"storm-array","name":"Storm Array","trigger":"activated","limit":"turn","target":"enemy-character","additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}],"effects":[{"type":"status","id":"charged","amount":2},{"type":"draw","amount":1}]},
           {"id":"observatory-lightning","name":"Lightning","trigger":"on-element-hit","triggerScope":"ally","target":"enemy","limit":"turn","elementReaction":{"kind":"lightning","name":"Lightning","element":"wind","statuses":["charged"],"match":"any"},"effects":[{"type":"remove-status","mode":"specific","id":"charged","stacks":1},{"type":"status","id":"lightning","amount":1,"turns":2}]}
         ]
       }
     },
-    "site-fire":{"id":"site-fire","card_number":"071 S1","sample":true,"name":"Ember Foundry","rarity":"UN","category":"Location","art":"","stats":{"hp":5,"defense":0,"dp":2},"character_tags":["C7"],
+    "site-fire":{"id":"site-fire","card_number":"071 S1","sample":true,"name":"District 3 Foundry","rarity":"UN","category":"Location","art":"","stats":{"hp":5,"defense":0,"dp":3},"character_tags":["C7"],
       "additional":[
         {"text":"","generated":true,"abilityId":"furnace-pulse"},
         {"text":"","generated":true,"abilityId":"@printed-forge-flare"},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
-      "game":{"id":"site-fire","type":"location","affinity":"fire","cost":{"colorless":4},"dp":2,"production":{"fire":2},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
+      "game":{"id":"site-fire","type":"location","affinity":"fire","cost":{"colorless":4},"dp":3,"production":{"fire":2},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"furnace-pulse","name":"Furnace Pulse","trigger":"activated","limit":"turn","target":"ally","effects":[{"type":"buff","stats":{"atk":2},"duration":"permanent"}],"additionalCosts":[{"type":"hp","who":"ally","subjects":"characters","amount":2}]}
         ],
@@ -259,7 +259,7 @@
         ]
       }
     },
-    "site-water":{"id":"site-water","card_number":"072 S1","sample":true,"name":"Aquia Harbor","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C2","C5","C6"],
+    "site-water":{"id":"site-water","card_number":"072 S1","sample":true,"name":"Atalanta Harbor","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C2","C5","C6"],
       "additional":[
         {"text":"","generated":true,"abilityId":"harbor-renewal"},
         {"text":"","generated":true,"abilityId":"@printed-harbor-cannon"},
@@ -274,13 +274,13 @@
         ]
       }
     },
-    "site-wind":{"id":"site-wind","card_number":"073 S1","sample":true,"name":"Sky Passage","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C9","C15"],
+    "site-wind":{"id":"site-wind","card_number":"073 S1","sample":true,"name":"Lux Urbis Perimeter","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":1},"character_tags":["C9","C15"],
       "additional":[
         {"text":"","generated":true,"abilityId":"@printed-gale-needle"},
         {"text":"[Glass] When any ally’s [Wind] damage hits an enemy with [Water Aura], the aura shatters: that ally gains 1 [Glass] for 2 turns.","generated":false,"reactionIds":["passage-glass"]},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
-      "game":{"id":"site-wind","type":"location","affinity":"wind","cost":{"wind":1,"colorless":1},"dp":2,"production":{"wind":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
+      "game":{"id":"site-wind","type":"location","affinity":"wind","cost":{"wind":1,"colorless":1},"dp":1,"production":{"wind":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
           {"id":"passage-glass","name":"Glass","trigger":"on-element-hit","triggerScope":"ally","target":"self-or-ally","limit":"none","elementReaction":{"kind":"glass","name":"Glass","element":"wind","statuses":["water-aura"],"match":"any"},"effects":[{"type":"status","id":"glass","amount":1,"turns":2},{"type":"remove-status","mode":"specific","id":"water-aura","target":"event-target"}]}
         ],
@@ -289,14 +289,14 @@
         ]
       }
     },
-    "site-earth":{"id":"site-earth","card_number":"074 S1","sample":true,"name":"Stone Workshop","rarity":"UN","category":"Location","art":"","stats":{"hp":7,"defense":1,"dp":2},"character_tags":["C3","C12","C14"],
+    "site-earth":{"id":"site-earth","card_number":"074 S1","sample":true,"name":"Stone Workshop","rarity":"UN","category":"Location","art":"","stats":{"hp":7,"defense":1,"dp":3},"character_tags":["C3","C12","C14"],
       "additional":[
         {"text":"","abilityId":"stone-foundation","generated":true},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
         {"text":"","generated":true,"ruleTag":"Aura","cardFields":["intAura","guardAura","matchAttack"]},
         {"text":"","abilityId":"@printed-quarry-shot","generated":true}
       ],
-      "game":{"id":"site-earth","type":"location","affinity":"earth","cost":{"colorless":4},"dp":2,"production":{"earth":2},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":1,"useAuthoredRules":true,
+      "game":{"id":"site-earth","type":"location","affinity":"earth","cost":{"colorless":4},"dp":3,"production":{"earth":2},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":1,"useAuthoredRules":true,
         "abilities":[
           {"id":"stone-foundation","trigger":"activated","target":"district","cost":{"earth":1},"effects":[{"type":"shield","amount":3,"duration":"next-turn"}]}
         ],
@@ -775,7 +775,7 @@
         ]
       }
     },
-    "artifact-scroll":{"id":"artifact-scroll","card_number":"097 S2","name":"Field Journal","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C1","C20"],
+    "artifact-scroll":{"id":"artifact-scroll","card_number":"097 S2","name":"Quad 44 Field Notes","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C1","C20"],
       "additional":[
         {"text":"","abilityId":"field-notes","generated":true},
         {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
@@ -875,7 +875,7 @@
         ]
       }
     },
-    "site-mirror":{"id":"site-mirror","card_number":"078 S2","name":"Mirrorwater Refuge","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":7,"defense":0,"dp":2},"character_tags":["C2","C5","C6"],
+    "site-mirror":{"id":"site-mirror","card_number":"078 S2","name":"Kingdom’s Pillars","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":7,"defense":0,"dp":2},"character_tags":["C2","C5","C6"],
       "additional":[
         {"text":"","abilityId":"reflections","generated":true},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
@@ -888,41 +888,41 @@
         ]
       }
     },
-    "site-canopy":{"id":"site-canopy","card_number":"079 S2","name":"Canopy Lookout","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},"character_tags":["C9","C15"],
+    "site-canopy":{"id":"site-canopy","card_number":"079 S2","name":"Canopy Lookout","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"character_tags":["C9","C15"],
       "additional":[
         {"text":"","abilityId":"scout","generated":true},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
-      "game":{"id":"site-canopy","type":"location","affinity":"wind","cost":{"colorless":4},"useAuthoredRules":true,"dp":2,"production":{"wind":1},
+      "game":{"id":"site-canopy","type":"location","affinity":"wind","cost":{"colorless":4},"useAuthoredRules":true,"dp":3,"production":{"wind":1},
         "abilities":[
           {"id":"scout","name":"Scout","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"draw","amount":1}],"cost":{"wind":1}},
           {"id":"canopy-wildfire","name":"Wildfire","trigger":"on-element-hit","triggerScope":"ally","target":"all-enemies","limit":"turn","elementReaction":{"kind":"wildfire","name":"Wildfire","element":"wind","statuses":["burn"],"match":"any"},"effects":[{"type":"status","id":"burn","amount":2,"turns":2}]}
         ]
       }
     },
-    "site-root":{"id":"site-root","card_number":"080 S2","name":"Rootbound Shelter","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},"character_tags":["C3","C12","C14"],
+    "site-root":{"id":"site-root","card_number":"080 S2","name":"Rootbound Shelter","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"character_tags":["C3","C12","C14"],
       "additional":[
         {"text":"","abilityId":"shelter","generated":true},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
-      "game":{"id":"site-root","type":"location","affinity":"earth","cost":{"colorless":4},"useAuthoredRules":true,"dp":2,"production":{"earth":1},
+      "game":{"id":"site-root","type":"location","affinity":"earth","cost":{"colorless":4},"useAuthoredRules":true,"dp":3,"production":{"earth":1},
         "abilities":[
           {"id":"shelter","name":"Hold Ground","trigger":"activated","target":"self","limit":"turn","cost":{"earth":1},"effects":[{"type":"shield","amount":3,"duration":"next-turn"},{"type":"status","id":"marked","amount":1,"turns":2}]}
         ]
       }
     },
-    "site-archive":{"id":"site-archive","card_number":"081 S2","name":"Forgotten Archive","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},"character_tags":["C10","C8","C16"],
+    "site-archive":{"id":"site-archive","card_number":"081 S2","name":"Regnum Library","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"character_tags":["C10","C8","C16"],
       "additional":[
         {"text":"","abilityId":"archive","generated":true},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
-      "game":{"id":"site-archive","type":"location","affinity":"shadow","cost":{"colorless":4},"useAuthoredRules":true,"dp":2,"production":{"shadow":1},
+      "game":{"id":"site-archive","type":"location","affinity":"shadow","cost":{"colorless":4},"useAuthoredRules":true,"dp":3,"production":{"shadow":1},
         "abilities":[
           {"id":"archive","name":"Archive","trigger":"activated","target":"self","limit":"turn","effects":[{"type":"mill","amount":2,"owner":"self"},{"type":"draw","amount":1}],"cost":{"shadow":1}}
         ]
       }
     },
-    "site-forge":{"id":"site-forge","card_number":"082 S2","name":"Cinder Forge","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},"character_tags":["C7"],
+    "site-forge":{"id":"site-forge","card_number":"082 S2","name":"Bourn Factory","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},"character_tags":["C7"],
       "additional":[
         {"text":"","abilityId":"forge","generated":true},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
@@ -945,7 +945,7 @@
         ]
       }
     },
-    "073":{"id":"073","card_number":"104 S1","name":"Dawn Lens","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":false,"collection":"Twin Test Decks","stats":{},"character_tags":["C1","C20"],
+    "073":{"id":"073","card_number":"104 S1","name":"Rune of the Spellcaster","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":false,"collection":"Twin Test Decks","stats":{},"character_tags":["C1","C20"],
       "additional":[
         {"text":"","abilityId":"dawn-tutor","generated":true},
         {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
@@ -1093,7 +1093,7 @@
         ]
       }
     },
-    "084":{"id":"084","card_number":"106 S1","name":"Echo Capacitor","rarity":"SR","category":"Equipment","art":"","stats":{},"character_tags":["C2","C10"],"design":{"full_art_rules":true},
+    "084":{"id":"084","card_number":"106 S1","name":"I.T.E.R. Mana Capacitor","rarity":"SR","category":"Equipment","art":"","stats":{},"character_tags":["C2","C10"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int","def"]},
         {"text":"","generated":true,"abilityId":"capture-echo"},
@@ -1107,20 +1107,20 @@
         ]
       }
     },
-    "085":{"id":"085","card_number":"084 S1","name":"Reclamation Dock","rarity":"R","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C2","C5"],"design":{"full_art_rules":true},
+    "085":{"id":"085","card_number":"084 S1","name":"I.T.E.R. Research Lab","rarity":"R","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":3},"character_tags":["C2","C5"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"abilityId":"reassemble"},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
         {"text":"","generated":true,"abilityId":"scrap-tide"}
       ],
-      "game":{"id":"site-reclamation","type":"location","affinity":"shadow","cost":{"colorless":1,"water":1,"shadow":1},"useAuthoredRules":true,"dp":2,"production":{"shadow":1,"water":1},
+      "game":{"id":"site-reclamation","type":"location","affinity":"shadow","cost":{"colorless":2,"water":1,"shadow":1},"useAuthoredRules":true,"dp":3,"production":{"shadow":1,"water":1},
         "abilities":[
           {"id":"reassemble","name":"Reassemble","trigger":"activated","target":"self","limit":"turn","condition":{"left":{"of":"allies","filter":{"id":"body-minion"}},"operator":"lt","right":3},"cost":{"water":1,"shadow":1},"discardCost":{"amount":1,"filter":{"type":"equipment"}},"effects":[{"type":"draw","amount":2},{"type":"summon-minions","amount":1,"hp":4,"def":1,"atk":0,"name":"Salvage Guard","abilities":[{"id":"salvage-water","trigger":"on-defeat","limit":"none","target":"self","effects":[{"type":"mana","amounts":{"water":1}}]}]}],"text":"Pay {{cost.water}} [Water] + {{cost.shadow}} [Shadow], discard {{discardCost.amount}} equipment: draw {{effects.0.amount}}, then make a facedown {{effects.1.name}} ({{effects.1.hp}} HP / {{effects.1.def}} DEF; gives 1 [Water] on defeat). Max {{condition.right}} constructs. Once per turn."},
           {"id":"scrap-tide","name":"Scrap Tide","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"mana","amounts":{"water":2,"wind":1}}],"additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}]}
         ]
       }
     },
-    "086":{"id":"086","card_number":"085 S1","name":"Purification Grove","rarity":"R","category":"Location","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C20"],"design":{"full_art_rules":true},
+    "086":{"id":"086","card_number":"085 S1","name":"Florabloom Grove","rarity":"R","category":"Location","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C20"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"","abilityId":"grove-restoration","generated":true},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
@@ -1309,6 +1309,6 @@
       }
     }
   },
-  "decks":[{"id":"starter","name":"Radiant Vanguard","description":"Light / Water / Fire · Develop mana with Cinder Forge and Mana Conduit. Sky House builds INT and draws cards, while Ember Foundry trades HP for lasting attack power.","leader":"avery","district":"regnum","deck":["avery","skill-world-ripple","lux","josh","pyrus","site-forge","river","raymond","marin","artifact-purge","ceresara","site-light","site-water","site-fire","skill-radiance","site-training","site-training","site-purification","site-purification","skill-dazzling-flare","awakening-enlightened","skill-frost","skill-ascending-flame","skill-inferno","site-forge","weapon-staff","skill-dawnfire","skill-undertow-relay","skill-purifying-gale","site-water","weapon-sword","josh","artifact-aegis","artifact-scroll","artifact-scroll","skill-light-compression","weapon-lucis","mage-dispel-convergence","artifact-dawn-lens"]},{"id":"frozen-watch","name":"Tempest Constructs","description":"Water / Wind / Shadow · Draw with Charlotte, recycle constructs for mana, and use Charged with Water attacks. Storm Rod turns a construct into lasting ATK and INT.","leader":"kaden","district":"agency","deck":["kaden","kiara","kiara","lucy","lucy","charlotte","raymond","atlas","atlas","site-water","alteria","site-water","site-wind","site-wind","site-shadow","site-shadow","site-mirror","skill-gale","site-reclamation","skill-gale","skill-frost","awakening-ice-prince","charlotte","skill-shadow","skill-mirror-verdict","skill-tempest-cascade","site-mirror","skill-storm-conductor","artifact-echo-capacitor","weapon-staff","carla","skill-shadow","mage-soul-sever","awakening-lightning-god","artifact-seal-ring","weapon-storm-rod","weapon-storm-rod","weapon-staff","site-reclamation"]}],
+  "decks":[{"id":"starter","name":"Regnum Legends","description":"Light / Water / Fire · Study at Sky House, defend your allies with Light Healing, and use the Rune of the Spellcaster to find the Skill you need.","leader":"avery","district":"regnum","deck":["avery","skill-world-ripple","lux","josh","pyrus","site-forge","river","raymond","marin","mage-angel-benediction","ceresara","site-light","site-water","site-fire","skill-radiance","site-training","site-training","site-purification","site-purification","skill-dazzling-flare","awakening-enlightened","skill-frost","skill-ascending-flame","skill-inferno","site-forge","weapon-staff","skill-dawnfire","skill-undertow-relay","skill-purifying-gale","site-water","weapon-sword","josh","artifact-aegis","artifact-scroll","artifact-scroll","skill-light-compression","weapon-lucis","mage-dispel-convergence","artifact-dawn-lens"]},{"id":"frozen-watch","name":"Districts' Rally","description":"Water / Wind / Shadow · Rally the IT Agency and Tempest Aquia. Set up Charged, then press with piercing Ice Pillars and construct-powered combos.","leader":"kaden","district":"agency","deck":["kaden","kiara","kiara","lucy","lucy","charlotte","raymond","josh","atlas","site-water","alteria","site-water","site-wind","site-wind","site-shadow","site-shadow","site-mirror","skill-gale","site-reclamation","skill-gale","skill-frost","awakening-ice-prince","charlotte","skill-shadow","skill-mirror-verdict","skill-tempest-cascade","site-mirror","skill-storm-conductor","artifact-echo-capacitor","weapon-staff","carla","skill-shadow","mage-soul-sever","awakening-lightning-god","artifact-seal-ring","weapon-storm-rod","weapon-storm-rod","weapon-staff","site-reclamation"]}],
   "statusDefinitions":{"charged":{"description":"Stacks to five; the next [Water] attack discharges for +5 damage.","rules":{"maxStacks":5,"duration":"permanent"}},"light-aura":{"name":"Light Aura","description":"A lingering aura from a previous [Light] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"water-aura":{"name":"Water Aura","description":"A lingering aura from a previous [Water] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"wind-aura":{"name":"Wind Aura","description":"A lingering aura from a previous [Wind] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"earth-aura":{"name":"Earth Aura","description":"A lingering aura from a previous [Earth] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"fire-aura":{"name":"Fire Aura","description":"A lingering aura from a previous [Fire] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"shadow-aura":{"name":"Shadow Aura","description":"A lingering aura from a previous [Shadow] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"enlightened":{"description":"Gain +1 ATK and +1 DEF per stack. Once per turn, un-rest when this effect is applied to a rested character or when the affected character rests.","abilities":[{"trigger":"on-rest","target":"self","limit":"turn","effects":[{"type":"ready"}],"id":"extra-mxihhbub","onApply":true,"resting":"only"}]}}
 }

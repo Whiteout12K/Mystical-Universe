@@ -22,14 +22,19 @@ export class OnlineClient{
   socket.onclose=event=>{clearInterval(this.heartbeat);this.socket=null;if(this.closed)return;if(event.code===4001){this.closed=true;this.onStatus('Opened in another tab');for(const r of this.pending.values())r.reject(Error('This room is open in another tab.'));this.pending.clear();this.busy=false;return;}this.onStatus(navigator.onLine?'Reconnecting…':'Offline · Reconnecting when available');this.timer=setTimeout(()=>this.connect(),Math.min(15000,1000*2**Math.min(this.attempt++,4)));};
   socket.onerror=()=>this.onStatus('Connection interrupted · Reconnecting…');
  }
- request(type,action){
+ request(type,action,revision=this.room?.revision){
   if(!this.room||this.socket?.readyState!==1)return Promise.reject(Error('Wait for the room to reconnect.'));
   if(type==='command'&&this.busy)return Promise.reject(Error('Your previous action is still being confirmed.'));
-  const packet={type,id:crypto.randomUUID(),revision:this.room.revision,action};if(type==='command')this.busy=true;
-  return new Promise((resolve,reject)=>{const timeout=setTimeout(()=>{this.pending.delete(packet.id);if(type==='command')this.busy=false;this.onStatus('Confirmation timed out · Check the latest board');reject(Error('Confirmation timed out. Reconnect to check the latest board before trying again.'));},20000);this.pending.set(packet.id,{packet,resolve,reject,timeout});this.socket.send(JSON.stringify(packet));});
+  const packet={type,id:crypto.randomUUID(),revision,action};if(type==='command')this.busy=true;
+  return new Promise((resolve,reject)=>{
+   const clear=()=>{this.pending.delete(packet.id);if(type==='command')this.busy=false;};
+   const timeout=setTimeout(()=>{clear();this.onStatus('Confirmation timed out · Check the latest board');reject(Error('Confirmation timed out. Reconnect to check the latest board before trying again.'));},20000);
+   this.pending.set(packet.id,{packet,resolve,reject,timeout});
+   try{this.socket.send(JSON.stringify(packet));}catch(error){clearTimeout(timeout);clear();reject(error);}
+  });
  }
- command(action){return this.request('command',action);}
- preview(uid,attackId,targetCount,options={}){return this.request('preview',{uid,attackId,targetCount,...options});}
+ command(action,revision){return this.request('command',action,revision);}
+ preview(uid,attackId,targetCount,options={},revision){return this.request('preview',{uid,attackId,targetCount,...options},revision);}
  async frames(){return(await roomAPI('rooms/'+this.code+'/replay')).frames;}
  async log(){return(await roomAPI('rooms/'+this.code+'/log')).entries;}
  close(){this.closed=true;clearTimeout(this.timer);clearInterval(this.heartbeat);window.removeEventListener('online',this.reconnect);document.removeEventListener('visibilitychange',this.reconnect);window.removeEventListener('pagehide',this.pagehide);this.socket?.close(1000,'Leaving the room');for(const r of this.pending.values()){clearTimeout(r.timeout);r.reject(Error('Room connection closed.'));}this.pending.clear();this.busy=false;}

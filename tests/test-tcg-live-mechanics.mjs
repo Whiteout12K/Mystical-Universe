@@ -2,10 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog,deckPresets} from '../webpages/apps/tcg/shared/cards.js';
-import {createGame,attack,stats,statBreakdown,targetedAttackTargets,legalTargets,defend,endTurn} from '../webpages/apps/tcg/game/engine.js';
+import {createGame,restoreGame,attack,stats,statBreakdown,targetedAttackTargets,legalTargets,defend,endTurn,refreshReactions} from '../webpages/apps/tcg/game/engine.js';
 import {chooseAIAction,applyAIAction,wrapUpAction} from '../webpages/apps/tcg/game/ai.js';
 import {decisionOwner} from '../webpages/apps/tcg/game/automation.js';
 import {runBalanceGames} from '../webpages/apps/tcg/game/balance-sim.js';
+import {attackForecast} from '../webpages/apps/tcg/game/features/action-guidance.js';
+import {newRoom,setParticipant,applyRoomCommand,previewFor,projectGame} from '../workers/tcg-rooms/src/game-room.js';
 
 const seeded=(seed=7)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const fresh=()=>{const g=createGame(deckPresets.slice(0,2),seeded(),{startingPlayer:0});g.phase='main';g.turn=3;return g;};
@@ -24,6 +26,74 @@ test('every targeted attack refuses leaders and districts and hits a chosen non-
   assert.ok(!legal.includes(foe.leaderUid)&&!legal.includes(foe.district.uid),d.name+' must not list the leader or district');
   assert.throws(()=>attack(g,attacker.uid,'card:'+a.id,{targetUid:foe.leaderUid}),undefined,d.name+' must refuse the leader');
  }
+});
+
+test('a paid, conditional targeting attack previews each recipient and resolves its crit and effects in one action in every mode',()=>{
+ const {d}=targeted.find(({d})=>d.type==='character');
+ const original={attacks:d.attacks,abilities:d.abilities};
+ d.attacks=[{id:'parity',name:'Parity',targeted:true,pattern:'single',crit:true,ignoreDefense:true,
+  attackCost:{wind:1},damageFormula:{of:'target',stat:'hp',multiplier:.25},
+  condition:{left:{of:'target',stat:'hp'},operator:'gte',right:10},
+  onHit:[{type:'status',id:'poison',amount:{of:'target',stat:'hp',multiplier:.1},turns:2}]}];
+ d.abilities=[{id:'shield-recipient',trigger:'on-attack',target:'event-target',effects:[{type:'shield',amount:2}]}];
+ try{
+  const game=createGame(deckPresets.slice(0,2),seeded(),{startingPlayer:1});
+  const own=game.players[1],enemy=game.players[0];rich(own);
+  own.characters.push(unitOf(game,d.id,'attacker'));
+  const ordinary=Object.values(catalog).find(c=>c.type==='character'&&!c.guard&&!c.restBlock&&!c.protections&&!c.lowHpGuard);
+  const easy=unitOf(game,ordinary.id,'character');
+  const location=unitOf(game,Object.values(catalog).find(c=>c.type==='location').id,'location');
+  const weak=unitOf(game,enemy.characters[0].id,'weak');
+  Object.assign(easy,{hp:20,rested:true});location.hp=24;weak.hp=5;
+  enemy.characters.push(easy,weak);enemy.locations.push(location);
+  const room=setParticipant(newRoom('ABCD23',['first']),['second']).room;
+  refreshReactions(game);
+  room.status='playing';room.game=game;
+  const action={kind:'attack',uid:'attacker',attackId:'card:parity',targetUid:'location',targetCount:1,payment:{wind:1}};
+  const before=JSON.stringify(game);
+  const options={payment:action.payment};
+  const forecast=attackForecast(game,action.uid,action.attackId,1,options);
+  assert.deepEqual(forecast.rows.map(row=>[row.uid,row.shield,row.damage]),[['character',2,3],['location',2,4]]);
+  assert.deepEqual(projectGame(room.game,1).online.attackTargets.attacker['card:parity'],['character','location']);
+  assert.deepEqual(projectGame(room.game,0).online.attackTargets,{});
+  assert.deepEqual(previewFor(room,1,{...action,targetUid:''}),forecast);
+  assert.deepEqual(previewFor(room,1,action).rows,[forecast.rows[1]]);
+  assert.throws(()=>previewFor(room,1,action,room.revision-1),/board changed/i);
+  const send=(move,id='hit',revision=room.revision)=>applyRoomCommand(room,1,{id,revision,action:move}).room;
+  for(const targetUid of ['weak',enemy.leaderUid,enemy.district.uid,'missing']){
+   assert.throws(()=>send({...action,targetUid}),/eligible enemy/);
+  }
+  assert.throws(()=>send({...action,targetCount:0}),/target count/);
+  assert.throws(()=>send({...action,payment:{earth:1}}),/mana/);
+  assert.equal(JSON.stringify(game),before,'previews and rejected commands spend nothing');
+
+  const local=restoreGame(game,()=>0),solo=restoreGame(game,()=>0);
+  attack(local,action.uid,action.attackId,action);
+  applyAIAction(solo,action);
+  assert.deepEqual(solo,local);
+  const online=send(action);
+  for(const state of [local,solo,online.game]){
+   const crit=state.log.findLast(event=>event.type==='Crit');
+   const roll=Number(crit.message.match(/rolled (\d)/)[1]);
+   assert.equal(state.pending,null);
+   const hit=state.players[0].locations.find(c=>c.uid==='location');
+   assert.equal(hit.hp,24-4-roll);
+   assert(hit.statuses.some(s=>s.id==='poison'&&s.amount===2));
+   assert.equal(hit.blocked,false);
+   assert.equal(state.players[0].characters.find(c=>c.uid==='character').hp,20);
+   assert.equal(state.players[1].mana.wind,8);
+   assert.equal(decisionOwner(state),1);
+  }
+  for(const seat of [0,1]){
+   const view=projectGame(online.game,seat);
+   assert.equal(view.players[0].locations.find(c=>c.uid==='location').hp,online.game.players[0].locations[0].hp);
+   assert.deepEqual(view.online.legalTargets,[]);
+   assert(view.players[1-seat].hand.every(id=>id===null));
+  }
+  const duplicate=applyRoomCommand(online,1,{id:'hit',revision:room.revision,action});
+  assert(duplicate.duplicate);
+  assert.equal(duplicate.room,online);
+ }finally{Object.assign(d,original);}
 });
 
 test('stat sources always add up to the shown stats during real games',()=>{

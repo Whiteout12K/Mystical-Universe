@@ -3,22 +3,18 @@ import {statusPrevents} from '../../shared/status-codex.js';
 import {catalog} from '../../shared/cards.js';
 import {statusText} from '../../shared/effect-text.js';
 import {cardAbilities} from '../../shared/abilities.js';
+import {shieldValue} from '../../shared/modifiers.js';
 import {canAttachSkill} from '../../shared/mana-identity.js';
 import {paymentPlan, preferredPayment} from '../../shared/mana-payment.js';
 import {
   definition,
   abilityState,
   summonCandidates,
-  attack,
-  characterAttacks,
-  targetedAttackTargets,
-  simulationCopy,
-  legalTargets,
-  damagePreview,
   reactionDetails,
   stats,
   statusLabels,
 } from '../online/engine-bridge.js';
+import {attack,characterAttacks,targetedAttackTargets,simulationCopy,legalTargets,damagePreview} from '../engine.js';
 
 export function handAvailability(game, index, owner = game.active) {
   if(game.online)return game.online.hands[index]||{enabled:false,reason:'Card unavailable.'};
@@ -98,44 +94,48 @@ export function suggestedPayment(player, cost, settings) {
     : paymentPlan(player.mana, cost)?.payment;
 }
 export function attackForecast(game, uid, attackId, targetCount = 1, options = {}) {
-  const copy = simulationCopy(game);
-  // Targeted attacks: forecast every card the attacker may pick (any one works for the preview).
-  const own = copy.players[copy.active], unit = own.characters.find((c) => c.uid === uid) || own.locations.find((c) => c.uid === uid);
-  const targeted = !!characterAttacks(unit).find((o) => o.id === attackId)?.d.targeted;
-  const choices = targeted ? targetedAttackTargets(copy) : [];
-  attack(copy, uid, attackId, {...options,targetCount,resolveTarget:false,...(targeted?{targetUid:options.targetUid||choices[0]?.uid||''}:{})});
-  const pending = copy.pending;
-  if (!pending)
-    return {
-      power: 0,
-      rows: [],
-      notice: 'An attack trigger ends the battle before blocking.',
-    };
-  const rows = (targeted?choices:pending.pattern==='random-enemies'?copy.players[1-copy.active].characters:legalTargets(copy)).map((c) => ({
-    uid: c.uid,
-    name: definition(c).name,
-    hp: c.hp,
-    def:stats(copy.players.find(p=>[p.district,...p.characters,...p.locations].includes(c))||copy.players[1-copy.active],c).def,
-    shield:(c.modifiers||[]).filter(m=>m.kind==='shield').reduce((n,m)=>n+m.amount,0),
-    statuses:statusLabels(c,{includeShield:false,includeStats:false}),
-    damage: damagePreview(copy, c),
-    lethal: damagePreview(copy, c) >= c.hp,
-    reaction:
-      pending.affinity === 'water' &&
-      (c.statuses || []).some((s) => s.id === 'charged' && s.amount >= 5)
-        ? '[Charged] discharges for +5 damage.'
-        : '',
-  }));
-  return {
-    power: pending.power,
-    targeted,
-    onHit:(pending.onHit||[]).map(({effect})=>effect.type==='status'?statusText(effect):effect.type==='leader-heal'?'Restore '+effect.amount+' HP to your leader.':'').filter(Boolean),
-    variable:pending.damageFormula?.of==='target',
-    rows,
-    notice: (pending.needsRoll?'Crit adds dice result after declaration. ':'')+(pending.pattern==='random-enemies'?'These are possible targets; distinct recipients are randomized on declaration. ':pending.areaTargets?'Every marked card is hit; no blockers are chosen. ':'' )+
-      (targeted?'You choose a non-leader recipient; it cannot be redirected':pending.areaTargets?'The area pattern determines recipients.':'The defender chooses '+pending.remaining+' distinct recipient'+(pending.remaining===1?'':'s')) +
-      '. Attacking rests this character; it cannot block unless its rules allow it. Optional reactions may change these estimates.',
+  const own = game.players[game.active];
+  const unit = [...own.characters,...own.locations].find(c=>c.uid===uid);
+  const definitionOfAttack = characterAttacks(unit).find(o=>o.id===attackId)?.d;
+  const targeted = !!definitionOfAttack?.targeted;
+  const simulate = targetUid=>{
+    const copy=simulationCopy(game);
+    attack(copy,uid,attackId,{...options,targetCount,targetUid,resolveTarget:false});
+    return copy;
   };
+  const onHit = pending=>(pending?.onHit||[]).map(({effect})=>effect.type==='status'?statusText(effect):effect.type==='leader-heal'?'Restore '+effect.amount+' HP to your leader.':'').filter(Boolean);
+  const rowFor = (copy,c)=>{
+    const owner=copy.players.find(p=>[p.district,...p.characters,...p.locations].includes(c));
+    const damage=damagePreview(copy,c);
+    return {uid:c.uid,name:definition(c).name,hp:c.hp,def:stats(owner,c).def,shield:shieldValue(c),
+      statuses:statusLabels(c,{includeShield:false,includeStats:false}),damage,lethal:damage>=c.hp,
+      reaction:copy.pending.affinity==='water'&&(c.statuses||[]).some(s=>s.id==='charged'&&s.amount>=5)?'[Charged] discharges for +5 damage.':''};
+  };
+  if(targeted){
+    const choices=targetedAttackTargets(game,unit,definitionOfAttack);
+    if(!choices.length)throw Error('There is no eligible enemy character or location to target.');
+    const targets=options.targetUid?choices.filter(c=>c.uid===options.targetUid):choices;
+    if(!targets.length)throw Error('Choose an eligible enemy character or location to target.');
+    const rows=[];
+    let firstPending=null;
+    for(const choice of targets){
+      const copy=simulate(choice.uid),pending=copy.pending,recipient=legalTargets(copy)[0];
+      firstPending??=pending;
+      rows.push(recipient?{...rowFor(copy,recipient),onHit:onHit(pending)}:{uid:choice.uid,name:definition(choice).name,hp:choice.hp,damage:0,lethal:false,interrupted:true});
+    }
+    return {targeted,power:firstPending?.power||0,variable:firstPending?.damageFormula?.of==='target',
+      rows,notice:'Choose an enemy card to hit immediately. No blocker is chosen.'+
+      (firstPending?.needsRoll?' The critical die rolls automatically. Estimated damage is before the roll.':'')};
+  }
+  const copy=simulate(),pending=copy.pending;
+  if(!pending)return {power:0,rows:[],notice:'An attack trigger ends the battle before blocking.'};
+  const targets=pending.pattern==='random-enemies'?copy.players[1-copy.active].characters:legalTargets(copy);
+  return {power:pending.power,targeted,onHit:onHit(pending),variable:pending.damageFormula?.of==='target',
+    rows:targets.map(c=>rowFor(copy,c)),notice:(pending.needsRoll?'Crit adds dice result after declaration. ':'')+
+    (pending.pattern==='random-enemies'?'These are possible targets; distinct recipients are randomized on declaration.':
+      pending.areaTargets?'Every marked card is hit; no blockers are chosen.':
+      'The defender chooses '+pending.remaining+' distinct recipient'+(pending.remaining===1?'':'s')+'.')+
+    (definition(unit).type==='character'?' Attacking rests this character.':'')+' Optional reactions may change these estimates.'};
 }
 export function pendingEffects(game) {
   const rows = [];

@@ -6,7 +6,7 @@ export const howToPlay=[
  {title:'The goal',paragraphs:[
   'Mystical Legends is a two-player card battle. Each player has a leader character and a district already in play. You win the moment any one of these happens:',
   '• You defeat the opposing leader. • You destroy the opposing district. • You control 12 District Points (DP) or more.',
-  'DP is counted live, not saved up: each of your active locations gives its DP (usually +2), and some characters add DP while resting. A destroyed location stops giving DP.'
+  'Each active location contributes its printed District Points. Locations give 1 to 3 DP, and some characters add DP while resting. A destroyed location stops contributing.'
  ]},
  {title:'Setting up',paragraphs:[
   'A deck is 40 cards: your district plus 39 cards that include your leader, with at most two copies of any card. Constructs are made by card effects and cannot be put in a deck.',
@@ -37,7 +37,7 @@ export const howToPlay=[
   'Choose a ready character (or a location with an attack), choose one of its attacks, pay any attack cost, and declare it. Attacking rests a character until its owner’s next turn. Resting characters cannot block unless their card says so.',
   'Blocking means choosing which of your cards takes the incoming hit: any eligible character, location or your district. Ready characters can block any number of attacks. An attack that hits several recipients asks for that many different blockers.',
   'Damage from an attack is its damage minus the recipient’s DEF (never below zero). Shield is used up before HP. Guard and similar effects reduce damage while defending. Effect damage (for example [Burn] ticks) ignores DEF.',
-  'Targeted attacks ("to a non-leader enemy you choose") skip blocking: the attacker picks one enemy character or location and the hit lands at once. Leaders and districts can never be targeted.',
+  'Targeted attacks hit one enemy character or location you choose. Select its card or press Hit on the target screen. The attack pays its cost and resolves immediately, including any [Crit] roll, without a blocker. If you choose mana manually, the hit lands when you confirm payment. Leaders and districts cannot be chosen.',
   '[Invisible]: opponents cannot choose the affected card for a targeted attack or ability. Neither player can return it to hand. Allies may still choose it for support, it can still block, and untargeted area or random effects still hit it. It lasts 2 turns unless the source says otherwise.',
   '[Marked]: while a character or location is [Marked], an incoming attack must hit it first, before any other card it could reach. It works as a taunt on your own card, or as a way to choose which enemy your next hit lands on. Targeted attacks must also pick a [Marked] card if there is one. Leaders and districts are never forced this way; only an [Unblockable] effect could send damage straight to them.',
   'Area attacks hit every marked recipient without blockers; random patterns choose their recipients when declared. [Crit] attacks roll a visible die and add the result. Overcharge pays extra mana for extra damage, and Resonance adds damage when you follow one element with another in the same turn.'
@@ -63,8 +63,8 @@ export const howToPlay=[
   'A reaction only works if one of your cards in play holds it (for example Canopy Lookout holds [Wildfire] and The Park holds [Mud]).'
  ]},
  {title:'Decks',paragraphs:[
-  'Radiant Vanguard (Avery · Light / Water / Fire): play Cinder Forge or Aquia Harbor early for mana. At 30 total allied INT, Regnum Academy permanently improves your characters’ ATK and DEF at the start of your turn.',
-  'Tempest Constructs (Kaden · Water / Wind / Shadow): block with Ice Pillars and Mirror Guards while you build toward 20 total allied INT. Then IT Tower can sacrifice a construct for a teamwide ATK boost and a [Water] weakness on enemy characters this turn.',
+  'Regnum Legends (Avery · Light / Water / Fire) builds early mana at the Bourn Factory or Atalanta Harbor. At 30 total allied INT, Regnum Academy permanently improves your characters’ ATK and DEF at the start of your turn.',
+  "Districts' Rally (Kaden · Water / Wind / Shadow) uses Ice Pillars and Mirror Guards while you build toward 20 total allied INT. Then IT Tower can sacrifice a construct for a teamwide ATK boost and a [Water] weakness on enemy characters this turn.",
  ]},
  {title:'Reading the table',paragraphs:[
   'Your field is at the bottom and the opponent’s at the top. Each card shows HP, ATK, DEF and INT down its side; a small +N means a stat is changed. A red sword under the side stats means the card can still attack this turn.',

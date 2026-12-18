@@ -1,4 +1,4 @@
-import {createGame,restoreGame,play,equip,attack,defend,rollCritical,resolveAreaAttack,discardSpell,endTurn,resolveOpening,activateAbility,activateReaction,definition,abilityState,abilityTargets,abilityChoices,attachmentChoices,summonCandidates,reactionDetails,legalTargets,damagePreview} from '../../../webpages/apps/tcg/game/engine.js';
+import {createGame,restoreGame,play,equip,attack,defend,rollCritical,resolveAreaAttack,discardSpell,endTurn,resolveOpening,activateAbility,activateReaction,definition,abilityState,abilityTargets,abilityChoices,attachmentChoices,summonCandidates,reactionDetails,refreshReactions,legalTargets,damagePreview,characterAttacks,targetedAttackTargets} from '../../../webpages/apps/tcg/game/engine.js';
 import {cardAbilities} from '../../../webpages/apps/tcg/shared/abilities.js';
 import {catalog,deckPresets} from '../../../webpages/apps/tcg/shared/cards.js';
 import {validateOnlineDeck} from '../../../webpages/apps/tcg/shared/deck-code.js';
@@ -7,9 +7,9 @@ import {replayFrame,librarySignature} from '../../../webpages/apps/tcg/game/feat
 import {decisionOwner} from '../../../webpages/apps/tcg/game/automation.js';
 import {onlineLimits,protocolVersion,secureRandom} from '../../../webpages/apps/tcg/game/online/protocol.js';
 
-export function refreshReactions(game){
- const valid=(game.pendingReactions||[]).map(r=>reactionDetails(game,r.id)).filter(Boolean);
- game.pendingReactions=valid.map(d=>d.ticket);game.responseOwner=game.pending?.needsRoll?null:valid.find(d=>d.state.enabled)?.ticket.owner??null;
+export {refreshReactions};
+function attackOptions(action){
+ return {targetCount:action.targetCount??1,overcharge:action.overcharge??false,payment:action.payment,targetUid:action.targetUid};
 }
 export function participantSeat(room,keys){return room.players.findIndex(p=>p&&p.keys.some(k=>keys.includes(k)));}
 export function newRoom(code,keys,now=Date.now()){
@@ -54,7 +54,7 @@ export function applyRoomCommand(room,seat,message,now=Date.now()){
    if(game.responseOwner!==null&&!['reaction','skip-reactions'].includes(a.kind))throw Error('Resolve or skip your optional reactions first.');
    if(a.kind==='play')play(game,a.index,a.targetUid,{sacrificeUid:a.sacrificeUid,payment:a.payment});
    else if(a.kind==='equip')equip(game,a.uid,a.targetUid,{payment:a.payment});
-   else if(a.kind==='attack')attack(game,a.uid,a.attackId,{targetCount:a.targetCount||1,overcharge:a.overcharge??false,payment:a.payment,targetUid:typeof a.targetUid==='string'?a.targetUid:''});
+   else if(a.kind==='attack')attack(game,a.uid,a.attackId,attackOptions(a));
    else if(a.kind==='roll-crit')rollCritical(game);
    else if(a.kind==='resolve-area')resolveAreaAttack(game);
    else if(a.kind==='discard-spell')discardSpell(game,a.uid);
@@ -77,12 +77,17 @@ export function publicLog(entries,seat){return entries.map(entry=>{const e={...e
 function choiceDescriptors(choices){return choices.map(c=>({...c,options:[...c.options].sort((a,b)=>String(a[1]).localeCompare(String(b[1]))||String(a[0]).localeCompare(String(b[0])))}));}
 export function projectGame(source,seat){
  const game=restoreGame(source,secureRandom),originalActive=game.active,canAct=game.phase==='play'&&game.active===seat&&!game.pending&&game.responseOwner===null&&game.winner===null;
- const p=game.players[seat],meta={seat,canAct,abilities:{},reactions:{},summons:{},attachments:{},hands:p.hand.map((_,i)=>handAvailability(game,i,seat)),legalTargets:game.pending?legalTargets(game).map(c=>c.uid):[],damage:{}};
+ const p=game.players[seat],meta={seat,canAct,abilities:{},reactions:{},summons:{},attachments:{},attackTargets:{},hands:p.hand.map((_,i)=>handAvailability(game,i,seat)),legalTargets:game.pending?legalTargets(game).map(c=>c.uid):[],damage:{}};
  if(game.pending)for(const c of legalTargets(game))meta.damage[c.uid]=damagePreview(game,c);
  const publicPlayers=game.players.map((p,i)=>({...p,district:cleanPublicUnit(p.district),characters:p.characters.map(cleanPublicUnit),locations:p.locations.map(cleanPublicUnit),armory:p.armory.map(cleanPublicUnit),spells:(p.spells||[]).map(cleanPublicUnit),hand:i===seat?[...p.hand]:Array(p.hand.length).fill(null),deck:i===seat?[...p.deck].sort():Array(p.deck.length).fill(null)}));
  for(const ticket of game.pendingReactions||[])if(ticket.owner===seat){const d=reactionDetails(game,ticket.id);if(d)meta.reactions[ticket.id]={sourceUid:d.entry.source.uid,hostUid:d.entry.host.uid,ability:d.ability,state:d.state,targetUids:d.targets.map(c=>c.uid),choices:choiceDescriptors(d.choices)};}
  game.active=seat;
  const hosts=[p.district,...p.characters,...p.locations,...(p.spells||[])];
+ if(canAct)for(const host of [...p.characters,...p.locations])for(const {id,d} of characterAttacks(host)){
+  if(!d.targeted)continue;
+  meta.attackTargets[host.uid]||={};
+  meta.attackTargets[host.uid][id]=targetedAttackTargets(game,host,d).map(c=>c.uid);
+ }
  if(canAct)for(const host of hosts)for(const source of [host,...(host.skills||[]),...(host.equipment||[])])for(const ability of cardAbilities(definition(source))){
   if(!['activated','on-summon','on-play'].includes(ability.trigger))continue;
   const state=abilityState(game,source,ability);
@@ -96,4 +101,9 @@ export function projectGame(source,seat){
 export function roomView(room,seat,connections=[false,false]){
  return {version:protocolVersion,code:room.code,revision:room.revision,status:room.status,seat,players:room.players.map((p,i)=>p?{name:p.name,ready:p.ready,configured:!!p.config,deckName:p.config?.name||'',connected:connections[i],...(i===seat?{config:p.config}:{})}:null),bothAwayAt:room.bothAwayAt,abandonMs:onlineLimits.abandonMs,endedReason:room.endedReason||'',game:room.game?projectGame(room.game,seat):null};
 }
-export function previewFor(room,seat,a){if(!room.game||room.status!=='playing'||room.game.active!==seat||decisionOwner(room.game)!==seat)throw Error('Wait for your attack window.');return attackForecast(room.game,a.uid,a.attackId,a.targetCount||1,{overcharge:a.overcharge??false,payment:a.payment,targetUid:typeof a.targetUid==='string'?a.targetUid:''});}
+export function previewFor(room,seat,a,revision=room.revision){
+ if(revision!==room.revision)throw Error('The board changed. Choose the attack again.');
+ if(!room.game||room.status!=='playing'||room.game.active!==seat||decisionOwner(room.game)!==seat)throw Error('Wait for your attack window.');
+ const {targetCount,...options}=attackOptions(a);
+ return attackForecast(room.game,a.uid,a.attackId,targetCount,options);
+}

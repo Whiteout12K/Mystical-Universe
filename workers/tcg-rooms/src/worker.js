@@ -85,7 +85,7 @@ export class MatchRoom extends DurableObject{
    if(data.type==='command'&&this.room.status==='waiting'&&
       (data.action?.kind==='configure'||(data.action?.kind==='ready'&&data.action.ready)))await this.refreshCards();
    this.prepare();
-   if(data.type==='preview'){ws.send(JSON.stringify({type:'preview',id:data.id,forecast:previewFor(this.room,attachment.seat,data.action||{})}));return;}
+   if(data.type==='preview'){ws.send(JSON.stringify({type:'preview',id:data.id,forecast:previewFor(this.room,attachment.seat,data.action||{},data.revision)}));return;}
    if(data.type!=='command')throw Error('Unknown message type.');
    const result=applyRoomCommand(this.room,attachment.seat,data);if(!result.duplicate){this.save(result.room,{frame:!!result.room.game});}
    this.push();ws.send(JSON.stringify({type:'ack',id:data.id,revision:this.room.revision}));await this.schedule();

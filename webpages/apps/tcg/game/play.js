@@ -62,7 +62,7 @@ import {cardFilters} from './deck-menu.js';
 import {matchingCards,availableDecks} from './deck-tools.js';
 import {releaseStatusHUD,pinStatus,pinPoints,scheduleStatusHUD,repinStatus,unpinStatus} from './status-hud.js';
 import {mountAttachments,mountStatus,attachmentDetails} from './attachments.js';
-import {characterAttacks,targetedAttackTargets,statBreakdown,attackElement,createGame,restoreGame,validateDeck,definition,dp,stats,attackPower,pay,reactionDetails,activateReaction as engineActivateReaction,play as enginePlay,equip as engineEquip,attack as engineAttack,defend,rollCritical,resolveAreaAttack,discardSpell as engineDiscardSpell,legalTargets,endTurn,activateAbility as engineActivateAbility,abilityState,attachmentChoices,resolveOpening,abilityTargets,abilityChoices,summonCandidates,damagePreview,statusLabels} from './online/engine-bridge.js';
+import {characterAttacks,targetedAttackTargets,statBreakdown,attackElement,createGame,restoreGame,validateDeck,definition,dp,stats,attackPower,pay,reactionDetails,refreshReactions,activateReaction as engineActivateReaction,play as enginePlay,equip as engineEquip,attack as engineAttack,defend,rollCritical,resolveAreaAttack,discardSpell as engineDiscardSpell,legalTargets,endTurn,activateAbility as engineActivateAbility,abilityState,attachmentChoices,resolveOpening,abilityTargets,abilityChoices,summonCandidates,damagePreview,statusLabels} from './online/engine-bridge.js';
 const app=document.querySelector('#tcg-app'),root=document.querySelector('#tcg-root'),embeddedLobby=!!document.querySelector('[data-tcg-play]');let duelToken='',duelReturnTo=lobbyPath;let game=null,view='play',error='';
 const actionFactories=new WeakMap(),cardInstances=new WeakMap(),cardDefinitions=new WeakMap();
 // Keep the mobile arrow attached to the tray controls as their height changes.
@@ -78,18 +78,87 @@ function reviewBlock(label,commit,unit=null){
 function actionButton(label,fn,definition={},cls=''){
  const b=button(label,()=>{if(b.beforeAction&&!b.beforeAction())return;needsManaChoice(definition.cost)?choosePayment(definition.cost,fn,b.paymentOwner,{context:b,label,extraCostText:[additionalCostText(definition),discardCostText(definition)].filter(Boolean).join(' · ')}):fn(null);},cls),parts=manaCostParts(definition.cost);if(parts.length){const price=node('span','tcg-button-cost');formatText(price,parts.join(' + '));b.append(document.createTextNode(' · '),price);}return b;
 }
-async function previewAttack(uid,attackId,count=1,overcharge=false){
- try{const forecast=online?await online.preview(uid,attackId,count,{overcharge}):attackForecast(game,uid,attackId,count,{overcharge}),content=node('div','tcg-attack-preview');const attacker=findUnit(uid)?.card,element=attacker?attackElement(attacker,characterAttacks(attacker).find(o=>o.id===attackId)?.d):'';content.append(formattedNode('h3','','Incoming attack · '+(forecast.variable?'Target-based '+(element?element+' ':'')+'damage':forecast.power+' '+(element?element+' ':'')+'ATK')),node('p','tcg-muted',forecast.notice));if(forecast.onHit?.length)content.append(formattedNode('p','tcg-forecast-on-hit','After dealing damage: '+forecast.onHit.join(' ')));
- const targets=node('div','tcg-forecast-targets');content.append(targets);
- for(const row of forecast.rows){const line=node('section','tcg-forecast-row');line.dataset.uid=row.uid;line.append(formattedNode('strong','',row.name+' · '+row.damage+' damage'),node('span','',row.lethal?'Would be defeated':Math.max(0,row.hp-row.damage)+' HP remaining'));if(row.def!==undefined)line.append(formattedNode('p','tcg-forecast-defenses',row.def+' DEF · '+(row.shield||0)+' Shield · '+row.hp+' current HP'));if(row.statuses?.length)line.append(formattedNode('p','tcg-forecast-statuses',row.statuses.join(' · ')));line.append(button('View '+row.name,()=>{const unit=findUnit(row.uid);if(unit)inspect(cardView(definition(unit.card),unit.card,unit.player),{parent:dialog});},'tcg-small-action'));if(row.reaction)line.append(formattedNode('p','',row.reaction));targets.append(line);}
- const own=game.players[game.active],host=own.characters.find(c=>c.uid===uid)||own.locations.find(c=>c.uid===uid),attackData=characterAttacks(host).find(o=>o.id===attackId)?.d;
- if(attackData.overcharge){const toggle=button(overcharge?'Overcharge: On · Tap to disable':'Overcharge: Off · Tap to enable',()=>{dialog.close();previewAttack(uid,attackId,count,!overcharge);});toggle.disabled=!overcharge&&!pay(game.players[game.active].mana,attackData.overcharge.cost,false);content.prepend(actionSection('Overcharge',formattedNode('p','',manaCostParts(attackData.overcharge.cost).join(' + ')+' extra mana · +'+attackData.overcharge.bonus+' damage'),toggle));}
- const totalCost={...(attackData.attackCost||{})};if(overcharge)for(const [k,v]of Object.entries(attackData.overcharge.cost))totalCost[k]=(totalCost[k]||0)+v;const paid=Object.values(totalCost).some(v=>v>0);
- const declare=targetUid=>paid?choosePayment(totalCost,payment=>commit(payment,targetUid),game.active,{label:overcharge?'Attack + Overcharge':'Attack'}):commit(null,targetUid);
- // A targeted attack: each forecast row gets its own button, and the attacker picks the recipient.
- if(attackData.targeted)for(const line of targets.querySelectorAll('.tcg-forecast-row')){const uidOf=line.dataset.uid,pick=button('Target '+(findUnit(uidOf)?definition(findUnit(uidOf).card).name:'this card'),()=>declare(uidOf),'tcg-primary');line.append(pick);}
- const commit=(payment,targetUid='')=>{dialog.close();try{attack(game,uid,attackId,{targetCount:count,overcharge,payment,targetUid});if(!game.pending&&!online){refreshResponses();handoff(decisionOwner(game),'Attack resolved. Resume play.','play');return;}handoff(game.pending?.needsRoll?game.active:1-game.active,game.pending?.needsRoll?'Roll the critical die.':'Respond to the attack.',game.pending?.needsRoll?'play':'defend');}catch(e){error=e.message;render();}};const footer=node('div','tcg-attack-preview-actions');footer.append(button('← Back',()=>dialog.close()));if(!attackData.targeted)footer.append(button('Declare Attack',()=>declare(''),'tcg-primary'));content.append(footer);const dialog=popup('Attack Preview',content,{parent:zoomDialog,closeOnly:true});
- }catch(e){error=e.message;render();}
+function targetedAttackFeedback(after){
+ const declaration=game.log.findLast(e=>e.id>after&&e.type==='Attack'&&e.targetUid);
+ if(!declaration)return null;
+ const {sourceUid,targetUid}=declaration;
+ const damage=game.log.findLast(e=>e.id>declaration.id&&e.type==='Damage'&&e.sourceUid===targetUid);
+ const crit=game.log.find(e=>e.id>declaration.id&&e.type==='Crit'&&e.sourceUid===sourceUid);
+ return {sourceUid,targetUid,text:[crit?.message,damage?.message||declaration.message].filter(Boolean).join(' ')};
+}
+async function previewAttack(uid,attackId,count=1,overcharge=false,parent=zoomDialog){
+ const revision=online?.room?.revision,match=game;
+ const attacker=findUnit(uid)?.card,attackData=characterAttacks(attacker).find(o=>o.id===attackId)?.d;
+ const current=()=>game===match&&(!online||online.room?.revision===revision)&&(!parent||parent.open);
+ if(!attackData)return;
+ try{
+  const forecast=online?await online.preview(uid,attackId,count,{overcharge},revision):attackForecast(game,uid,attackId,count,{overcharge});
+  if(!current())return;
+  const {targeted}=forecast,element=attackElement(attacker,attackData);
+  const content=node('div','tcg-attack-preview'),targets=node('div',targeted?'tcg-library-grid tcg-card-picker-grid':'tcg-forecast-targets');
+  content.append(formattedNode('h3','',attackData.name+' · '+(forecast.variable?'Target-based damage':forecast.power+' '+(element?element+' ':'')+'ATK')),node('p','tcg-muted',forecast.notice));
+  if(forecast.onHit?.length)content.append(formattedNode('p','tcg-forecast-on-hit','After dealing damage: '+forecast.onHit.join(' ')));
+  content.append(targets);
+  let dialog;
+  const cost={...(attackData.attackCost||{})};
+  if(attackData.overcharge){
+   const chargedCost={...cost};
+   for(const [key,value] of Object.entries(attackData.overcharge.cost))chargedCost[key]=(chargedCost[key]||0)+value;
+   const toggle=button(overcharge?'Overcharge On · Disable':'Overcharge Off · Enable',()=>{dialog.close();previewAttack(uid,attackId,count,!overcharge,parent);});
+   toggle.disabled=!overcharge&&!pay(game.players[game.active].mana,chargedCost,false);
+   content.prepend(actionSection('Overcharge',formattedNode('p','',manaCostParts(attackData.overcharge.cost).join(' + ')+' extra mana · +'+attackData.overcharge.bonus+' damage'),toggle));
+   if(overcharge)Object.assign(cost,chargedCost);
+  }
+  if(needsManaChoice(cost))content.insertBefore(formattedNode('p','tcg-muted','Attack cost · '+manaCostParts(cost).join(' + ')),targets);
+  const commit=(payment,targetUid)=>{
+   if(!current()||!dialog.open)return;
+   dialog.close();
+   try{
+    error='';
+    const before=game.logSerial;
+    attack(game,uid,attackId,{targetCount:count,overcharge,payment,targetUid,revision});
+    if(online){closeZoom();return;}
+    if(targetUid)lastMove=targetedAttackFeedback(before);
+    refreshResponses();
+    const pending=game.pending;
+    const phase=pending&&!pending.needsRoll?'defend':'play';
+    const next=pending&&!pending.needsRoll?1-game.active:game.active;
+    if(game.winner!==null||(!pending&&decisionOwner(game)===revealedOwner)){view='play';render();return;}
+    handoff(next,pending?.needsRoll?'Roll the critical die.':pending?'Respond to the attack.':'Attack resolved. Resume your turn.',phase);
+   }catch(e){error=e.message;render();}
+  };
+  const declare=(targetUid='',targetName='')=>{
+   if(needsManaChoice(cost))choosePayment(cost,payment=>commit(payment,targetUid),game.active,{label:targetName?'Hit '+targetName:overcharge?'Attack + Overcharge':'Attack'});
+   else commit(null,targetUid);
+  };
+  for(const row of forecast.rows){
+   const unit=findUnit(row.uid);
+   const line=node('section','tcg-forecast-row'+(targeted?' tcg-picker-option':''));
+   line.dataset.uid=row.uid;
+   line.append(formattedNode('strong','',row.name));
+   const pick=()=>declare(row.uid,row.name);
+   if(targeted&&unit){
+    const face=cardView(definition(unit.card),unit.card,unit.player,{onInspect:pick});
+    face.setAttribute('aria-label','Select '+row.name+' as attack target');
+    mountStatus(face,unit.card,game,false);
+    line.append(face);
+   }
+   const result=row.interrupted?'A trigger interrupts the hit':row.lethal?'Would be defeated':Math.max(0,row.hp-row.damage)+' HP remaining';
+   line.append(node('span','',row.damage+' damage · '+result));
+   if(row.def!==undefined)line.append(formattedNode('p','tcg-forecast-defenses',row.def+' DEF · '+row.shield+' Shield · '+row.hp+' current HP'));
+   if(row.statuses?.length)line.append(formattedNode('p','tcg-forecast-statuses',row.statuses.join(' · ')));
+   if(row.onHit?.length)line.append(formattedNode('p','tcg-forecast-statuses','After dealing damage: '+row.onHit.join(' ')));
+   if(row.reaction)line.append(formattedNode('p','',row.reaction));
+   if(unit)line.append(button('View '+row.name,()=>inspect(cardView(definition(unit.card),unit.card,unit.player),{parent:dialog}),'tcg-small-action'));
+   if(targeted)line.append(button('Hit '+row.name,pick,'tcg-primary'));
+   targets.append(line);
+  }
+  const footer=node('div','tcg-attack-preview-actions');
+  footer.append(button('← Back',()=>dialog.close()));
+  if(!targeted)footer.append(button('Declare Attack',()=>declare(),'tcg-primary'));
+  content.append(footer);
+  dialog=popup(targeted?'Choose Attack Target':'Attack Preview',content,{parent,closeOnly:true});
+ }catch(e){if(current()){error=e.message;render();}}
 }
 // ── Undo (solo games against the computer) ──
 // Each of your moves saves the game first. Undo is cleared when the computer acts, the turn
@@ -189,7 +258,7 @@ function ensureChoices(controls){
  return false;
 }
 function refreshResponses(){
- if(!game||online)return;const valid=(game.pendingReactions||[]).map(r=>reactionDetails(game,r.id)).filter(Boolean);game.pendingReactions=valid.map(d=>d.ticket);game.responseOwner=game.pending?.needsRoll?null:valid.find(d=>d.state.enabled)?.ticket.owner??null;
+ if(game&&!online)refreshReactions(game);
 }
 // "Player 1 can take an action": each optional reaction gets a button named for what it does
 // ("Draw 1 card · 1 [Light]"). One with no choices resolves from here; one that needs a target or
@@ -201,7 +270,7 @@ function optionalActions(owner){
  box.append(formattedNode('p','tcg-optional-actions-heading',game.players[owner].name+' can take '+(rows.length===1?'an action':rows.length+' actions')+'.'));
  for(const {ticket,entry,ability,targets,choices}of rows){
   const row=node('div','tcg-optional-action');row.append(node('span','tcg-optional-action-source',definition(entry.source).name+(ability.name?' · '+ability.name:'')));
-  if(local){const label=reactionActionLabel(ability),needsPick=choices.length||['ally','self-and-ally','self-or-ally','enemy-character','enemy','event-target'].includes(ability.target)&&targets.length>1;
+  if(local){const label=reactionActionLabel(ability),needsPick=choices.length||ability.target==='self-and-ally'&&targets.length>0||['character','ally','self-or-ally','enemy-character','enemy','event-target'].includes(ability.target)&&targets.length>1;
    const act=needsPick?button(label+' …',()=>{const unit=findUnit(entry.source.uid)||findUnit(entry.host?.uid);if(unit){
     const face=cardView(definition(unit.card),unit.card,unit.player);
     actionFactories.set(face,()=>{const controls=node('div','tcg-card-actions');appendReactions(controls,unit.card);return controls;});
@@ -216,19 +285,25 @@ function optionalActions(owner){
 function appendReactions(actions,source){
  const tickets=(game.pendingReactions||[]).filter(r=>r.sourceUid===source.uid),seen=new Set();
  for(const ticket of tickets){if(seen.has(ticket.abilityId))continue;seen.add(ticket.abilityId);const details=reactionDetails(game,ticket.id);if(!details)continue;const {ability,state,targets,choices}=details,section=effectSection(ability),controls=[],values={};let target=null;section.dataset.sourceUid=source.uid;section.dataset.abilityId=ability.id;section.dataset.commandName=ability.name||'Reaction';
-  if(['ally','self-and-ally','self-or-ally','enemy-character','enemy','event-target'].includes(ability.target)){target=cardChoice(targets.map(c=>[c.uid,definition(c).name+' · '+c.hp+' HP']),'Choose Reaction Target');controls.push(target);section.append(target);}
+  if(['character','ally','self-and-ally','self-or-ally','enemy-character','enemy','event-target'].includes(ability.target)){
+   const choices=targets.map(c=>[c.uid,definition(c).name+' · '+c.hp+' HP']);
+   if(ability.target==='self-and-ally')choices.unshift(['','No additional ally']);
+   target=cardChoice(choices,'Choose Reaction Target');controls.push(target);section.append(target);
+  }
   for(const choice of choices){values[choice.key]=cardChoice(choice.options,choice.label,{requireExplicit:choice.key==='attach'||choice.key.startsWith('cost:')||choice.key.startsWith('discard:')||choice.label==='Discard From Hand'});controls.push(values[choice.key]);section.append(values[choice.key]);}
   const activate=actionButton('Pay & Resolve · '+tickets.filter(r=>r.abilityId===ticket.abilityId).length+' available',payment=>{try{activateReaction(game,ticket.id,{payment,targetUid:target?.value||'',choices:Object.fromEntries(Object.entries(values).map(([key,c])=>[key,c.value]))});error='';render();}catch(e){error=e.message;render();}},ability);activate.paymentOwner=ticket.owner;activate.beforeAction=()=>ensureChoices(controls);activate.disabled=!state.enabled;activate.title=state.reason;if(state.reason){section.classList.add('is-unavailable');section.append(node('p','tcg-unavailable-reason',state.reason));}section.append(activate);actions.append(section);
  }
 }
-function resolveDefense(uid,{confirmed=false}={}){const unit=findUnit(uid)?.card;if(!unit)return;if(settings.confirmBlocks&&!confirmed){reviewBlock('Block · '+damagePreview(game,unit)+' damage',()=>resolveDefense(uid,{confirmed:true}),unit);return;}try{const damage=damagePreview(game,unit);defend(game,uid);lastMove={text:definition(unit).name+' blocks · '+damage+' damage',sourceUid:uid};if(game.winner!==null){view='play';render();}else if(game.pending){view='defend';render();}else handoff(game.active,'Attack resolved. Resume your turn.','play');}catch(e){error=e.message;render();}}
+const canRespondToHit=seat=>!!game.pending&&!game.pending.needsRoll&&game.responseOwner===null&&seat===1-game.active;
+const canChooseBlocker=seat=>canRespondToHit(seat)&&!game.pending.areaTargets;
+function resolveDefense(uid,{confirmed=false}={}){const unit=findUnit(uid)?.card;if(!unit||!canChooseBlocker(revealedOwner))return;if(settings.confirmBlocks&&!confirmed){reviewBlock('Block · '+damagePreview(game,unit)+' damage',()=>resolveDefense(uid,{confirmed:true}),unit);return;}try{const damage=damagePreview(game,unit);defend(game,uid);if(online){closeZoom();return;}lastMove={text:definition(unit).name+' blocks · '+damage+' damage',sourceUid:uid};if(game.winner!==null){view='play';render();}else if(game.pending){view='defend';render();}else handoff(game.active,'Attack resolved. Resume your turn.','play');}catch(e){error=e.message;render();}}
 function effectDescription(label,text,unit=null){return renderEffectDescription(node('p'),label,text,unit);}
 function showEffect(unit,label,parent){const sources=[definition(unit),...(unit.skills||[]).map(definition),...(unit.equipment||[]).map(definition),...(unit.statuses||[]).map(s=>catalog[s.sourceId])],details=reactionDescriptions(label.match(/\[[^\]]+\]/)?.[0]||label,sources);popup(label,effectDescription(label,(details.length?details:[effectDetails(unit,label)]).join('\n\n'),unit),{parent,closeOnly:true});}
 // End Turn is allowed for the seat on this screen when it is that seat's turn, nothing is
 // pending, and no Mage spell still needs resolving. The button and the E shortcut share these.
 function canEndTurn(){
  if(!game||game.winner!==null)return false;
- const ownIndex=online?onlineView.seat:matchOptions.ai?0:game.active,p=game.players[ownIndex],canAct=online?game.online.canAct:ownIndex===game.active&&!game.pending;
+ const {ownIndex,canAct}=seats(),p=game.players[ownIndex];
  return canAct&&!(p.spells||[]).some(s=>definition(s).spellMode==='mage');
 }
 function passTurn(){const previousPlayer=game.active;endTurn(game);if(game.endRequested){render();return;}if(game.winner!==null)render();else handoff(game.active,'Your mana has refreshed. Your hand is private.','play',previousPlayer);}
@@ -290,8 +365,8 @@ function boardGuide(viewer,blockerMode){
  box.open=boardGuideOpen??false;box.addEventListener('toggle',()=>{boardGuideOpen=box.open;});
  return box;
 }
-function showBoard(player=game.players[0],{blockers=false}={}){
- const content=node('div','tcg-board-overview'),tabs=node('div','tcg-board-tabs'),grid=node('div','tcg-library-grid tcg-board-grid');let dialog,selected=game.players.indexOf(player);const blockerMode=blockers||!!(game.pending&&!game.pending.needsRoll&&!game.pending.areaTargets&&revealedOwner===1-game.active);
+function showBoard(player=game.players[0]){
+ const content=node('div','tcg-board-overview'),tabs=node('div','tcg-board-tabs'),grid=node('div','tcg-library-grid tcg-board-grid');let dialog,selected=game.players.indexOf(player);const blockerMode=canChooseBlocker(revealedOwner);
  const buttons=game.players.map((owner,index)=>button(owner.name+' · '+dp(owner)+' DP',()=>{selected=index;paint();},'tcg-board-tab'));tabs.append(...buttons);tabs.setAttribute('aria-label','Show a player’s field');
  const viewer=online?onlineView.seat:matchOptions.ai?0:game.active,note=boardGuide(viewer,blockerMode);
  function paint(){
@@ -307,7 +382,7 @@ function showBoard(player=game.players[0],{blockers=false}={}){
  }
  // While blockers are being chosen: how many, and how much damage is coming.
  const blockNote=blockerMode&&game.pending?formattedNode('p','tcg-blocker-note','Choose '+(game.pending.remaining||1)+' blocker'+((game.pending.remaining||1)===1?'':'s')+' · '+game.pending.power+' '+(attackElement(null,{affinity:game.pending.affinity,subElement:game.pending.subElement})?attackElement(null,{affinity:game.pending.affinity,subElement:game.pending.subElement})+' ':'')+'ATK incoming from '+game.pending.name+'’s '+game.pending.skill):null;
- const controls=node('div','tcg-board-state-actions');controls.append(endTurnControl());if(matchOptions.ai&&!online)controls.append(undoControl());if(!online)controls.append(autoControl());content.tabIndex=-1;content.autofocus=true;content.append(note,controls,tabs,...(blockNote?[blockNote]:[]),grid,node('p','tcg-dismiss-hint','Tap outside the battlefield to return.'));dialog=popup('Battlefield',content,{closeButton:false});dialog.addEventListener('close',()=>resetEndTurn(),{once:true});paint();
+ const controls=node('div','tcg-board-state-actions');controls.append(endTurnControl());if(matchOptions.ai&&!online)controls.append(undoControl());if(!online)controls.append(autoControl());content.tabIndex=-1;content.autofocus=true;content.append(note,controls,tabs,...(blockNote?[blockNote]:[]),grid,node('p','tcg-dismiss-hint','Tap outside the battlefield to return.'));dialog=popup('Battlefield',content);dialog.addEventListener('close',()=>resetEndTurn(),{once:true});paint();
 }
 
 function appendArmoryEquip(actions,player,host){
@@ -342,9 +417,9 @@ function appendAbilities(actions,player,source,host=source){
 }
 let zoomDialog=null,libraryDialog=null;
 function closeZoom(){for(const dialog of [...document.querySelectorAll('dialog.tcg-zoom[open]')].reverse())dialog.close();zoomDialog=libraryDialog=null;}
-function popup(title,content,{showTitle=true,parent=null,closeOnly=false,closeButton=true}={}){cancelAI();resetEndTurn();endTurnArmedUntil=0;if(!parent)closeZoom();const dialog=node('dialog','tcg-zoom');zoomDialog=dialog;dialog.setAttribute('aria-label',title);
+function popup(title,content,{showTitle=true,parent=null,closeOnly=false}={}){cancelAI();resetEndTurn();endTurnArmedUntil=0;if(!parent)closeZoom();const dialog=node('dialog','tcg-zoom');zoomDialog=dialog;dialog.setAttribute('aria-label',title);
  if(content.matches?.('p,.tcg-rules'))dialog.classList.add('tcg-prose-dialog');
- const heading=node('header','tcg-modal-heading');if(showTitle)heading.append(node('h2','',bracketCase(title)));else dialog.classList.add('tcg-card-inspection');if(showTitle&&closeButton)heading.append(button('Close ×',()=>dialog.close()));dialog.append(heading,content);document.body.append(dialog);
+ const heading=node('header','tcg-modal-heading');if(showTitle)heading.append(node('h2','',bracketCase(title)),button('Close ×',()=>dialog.close()));else dialog.classList.add('tcg-card-inspection');dialog.append(heading,content);document.body.append(dialog);
  dialog.addEventListener('click',e=>{if(e.target===dialog&&!closeOnly)dialog.close();});dialog.addEventListener('cancel',e=>{if(closeOnly)e.preventDefault();});dialog.addEventListener('close',()=>{releaseCardImages(dialog);for(const card of dialog.querySelectorAll('.tcg-card,.tcg-discard-slot,.tcg-mini-face'))unfitCard(card);dialog.remove();if(zoomDialog===dialog)zoomDialog=parent?.isConnected?parent:null;if(libraryDialog===dialog)libraryDialog=null;scheduleAI();},{once:true});formatParagraphs(dialog);bindEffectGlossary(dialog,(name,text)=>popup(name,effectDescription(name,text),{parent:dialog,closeOnly:true}));dialog.showModal();return dialog;
 }
 function choosePayment(cost,commit,owner=game.pending?1-game.active:game.active,{context=null,label='Activate',extraCostText=''}={}){
@@ -455,7 +530,7 @@ function inspectAttachment(item,back){
 function readyToAttack(player,unit){
  if(!game||game.winner!==null||game.phase==='opening'||game.pending||game.players[game.active]!==player||unit.attacked||unit.rested||unit.hp<=0||statusPrevents(unit,'attack'))return false;
  const type=definition(unit).type;if(type!=='character'&&type!=='location')return false;
- return characterAttacks(unit).some(({d})=>(!d.attackCost||pay(player.mana,d.attackCost,false))&&(!d.targeted||targetedAttackTargets(game).length));
+ return characterAttacks(unit).some(({id,d})=>(!d.attackCost||pay(player.mana,d.attackCost,false))&&(!d.targeted||targetedAttackTargets(game,unit,d,id).length));
 }
 function readySword(){const box=node('span','tcg-ready-attack');box.title='Can attack this turn';box.setAttribute('aria-label','Can attack this turn');box.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3v3.2l-9.6 9.6-3-3L18 3.2Z"/><path d="m5.6 12.4 6 6-1.4 1.4-1.6-1.6-2.9 2.9a1.2 1.2 0 0 1-1.7-1.7l2.9-2.9-1.6-1.6Z"/></svg>';return box;}
 function cardView(d,instance=null,player=null,{onInspect=null,fit=true}={}){
@@ -517,12 +592,16 @@ function scheduleAI(){
    if(action.kind==='ability')for(const id of Object.values(action.options?.choices||{}))if(catalog[id])faces.push(catalog[id]);
    if(faces.length)await prepareCardImages(faces.filter(d=>!d.minion));
    if(game!==current||automationRevision!==ticket||!aiNeedsAction())return;
-   const previous=game.active;if(settings.explainAI){cue.text=cue.text.replace(/[.\s]*$/,'')+'.';cue.explanation=explainAIAction(game,action,owner).replace(/[.\s]*$/,'')+'.';}lastMove=cue;undoStack=[];applyAIAction(game,action);if(action.key)state.used.add(action.key);state.steps++;
+   const previous=game.active,before=game.logSerial;
+   if(settings.explainAI){cue.text=cue.text.replace(/[.\s]*$/,'')+'.';cue.explanation=explainAIAction(game,action,owner).replace(/[.\s]*$/,'')+'.';}
+   undoStack=[];applyAIAction(game,action);
+   lastMove=action.kind==='attack'&&action.targetUid?{...cue,...targetedAttackFeedback(before)}:cue;
+   if(action.key)state.used.add(action.key);state.steps++;
    if(game.endRequested){view='play';render();return;}
    if(!matchOptions.ai&&game.winner===null){
     refreshResponses();if(game.responseOwner!==null&&autoPlayers.has(game.responseOwner)){view='play';render();return;}
     if(action.kind==='end'){autoPlayers.delete(owner);handoff(game.active,'Your mana has refreshed.','play',previous);return;}
-    if(game.pending){handoff(1-game.active,'Choose an attack recipient.','defend');return;}
+    if(game.pending){handoff(game.pending.needsRoll?game.active:1-game.active,game.pending.needsRoll?'Roll the critical die.':'Choose an attack recipient.',game.pending.needsRoll?'play':'defend');return;}
     if(owner!==game.active){autoPlayers.delete(owner);handoff(game.active,'Attack resolved. Resume your turn.','play');return;}
    }
    view=game.pending&&(!matchOptions.ai||game.active===1)?'defend':'play';render();
@@ -720,7 +799,7 @@ function publicDiscardLinks(){const links=node('div','tcg-public-discards');for(
 // changed, just those cards are swapped in; anything else replaces the side. Nothing lists what
 // a board shows, so card or effect changes need no code.
 const boardMemory=new WeakMap();
-function seats(){const ownIndex=online?onlineView.seat:matchOptions.ai?0:game.responseOwner??(game.pending&&view==='defend'?1-game.active:game.active);return{ownIndex,canAct:online?game.online.canAct:ownIndex===game.active&&!game.pending};}
+function seats(){const ownIndex=online?onlineView.seat:matchOptions.ai?0:game.responseOwner??(game.pending&&view==='defend'?1-game.active:game.active);return{ownIndex,canAct:online?game.online.canAct:ownIndex===game.active&&!game.pending&&game.responseOwner===null};}
 const isFieldCard=node=>node.parentElement?.classList.contains('tcg-free-field')&&node.dataset?.cardUid;
 // The board's markup with each field card left as a placeholder (the "skeleton"), plus one
 // fingerprint per field card. Mounting details (drag layer, entrance fade, keyboard serials) are
@@ -782,7 +861,7 @@ function board(player,interactive,{own=interactive,ownIndex=game.players.indexOf
  const fieldCards=[...section.querySelectorAll('.tcg-card:not(.tcg-shared-spell)')];
  if(matchOptions.ai&&!own){const sorted=[...fieldCards].sort((a,b)=>{const rank=c=>{const unit=cardInstances.get(c);return unit?.minion?0:definition(unit).type==='character'?1:definition(unit).type==='location'?2:3;};return rank(a)-rank(b);});arrangeField(sorted.map(c=>c.dataset.cardUid));section.style.setProperty('--ai-card-height',Math.max(76,170-fieldCards.length*5)+'px');}
  for(const [i,card]of fieldCards.entries()){stageFieldCard(game,card,card.dataset.cardUid);field.append(card);movable(card,card.dataset.cardUid,{index:i,total:fieldCards.length,enabled:interactive,invertY:!own});}
- if(own&&!interactive)for(const card of fieldCards){const unit=cardInstances.get(card);if(game.pending&&!game.pending.areaTargets&&!game.pending.needsRoll&&legalTargets(game).some(c=>c.uid===unit?.uid))card.classList.add('is-eligible-blocker');actionFactories.set(card,()=>{const controls=node('div','tcg-card-actions');if(unit){appendReactions(controls,unit);for(const item of [...unit.skills||[],...unit.equipment||[]])appendReactions(controls,item);if(game.pending&&!game.pending.areaTargets&&!game.pending.needsRoll&&legalTargets(game).some(c=>c.uid===unit.uid))controls.append(button('Block · '+damagePreview(game,unit)+' damage',()=>resolveDefense(unit.uid)));}return controls;});}
+ if(own&&!interactive)for(const card of fieldCards){const unit=cardInstances.get(card);if(canChooseBlocker(ownIndex)&&legalTargets(game).some(c=>c.uid===unit?.uid))card.classList.add('is-eligible-blocker');actionFactories.set(card,()=>{const controls=node('div','tcg-card-actions');if(unit){appendReactions(controls,unit);for(const item of [...unit.skills||[],...unit.equipment||[]])appendReactions(controls,item);if(canChooseBlocker(ownIndex)&&legalTargets(game).some(c=>c.uid===unit.uid))controls.append(button('Block · '+damagePreview(game,unit)+' damage',()=>resolveDefense(unit.uid)));}return controls;});}
 
  for(const area of [...section.querySelectorAll('.tcg-area')])area.remove();section.append(field,piles(player));for(const card of fieldCards){const label=card.querySelector(':scope>.tcg-field-status');if(label)pinStatus(card,label);}for(const corner of ['tl','tr','bl','br']){const ornament=node('span','tcg-field-embroidery '+corner);ornament.setAttribute('aria-hidden','true');section.append(ornament);}return section;}
 // Bootstrap's `legend+*` rule (for floated fieldset legends, unused here) makes the browser restyle
@@ -830,8 +909,8 @@ function render(){clearBattleNotice();if(!game){modes();return;}if(view==='cover
  if(game.responseOwner!==null)status.append(optionalActions(game.responseOwner));
  if(game.pending?.needsRoll){status.append(node('h2','','Critical Roll · dice'),node('p','','Roll once. The result is added to every hit of this attack.'));if(ownIndex===game.active)status.append(button('⚄ Roll Crit',()=>resolveCombatAction(()=>rollCritical(game)),'tcg-dice-button'));}
  if(game.pending?.critRoll)status.append(node('p','tcg-dice-result',['⚀','⚁','⚂','⚃','⚄','⚅'][game.pending.critRoll-1]+' Rolled '+game.pending.critRoll+' · +'+game.pending.critRoll+' damage'));
- if(game.pending?.areaTargets&&!game.pending.needsRoll){status.append(node('p','','Area attack · All marked cards are hit. No blockers are chosen.'));if(ownIndex===1-game.active)status.append(button('Resolve Area Attack',()=>resolveCombatAction(()=>resolveAreaAttack(game)),'tcg-primary'));}
- if(game.pending){status.prepend(node('h2','tcg-attack-phase-heading','Attack Phase'),node('p','tcg-attack-phase-step',attackPhaseText(game,ownIndex)));const text=node('p');eventText(text,game.pending.name+' · '+(game.pending.damageFormula?.of==='target'?'Damage depends on the chosen recipient':game.pending.power+' incoming damage before defense'),{players:game.players});status.append(text);if(!game.pending.needsRoll&&!game.pending.areaTargets&&(matchOptions.ai?0:ownIndex)===1-game.active)status.append(button('Choose Blocker',()=>showBoard(p,{blockers:true})),button('Choose on Board',()=>{app.classList.toggle('tcg-choosing-blocker');}));}
+ if(game.pending?.areaTargets&&!game.pending.needsRoll){status.append(node('p','','Area attack · All marked cards are hit. No blockers are chosen.'));if(canRespondToHit(ownIndex))status.append(button('Resolve Area Attack',()=>resolveCombatAction(()=>resolveAreaAttack(game)),'tcg-primary'));}
+ if(game.pending){status.prepend(node('h2','tcg-attack-phase-heading','Attack Phase'),node('p','tcg-attack-phase-step',attackPhaseText(game,ownIndex)));const text=node('p');eventText(text,game.pending.name+' · '+(game.pending.damageFormula?.of==='target'?'Damage depends on the chosen recipient':game.pending.power+' incoming damage before defense'),{players:game.players});status.append(text);if(canChooseBlocker(ownIndex))status.append(button('Choose Blocker',()=>showBoard(p)),button('Choose on Board',()=>{app.classList.toggle('tcg-choosing-blocker');}));}
  if(aiNeedsAction()){status.append(node('p','tcg-muted',decisionOwner(game)===0?'Auto is choosing a move…':'Opponent is choosing a move…'));scheduleAI();}
  if(status.children.length)document.body.append(status);
  if(lastMove)for(const card of app.querySelectorAll('.tcg-free-field>[data-card-uid]')){if(card.dataset.cardUid===lastMove.sourceUid)card.classList.add('tcg-move-source');if(card.dataset.cardUid===lastMove.targetUid)card.classList.add('tcg-move-target');}
@@ -879,10 +958,14 @@ async function startOnline(code){
   if(room.revision===onlineRevision&&game)return;onlineRevision=room.revision;
   if(room.status==='waiting'){waitingRoom(room);return;}
   if(room.status==='ended'&&!room.game?.winner&&room.game?.winner!==0){enterMenu('tcg-setup-screen');app.append(node('h2','','Room Closed'),node('p','',room.endedReason||'This room has ended.'),button('Battle Replay',showReplay),button('Go Back to Menu',leaveDuel,'tcg-exit-button'));return;}
-  const previous=game?.active;matchOptions={online:true,ai:false};if(game&&game.online)Object.assign(game,room.game);else game=room.game;error='';view=game.pending&&game.active!==room.seat?'defend':'play';lastMove=game.log.at(-1)?{text:game.log.at(-1).message}:null;render();if(previous!==undefined&&previous!==game.active)announce(game.players[game.active].name+'’s turn');
+  const previous=game?.active,before=game?.logSerial;
+  matchOptions={online:true,ai:false};if(game&&game.online)Object.assign(game,room.game);else game=room.game;
+  error='';view=game.pending&&game.active!==room.seat?'defend':'play';
+  lastMove=targetedAttackFeedback(before??game.logSerial)||(game.log.at(-1)?{text:game.log.at(-1).message}:null);
+  render();if(previous!==undefined&&previous!==game.active)announce(game.players[game.active].name+'’s turn');
  }
  const client=new OnlineClient(code,{onError:onlineError,onStatus:message=>{onlineStatus=message;app.inert=!!loading||client.busy;onlineConnection();},onState:receive});
- online=client;setOnlineEngine({command:action=>{const request=client.command(action);app.inert=client.busy;return request.finally(()=>app.inert=false);},onError:onlineError});try{await client.start();}catch(e){onlineError(e);}
+ online=client;setOnlineEngine({command:(action,revision)=>{const request=client.command(action,revision);app.inert=client.busy;return request.finally(()=>app.inert=client.busy||!!loading);},onError:onlineError});try{await client.start();}catch(e){onlineError(e);}
 }
 
 if(embeddedLobby)app.append(node('p','tcg-muted','Preparing your saved decks…'));
@@ -896,13 +979,13 @@ function sharedSpells(canAct,ownIndex,owner){
  if(!zone.children.length)zone.hidden=true;return zone;
 }
 
-function resolveCombatAction(action){try{error='';action();if(online){render();return;}refreshResponses();handoff(decisionOwner(game),game.pending?'Respond to the attack.':'Attack resolved. Resume play.',game.pending?'defend':'play');}catch(e){error=e.message;render();}}
+function resolveCombatAction(action){try{error='';action();if(online){closeZoom();return;}refreshResponses();handoff(game.pending?1-game.active:game.active,game.pending?'Respond to the attack.':'Attack resolved. Resume play.',game.pending?'defend':'play');}catch(e){error=e.message;render();}}
 
 // One Attack section for any attack a character can use: printed, an attached attack Skill,
 // or an attack printed on an attached Skill or Equipment.
 function attackSection(player,c,{id,d,source,kind}){
- const count=d.maxTargets>1?select(Array.from({length:d.maxTargets},(_,i)=>[String(i+1),String(i+1)]),kind==='skill'?'Number of skill recipients':'Number of recipients'):null;if(count)count.value=String(d.maxTargets);
- const hit=button('',()=>previewAttack(c.uid,id,Number(count?.value||1)));formatText(hit,(d.name?'Attack: '+d.name+' · ':'')+attackButtonLabel(player,c,d).replace(/^Attack · /,''));const noTarget=d.targeted&&!targetedAttackTargets(game).length;hit.disabled=c.attacked||c.rested||statusPrevents(c,'attack')||noTarget||!pay(player.mana,d.attackCost||{},false);if(noTarget)hit.title='No non-leader enemy to target.';else if(d.attackCost&&!pay(player.mana,d.attackCost,false))hit.title='Not enough mana for this attack.';hit.classList.add('tcg-attack-button');
+ const count=!d.targeted&&d.maxTargets>1?select(Array.from({length:d.maxTargets},(_,i)=>[String(i+1),String(i+1)]),kind==='skill'?'Number of skill recipients':'Number of recipients'):null;if(count)count.value=String(d.maxTargets);
+ const hit=button('',()=>previewAttack(c.uid,id,Number(count?.value||1)));formatText(hit,(d.name?'Attack: '+d.name+' · ':'')+attackButtonLabel(player,c,d).replace(/^Attack · /,''));const noTarget=d.targeted&&!targetedAttackTargets(game,c,d,id).length;hit.disabled=c.attacked||c.rested||statusPrevents(c,'attack')||noTarget||!pay(player.mana,d.attackCost||{},false);if(noTarget)hit.title='No eligible enemy character or location to target.';else if(d.attackCost&&!pay(player.mana,d.attackCost,false))hit.title='Not enough mana for this attack.';hit.classList.add('tcg-attack-button');
  const facts=[manaCostParts(d.attackCost||{}).length?'Costs '+manaCostParts(d.attackCost).join(' + '):'No extra cost',d.targeted?'You pick a non-leader enemy; no blocking':['enemy-board','entire-board'].includes(d.pattern)?'Hits every card in range; no blocking':d.pattern==='random-enemies'?'Hits random enemies':d.maxTargets>1?'Hits up to '+d.maxTargets+' cards; the opponent chooses blockers':'The opponent chooses who blocks',...(definition(c).type==='character'?['Rests '+definition(c).name]:[])];
  const section=actionSection('Attack',node('p','tcg-ability-source',kind==='item'?d.name+' · '+definition(source).name:d.name),formattedNode('p','tcg-ability-facts',facts.join(' · ')),...(count?[actionField('How many cards to hit',count)]:[]),hit);
  section.classList.add('tcg-attack-action');

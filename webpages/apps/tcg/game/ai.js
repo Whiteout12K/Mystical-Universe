@@ -70,13 +70,12 @@ export function chooseAIAction(game,{used=new Set(),difficulty='standard',lookah
  }
  // Characters and locations with their own attacks. Targeted attacks get one candidate per enemy,
  // favouring hits that defeat the card; paid attacks include their mana cost.
- const foes=targetedAttackTargets(game);
- for(const card of [...p.characters,...p.locations.filter(l=>l.hp>0&&(definition(l).attacks||[]).length)])if(!card.attacked&&!card.rested&&!statusPrevents(card,'attack')){
+ for(const card of [...p.characters,...p.locations])if(card.hp>0&&!card.attacked&&!card.rested&&!statusPrevents(card,'attack')){
   const attacks=characterAttacks(card);
   for(const {id,d}of attacks)for(const overcharge of d.overcharge?[false,true]:[false]){
    const cost={...(d.attackCost||{})};if(overcharge)for(const [k,v]of Object.entries(d.overcharge.cost))cost[k]=(cost[k]||0)+v;
    const power=attackPower(p,card,d)+(overcharge?d.overcharge.bonus:0),base=40+power;
-   if(d.targeted)for(const foe of foes)add({kind:'attack',uid:card.uid,attackId:id,targetCount:1,overcharge,targetUid:foe.uid},base+(power>=foe.hp?30:0)+(foe.leader?6:0)-foe.hp*.4,'attack:'+card.uid+':'+id+':'+overcharge+':'+foe.uid,cost);
+   if(d.targeted)for(const foe of targetedAttackTargets(game,card,d))add({kind:'attack',uid:card.uid,attackId:id,targetCount:1,overcharge,targetUid:foe.uid},base+(power>=foe.hp?30:0)-foe.hp*.4,'attack:'+card.uid+':'+id+':'+overcharge+':'+foe.uid,cost);
    else add({kind:'attack',uid:card.uid,attackId:id,targetCount:d.maxTargets||1,overcharge},base,'attack:'+card.uid+':'+id+':'+overcharge,cost);
   }
  }
