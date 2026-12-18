@@ -95,7 +95,7 @@
         {
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
-          "fingerprint": "29101:ae8bfd37:675e87e5",
+          "fingerprint": "21849:6a2470f4:23ffd7d2",
           "index": 0,
           "x": 48,
           "y": 48
@@ -103,7 +103,7 @@
         {
           "type": "js_defineFunction",
           "identity": "\"Game: Update Player Costume\"",
-          "fingerprint": "2331:e5886cb:a00d804b",
+          "fingerprint": "2219:6527a355:62a2d4f7",
           "index": 1,
           "x": 3085.588621291199,
           "y": 48
@@ -111,7 +111,7 @@
         {
           "type": "js_defineFunction",
           "identity": "\"Game: Switch Party Character\"",
-          "fingerprint": "4796:9ad582ed:27567e89",
+          "fingerprint": "4369:bfba31f1:f6bf7835",
           "index": 2,
           "x": 3998.588621291199,
           "y": 48
@@ -149,10 +149,34 @@
           "y": 418.78608948900705
         },
         {
+          "type": "js_whenKeyPressed",
+          "identity": "\"1\"",
+          "fingerprint": "556:1dc3801c:61cf3dba",
+          "index": 7,
+          "x": 48,
+          "y": 4488.5
+        },
+        {
+          "type": "js_whenKeyPressed",
+          "identity": "\"2\"",
+          "fingerprint": "556:b20e0dbe:be28efda",
+          "index": 8,
+          "x": 48,
+          "y": 4681
+        },
+        {
+          "type": "js_whenKeyPressed",
+          "identity": "\"3\"",
+          "fingerprint": "556:a9b07c5c:9c62adfa",
+          "index": 9,
+          "x": 48,
+          "y": 4873.5
+        },
+        {
           "type": "js_defineFunction",
           "identity": "\"Game: Quick Ultimate\"",
-          "fingerprint": "2326:8e72f43d:fd49f4e3",
-          "index": 7,
+          "fingerprint": "1976:297d9917:38039df3",
+          "index": 10,
           "x": 12069.411391970469,
           "y": 48
         },
@@ -160,7 +184,7 @@
           "type": "js_whenClicked",
           "identity": "\"ui-ultimate-party-1\"",
           "fingerprint": "563:8b83e97b:7a035b1b",
-          "index": 8,
+          "index": 11,
           "x": 13053.411391970469,
           "y": 48
         },
@@ -168,7 +192,7 @@
           "type": "js_whenClicked",
           "identity": "\"ui-ultimate-party-2\"",
           "fingerprint": "563:e3b113d9:41a67c7b",
-          "index": 9,
+          "index": 12,
           "x": 13792.411391970469,
           "y": 48
         },
@@ -176,23 +200,23 @@
           "type": "js_whenClicked",
           "identity": "\"ui-ultimate-party-3\"",
           "fingerprint": "563:d1aaaad7:de7b3a5b",
-          "index": 10,
+          "index": 13,
           "x": 14533.411391970469,
           "y": 48
         },
         {
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
-          "fingerprint": "5167:bf8b93bf:3eef1701",
-          "index": 11,
+          "fingerprint": "5153:baf80c58:852cb8dc",
+          "index": 14,
           "x": 1855.8063718961805,
           "y": 2771.9519552128286
         },
         {
           "type": "js_defineFunction",
           "identity": "\"Game: Deal Click Damage\"",
-          "fingerprint": "2536:82efbbb4:c7d7847e",
-          "index": 12,
+          "fingerprint": "3169:7357eb66:d35c5b66",
+          "index": 15,
           "x": 4954.411391970469,
           "y": 889.3483131932848
         },
@@ -200,23 +224,23 @@
           "type": "js_whenClicked",
           "identity": "\"Player\"",
           "fingerprint": "775:37599424:acf09c70",
-          "index": 13,
+          "index": 16,
           "x": 2215.588621291199,
           "y": 2216.559878208177
         },
         {
           "type": "js_defineFunction",
           "identity": "\"Game: Settings\"",
-          "fingerprint": "6453:1bc0b723:d0826fc5",
-          "index": 14,
+          "fingerprint": "4470:698f7d0d:131ef949",
+          "index": 17,
           "x": 16233.411391970469,
           "y": 48
         },
         {
           "type": "js_defineFunction",
           "identity": "\"Player: Create Body\"",
-          "fingerprint": "3168:668e21ac:70967a88",
-          "index": 15,
+          "fingerprint": "3005:f98d10b8:337896be",
+          "index": 18,
           "x": 16233.411391970469,
           "y": 1056.5
         },
@@ -224,15 +248,23 @@
           "type": "js_defineFunction",
           "identity": "\"Player: Follow Body\"",
           "fingerprint": "4998:898acb68:90e07da4",
-          "index": 16,
+          "index": 19,
           "x": 16233.411391970469,
           "y": 1681
         },
         {
           "type": "js_defineFunction",
+          "identity": "\"Player: Read Movement\"",
+          "fingerprint": "9638:5970e2d3:303d90ff",
+          "index": 20,
+          "x": 16233.411391970469,
+          "y": 8523
+        },
+        {
+          "type": "js_defineFunction",
           "identity": "\"Player: Smooth Move\"",
-          "fingerprint": "11554:87c7582a:23146608",
-          "index": 17,
+          "fingerprint": "11512:76d16723:bd821db",
+          "index": 21,
           "x": 16233.411391970469,
           "y": 2665.5
         },
@@ -240,39 +272,23 @@
           "type": "js_defineFunction",
           "identity": "\"Player: Move Step\"",
           "fingerprint": "1087:9b726f81:9d2987c3",
-          "index": 18,
+          "index": 22,
           "x": 16233.411391970469,
           "y": 4610
         },
         {
           "type": "js_defineFunction",
           "identity": "\"Player: Dash\"",
-          "fingerprint": "22473:b416830f:1ffcfa37",
-          "index": 19,
+          "fingerprint": "17150:f7b4bef0:f15f76a",
+          "index": 23,
           "x": 16233.411391970469,
           "y": 4850.5
-        },
-        {
-          "type": "js_defineFunction",
-          "identity": "\"Player: Dash Contact\"",
-          "fingerprint": "4228:8d9c935b:203a034b",
-          "index": 20,
-          "x": 16233.411391970469,
-          "y": 8523
-        },
-        {
-          "type": "js_whenClone",
-          "identity": "\"Player\"",
-          "fingerprint": "1711:2eb4e9e6:22caa09a",
-          "index": 21,
-          "x": 16233.411391970469,
-          "y": 9403.5
         },
         {
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
           "fingerprint": "1464:8ef5b56:8922a680",
-          "index": 22,
+          "index": 24,
           "x": 16233.411391970469,
           "y": 9916
         },
@@ -280,71 +296,47 @@
           "type": "js_defineFunction",
           "identity": "\"Player: Sprint and Stamina\"",
           "fingerprint": "10932:93285ebb:ef650e71",
-          "index": 23,
+          "index": 25,
           "x": 16233.411391970469,
           "y": 10252.5
         },
         {
-          "type": "js_defineFunction",
-          "identity": "\"Player: Basic Timing\"",
-          "fingerprint": "2709:779515c5:6c511db1",
-          "index": 24,
-          "x": 16233.411391970469,
-          "y": 12349
-        },
-        {
-          "type": "js_defineFunction",
-          "identity": "\"Game: Basic Attack\"",
-          "fingerprint": "5653:e8eea3a5:1d6bf99",
-          "index": 25,
-          "x": 16233.411391970469,
-          "y": 12909.5
-        },
-        {
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
-          "fingerprint": "3670:4e87198a:be9ca3a6",
+          "fingerprint": "2559:5ce871df:b14425c9",
           "index": 26,
           "x": 16233.411391970469,
           "y": 14014
         },
         {
-          "type": "js_whenBroadcast",
-          "identity": "\"World\"",
-          "fingerprint": "3816:e90abf3f:cc3e6a21",
-          "index": 27,
-          "x": 17424.41139197047,
-          "y": 48
-        },
-        {
           "type": "js_defineFunction",
           "identity": "\"Game: Spawn Dummy\"",
           "fingerprint": "5444:94f40b47:b2767f95",
-          "index": 28,
+          "index": 27,
           "x": 17424.41139197047,
           "y": 1040.5
         },
         {
           "type": "js_whenClicked",
           "identity": "\"Training Dummy\"",
-          "fingerprint": "464:eec1b196:f53066d2",
-          "index": 29,
+          "fingerprint": "722:60d78f7c:5e41d0ae",
+          "index": 28,
           "x": 17424.41139197047,
           "y": 1745
         },
         {
           "type": "js_whenClicked",
           "identity": "\"Training Dummy 2\"",
-          "fingerprint": "374:2a39ae4b:95abfcc9",
-          "index": 30,
+          "fingerprint": "653:1a1cc5b9:d6578d77",
+          "index": 29,
           "x": 17424.41139197047,
           "y": 1937.5
         },
         {
           "type": "js_whenClicked",
           "identity": "\"Training Dummy 3\"",
-          "fingerprint": "374:e390fc62:acb49e68",
-          "index": 31,
+          "fingerprint": "653:bf0daa7d:c709a8b7",
+          "index": 30,
           "x": 17424.41139197047,
           "y": 2130
         },
@@ -352,7 +344,7 @@
           "type": "js_whenMLEnemyDefeated",
           "identity": "",
           "fingerprint": "1022:98c6951e:361c2e36",
-          "index": 32,
+          "index": 31,
           "x": 17424.41139197047,
           "y": 2322.5
         },
@@ -360,39 +352,15 @@
           "type": "js_defineFunction",
           "identity": "\"Game: Remove Defeated Enemy\"",
           "fingerprint": "4378:5196406e:f72af12c",
-          "index": 33,
+          "index": 32,
           "x": 17424.41139197047,
           "y": 2659
-        },
-        {
-          "type": "js_whenBroadcast",
-          "identity": "\"World\"",
-          "fingerprint": "5965:ed1e327b:c91118bb",
-          "index": 34,
-          "x": 17424.41139197047,
-          "y": 3475.5
-        },
-        {
-          "type": "js_defineFunction",
-          "identity": "\"Enemy: Slam\"",
-          "fingerprint": "1640:b8a9ad25:6cb8bae9",
-          "index": 35,
-          "x": 17424.41139197047,
-          "y": 4588
-        },
-        {
-          "type": "js_whenClone",
-          "identity": "\"FX Enemy Ring\"",
-          "fingerprint": "3912:ae720727:c869d3b5",
-          "index": 36,
-          "x": 17424.41139197047,
-          "y": 4924.5
         },
         {
           "type": "js_defineFunction",
           "identity": "\"Game Setup: UI\"",
           "fingerprint": "22545:2b73a388:c3a82c8c",
-          "index": 37,
+          "index": 33,
           "x": 18766.41139197047,
           "y": 48
         },
@@ -400,7 +368,7 @@
           "type": "js_defineFunction",
           "identity": "\"Game Setup: Skill Buttons\"",
           "fingerprint": "20899:c1b990d4:58126da0",
-          "index": 38,
+          "index": 34,
           "x": 18766.41139197047,
           "y": 3648.5
         },
@@ -408,15 +376,15 @@
           "type": "js_whenClicked",
           "identity": "\"ui-skill-page\"",
           "fingerprint": "701:3408773a:a69797c8",
-          "index": 39,
+          "index": 35,
           "x": 18766.41139197047,
           "y": 6777
         },
         {
           "type": "js_whenClicked",
           "identity": "\"ui-skill-basic\"",
-          "fingerprint": "372:5ec5452c:610103c4",
-          "index": 40,
+          "fingerprint": "410:cacc9773:e27019bf",
+          "index": 36,
           "x": 18766.41139197047,
           "y": 6977.5
         },
@@ -424,7 +392,7 @@
           "type": "js_whenClicked",
           "identity": "\"ui-skill-special1\"",
           "fingerprint": "416:660aeceb:15dba2ff",
-          "index": 41,
+          "index": 37,
           "x": 18766.41139197047,
           "y": 7170
         },
@@ -432,7 +400,7 @@
           "type": "js_whenClicked",
           "identity": "\"ui-skill-special2\"",
           "fingerprint": "416:cf838643:846e57f",
-          "index": 42,
+          "index": 38,
           "x": 18766.41139197047,
           "y": 7362.5
         },
@@ -440,7 +408,7 @@
           "type": "js_whenClicked",
           "identity": "\"ui-skill-technical\"",
           "fingerprint": "418:a713961d:79153cdf",
-          "index": 43,
+          "index": 39,
           "x": 18766.41139197047,
           "y": 7555
         },
@@ -448,7 +416,7 @@
           "type": "js_whenClicked",
           "identity": "\"ui-skill-ultimate\"",
           "fingerprint": "416:34b5349f:4a9e3e7f",
-          "index": 44,
+          "index": 40,
           "x": 18766.41139197047,
           "y": 7747.5
         },
@@ -456,7 +424,7 @@
           "type": "js_whenClicked",
           "identity": "\"ui-skill-dash\"",
           "fingerprint": "365:c97b7faf:9dbf8211",
-          "index": 45,
+          "index": 41,
           "x": 18766.41139197047,
           "y": 7940
         },
@@ -464,7 +432,7 @@
           "type": "js_whenBroadcast",
           "identity": "\"World\"",
           "fingerprint": "3738:eab3aefd:c3bd1bbd",
-          "index": 46,
+          "index": 42,
           "x": 18766.41139197047,
           "y": 8132.5
         },
@@ -472,15 +440,15 @@
           "type": "js_defineFunction",
           "identity": "\"Game: Key Hint\"",
           "fingerprint": "1327:6d9ca88c:319a1196",
-          "index": 47,
+          "index": 43,
           "x": 18766.41139197047,
           "y": 8749
         },
         {
           "type": "js_defineFunction",
           "identity": "\"Game: Layout HUD\"",
-          "fingerprint": "17953:f6160f6:e2b4a5f4",
-          "index": 48,
+          "fingerprint": "17953:39d4e832:f1d2a8bc",
+          "index": 44,
           "x": 18766.41139197047,
           "y": 8997.5
         },
@@ -488,7 +456,7 @@
           "type": "js_defineFunction",
           "identity": "\"Game: Switch Device\"",
           "fingerprint": "1420:34b9de79:6d9a37c9",
-          "index": 49,
+          "index": 45,
           "x": 18766.41139197047,
           "y": 13054
         },
@@ -496,15 +464,15 @@
           "type": "js_defineFunction",
           "identity": "\"Game: Place Button\"",
           "fingerprint": "1925:d7e15701:ae3d8617",
-          "index": 50,
+          "index": 46,
           "x": 18766.41139197047,
           "y": 13462.5
         },
         {
           "type": "js_whenKeyPressed",
           "identity": "\"space\"",
-          "fingerprint": "775:796af066:285f03d0",
-          "index": 51,
+          "fingerprint": "813:92f5f3db:d60d528b",
+          "index": 47,
           "x": 18766.41139197047,
           "y": 13711
         },
@@ -512,7 +480,7 @@
           "type": "js_whenKeyPressed",
           "identity": "\"e\"",
           "fingerprint": "403:177ced17:79579119",
-          "index": 52,
+          "index": 48,
           "x": 18766.41139197047,
           "y": 13903.5
         },
@@ -520,7 +488,7 @@
           "type": "js_whenKeyPressed",
           "identity": "\"q\"",
           "fingerprint": "403:66e98116:f9fb0d4e",
-          "index": 53,
+          "index": 49,
           "x": 18766.41139197047,
           "y": 14096
         },
@@ -528,7 +496,7 @@
           "type": "js_whenKeyPressed",
           "identity": "\"f\"",
           "fingerprint": "404:746e2b99:62d85059",
-          "index": 54,
+          "index": 50,
           "x": 18766.41139197047,
           "y": 14288.5
         },
@@ -536,7 +504,7 @@
           "type": "js_whenKeyPressed",
           "identity": "\"r\"",
           "fingerprint": "403:3bb75d93:36fb3927",
-          "index": 55,
+          "index": 51,
           "x": 18766.41139197047,
           "y": 14481
         },
@@ -544,15 +512,15 @@
           "type": "js_whenKeyPressed",
           "identity": "\"shift\"",
           "fingerprint": "360:61a1c18:64dd87dc",
-          "index": 56,
+          "index": 52,
           "x": 18766.41139197047,
           "y": 14673.5
         },
         {
           "type": "js_defineFunction",
           "identity": "\"Game: Use Skill\"",
-          "fingerprint": "1000:7678f534:3c03c98c",
-          "index": 57,
+          "fingerprint": "2572:a1dc69ff:43111c45",
+          "index": 53,
           "x": 18766.41139197047,
           "y": 14866
         },
@@ -560,15 +528,15 @@
           "type": "js_defineFunction",
           "identity": "\"Game: Aim Assist\"",
           "fingerprint": "3376:49f6200e:1d0bc93e",
-          "index": 58,
+          "index": 54,
           "x": 18766.41139197047,
           "y": 15106.5
         }
       ],
       "view": {
-        "scale": 0.558,
-        "scrollX": 227,
-        "scrollY": -1798
+        "scale": 0.2,
+        "scrollX": 605,
+        "scrollY": 258
       }
     },
     "sample.js": {
@@ -1600,188 +1568,180 @@
       }
     },
     "characters/c1.js": {
+      "positions": [],
+      "view": {
+        "scale": 0.2,
+        "scrollX": 512,
+        "scrollY": 0
+      }
+    },
+    "skills.js": {
       "positions": [
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Setup\"",
-          "fingerprint": "4634:d9c89b8e:8a5583fa",
+          "identity": "\"Skills: Cast\"",
+          "fingerprint": "10700:65df6c0c:48d5ad7e",
           "index": 0,
           "x": 48,
           "y": 48
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Skills\"",
-          "fingerprint": "6594:d8699903:c0906f63",
+          "identity": "\"FX: Setup\"",
+          "fingerprint": "1149:8d57dd8d:ca0a452d",
           "index": 1,
-          "x": 48,
-          "y": 952.5
+          "x": 940,
+          "y": 48
         },
         {
-          "type": "js_whenBroadcast",
-          "identity": "\"World\"",
-          "fingerprint": "3369:443ae42a:ec7694d8",
+          "type": "js_whenClone",
+          "identity": "\"Skill Effect\"",
+          "fingerprint": "667:6de314a:1e9d4dca",
           "index": 2,
-          "x": 48,
-          "y": 2057
+          "x": 940,
+          "y": 336.5
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Swing\"",
-          "fingerprint": "705:95d932e8:86facf80",
+          "identity": "\"FX: Template Aura\"",
+          "fingerprint": "2451:c912483f:ccfe6a89",
           "index": 3,
-          "x": 48,
-          "y": 2705.5
+          "x": 940,
+          "y": 577
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Sword Animation\"",
-          "fingerprint": "4851:fb0845d7:7d844753",
+          "identity": "\"FX: Cast\"",
+          "fingerprint": "4566:c8516ef0:751d397a",
           "index": 4,
-          "x": 48,
-          "y": 2946
+          "x": 940,
+          "y": 961.5
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Cast Glow\"",
-          "fingerprint": "547:494c6df5:72a0fa0b",
+          "identity": "\"FX: Appearance\"",
+          "fingerprint": "2239:6f75984c:746b2958",
           "index": 5,
-          "x": 48,
-          "y": 4098.5
+          "x": 940,
+          "y": 1690
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Light Bolt\"",
-          "fingerprint": "7413:cf7ea09:575481c9",
+          "identity": "\"FX: Start Forward\"",
+          "fingerprint": "736:c7a6974f:a6524a4b",
           "index": 6,
-          "x": 48,
-          "y": 4291
+          "x": 940,
+          "y": 2178.5
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Searching Sphere\"",
-          "fingerprint": "8182:e9f5271a:1073b566",
+          "identity": "\"FX: Visual\"",
+          "fingerprint": "1135:94b55d83:b0068d69",
           "index": 7,
-          "x": 48,
-          "y": 5867.5
+          "x": 940,
+          "y": 2371
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Healing Field\"",
-          "fingerprint": "6911:4c548513:cd495d8d",
+          "identity": "\"FX: Impact\"",
+          "fingerprint": "1904:5da5a6b8:3af4d85e",
           "index": 8,
-          "x": 48,
-          "y": 7620
+          "x": 940,
+          "y": 2627.5
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Heal Party\"",
-          "fingerprint": "1925:6356ca50:c3c24f44",
+          "identity": "\"FX: Arm Pattern\"",
+          "fingerprint": "1241:d56738a3:78fd5bfb",
           "index": 9,
-          "x": 48,
-          "y": 9180.5
+          "x": 940,
+          "y": 3100
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Light Beam\"",
-          "fingerprint": "1853:2ea8795e:17ff2c96",
+          "identity": "\"FX: Run Pattern\"",
+          "fingerprint": "5122:24923fad:6a25fc0d",
           "index": 10,
-          "x": 48,
-          "y": 9581
+          "x": 940,
+          "y": 3404.5
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Aim Beam\"",
-          "fingerprint": "506:620b7237:5130237b",
+          "identity": "\"FX: Place Pattern\"",
+          "fingerprint": "4043:22a1a1e2:a593d568",
           "index": 11,
-          "x": 48,
-          "y": 10053.5
+          "x": 940,
+          "y": 4613
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Beam Tick\"",
-          "fingerprint": "482:c3eac327:c8958923",
+          "identity": "\"FX: Play Pattern\"",
+          "fingerprint": "2161:be57dc5b:c98d4aab",
           "index": 12,
-          "x": 48,
-          "y": 10246
+          "x": 940,
+          "y": 5405.5
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Beam Impact\"",
-          "fingerprint": "1895:d1db2c1a:3d0dcca8",
+          "identity": "\"FX: Pattern Strike\"",
+          "fingerprint": "2791:9df5469a:e1801b90",
           "index": 13,
-          "x": 48,
-          "y": 10438.5
+          "x": 940,
+          "y": 5918
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Aqua Form\"",
-          "fingerprint": "2027:7ce68e82:90361272",
+          "identity": "\"FX: Track Pattern\"",
+          "fingerprint": "963:31315ad2:8988ae4c",
           "index": 14,
-          "x": 48,
-          "y": 10863
+          "x": 940,
+          "y": 6654.5
         },
         {
-          "type": "js_whenBroadcast",
-          "identity": "\"World\"",
-          "fingerprint": "1301:afc570f7:1c6f5753",
+          "type": "js_defineFunction",
+          "identity": "\"FX: Active Window\"",
+          "fingerprint": "2441:2b99e5e2:174dcfe",
           "index": 15,
-          "x": 48,
-          "y": 11327.5
+          "x": 940,
+          "y": 6991
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Aura\"",
-          "fingerprint": "6083:2147e1bc:58957d9e",
+          "identity": "\"FX: Pattern Projectile\"",
+          "fingerprint": "5902:6e1b6ac6:3a776562",
           "index": 16,
-          "x": 48,
-          "y": 11664
+          "x": 940,
+          "y": 7471.5
         },
         {
           "type": "js_defineFunction",
-          "identity": "\"Avery: Aqua Guard Party\"",
-          "fingerprint": "1243:8927b00a:5e0790b6",
+          "identity": "\"FX: Spark\"",
+          "fingerprint": "1824:5fe3a4a:5de6279c",
           "index": 17,
-          "x": 48,
-          "y": 12864.5
-        },
-        {
-          "type": "js_defineFunction",
-          "identity": "\"Avery: Spirit Release\"",
-          "fingerprint": "2448:af940087:b4967343",
-          "index": 18,
-          "x": 48,
-          "y": 13225
-        },
-        {
-          "type": "js_defineFunction",
-          "identity": "\"Avery: Lynnhera\"",
-          "fingerprint": "11755:2e7b90d3:7268440f",
-          "index": 19,
-          "x": 48,
-          "y": 13745.5
-        },
-        {
-          "type": "js_defineFunction",
-          "identity": "\"Avery: Throw Spear\"",
-          "fingerprint": "1231:d29cd77d:b253fa0b",
-          "index": 20,
-          "x": 48,
-          "y": 15906
-        },
-        {
-          "type": "js_defineFunction",
-          "identity": "\"Avery: Light Spear\"",
-          "fingerprint": "4215:7eeea45d:bdb49bc1",
-          "index": 21,
-          "x": 48,
-          "y": 16154.5
+          "x": 940,
+          "y": 8544
         }
       ],
       "view": {
         "scale": 0.2,
-        "scrollX": 603,
-        "scrollY": 376
+        "scrollX": 493,
+        "scrollY": 26
+      }
+    },
+    "characters/c2.js": {
+      "positions": [],
+      "view": {
+        "scale": 0.2,
+        "scrollX": 512,
+        "scrollY": 0
+      }
+    },
+    "characters/c10.js": {
+      "positions": [],
+      "view": {
+        "scale": 0.2,
+        "scrollX": 512,
+        "scrollY": 0
       }
     }
   }

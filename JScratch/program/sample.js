@@ -711,13 +711,6 @@ mlChangeResource("mana", "C1", -15, "cost"); // Spend mana, respecting free-cost
 mlDealScaledDamage("Enemy", "C1", 150, "defense", "water", "basic"); // Deal Water Basic Skill damage based on 150% of live defense.
 mlDealDamage(50, "Enemy", "C1", {element:"fire", skill:"basic", crit:false}); // Run the hit through combat effects.
 mlHitLanded(); // True if the last damage block in this script hit HP or a shield.
-mlCastPattern("sweep", "images/world/avery/fx/swing_{n}.png", 4, 18, 0.55, "value1", {offset:28, follow:true, effect:"blind"}); // After preparing a cast, run the common melee hitbox in World.
-mlCastPattern("field", "images/world/kaden/fx/ice_ring_{n}.png", 4, 14, 1.2, "value1", {duration:3, interval:0.5}); // A stationary area that can hit once per pulse.
-mlDefineSkillScript("C1", "B1", {start:"Avery: Swing", stages:[
-    {pattern:"sweep", art:"images/world/avery/fx/slash_{n}.png", frames:4, fps:20, size:0.5, value:"value1"},
-    {pattern:"sweep", art:"images/world/avery/fx/slash_{n}.png", frames:4, fps:20, size:0.5, value:"value2", flip:true},
-]}); // Store a skill as steps: each basic stage picks its own entry.
-mlRunSkillScript(); // After preparing a cast, play that skill's stored steps.
 mlAction("movement", "C1"); // Movement multiplier, including Freeze and Marked.
 mlMove("C1", "Player", 3, 0); // Move with solids and tether restrictions. Pass scaled steps.
 mlSkillEvent("dash", "C1", {amount:100, targets:["Enemy"]}); // Inferno dash damage on enemies hit by the flames.
@@ -729,10 +722,9 @@ mlSkillData("C1", "special1", "icon"); // Read a skill icon, level, elements or 
 mlUseSkill("C1", "basic", 2); // Stage 2 of a combo (use "auto" to let the engine count).
 mlUseSkill("C1", "basic"); // Check costs and record the cast for this script.
 mlSkillCast("value1"); // Read a JSON damage or resource value at the caster's skill level.
-mlSkillTechnique("aqua"); // Toggle Avery's transformation for the current cast.
 mlWorldDash("active"); // Dash with the active character.
 mlWorldDash("active", 0, 20); // Spend 20 stamina; the program supplies movement and contact effects.
-mlDashResult(); // "dash", "portal" or "" after the dash block above.
+mlDashResult(); // "dash" or "" after the dash block above.
 
 
 // Combat & Animation: build skills from blocks. Effects are clones that only hurt what they touch.

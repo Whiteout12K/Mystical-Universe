@@ -259,7 +259,10 @@ function createCombat({
         if(id==="lifelink")mlSetResource(target,"health",Math.max(...mlLinkedTargets(target).map(other=>mlEffectResource(other,"health"))));
         mlSyncPoolLimits(limits,id);
         if((id==="shield"||id==="ultimate-shield")&&capacity>(mlEffectEntry(target,"negative-shield")?.capacity??Infinity))mlClearStatus(target,"negative-shield");
-        if(id==="knockback"||id==="knockback3")mlKnockback(target,source,id==="knockback"?5:15);
+        if(id==="knockback"||id==="knockback3"){
+            const meters=Math.max(0,mlEffectNumber(options.meters,id==="knockback"?5:15));
+            if(meters>0)mlKnockback(target,source,meters);
+        }
         if(id==="vert")mlChangeEffectResource(target,"health",mlScaledEffect(e,target,options.initialPercent,""));
         if(id==="ultimate-shield")e.convertAt=clock()+5000;
         if(id==="infinity-beans")for(const [bean,entry] of effects)if(mlBeans.has(bean))entry.expires=Infinity;

@@ -318,8 +318,8 @@ test('World uses c1 costume and supports normalized WASD/arrow movement off stag
     e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]))');
     const ml=await useMLGameData(e);
     e.run('broadcastMessage("World")');await e.flush();for(let i=0;i<25;i++)await e.tick();
-    // Avery's top-down animator replaces the character costume with directional frames.
-    assert.match(e.run('ENGINE.sprites.Player.costume'),/^images\/world\/avery\/idle_down_\d\.png$/);
+    assert.equal(e.run('ENGINE.sprites.Player.costume'),ml.dbs.character.c1.costume_1.preview_path);
+    assert.equal(e.run('spriteAnimationSpeed(ENGINE.sprites.Player)'),0);
     assert.equal(e.run('ENGINE.sprites["Training Dummy"].costume'),'images/world/training-dummy.png');
     const c1=ml.stats.computeCharacterStats(ml.dbs,e.run('PLAYER').data,'C1');
     assert.equal(e.run('ENGINE.variables.P1'),'C1');assert.equal(e.run('ENGINE.variables["C1 health"]'),c1.stats.health);
@@ -420,6 +420,11 @@ test('World party portraits switch main characters and keep each character’s l
         assert.equal(portraits[index].coordinateHorizontal,'right');
     }
     assert.ok(portraits[0].y>portraits[1].y&&portraits[1].y>portraits[2].y);
+    for(const [key,actor] of [["2","C2"],["3","C10"],["1","C1"]]){
+        e.run(`uiRunKeyHats("${key}")`);
+        await e.tick();
+        assert.equal(e.run('ENGINE.variables["Active Character"]'),actor);
+    }
     assert.ok(portraits[0]._uiSnapshot.values._portraitOpacity>portraits[2]._uiSnapshot.values._portraitOpacity);
     assert.equal(e.run('resolveValue(activeTeamCharacter("support 1"))'),'C3');
     e.run('ENGINE.variables["C1 health"]=800;ENGINE.variables["C2 health"]=600;ENGINE.variables["C10 mana"]=70');
@@ -433,9 +438,7 @@ test('World party portraits switch main characters and keep each character’s l
         for(let i=0;i<3;i++)await e.tick();
         assert.equal(e.run('resolveValue(getVar("Active Character"))'),key.toUpperCase());
         assert.equal(e.run('ENGINE.variables.P1'),key.toUpperCase());
-        // Avery (C1) uses the top-down animator; the others keep their character costume.
-        if(key==='c1')assert.match(e.run('ENGINE.sprites.Player.costume'),/^images\/world\/avery\//);
-        else assert.equal(e.run('ENGINE.sprites.Player.costume'),dbs.character[key].costume_1.preview_path);
+        assert.equal(e.run('ENGINE.sprites.Player.costume'),dbs.character[key].costume_1.preview_path);
         assert.deepEqual(Array.from(portraits,sprite=>sprite._uiSnapshot.values.selected),[1,2,3].map(slot=>slot===index));
     };
     await click(2,'c2');
@@ -447,12 +450,16 @@ test('World party portraits switch main characters and keep each character’s l
     const piercing=e.run('resolveValue(mlEffectiveStat("piercing","C10"))');
     const effectiveDefense=defense*(1-piercing*.005);
     const dummyHP=e.run('resolveValue(mlEnemyInfo("Training Dummy","current.health"))');
-    // Tapping a dummy swings the active character's basic attack instead of dealing free click damage.
-    // Kiara's claws reach about 22 units in front: stand below the dummy, facing it.
-    e.run('ENGINE.sprites.Player.x=0;ENGINE.sprites.Player.y=40;ENGINE.sprites.Player.variables.Facing="up";Math.random=()=>.99;uiRunClickHats(ENGINE.sprites["Training Dummy"])');
-    await e.flush();for(let i=0;i<6;i++)await e.tick();
-    assert.ok(e.run('resolveValue(mlEnemyInfo("Training Dummy","current.health"))')<dummyHP);
-    void attack,effectiveDefense;
+    const clickDamage=attack*attack/(attack+effectiveDefense);
+    e.run('ENGINE.sprites.Player.x=-500;ENGINE.sprites.Player.y=-300;Math.random=()=>.99');
+    for(let hit=1;hit<=3;hit++){
+        e.run('uiRunClickHats(ENGINE.sprites["Training Dummy"])');
+        await e.flush();
+        assert.ok(Math.abs(dummyHP-e.run('resolveValue(mlEnemyInfo("Training Dummy","current.health"))')-clickDamage*hit)<1e-8);
+        const number=e.run('Object.values(ENGINE.sprites).filter(s=>s.uiCombatNumber).at(-1)');
+        assert.equal(number.text,String(Math.round(clickDamage)));
+        assert.ok(e.run('mlEnemies.get(ENGINE.sprites["Training Dummy"]).flashUntil>ENGINE.clock'));
+    }
     const kiaraHP=e.run('ENGINE.variables["C10 health"]');
     e.run('uiRunClickHats(ENGINE.sprites.Player)');
     await e.flush();
@@ -499,7 +506,7 @@ test('World party portraits switch main characters and keep each character’s l
     assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
-test('World skill pages share Basic and Dash, use JSON stages and costs, and show a dual-element hit',async()=>{
+test('World skill pages keep the HUD and broadcast to manual skill handlers',async()=>{
     const e=effectsEngine();
     const {dbs}=await useMLGameData(e);
     for(const file of PROGRAM_FILES)e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
@@ -512,7 +519,6 @@ test('World skill pages share Basic and Dash, use JSON stages and costs, and sho
         e.run('render()');
     };
     const skill=id=>e.run(`ENGINE.sprites["ui-skill-${id}"]`);
-    const last=()=>e.run('Object.values(ENGINE.sprites).filter(sprite=>sprite.uiCombatNumber).at(-1)');
     assert.equal(skill('basic')._uiSnapshot.values.icon,dbs.character.c1.skills_path+'/skill_b/b1.svg');
     assert.equal(e.run('ENGINE.variables.Device'),'mobile');assert.equal(e.run('TOUCH_CONTROLS.mode'),'dpad');
     assert.equal(skill('special1').visible,true);
@@ -522,33 +528,18 @@ test('World skill pages share Basic and Dash, use JSON stages and costs, and sho
     assert.ok(skill('dash').y>skill('special1').y);
     assert.equal(skill('special1').y,skill('special2').y);
     assert.ok(skill('special1').y>skill('basic').y);
-    // Attacks only land when their effect touches the enemy: stand below the dummy, facing it.
-    e.run('ENGINE.sprites.Player.x=0;ENGINE.sprites.Player.y=40;ENGINE.sprites.Player.variables.Facing="up"');
-    const before=e.run('Object.values(ENGINE.sprites).filter(sprite=>sprite.uiCombatNumber).length');
-    e.run('ENGINE.sprites.Player.y=-200');
-    await click('skill-basic');for(let i=0;i<6;i++)await e.tick();
-    assert.equal(e.run('Object.values(ENGINE.sprites).filter(sprite=>sprite.uiCombatNumber).length'),before,'a swing out of reach deals no damage');
-    assert.equal(e.run('resolveValue(activeTeamStats("energy","C1"))'),0);
-    for(let i=0;i<30;i++)await e.tick(100); // let the combo reset
-    e.run('ENGINE.sprites.Player.y=40');
-    await click('skill-basic');for(let i=0;i<6;i++)await e.tick();
-    const first=Number(last().text);
-    // A tap during the swing is queued and swung once the basic interval has passed.
-    await click('skill-basic');
-    assert.equal(e.run('ENGINE.variables["Basic: Queued"]'),true);
-    for(let i=0;i<5;i++)await e.tick(100);
-    assert.equal(e.run('ENGINE.variables["Basic: Queued"]'),false);
-    assert.ok(Number(last().text)>first);
-    assert.equal(e.run('resolveValue(activeTeamStats("energy","C1"))'),16);
+    e.run(`whenBroadcast("Skill: C1 basic", changeVarBy("Basic input",1));
+        whenBroadcast("Skill: C1 special1", changeVarBy("Special input",1));
+        whenBroadcast("Skill: C2 ultimate", setVar("Ultimate input",getVar("Active Character")))`);
     const mana=e.run('ENGINE.variables["C1 mana"]');
+    const hp=e.run('ENGINE.sprites["Training Dummy"].variables.health');
+    await click('skill-basic');
     await click('skill-special1');
-    assert.equal(e.run('ENGINE.variables["C1 mana"]'),mana-120);
-    assert.ok(e.run('ENGINE.clones.some(clone=>clone.cloneName==="Skill Effect"&&clone.variables.Script==="Avery: Searching Sphere"&&!clone.deleted)'));
-    assert.ok(skill('special1')._uiSnapshot.values.cooldown>13);
-    await click('skill-special1');
-    assert.equal(e.run('ENGINE.variables["C1 mana"]'),mana-120);
-    for(let i=0;i<40;i++)await e.tick(100); // orbs home in, implode and finish
-    assert.equal(e.run('ENGINE.clones.some(clone=>clone.variables.Script==="Avery: Searching Sphere"&&!clone.deleted)'),false);
+    assert.equal(e.run('ENGINE.variables["Basic input"]'),1);
+    assert.equal(e.run('ENGINE.variables["Special input"]'),1);
+    assert.equal(e.run('ENGINE.sprites["Training Dummy"].variables.health'),hp);
+    assert.equal(e.run('ENGINE.variables["C1 mana"]'),mana);
+    assert.equal(e.run('typeof mlCastPattern'),"undefined");
     await click('skill-page');
     assert.equal(skill('basic').visible,true);
     assert.equal(skill('dash').visible,true);
@@ -594,15 +585,17 @@ test('World skill pages share Basic and Dash, use JSON stages and costs, and sho
     await click('ultimate-party-2');
     assert.equal(e.run('ENGINE.variables["Active Character"]'),'C2');
     assert.equal(e.run('ENGINE.variables["HUD: Skill Page"]'),1);
+    assert.equal(e.run('ENGINE.variables["Ultimate input"]'),'C2');
+    assert.equal(e.run('ENGINE.variables["C2 energy"]'),100);
+    await e.settle(e.run('executeBlock(mlUseSkill("C2","ultimate"),createScriptContext())'));
+    e.run('render()');
     assert.equal(shortcut.visible,false);
-    assert.equal(shortcut._uiSnapshot.values.selected,false);
     assert.equal(e.run('ENGINE.variables["C2 energy"]'),0);
-    assert.deepEqual(Array.from(last()._uiSnapshot.values.asteriskColors),[elementColors.get('--mlg-element-dark')]);
-    assert.equal(last().color,elementColors.get('--mlg-element-water'));
-    e.run('ENGINE.sprites.Player.variables.Facing="right"');
+    e.run('ENGINE.sprites.Player.variables.Facing="left";SENSING.keys={d:true}');
     const x=e.run('ENGINE.sprites.Player.x');
     await click('skill-dash');
     assert.ok(e.run('ENGINE.sprites.Player.x')>x);
+    e.run('SENSING.keys={}');
     assert.deepEqual(Array.from(e.run('ENGINE.errors'),error=>error.message),[]);
 });
 
@@ -638,6 +631,7 @@ test('World switches to the compact skill pages when the desktop row reaches the
     // The bars never move: bottom middle even on the narrowest screens, with the camera centered on the player.
     await resize(225);
     assert.equal(readUI('hp','y'),30);assert.equal(readUI('mp','y'),24);assert.equal(readUI('hp','x'),0);
+    assert.ok(readUI('skill-basic','y')-readUI('skill-basic','height')/2>readUI('hp','y')+readUI('hp','height')/2);
     assert.equal(e.run('ENGINE.variables["Camera: Offset Y"]'),0);
     await resize(600);
     assert.equal(readUI('skill-page','visible'),false);
@@ -680,29 +674,6 @@ test('ML group targets cover the whole roster once and use each living enemy’s
     assert.equal(read('activeTeamStats("health","Defeated")'),0);
     assert.equal(read('getVar("Group Hit")'),true);
     assert.equal(read('getVar("Actor Outside Group")'),'');
-    assert.deepEqual(Array.from(e.run('ENGINE.errors'),error=>error.message),[]);
-});
-
-test('World Aqua Mode blocks spend shield off-field and remove the party buff when toggled off',async()=>{
-    const e=effectsEngine();
-    await useMLGameData(e);
-    for(const file of PROGRAM_FILES)e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
-    e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]));broadcastMessage("World")');
-    for(let i=0;i<12;i++)await e.tick();
-    const run=blocks=>e.settle(e.run(`executeBlocks([${blocks}],createScriptContext())`));
-    const read=block=>e.run(`resolveValue(${block})`);
-    e.run('PLAYER.data.character_builds.c1.loadout.technical=["T1"]');
-    await run('mlApplyEffect("shield","C1","i","C1",{amount:250}),callFunction("Skills: Cast","C1","technical"),callFunction("Game: Switch Party Character","C2")');
-    assert.equal(read('getVar("Active Character")'),'C2');
-    assert.equal(read('mlEffectStacks("aqua-form","C1")'),1);
-    assert.equal(read('mlShieldCapacity("shield","C1")'),250);
-    for(let i=0;i<11;i++)await e.tick(100);
-    const drain=read('teamStats("health","C1")')*.01;
-    assert.equal(read('mlShieldCapacity("shield","C1")'),250-drain);
-    assert.equal(read('mlEffectStacks("aqua-guard","C2")'),1);
-    await run('callFunction("Game: Switch Party Character","C1"),callFunction("Skills: Cast","C1","technical")');
-    assert.equal(read('mlEffectStacks("aqua-form","C1")'),0);
-    assert.equal(read('mlEffectStacks("aqua-guard","C2")'),0);
     assert.deepEqual(Array.from(e.run('ENGINE.errors'),error=>error.message),[]);
 });
 
@@ -1537,6 +1508,20 @@ function effectsEngine(catalog=effectCatalog,overrides={}){
     }});
 }
 
+test('ML knockback converts meters to stage pixels for default and custom distances',async()=>{
+    const e=effectsEngine();
+    await e.settle(e.run(`executeBlocks([
+        createSprite("Caster"),createSprite("Target"),moveTo("Target",3,4),
+        mlApplyEffect("knockback","Target",0,"Caster",{meters:10}),
+        setVar("Custom X",spriteX("Target")),setVar("Custom Y",spriteY("Target")),
+        mlApplyEffect("knockback","Target",0,"Caster"),
+        mlApplyEffect("knockback3","Target",0,"Caster")
+    ],createScriptContext())`));
+    assert.equal(e.run('Math.hypot(ENGINE.variables["Custom X"]-3,ENGINE.variables["Custom Y"]-4)'),50);
+    const target=e.run('ENGINE.sprites.Target');
+    assert.equal(Math.hypot(target.x-3,target.y-4),150);
+});
+
 test('ML waves spawn independent enemies from the catalog with live roster stats',async()=>{
     const e=effectsEngine();
     await useMLGameData(e);
@@ -2001,7 +1986,8 @@ test('Super Shield pulses and drains horizontally across the full height of the 
     assert.deepEqual(fills.slice(0,2).map(row=>row[1]),['#97d23c','#9cddff']);
     assert.equal(shieldFill(frame),fills[2]);
     assert.equal(width,98);
-    assert.deepEqual([left,top,height],[fills[0][2],fills[0][3],fills[0][5]]);
+    assert.deepEqual([left,top,height],[fills[1][2],fills[1][3],fills[1][5]]);
+    assert.equal(fills[0][2],left+fills[1][4],'HP begins after the shield fill');
     assert.ok(glow(frame)>0);
     assert.equal(frame.label,'200 / 200');
     e.run('ENGINE.clock+=Math.PI*360');
@@ -2357,7 +2343,7 @@ test('360° aim: angle to a point, the touch stick angle, and effects placed alo
     assert.equal(e.run('ENGINE.errors.length'),0);
 });
 
-test('World player body, dash glide, sprint stamina and basic stages at a steady rhythm',async()=>{
+test('World player body, dash glide and sprint stamina',async()=>{
     const e=effectsEngine();
     await useMLGameData(e);
     for(const file of PROGRAM_FILES)e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
@@ -2369,18 +2355,9 @@ test('World player body, dash glide, sprint stamina and basic stages at a steady
     assert.ok(e.run('ENGINE.sprites["Player Shadow"].y<ENGINE.sprites.Player.y'));
     assert.equal(e.run('ENGINE.sprites["Player Hitbox"].variables.Actor'),'C1');
     assert.deepEqual(JSON.parse(e.run('JSON.stringify(combatCandidates("players").map(s=>s.name))')),['Player Hitbox']);
-    // At 100% attack speed basic attacks swing every 0.4 s and go through stages 1, 2, 3, 1.
-    assert.equal(e.run('ENGINE.variables["Basic: Interval"]'),.4);
-    const stages=[];
-    for(let i=0;i<4;i++){
-        e.run('executeBlock(callFunction("Game: Basic Attack"),createScriptContext())');await e.tick();
-        stages.push(e.run('ENGINE.variables["Basic: Stage"]'));
-        for(let k=0;k<5;k++)await e.tick(100);
-    }
-    assert.deepEqual(stages,[1,2,3,1]);
-    // Dash glides about 110 units the way the player faces and costs 20 stamina.
+    // With no held directions, dash uses the last movement direction and costs 20 stamina.
     for(let i=0;i<20;i++)await e.tick(100);
-    e.run('ENGINE.sprites.Player.x=0;ENGINE.sprites.Player.y=-200;ENGINE.sprites.Player.variables.Facing=0;ENGINE.variables["Enemy: Dummies Fight Back"]=false');
+    e.run('ENGINE.sprites.Player.x=0;ENGINE.sprites.Player.y=-200;ENGINE.sprites.Player.variables["Move Angle"]=0;ENGINE.sprites.Player.variables.Facing=180');
     const stamina=()=>e.run('ENGINE.variables["C1 stamina"]');const before=stamina();
     e.run('executeBlock(callFunction("Player: Dash"),createScriptContext())');
     await e.tick(16);assert.equal(e.run('ENGINE.sprites.Player.variables.Dashing'),true);
@@ -2422,76 +2399,9 @@ test('World player body, dash glide, sprint stamina and basic stages at a steady
     // Stamina refills by the stamina regen stat after the pause.
     const rested=stamina();for(let i=0;i<30;i++)await e.tick(100);
     assert.ok(stamina()>rested);
-    assert.deepEqual(Array.from(e.run('ENGINE.errors'),error=>error.message),[]);
-});
-
-test('Kaden and Kiara skills only land through their effects, and pillars, beams and pulses spawn where expected',async()=>{
-    const e=effectsEngine();
-    await useMLGameData(e);
-    for(const file of PROGRAM_FILES)e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
-    e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]));Math.random=()=>.99;broadcastMessage("World")');
-    await e.flush();for(let i=0;i<20;i++)await e.tick(100);
-    e.run('ENGINE.variables["Enemy: Dummies Fight Back"]=false');
-    // Training Dummy 2 (at -170, 30) has no shield, so its health shows every hit.
-    const hp=()=>e.run('resolveValue(mlEnemyInfo("Training Dummy 2","current.health"))');
-    const cast=async(character,slot,ticks=8)=>{
-        await e.settle(e.run(`executeBlock(callFunction("Game: Switch Party Character","${character}"),createScriptContext())`));
-        e.run(`executeBlock(callFunction("Skills: Cast","${character}","${slot}"),createScriptContext())`);
-        for(let i=0;i<ticks;i++)await e.tick(50);
-    };
-    const clones=script=>e.run(`ENGINE.clones.filter(c=>c.cloneName==="Skill Effect"&&c.variables.Script==="${script}"&&!c.deleted).length`);
-    // Out of reach: no damage.
-    e.run('ENGINE.sprites.Player.x=-170;ENGINE.sprites.Player.y=-230;ENGINE.sprites.Player.variables.Facing="up"');
-    let before=hp();await cast('C2','basic');assert.equal(hp(),before);
-    for(let i=0;i<20;i++)await e.tick(100);
-    // Next to the dummy, facing it: Kaden's ice spikes and Kiara's claws land.
-    e.run('ENGINE.sprites.Player.x=-170;ENGINE.sprites.Player.y=-20;ENGINE.sprites.Player.variables.Facing="up"');
-    before=hp();await cast('C2','basic');assert.ok(hp()<before,'ice spikes');
-    for(let i=0;i<20;i++)await e.tick(100);
-    e.run('ENGINE.sprites.Player.x=-170;ENGINE.sprites.Player.y=-20;ENGINE.sprites.Player.variables.Facing="up"');
-    before=hp();await cast('C10','basic');assert.ok(hp()<before,'claws');
-    // Kaden's pillars: one clone per hit around him; his ultimate fires two beams (forward and back).
-    e.run('ENGINE.variables["C2 mana"]=9999;ENGINE.variables["C2 energy"]=100');
-    await cast('C2','special1',12);assert.equal(clones('Kaden: Ice Pillar'),4);
-    await cast('C2','ultimate',4);assert.equal(clones('Kaden: Ice Beam'),2);
-    assert.equal(clones('Kaden: Ice Pillar'),4,'new beam clones leave pillars running');
-    assert.deepEqual(Array.from(e.run('ENGINE.clones.filter(c=>c.variables.Script==="Kaden: Ice Beam").map(c=>c.variables.Variant)')),[1,-1]);
-    assert.equal(e.run('ENGINE.sprites["Skill Effect"].variables.Script'),undefined,'the shared source keeps no cast state');
-    // Kiara's pulse implodes around her and hits the dummy beside her.
-    for(let i=0;i<40;i++)await e.tick(100);
-    e.run('ENGINE.variables["C10 energy"]=100;ENGINE.sprites.Player.x=-170;ENGINE.sprites.Player.y=-20');
-    before=hp();await cast('C10','ultimate',12);assert.ok(hp()<before,'volt pulse');
-    assert.deepEqual(Array.from(e.run('ENGINE.errors'),error=>error.message),[]);
-});
-
-test('a skill can use the shared projectile and field commands with cast stats and no bespoke hitbox script',async()=>{
-    const e=effectsEngine();
-    await useMLGameData(e);
-    for(const file of PROGRAM_FILES)e.run(fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8'));
-    e.run('ENGINE.functions=new Map(ENGINE.program.filter(b=>b.type==="defineFunction").map(b=>[b.name,b]));Math.random=()=>.99;broadcastMessage("World")');
-    for(let i=0;i<20;i++)await e.tick();
-    e.run('ENGINE.variables["Enemy: Dummies Fight Back"]=false;ENGINE.sprites.Player.x=-170;ENGINE.sprites.Player.y=-100;ENGINE.sprites.Player.variables.Facing="up"');
-    const hp=()=>e.run('resolveValue(mlEnemyInfo("Training Dummy 2","current.health"))');
-    const cast=recipe=>e.settle(e.run(`executeBlocks([mlUseSkill("C1","basic",1),${recipe}],createScriptContext())`));
-    let before=hp();
-    await cast('mlCastPattern("projectile","images/world/kaden/fx/ice_dagger_{n}.png",2,14,.3,"value1",{speed:420,range:25})');
-    for(let i=0;i<12;i++)await e.tick(50);
-    assert.equal(hp(),before,'a shorter projectile expires before reaching the enemy');
-    await cast('mlCastPattern("projectile","images/world/kaden/fx/ice_dagger_{n}.png",2,14,.3,"value1",{speed:420,range:220})');
-    for(let i=0;i<12;i++)await e.tick(50);
-    assert.ok(hp()<before,'the longer projectile hits through collision');
-
-    e.run('ENGINE.sprites.Player.y=30');
-    before=hp();
-    await cast('mlCastPattern("field","images/world/kaden/fx/ice_ring_{n}.png",4,14,1.2,"value1",{interval:.25,duration:.6,effect:"blind"})');
-    for(let i=0;i<3;i++)await e.tick(50);
-    const afterFirst=hp();
-    assert.ok(afterFirst<before);
-    assert.equal(e.run('resolveValue(mlEffectStacks("blind","Training Dummy 2"))'),1);
-    await e.tick(50);
-    assert.equal(hp(),afterFirst,'overlap does not hit again before the next field pulse');
-    for(let i=0;i<6;i++)await e.tick(50);
-    assert.ok(hp()<afterFirst,'the next pulse can hit the same enemy again');
+    e.run('TOUCH_CONTROLS.pointerId=1;setTouchDirection(0,-1);SENSING.keys={d:true};uiRunKeyHats("shift")');
+    await e.tick(16);
+    assert.equal(e.run('ENGINE.sprites.Player.variables["Dash Angle"]'),270);
     assert.deepEqual(Array.from(e.run('ENGINE.errors'),error=>error.message),[]);
 });
 

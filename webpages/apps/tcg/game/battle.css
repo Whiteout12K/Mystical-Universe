@@ -156,7 +156,7 @@ body>.tcg-status-box{position:fixed}.tcg-status-box p{margin:0 0 8px}.tcg-status
 .tcg-floating-feedback :is(.tcg-term,.tcg-number){font-size:inherit;line-height:inherit}
 body>.tcg-status-box{z-index:650}
 body:has(dialog[open])>:is(.tcg-feedback-layer,.tcg-status-box){visibility:hidden}
-.tcg-attack-phase-heading{margin:0 0 6px;font:700 21px/1.2 Georgia,serif;color:#ffc6d9}
+.tcg-status-box :is(.tcg-attack-phase-heading,.tcg-announcement-heading){margin:0 0 6px;font:700 21px/1.2 Georgia,serif;color:#ffc6d9;overflow-wrap:anywhere}
 .tcg-status-box .tcg-attack-phase-step{font-weight:700;color:#fff0dc}
 .tcg-log .tcg-log-entry{margin-top:1px;margin-bottom:1px;padding-block:2px;line-height:1.4}
 .tcg-log .tcg-log-entry.is-reaction{padding-block:0;line-height:1.35}
@@ -166,9 +166,22 @@ body:has(dialog[open])>:is(.tcg-feedback-layer,.tcg-status-box){visibility:hidde
 .tcg-card-inspection .tcg-inspect-actions :is(button,fieldset,select){content-visibility:visible;backdrop-filter:none;-webkit-backdrop-filter:none}
 .tcg-room-create,.tcg-room-join{padding:18px 0;border-top:1px solid #bd8f9c55;margin-top:18px;max-width:650px}
 .tcg-room-join-row{display:flex;align-items:end;gap:12px}.tcg-room-join-row .tcg-field{flex:1;margin:0}.tcg-room-join-row input{width:100%;font:700 20px monospace;letter-spacing:.15em}.tcg-room-join-row>button{min-height:46px}
-@media(max-width:500px){.tcg-room-join-row{align-items:stretch;flex-direction:column}.tcg-attack-phase-heading{font-size:18px}}
+@media(max-width:500px){.tcg-room-join-row{align-items:stretch;flex-direction:column}.tcg-status-box :is(.tcg-attack-phase-heading,.tcg-announcement-heading){font-size:18px}}
 
 .tcg-status-box button{border:1px solid #c2a66f77;border-radius:6px;padding:7px 10px;background:#3d2b40;color:#ffebd2;cursor:pointer;font:600 12px/1.4 Arial,sans-serif}
+.tcg-optional-actions{display:grid;gap:10px;margin-block:8px;padding:12px;border:1px solid #d5b87b55;border-radius:10px;background:#1b1720e6}
+.tcg-optional-action{display:grid;gap:6px;min-width:0}
+.tcg-optional-action-source{color:#e1cfd8;font-size:14px;overflow-wrap:anywhere}
+.tcg-optional-action+.tcg-optional-action{padding-top:10px;border-top:1px solid #d5b87b33}
+.tcg-status-box .tcg-optional-actions button{width:100%;min-height:44px;margin:0;padding:8px 12px;font:700 15px/1.4 Arial,sans-serif;white-space:normal;overflow-wrap:anywhere}
+.tcg-status-box .tcg-optional-action button{background:#49304d;border-color:#edbddb80}
+.tcg-status-box .tcg-optional-actions>.tcg-small-action{width:auto;justify-self:start;background:transparent;font-size:14px}
+.tcg-status-box .tcg-optional-actions button:hover{border-color:#f1c9df}
+.tcg-status-box .tcg-optional-actions button:focus-visible{outline:2px solid #f1c9df;outline-offset:2px}
+@media(max-width:700px){
+ .tcg-status-box:has(.tcg-optional-actions){width:min(320px,calc(100vw - 56px));max-height:45dvh}
+ .tcg-optional-actions{padding:10px}
+}
 
 /* HP: tight “15/16” pool and a light-blue HP row while a Shield is active. */
 .tcg-live-stats .live-hp strong.is-pooled{display:inline-flex;align-items:baseline;justify-content:flex-start;gap:0;white-space:nowrap;letter-spacing:-.03em;min-width:0}

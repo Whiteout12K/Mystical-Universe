@@ -490,7 +490,8 @@ function uiDerive(e,v){
     if(UI_INTERACTIVE.has(type)){v._hover=UI_INPUT.hover===e?1:0;v._pressed=v._hover&&typeof SENSING!=="undefined"&&SENSING.leftClick?1:0;}
     if(type==="health"||type==="mana"){
         const max=Number(v.max)||0,value=Number(v.value)||0,target=max>0?clamp(value/max,0,1):0;
-        if(a.shown===undefined||!uiTruthy(v.animate)){a.shown=a.trail=target;a.hold=0;}
+        const actor=type==="health"&&typeof mlEffectBarTarget==="function"?mlEffectBarTarget(e):null;
+        if(a.shown===undefined||a.actor!==actor||!uiTruthy(v.animate)){a.shown=a.trail=target;a.hold=0;}
         else{
             // Damage drops instantly and leaves a white chunk that drains; healing grows smoothly.
             if(target<a.shown-1e-6){a.shown=target;a.hold=.45;}
@@ -498,6 +499,7 @@ function uiDerive(e,v){
             if(a.trail<a.shown)a.trail=a.shown;
             else if(a.trail>a.shown){if(a.hold>0)a.hold-=dt;else a.trail=Math.max(a.shown,a.trail-dt*Math.max(.4,(a.trail-a.shown)*3));}
         }
+        a.actor=actor;
         const round=n=>Math.round(n*1000)/1000;
         v._shown=round(a.shown);v._trail=round(a.trail);v._target=round(target);v._color=uiBarColor(v,target);
         v._pulse=uiTruthy(v.lowColors)&&target>0&&target<=Number(v.criticalAt)?Math.round((.5+.5*Math.sin(ENGINE.clock/170))*8)/8:0;
@@ -578,15 +580,21 @@ const UI_EXTRA_LAYOUTS={
 };
 function uiPaintBar(context,v,w,h){
     const side=v._side||0,barHeight=Math.max(2,Number(v.height)||6),y=(h-barHeight)/2,x=side+1,width=Math.max(1,w-side*2-2),r=barHeight/2,color=v._color||v.color;
+    // Keep a sliver visible even on large HP pools, and reserve those pixels while HP animates.
+    const shieldWidth=v._shieldFill>0?Math.min(width,Math.max(3,width*v._shieldFill)):0;
+    const paintHealth=(ratio,fill)=>{
+        const exposed=width*ratio-shieldWidth;
+        if(exposed<=0)return;
+        context.fillStyle=fill;
+        context.fillRect(x+shieldWidth,y,exposed,barHeight);
+    };
     // Flat 2D style: solid colors only, no gradient, gloss or drop shadow.
     context.save();uiRounded(context,x,y,width,barHeight,r);context.fillStyle=v.track;context.fill();context.clip();
-    if(v._target>v._shown){context.fillStyle=uiAlpha(color,.4);context.fillRect(x,y,width*v._target,barHeight);}
-    if(v._trail>v._shown){context.fillStyle=v.trailColor;context.fillRect(x,y,width*v._trail,barHeight);}
-    context.fillStyle=color;context.fillRect(x,y,width*v._shown,barHeight);
-    if(v._shieldFill>0){
+    if(v._target>v._shown)paintHealth(v._target,uiAlpha(color,.4));
+    if(v._trail>v._shown)paintHealth(v._trail,v.trailColor);
+    paintHealth(v._shown,color);
+    if(shieldWidth>0){
         context.fillStyle=UI_SHIELD_COLOR;
-        // Keep a small remaining shield visible even on large HP pools.
-        const shieldWidth=Math.min(width,Math.max(3,width*v._shieldFill));
         context.fillRect(x,y,shieldWidth,barHeight);
     }
     if(v._breakFill>0){
@@ -1106,7 +1114,7 @@ function uiDamageNumber(b,c){
         crit:uiTruthy(resolveValue(b.crit,c)),style:resolveValue(b.style,c)
     },c);
 }
-function uiSpawnDamageNumber(target,{amount,element,secondaryElements=[],size,crit,style,combat=false},c){
+function uiSpawnDamageNumber(target,{amount,element,secondaryElements=[],size,crit,style,combat=false,bossBar=null},c){
     if(!target||target.deleted)return null;
     const geometry=getSpriteWorldGeometry(target),color=uiElementColor(element);
     const text=String(Number.isFinite(amount)?Math.round(amount):amount);
@@ -1116,7 +1124,8 @@ function uiSpawnDamageNumber(target,{amount,element,secondaryElements=[],size,cr
     const spread=combat?(uiDamageCount%5)/5:Math.random();
     const lift=combat?2+(uiDamageCount%4):Math.random()*5;
     const x0=geometry.x+(spread-.5)*Math.max(18,Math.abs(geometry.width)*.5);
-    const y0=geometry.y+Math.abs(geometry.height)*(combat ? .5 : .26)+lift;
+    const enemy=combat&&target.variables.team==="enemy";
+    const y0=geometry.y+Math.abs(geometry.height)*(enemy ? .28 : combat ? .5 : .26)+lift;
     const keepInView=spriteInCameraView(target);
     Object.assign(e,{uiCombatNumber:combat,uiPassThrough:true,touchable:false,coordinateMode:"world",x:x0,y:y0,layer:UI_TOP-1});ENGINE.spriteOrderDirty=true;
     const life=crit?1.15:.9;
@@ -1124,8 +1133,18 @@ function uiSpawnDamageNumber(target,{amount,element,secondaryElements=[],size,cr
         const pop=t<.16?1.45-.45*UI_EASINGS.easeOut(t/.16):1;
         e.setScale(pop);
         const y=y0+(combat?18:30)*UI_EASINGS.easeOut(t);
-        const top=ENGINE.camera.y+canvas.height/(2*ENGINE.unitScale);
-        e.y=keepInView?Math.min(y,top-e.height/2):y;
+        if(keepInView){
+            const {x,y:cameraY}=ENGINE.camera;
+            const roomX=Math.max(0,(ENGINE.viewWidth-e.width)/2);
+            const roomY=Math.max(0,(ENGINE.viewHeight-e.height)/2);
+            e.x=clamp(x0,x-roomX,x+roomX);
+            let top=cameraY+roomY;
+            if(bossBar?.visible&&!bossBar.deleted){
+                const bar=getSpriteWorldGeometry(bossBar);
+                top=Math.min(top,bar.y-(bar.height+e.height)/2-3);
+            }
+            e.y=clamp(y,cameraY-roomY,Math.max(cameraY-roomY,top));
+        }else e.y=y;
         e.opacity=t<.6?1:Math.max(0,1-(t-.6)/.4);
     },{wait:false,owner:e,key:"damage",done:()=>removeSpriteObject(e)});
     return e;

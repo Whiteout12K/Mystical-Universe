@@ -19,20 +19,31 @@
       "Avery Aqua FPS",
       "Avery Idle FPS",
       "Avery: Aqua FPS",
+      "Avery: Aqua Frame Rate",
       "Avery: Aqua Next Shield",
       "Avery: Beam FPS",
+      "Avery: Beam Frame Rate",
       "Avery: Bolt FPS",
+      "Avery: Bolt Frame Rate",
       "Avery: Burst FPS",
+      "Avery: Burst Frame Rate",
       "Avery: Field FPS",
+      "Avery: Field Frame Rate",
       "Avery: Idle FPS",
+      "Avery: Idle Frame Rate",
       "Avery: Impact FPS",
+      "Avery: Impact Frame Rate",
       "Avery: Lynnhera Cast",
       "Avery: Lynnhera FPS",
+      "Avery: Lynnhera Frame Rate",
       "Avery: Nova FPS",
       "Avery: Orb FPS",
+      "Avery: Orb Frame Rate",
       "Avery: Slash FPS",
       "Avery: Spear FPS",
+      "Avery: Spear Frame Rate",
       "Avery: Swing FPS",
+      "Avery: Swing Frame Rate",
       "Basic Base Interval",
       "Basic Interval",
       "Basic Queued",
@@ -94,10 +105,14 @@
       "Kaden Spike FPS",
       "Kaden Storm FPS",
       "Kaden: Beam FPS",
+      "Kaden: Beam Frame Rate",
       "Kaden: Burst FPS",
+      "Kaden: Burst Frame Rate",
       "Kaden: Cube FPS",
+      "Kaden: Cube Frame Rate",
       "Kaden: Dagger FPS",
       "Kaden: Pillar FPS",
+      "Kaden: Pillar Frame Rate",
       "Kaden: Ring FPS",
       "Kaden: Spike FPS",
       "Kaden: Storm FPS",
@@ -106,6 +121,7 @@
       "Kiara Pulse FPS",
       "Kiara Shock FPS",
       "Kiara: Aura FPS",
+      "Kiara: Aura Frame Rate",
       "Kiara: Claw FPS",
       "Kiara: Pulse FPS",
       "Kiara: Shock FPS",
@@ -128,6 +144,7 @@
       "P1",
       "Scene",
       "Show Hitboxes",
+      "Skill Effect: Spark Frame Rate",
       "Skill Layout",
       "Skill Page",
       "Sprint Bonus",
@@ -253,6 +270,7 @@
       "Feet Offset",
       "Input X",
       "Input Y",
+      "Move Angle",
       "Move Speed",
       "Move Step",
       "Moving",
@@ -277,6 +295,7 @@
       "Avery: Beam Tick",
       "Avery: Cast Glow",
       "Avery: Create Effects",
+      "Avery: Field Contact",
       "Avery: Field Energy",
       "Avery: Heal Party",
       "Avery: Healing Field",
@@ -288,6 +307,7 @@
       "Avery: Nova",
       "Avery: Searching Sphere",
       "Avery: Setup",
+      "Avery: Shield Party",
       "Avery: Skills",
       "Avery: Spirit Release",
       "Avery: Swing",
@@ -296,14 +316,17 @@
       "Avery: Throw Spear",
       "Damage Player",
       "Enemy: Slam",
+      "FX: Active Window",
       "FX: Alternate Swing",
       "FX: Appearance",
+      "FX: Arm Pattern",
       "FX: Cast",
       "FX: Copy",
       "FX: From Cast",
       "FX: Hit",
       "FX: Hit Enemies",
       "FX: Hit With Effect",
+      "FX: Impact",
       "FX: Pattern Hit Enemies",
       "FX: Pattern Projectile",
       "FX: Pattern Strike",
@@ -339,6 +362,7 @@
       "Game: Use Skill",
       "Kaden: Aim Beam",
       "Kaden: Animation Speeds",
+      "Kaden: Beam Exposure",
       "Kaden: Create Effects",
       "Kaden: Frost Storm",
       "Kaden: Ice Beam",
@@ -347,11 +371,13 @@
       "Kaden: Ice Cube",
       "Kaden: Ice Dagger",
       "Kaden: Ice Pillar",
+      "Kaden: Ice Prince Hit",
       "Kaden: Ice Ring",
       "Kaden: Ice Spike",
       "Kaden: Launch Beam",
       "Kaden: Setup",
       "Kaden: Skills",
+      "Kaden: Storm Exposure",
       "Kiara: Animation Speeds",
       "Kiara: Aura",
       "Kiara: Claw",
@@ -369,16 +395,36 @@
       "Loading: Team Images",
       "Loading: Wait For Assets",
       "My block",
+      "Player: Arm Dash",
       "Player: Basic Timing",
       "Player: Create Body",
       "Player: Dash",
       "Player: Dash Contact",
       "Player: Follow Body",
       "Player: Move Step",
+      "Player: Read Movement",
       "Player: Restore Stamina",
       "Player: Settings",
       "Player: Smooth Move",
       "Player: Sprint and Stamina",
+      "Skill Effect: Active Window",
+      "Skill Effect: Aim Beam",
+      "Skill Effect: Appearance",
+      "Skill Effect: Arm Pattern",
+      "Skill Effect: Beam",
+      "Skill Effect: Impact",
+      "Skill Effect: Pattern Projectile",
+      "Skill Effect: Pattern Strike",
+      "Skill Effect: Place Pattern",
+      "Skill Effect: Play Pattern",
+      "Skill Effect: Run Pattern",
+      "Skill Effect: Setup",
+      "Skill Effect: Show Aura",
+      "Skill Effect: Spark",
+      "Skill Effect: Start Forward",
+      "Skill Effect: Template Aura",
+      "Skill Effect: Track Pattern",
+      "Skill Effect: Visual",
       "Skills: Avery Field Energy",
       "Skills: Avery Heal Party",
       "Skills: Avery Shield Party",
@@ -479,6 +525,7 @@
     ],
     "[\"spriteVar\",\"@self\"]": [
       "Actor",
+      "After Hit",
       "Aim",
       "Angle",
       "Animation",
@@ -497,6 +544,8 @@
       "Flip",
       "Follow",
       "Frames",
+      "Friendly Fire",
+      "GIF",
       "Heal",
       "Heal Ready",
       "Hit Any",
@@ -509,12 +558,15 @@
       "Light Art",
       "Linger Percent",
       "Linger Stat",
+      "Next Energy",
       "Offset",
       "On Hit",
+      "Orbit Contact",
       "Orbit X",
       "Orbit Y",
       "Pattern",
       "Percent",
+      "Pierce",
       "Range",
       "Reach",
       "Secondary",
@@ -638,6 +690,7 @@
     ],
     "[\"spriteVar\",\"Player Hitbox\"]": [
       "Actor",
+      "Ground Offset",
       "HP",
       "Team"
     ],
@@ -866,6 +919,117 @@
       "angle",
       "left",
       "step"
+    ],
+    "[\"functionLocal\",\"Avery: Light Bolt\"]": [
+      "effect"
+    ],
+    "[\"functionLocal\",\"Avery: Searching Sphere\"]": [
+      "implode"
+    ],
+    "[\"functionLocal\",\"Avery: Shield Party\"]": [
+      "shield percent"
+    ],
+    "[\"functionLocal\",\"Avery: Field Contact\"]": [
+      "allied",
+      "source",
+      "target"
+    ],
+    "[\"functionLocal\",\"Kiara: Shock Ring\"]": [
+      "damage percent",
+      "element"
+    ],
+    "[\"functionLocal\",\"Kaden: Ice Prince Hit\"]": [
+      "allied",
+      "source",
+      "target"
+    ],
+    "[\"functionLocal\",\"Kaden: Beam Exposure\"]": [
+      "allied",
+      "source",
+      "target"
+    ],
+    "[\"functionLocal\",\"Kaden: Storm Exposure\"]": [
+      "allied",
+      "source",
+      "target"
+    ],
+    "[\"functionLocal\",\"FX: Impact\"]": [
+      "body",
+      "script",
+      "x",
+      "y"
+    ],
+    "[\"functionLocal\",\"FX: Arm Pattern\"]": [
+      "interval",
+      "stop"
+    ],
+    "[\"functionLocal\",\"FX: Active Window\"]": [
+      "duration",
+      "end",
+      "track"
+    ],
+    "[\"functionLocal\",\"Player: Arm Dash\"]": [
+      "actor"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Template Aura\"]": [
+      "costume",
+      "depth",
+      "name",
+      "size"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Appearance\"]": [
+      "costume",
+      "layer",
+      "size",
+      "water tint"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Start Forward\"]": [
+      "distance"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Visual\"]": [
+      "at",
+      "script"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Impact\"]": [
+      "body",
+      "script",
+      "x",
+      "y"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Arm Pattern\"]": [
+      "interval",
+      "stop"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Place Pattern\"]": [
+      "origin"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Play Pattern\"]": [
+      "mode"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Active Window\"]": [
+      "duration",
+      "end",
+      "track"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Show Aura\"]": [
+      "actor",
+      "effect",
+      "frame rate",
+      "frames",
+      "height",
+      "sprite"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Beam\"]": [
+      "contact options",
+      "ends",
+      "frame rate",
+      "frames",
+      "side",
+      "water tint"
+    ],
+    "[\"functionLocal\",\"Skill Effect: Aim Beam\"]": [
+      "origin",
+      "side"
     ]
   }
 }

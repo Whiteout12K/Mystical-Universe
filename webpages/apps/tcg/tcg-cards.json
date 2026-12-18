@@ -811,7 +811,7 @@
     },
     "weapon-lucis":{"id":"weapon-lucis","card_number":"100 S2","name":"Gladius Lucis","rarity":"SSR","art":"/images/ai_ML/weapon/gladius_lucis1.jpg","category":"Equipment","subtype":"Weapon","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"When equipped, gain +2 ATK. When healed, gain +2 Shield for 1&nbsp;turn, heal +1 HP. Pay 2 HP and 1 [Light], un-rest chosen ally/self.","generated":false,"cardFields":["atk"],"ruleTags":["Equipped"],"abilityIds":["lucis-shield","ability-mxihsgc6"]},
+        {"text":"When equipped, gain +2 ATK. When healed, gain +2 Shield for 1&nbsp;turn, heal +1 HP. Pay 3 HP and 1 [Light], un-rest chosen ally/self.","generated":false,"cardFields":["atk"],"ruleTags":["Equipped"],"abilityIds":["lucis-shield","ability-mxihsgc6"]},
         {"text":"","generated":true,"abilityId":"battle-temper"},
         {"text":"<span class=\"flavor\">\"Feel the light now.\" </span>","style":{"paddingTop":5},"generated":false}
       ],
@@ -819,7 +819,7 @@
         "abilities":[
           {"id":"lucis-shield","name":"Lucis Shield","trigger":"on-heal","limit":"turn","target":"event-target","effects":[{"type":"shield","amount":2,"duration":"next-turn"},{"type":"heal","amount":1}]},
           {"id":"battle-temper","trigger":"after-attack","target":"self","limit":"turn","condition":{"left":{"of":"self","stat":"atk"},"operator":"lt","right":12},"effects":[{"type":"buff","stats":{"atk":{"of":"self","stat":"atk","multiplier":-1,"add":12,"min":0,"max":2}},"duration":"permanent"}],"text":"Up to +{{effects.0.stats.atk.max}} ATK permanently (max {{condition.right}}). Once per turn."},
-          {"id":"ability-mxihsgc6","trigger":"activated","target":"self","limit":"none","effects":[{"type":"ready","target":"self-or-ally"}],"name":"Sword Art - Mend","additionalCosts":[{"type":"hp","who":"self","subjects":"characters","amount":2}],"cost":{"light":1}}
+          {"id":"ability-mxihsgc6","trigger":"activated","target":"self","limit":"none","effects":[{"type":"ready","target":"self-or-ally"}],"name":"Sword Art - Mend","additionalCosts":[{"type":"hp","who":"self","subjects":"characters","amount":3}],"cost":{"light":1}}
         ]
       }
     },

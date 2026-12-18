@@ -39,6 +39,13 @@
 <dialog id="run-dialog"><h2>Begin game at</h2><label>Entry <select id="run-entry"><option value="">Normal startup</option></select></label><p>A broadcast entry resets the game, runs startup setup while suppressing broadcasts, then starts every listener with the selected name. Broadcasts work normally afterward. Keep startup setup finite; put ongoing loops in scene listeners.</p><div class="dialog-actions"><button id="run-entry-done">Done</button></div></dialog>
 <dialog id="new-dialog"><form method="dialog"><h2 id="new-title">New program</h2><label>Path <input id="new-name" value="scene.js" required></label><p id="new-description">New scripts join the game automatically when saved.</p><div><button value="cancel">Cancel</button><button id="create-file" value="create">Create</button></div></form></dialog>
 <dialog id="save-dialog"><h2>Enable autosave</h2><p>Select the <strong>JScratch</strong> folder once. Game scripts save in <strong>program/</strong>; editor layouts and names save in <strong>editor/</strong>. Your browser needs this permission to write both folders.</p><div class="dialog-actions"><button id="save-later">Keep draft</button><button id="enable-save">Enable autosave</button></div></dialog>
+<dialog id="comment-dialog" aria-labelledby="comment-title">
+    <form method="dialog">
+        <h2 id="comment-title">Block comment</h2>
+        <textarea aria-labelledby="comment-title" spellcheck="false" autofocus></textarea>
+        <div><button value="cancel">Cancel</button><button value="save">Save comment</button></div>
+    </form>
+</dialog>
 <script src="vendor/blockly_compressed.js"></script>
 <script src="vendor/blockly-en.js"></script>
 <script type="module" src="app.mjs"></script>

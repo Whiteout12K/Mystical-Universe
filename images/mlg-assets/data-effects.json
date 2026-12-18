@@ -4,6 +4,7 @@
 
 
   "knockback": {
+    "jscratch": {"inputs": [{"key": "meters", "label": "meters", "default": 5}]},
     "name": "Knockback",
     "class": "knockback",
     "icon": "/images/mlg-assets/Effect-Icons/knockback.svg",
@@ -15,6 +16,7 @@
 
 
   "knockback3": {
+    "jscratch": {"inputs": [{"key": "meters", "label": "meters", "default": 15}]},
     "name": "Knockback III",
     "class": "knockback",
     "icon": "/images/mlg-assets/Effect-Icons/knockback.svg",

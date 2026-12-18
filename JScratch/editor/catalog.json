@@ -1867,39 +1867,6 @@
     "container": false
   },
   {
-    "name": "mlDefineSkillScript",
-    "label": "define ML skill script",
-    "category": "mlgame",
-    "reporter": false,
-    "container": false,
-    "rest": false,
-    "params": [
-      {
-        "name": "character",
-        "default": "\"C1\""
-      },
-      {
-        "name": "skill",
-        "label": "skill",
-        "default": "\"B1\""
-      },
-      {
-        "name": "script",
-        "label": "steps",
-        "default": "{\"stages\":[{\"pattern\":\"sweep\",\"art\":\"images/world/avery/fx/slash_{n}.png\",\"frames\":4,\"fps\":18,\"size\":0.5,\"value\":\"value1\"}]}"
-      }
-    ]
-  },
-  {
-    "name": "mlRunSkillScript",
-    "label": "run ML skill script",
-    "category": "mlgame",
-    "reporter": false,
-    "container": false,
-    "rest": false,
-    "params": []
-  },
-  {
     "name": "spriteSolid",
     "category": "solid",
     "params": [
@@ -4074,6 +4041,9 @@
           "leftarrow",
           "rightarrow",
           "shift",
+          "1",
+          "2",
+          "3",
           "any"
         ],
         "default": "\"space\""
@@ -4782,53 +4752,6 @@
     "params": []
   },
   {
-    "name": "mlCastPattern",
-    "label": "cast ML hit pattern",
-    "category": "mlgame",
-    "reporter": false,
-    "container": false,
-    "rest": false,
-    "params": [
-      {
-        "name": "pattern",
-        "options": [
-          "area",
-          "sweep",
-          "projectile",
-          "field"
-        ],
-        "default": "\"sweep\""
-      },
-      {
-        "name": "path",
-        "label": "frames at",
-        "default": "\"images/world/avery/fx/swing_{n}.png\""
-      },
-      {
-        "name": "frames",
-        "default": "4"
-      },
-      {
-        "name": "fps",
-        "default": "18"
-      },
-      {
-        "name": "size",
-        "default": "0.55"
-      },
-      {
-        "name": "value",
-        "label": "skill damage value",
-        "default": "\"value1\""
-      },
-      {
-        "name": "details",
-        "label": "options",
-        "default": "{}"
-      }
-    ]
-  },
-  {
     "name": "mlShieldCapacity",
     "label": "remaining ML shield",
     "category": "mlgame",
@@ -5471,29 +5394,6 @@
       {
         "name": "field",
         "default": "\"stage\""
-      }
-    ]
-  },
-  {
-    "name": "mlSkillTechnique",
-    "label": "toggle or update ML technique",
-    "category": "mlgame",
-    "reporter": false,
-    "container": false,
-    "rest": false,
-    "params": [
-      {
-        "name": "action",
-        "options": [
-          "aqua",
-          "portal",
-          "lightning",
-          "power",
-          "drain-power",
-          "light-sword",
-          "flash-step"
-        ],
-        "default": "\"aqua\""
       }
     ]
   },

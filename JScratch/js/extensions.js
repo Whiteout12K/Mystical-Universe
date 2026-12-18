@@ -84,7 +84,7 @@ defineJScratchBlock({name:"uiTooltip",kind:"command",label:"tooltip on hover",ca
 
 // <----- Events: click and key hats. ----->
 defineJScratchBlock({name:"whenClicked",kind:"container",hat:true,label:"when sprite clicked",category:"control",params:[{name:"name",default:"ui-button",picker:"sprite"}]},()=>{});
-defineJScratchBlock({name:"whenKeyPressed",kind:"container",hat:true,label:"when key pressed",category:"control",params:[{name:"key",default:"space",options:["space","enter","escape","w","a","s","d","e","q","r","f","uparrow","downarrow","leftarrow","rightarrow","shift","any"]}]},()=>{});
+defineJScratchBlock({name:"whenKeyPressed",kind:"container",hat:true,label:"when key pressed",category:"control",params:[{name:"key",default:"space",options:["space","enter","escape","w","a","s","d","e","q","r","f","uparrow","downarrow","leftarrow","rightarrow","shift","1","2","3","any"]}]},()=>{});
 defineJScratchBlock({name:"spriteHovered",kind:"reporter",output:"boolean",label:"pointer over sprite?",category:"sensing",params:[{name:"name",default:"ui-button",picker:"sprite"}]},(b,c)=>{UI_INPUT.wantsHover=true;const s=getContextSprite(b.name,c);return !!s&&uiPointerTarget()===s;});
 defineJScratchBlock({name:"spritePressed",kind:"reporter",output:"boolean",label:"sprite pressed?",category:"sensing",params:[{name:"name",default:"ui-button",picker:"sprite"}]},(b,c)=>{UI_INPUT.wantsHover=true;const s=getContextSprite(b.name,c);return !!s&&SENSING.leftClick&&uiPointerTarget()===s;});
 
@@ -162,17 +162,6 @@ defineJScratchBlock({name:"mlForEachActor",kind:"container",label:"for each ML a
     {name:"group",default:"all party members",options:["all party members","main party","support party","all enemies"]}
 ]},mlForEachSelectedActor);
 defineJScratchBlock({name:"mlCurrentActor",kind:"reporter",label:"current ML actor",category:"mlgame",params:[]},(_b,c)=>c?.mlActorStack?.at(-1)??"");
-defineJScratchBlock({name:"mlCastPattern",kind:"command",label:"cast ML hit pattern",category:"mlgame",params:[
-    {name:"pattern",default:"sweep",options:["area","sweep","projectile","field"]},
-    {name:"path",label:"frames at",default:"images/world/avery/fx/swing_{n}.png"},
-    {name:"frames",default:4},{name:"fps",default:18},{name:"size",default:0.55},
-    {name:"value",label:"skill damage value",default:"value1"},{name:"details",label:"options",default:{}}
-]},mlCastPatternFromBlocks);
-defineJScratchBlock({name:"mlDefineSkillScript",kind:"command",label:"define ML skill script",category:"mlgame",params:[
-    {name:"character",default:"C1"},{name:"skill",label:"skill",default:"B1"},
-    {name:"script",label:"steps",default:{stages:[{pattern:"sweep",art:"images/world/avery/fx/slash_{n}.png",frames:4,fps:18,size:0.5,value:"value1"}]}}
-]},mlStoreSkillScript);
-defineJScratchBlock({name:"mlRunSkillScript",kind:"command",label:"run ML skill script",category:"mlgame",params:[]},mlPlaySkillScript);
 defineJScratchBlock({name:"mlShieldCapacity",kind:"reporter",label:"remaining ML shield",category:"mlgame",params:[
     {name:"shield",default:"shield",options:["shield","ultimate-shield","super-shield"]},{name:"target",label:"of",default:"C1"}
 ]},(b,c)=>mlShieldEntry(mlEffectTarget(b.target,c),mlEffectId(resolveValue(b.shield,c)))?.capacity??0);
@@ -255,9 +244,6 @@ defineJScratchBlock({name:"mlUseSkill",kind:"command",label:"prepare ML skill ca
     {name:"character",default:"C1"},{name:"slot",default:"basic",options:["basic","special1","special2","technical","ultimate"]},{name:"stage",label:"stage",default:"auto"}
 ]},mlUseWorldSkill);
 defineJScratchBlock({name:"mlSkillCast",kind:"reporter",label:"current ML skill cast",category:"mlgame",params:[{name:"field",default:"stage"}]},mlReadSkillCast);
-defineJScratchBlock({name:"mlSkillTechnique",kind:"command",label:"toggle or update ML technique",category:"mlgame",params:[
-    {name:"action",default:"aqua",options:["aqua","portal","lightning","power","drain-power","light-sword","flash-step"]}
-]},mlRunTechnique);
 defineJScratchBlock({name:"mlWorldDash",kind:"command",label:"dash with ML character",category:"mlgame",params:[{name:"target",default:"active"},{name:"distance",default:34},{name:"cost",label:"stamina cost",default:20}]},mlDashInWorld);
 defineJScratchBlock({name:"mlDashResult",kind:"reporter",label:"last dash result",category:"mlgame",params:[]},(_b,c)=>c?.mlDashResult??"");
 

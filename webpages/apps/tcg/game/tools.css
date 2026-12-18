@@ -103,9 +103,6 @@
 .tcg-public-discards{display:flex;gap:8px 18px;flex-wrap:wrap;margin:0 0 10px}
 .tcg .tcg-public-discards button{padding:4px 0;background:none;border:0;font-size:11px;color:#cbbb9a}
 .tcg-discard-content>.tcg-muted{font-size:11px;margin:0 0 10px}
-.tcg-result-discards{display:flex;gap:24px;justify-content:center;margin-top:24px}
-.tcg-covered:has(.tcg-result-discards){display:block;height:100%;overflow:auto}
-.tcg-covered:has(.tcg-result-discards)>.tcg-handoff{min-height:100%}
 .tcg-result-discards .tcg-discard-pile{display:grid;justify-items:center;gap:7px;width:90px;margin:0;padding:0;background:none;border:0;box-shadow:none}
 .tcg-result-discards .tcg-discard-slot{width:58px}
 .tcg-pile-owner{font:12px/1.4 Georgia,serif;color:#d9c193;overflow-wrap:anywhere}

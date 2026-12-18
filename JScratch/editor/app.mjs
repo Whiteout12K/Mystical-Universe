@@ -15,6 +15,7 @@ import {projectPaths,migrateEditorStorage} from './paths.mjs';
 import {setupReporterClick} from './reporter-click.mjs';
 import {setupPartyStats} from './party-stats.mjs';
 import {setupBlockHelp} from './block-help.mjs';
+import {installCommentDialog} from './comments.mjs';
 import {previewWindows,inspectorSession} from './preview.mjs';
 const $=id=>document.getElementById(id),Blockly=window.Blockly;
 const {url:projectUrl,storagePath}=projectPaths(import.meta.url);
@@ -32,6 +33,7 @@ function updateEffectChoices(){
 }
 updateEffectChoices();
 installRenderer(Blockly);
+installCommentDialog(Blockly,$('comment-dialog'));
 let symbols=null,blockHelp=null;
 const bridge=installBlocks(Blockly,catalog,{library:()=>symbols,showHelp:block=>blockHelp?.show(block),effectsCatalog:()=>effectsCatalog});
 let dark=true;try{dark=localStorage.getItem('jscratch-editor-theme')!=='light';}catch{}
@@ -377,6 +379,7 @@ $('run-game').onclick=async event=>{
     else notice('Game started. Open the live sprite inspector alongside it.',openInspector,'Open inspector');
 };
 window.addEventListener('keydown',e=>{
+    if($('comment-dialog').open)return;
     const modifier=e.ctrlKey||e.metaKey;
     if(modifier&&e.key.toLowerCase()==='k'){e.preventDefault();setPalette(true,true);return;}
     if(e.key==='Escape'){setFiles(false);setPalette(false);$('references-panel').hidden=true;return;}

@@ -81,7 +81,8 @@ function mlShowDamageDealt(target,amount,element,crit,secondaryElements){
     const enemy=mlEnemies.get(body);
     if(enemy&&amount>0)enemy.flashUntil=ENGINE.clock+150;
     if(body&&!body.deleted)uiSpawnDamageNumber(body,{
-        amount,element,secondaryElements,size:14,crit,combat:true
+        amount,element,secondaryElements,size:14,crit,combat:true,
+        bossBar:enemy?.mode==="boss"?enemy.bar:null
     });
 }
 function mlDealBlockHit(block,c,scaling=false){
@@ -122,9 +123,11 @@ function mlEffectDistance(first,second){
     const a=mlEffectPosition(first),b=mlEffectPosition(second);
     return a&&b?Math.hypot(a.x-b.x,a.y-b.y):Infinity;
 }
-function mlKnockback(target,source,distance){
+const ML_KNOCKBACK_PIXELS_PER_METER=5;
+function mlKnockback(target,source,meters){
     const sprite=mlEffectSprite(target),p=mlEffectPosition(target),origin=mlEffectPosition(source);
     if(!sprite||!p)return;
+    const distance=meters*ML_KNOCKBACK_PIXELS_PER_METER;
     const x=origin?p.x-origin.x:0,y=origin?p.y-origin.y:0,length=Math.hypot(x,y);
     const dest=worldPointForSprite(sprite,p.x+distance*(length?x/length:sprite.flipX),p.y+distance*(length?y/length:0));
     moveSpriteWithSolids(sprite,dest.x,dest.y);

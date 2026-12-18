@@ -267,7 +267,7 @@ function reactionActionLabel(ability){const text=(ability.effects||[]).map(e=>ef
 function optionalActions(owner){
  const box=node('div','tcg-optional-actions'),local=online?owner===onlineView.seat:!matchOptions.ai||owner===0,seen=new Set(),rows=[];
  for(const ticket of game.pendingReactions||[]){if(ticket.owner!==owner||seen.has(ticket.sourceUid+':'+ticket.abilityId))continue;seen.add(ticket.sourceUid+':'+ticket.abilityId);const details=reactionDetails(game,ticket.id);if(!details?.state.enabled)continue;rows.push(details);}
- box.append(formattedNode('p','tcg-optional-actions-heading',game.players[owner].name+' can take '+(rows.length===1?'an action':rows.length+' actions')+'.'));
+ box.append(formattedNode('h2','tcg-announcement-heading',game.players[owner].name+' can take '+(rows.length===1?'an action':rows.length+' actions')+'.'));
  for(const {ticket,entry,ability,targets,choices}of rows){
   const row=node('div','tcg-optional-action');row.append(node('span','tcg-optional-action-source',definition(entry.source).name+(ability.name?' · '+ability.name:'')));
   if(local){const label=reactionActionLabel(ability),needsPick=choices.length||ability.target==='self-and-ally'&&targets.length>0||['character','ally','self-or-ally','enemy-character','enemy','event-target'].includes(ability.target)&&targets.length>1;
@@ -907,7 +907,7 @@ function render(){clearBattleNotice();if(!game){modes();return;}if(view==='cover
  if(error||lastMove?.text){const text=node('p');eventText(text,error||lastMove.text,{players:game.players});status.append(text);}
  if(lastMove?.explanation){const reason=node('p','tcg-ai-reason');eventText(reason,lastMove.explanation,{players:game.players});status.append(reason);}
  if(game.responseOwner!==null)status.append(optionalActions(game.responseOwner));
- if(game.pending?.needsRoll){status.append(node('h2','','Critical Roll · dice'),node('p','','Roll once. The result is added to every hit of this attack.'));if(ownIndex===game.active)status.append(button('⚄ Roll Crit',()=>resolveCombatAction(()=>rollCritical(game)),'tcg-dice-button'));}
+ if(game.pending?.needsRoll){status.append(node('h2','tcg-announcement-heading','Critical Roll · dice'),node('p','','Roll once. The result is added to every hit of this attack.'));if(ownIndex===game.active)status.append(button('⚄ Roll Crit',()=>resolveCombatAction(()=>rollCritical(game)),'tcg-dice-button'));}
  if(game.pending?.critRoll)status.append(node('p','tcg-dice-result',['⚀','⚁','⚂','⚃','⚄','⚅'][game.pending.critRoll-1]+' Rolled '+game.pending.critRoll+' · +'+game.pending.critRoll+' damage'));
  if(game.pending?.areaTargets&&!game.pending.needsRoll){status.append(node('p','','Area attack · All marked cards are hit. No blockers are chosen.'));if(canRespondToHit(ownIndex))status.append(button('Resolve Area Attack',()=>resolveCombatAction(()=>resolveAreaAttack(game)),'tcg-primary'));}
  if(game.pending){status.prepend(node('h2','tcg-attack-phase-heading','Attack Phase'),node('p','tcg-attack-phase-step',attackPhaseText(game,ownIndex)));const text=node('p');eventText(text,game.pending.name+' · '+(game.pending.damageFormula?.of==='target'?'Damage depends on the chosen recipient':game.pending.power+' incoming damage before defense'),{players:game.players});status.append(text);if(canChooseBlocker(ownIndex))status.append(button('Choose Blocker',()=>showBoard(p)),button('Choose on Board',()=>{app.classList.toggle('tcg-choosing-blocker');}));}

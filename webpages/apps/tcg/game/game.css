@@ -531,11 +531,6 @@ body:has(dialog[open])>.tcg-status-layer{visibility:hidden}
 button.tcg-end-turn.tcg-turn-armed{background:linear-gradient(160deg,#8f6440,#6a4528)!important;border-color:#d6a774!important;color:#fbe6cc!important;font-weight:700;box-shadow:inset 0 1px 0 #f3c99a33,0 0 0 1px #d6a77455,0 0 12px #c98a4e55;animation:tcg-turn-armed-pulse 1.2s ease-in-out infinite alternate}
 @keyframes tcg-turn-armed-pulse{from{box-shadow:inset 0 1px 0 #f3c99a33,0 0 0 1px #d6a77444,0 0 8px #c98a4e33}to{box-shadow:inset 0 1px 0 #f3c99a33,0 0 0 1px #d6a774aa,0 0 16px #c98a4e77}}
 @media (prefers-reduced-motion:reduce){button.tcg-end-turn.tcg-turn-armed{animation:none}}
-/* Optional actions (paid reactions): "Player 1 can take an action." with one named button each. */
-.tcg-optional-actions{display:grid;gap:8px;margin:6px 0;padding:10px 12px;border:1px solid #d5b87b40;border-radius:10px;background:#1b1720e6}
-.tcg-optional-actions-heading{margin:0;color:#f0dcae;font:700 14px Georgia,serif}
-.tcg-optional-action{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}.tcg-optional-action-source{color:#cfc4b0;font-size:12px}
-.tcg-optional-action button{min-height:32px;padding:5px 12px}.tcg-optional-actions>.tcg-small-action{justify-self:start}
 /* Battlefield: how many blockers to choose and the incoming damage. */
 .tcg-blocker-note{margin:0 0 10px;padding:9px 12px;border:1px solid #e0705f66;border-left:3px solid #e0705f;border-radius:8px;background:#2a1a1ccc;color:#f3e3cc;font-size:13px;line-height:1.5}
 /* Red sword under the side stats: this card can still attack this turn. */

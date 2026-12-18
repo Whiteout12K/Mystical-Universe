@@ -24,15 +24,14 @@ test('renaming and editing hats preserves anchors, and old workspace snapshots m
         assert.deepEqual(legacy.map(({x,y})=>({x,y})),positions.map(({x,y})=>({x,y})));assert.deepEqual(statePositions({blocks:{blocks:'bad'}}),[]);
     }finally{ws.dispose();}
 });
-test('the combined character program gets one editable column per kit',()=>{
+test('script columns organize new code and keep existing anchors',()=>{
     const bridge=installBlocks(Blockly,catalog),ws=new Blockly.Workspace();
-    // The character files and shared skills, read in the order the program loads them.
-    const source=['characters/c1.js','characters/c2.js','characters/c10.js','skills.js']
-        .map(file=>fs.readFileSync(new URL('../JScratch/program/'+file,import.meta.url),'utf8')).join('\n');
+    const labels=['Avery','Kaden','Kiara','Arena','HUD'];
+    const source=labels.map(label=>`// @column ${label}\nwhenBroadcast("${label}", wait(1));\nwhenBroadcast("${label}", wait(2));`).join('\n');
     try{
         bridge.load(parseProgram(source,catalog),ws);bridge.arrange(ws);
         let column=-1;
-        const groups=[[],[],[],[],[]]; // Avery, Kaden, Kiara, Casting, Effects
+        const groups=labels.map(()=>[]);
         for(const block of ws.getTopBlocks(false)){
             if(block.getCommentText()?.includes('@column'))column++;
             groups[column].push(point(block));
@@ -43,7 +42,7 @@ test('the combined character program gets one editable column per kit',()=>{
         }
         assert.ok(groups.every((group,i)=>!i||group[0].x>groups[i-1][0].x));
         const saved=capturePositions(ws,bridge);
-        bridge.load(parseProgram(source+'\ndefineFunction("FX: New Animation", [], wait(1));',catalog),ws);
+        bridge.load(parseProgram(source+'\nwhenBroadcast("HUD", wait(3));',catalog),ws);
         restorePositions(ws,bridge,saved);
         const newStack=point(ws.getTopBlocks(false).at(-1));
         assert.equal(newStack.x,groups[4][0].x);
