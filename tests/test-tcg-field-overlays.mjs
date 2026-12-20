@@ -10,7 +10,7 @@ test('long labels extend beyond cards and stay inside mobile viewport',()=>{
 });
 test('a living eligible blocker can block multiple separate attacks',()=>{
  const g=createGame([{leader:'pyrus',district:'regnum'},{leader:'kaden',district:'agency'}],()=>.4),a=g.players[0].characters[0],b=g.players[1].characters[0];
- b.hp=100;const id='card:'+catalog.pyrus.attacks[0].id;
+ b.hp=100;g.players[1].mana={colorless:3};const id='card:'+catalog.pyrus.attacks[0].id;
  for(let i=0;i<3;i++){a.attacked=false;a.rested=false;attack(g,a.uid,id,{targetCount:1});assert(legalTargets(g).some(c=>c.uid===b.uid));defend(g,b.uid);assert(b.hp>0);assert.equal(g.pending,null);assert(canBlock(b));}
  b.rested=true;assert.equal(canBlock(b),false);b.rested=false;b.hp=0;assert.equal(canBlock(b),false);
 });

@@ -7,16 +7,18 @@ import {shieldValue} from '../shared/modifiers.js';
 import {catalog} from '../shared/cards.js';
 import {cardAbilities,attachmentAbility} from '../shared/abilities.js';
 import {canAttachSkill} from '../shared/mana-identity.js';
-import {definition,stats,attackPower,pay,dp,canBlock,play,equip,attack,defend,legalTargets,damagePreview,rollCritical,resolveAreaAttack,discardSpell,abilityState,abilityTargets,abilityChoices,attachmentChoices,activateAbility,summonCandidates,endTurn,resolveOpening,reactionDetails,activateReaction,characterAttacks,simulationCopy,targetedAttackTargets} from './engine.js';
+import {definition,stats,attackPower,pay,dp,canBlock,play,equip,attack,defend,defenseOptions,legalTargets,damagePreview,rollCritical,resolveAreaAttack,discardSpell,abilityState,abilityTargets,abilityChoices,attachmentChoices,activateAbility,summonCandidates,endTurn,resolveOpening,reactionDetails,activateReaction,characterAttacks,simulationCopy,targetedAttackTargets} from './engine.js';
 
 // A small local rules-based opponent. Decisions use its own cards and public fields.
 // Validate a bounded set of candidates on copies before committing one live action.
 export function aiDefender(game){
  const owner=game.players[1-game.active];
- return legalTargets(game).map(card=>{
+ const options=game.pending?.forcedTarget?legalTargets(game).map(card=>({card,cost:0})):defenseOptions(game);
+ return options.map(({card,cost})=>{
   const damage=damagePreview(game,card),critical=card.leader||definition(card).type==='district';
   const lethal=damage>=card.hp,urgency=critical?(card.hp<7?60:4):0;
-  return{card,score:lethal?(critical?1e6:publicUnitValue(owner,card)*2):damage+damage/Math.max(1,card.hp)*5+urgency+(critical?damage/Math.max(1,card.hp)*12:0)};
+  const risk=lethal?(critical?1e6:publicUnitValue(owner,card)*2):damage+damage/Math.max(1,card.hp)*5+urgency+(critical?damage/Math.max(1,card.hp)*12:0);
+  return{card,score:risk+cost*2};
  }).sort((a,b)=>a.score-b.score)[0]?.card;
 }
 export function applyAIAction(game,action){

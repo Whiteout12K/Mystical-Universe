@@ -62,7 +62,7 @@
         {
           "type": "js_defineFunction",
           "identity": "\"Loading: Preload\"",
-          "fingerprint": "6990:d6b20aaf:5afc529",
+          "fingerprint": "4825:790881ae:bf3fb886",
           "index": 7,
           "x": 4292,
           "y": 576.5
@@ -86,8 +86,8 @@
       ],
       "view": {
         "scale": 0.2,
-        "scrollX": -30,
-        "scrollY": 104
+        "scrollX": 701,
+        "scrollY": 379
       }
     },
     "world.js": {
@@ -535,8 +535,8 @@
       ],
       "view": {
         "scale": 0.2,
-        "scrollX": 605,
-        "scrollY": 258
+        "scrollX": 188,
+        "scrollY": -292
       }
     },
     "sample.js": {
@@ -568,7 +568,7 @@
         {
           "type": "js_whenClone",
           "identity": "\"Player1\"",
-          "fingerprint": "330:50ba9d08:5a1d836e",
+          "fingerprint": "299:2379e956:e29f32d4",
           "index": 3,
           "x": 1909,
           "y": 48
@@ -628,12 +628,28 @@
           "index": 10,
           "x": 5296,
           "y": 48
+        },
+        {
+          "type": "js_whenMLEnemyDefeated",
+          "identity": "",
+          "fingerprint": "476:cf72d0be:a32d940c",
+          "index": 11,
+          "x": 6114,
+          "y": 48
+        },
+        {
+          "type": "js_code",
+          "identity": "mlNextLivingPartyCharacter(\"C1\");",
+          "fingerprint": "124:57041dd1:441c2b55",
+          "index": 12,
+          "x": 6538,
+          "y": 48
         }
       ],
       "view": {
-        "scale": 0.516,
-        "scrollX": -140,
-        "scrollY": 328
+        "scale": 0.317,
+        "scrollX": -278,
+        "scrollY": -971
       }
     },
     "skill.js": {

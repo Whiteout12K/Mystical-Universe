@@ -1,4 +1,4 @@
-import {reactionError,cardParagraphs} from '../shared/element-reactions.js';
+import {reactionError} from '../shared/element-reactions.js';
 import {validateEffectCustomization} from '../shared/effect-customization.js';
 import {builtinStatuses,configureStatuses} from '../shared/status-codex.js';
 import {additionalCostError} from '../shared/additional-costs.js';
@@ -13,7 +13,7 @@ import {triggerFilterError} from '../shared/trigger-filters.js';
 import {effectDiagnostics} from './validation.js';
 import {ruleHeading} from '../shared/abilities.js';
 import {manaElements} from '../shared/mana-identity.js';
-import {normalizeCard} from '../shared/cards.js';
+import {normalizeCard,printedParagraphs} from '../shared/cards.js';
 import {effectOptions,triggerOptions} from '../shared/rules.js';
 import {elements} from '../shared/elements.js';
 export const types=['character','district','location','skill','equipment'];
@@ -45,7 +45,7 @@ export function moveParagraphEffect(entry,fromIndex,destination,id){
  return rows.indexOf(target);
 }
 export function synchronize(entry){
- entry.additional=cardParagraphs(entry);
+ entry.additional=printedParagraphs(entry);
  const rendered=normalizeCard(entry).print.additional||[];for(const [index,row]of (entry.additional||[]).entries())if(row.generated)row.text=rendered[index]?.text||row.text;
  return entry;
 }
@@ -64,8 +64,7 @@ export function prepareDatabase(source){
  const db=structuredClone(source);
  for(const entry of Object.values(db.cards)){
   if(!entry.additional||!entry.game.useAuthoredRules){const counts={};entry.additional=normalizeCard(entry).rules.map(rule=>{const index=counts[rule.tag]||0;counts[rule.tag]=index+1;return {text:heading(rule.tag,rule.text)+rule.text,style:{paddingTop:5},...(rule.abilityId?{abilityId:rule.abilityId}:{}),generated:true,ruleTag:rule.tag,ruleIndex:index};});if(entry.flavor)entry.additional.push({text:'<span class="flavor">'+entry.flavor+'</span>',style:{paddingTop:5}});}
-  if(['location','equipment'].includes(entry.game.type))entry.additional=entry.additional.filter(row=>!(row.generated&&['Retained Source','Armory'].includes(row.ruleTag)));
-  entry.game.useAuthoredRules=true;entry.game.abilities??=[];entry.additional=cardParagraphs(entry);
+  entry.game.useAuthoredRules=true;entry.game.abilities??=[];entry.additional=printedParagraphs(entry);
   for(const row of entry.additional){if(row.cardFields)continue;const plain=row.text.replace(/<[^>]*>/g,'');let tag=row.ruleTag;if(!tag&&!links(row).length){if(/resting.*block/i.test(plain))tag='While Resting';else if(/Summon Requirement/.test(plain))tag='Summon Requirement';else if(/reduce all damage/.test(plain))tag='Passive Effect';}const fields=Object.keys(cardRuleTags).filter(key=>Object.hasOwn(entry.game,key)&&ruleTagFor(entry,key)===tag);if(fields.length)row.cardFields=fields;}
  }
  return db;
@@ -124,7 +123,7 @@ function validateEffect(e,name){
 export function compactDatabase(db){
  const lines=['{','  "default_card":'+JSON.stringify(db.default_card)+',','  "cards":{'],entries=Object.entries(db.cards);
  entries.forEach(([id,c],i)=>{
-  const {additional:unused,game,...metadata}=c,additional=cardParagraphs(c);
+  const {additional:unused,game,...metadata}=c,additional=printedParagraphs(c);
   lines.push('    '+JSON.stringify(id)+':'+JSON.stringify(metadata).slice(0,-1)+',','      "additional":[');
   additional.forEach((row,n)=>{const saved={...row};if(saved.generated){saved.text='';delete saved.style;if(links(saved).length){delete saved.ruleTag;delete saved.ruleIndex;}else if(!saved.ruleIndex)delete saved.ruleIndex;}lines.push('        '+JSON.stringify(saved)+(n<additional.length-1?',':''));});
   lines.push('      ],');
@@ -150,7 +149,6 @@ export function setSkillMode(entry,mode){
   delete game.sageAura;
   if(!game.abilities?.length){game.abilities=[{id:'resolve',trigger:'on-play',target:'self',limit:'summon',effects:[{type:'draw',amount:1}]}];entry.additional.push({text:'',generated:true,abilityId:'resolve'});}
  }else{game.sageAura??={affinity:game.affinity||'light',amount:1};entry.additional.push({text:'',generated:true,ruleTag:'Shared Aura'});}
- const tag=mode==='mage'?'Mage':'Sage';
  entry.additional=entry.additional.filter(row=>!(row.generated&&(row.abilityId||row.abilityIds||row.ruleTag==='Shared Aura')));
- entry.additional.unshift({text:'',generated:true,ruleTag:tag,ruleTags:[tag,...(mode==='sage'?['Shared Aura']:[])],abilityIds:(game.abilities||[]).map(a=>a.id)});
+ entry.additional.unshift({text:'',generated:true,...(mode==='sage'&&game.sageAura?{ruleTags:['Shared Aura']}:{}),abilityIds:(game.abilities||[]).map(a=>a.id)});
 }

@@ -22,6 +22,16 @@ export function ruleHeading(tag,text=''){
  if(label==='While Resting')return /^(?:while|when)\b.{0,30}\bresting\b/i.test(text)?'':'While resting, ';
  return '<b class="box box1">'+label+'</b> ';
 }
+// Compact paragraphs keep the same trigger wording without a badge for every sentence.
+export function inlineRuleHeading(tag,text=''){
+ const label=triggerLabel(tag);
+ if(['Attach','Passive Effect','Equipped Effect','Activated Effect','Objective'].includes(label))return '';
+ const heading=ruleHeading(tag,text);
+ if(!heading.startsWith('<b'))return heading;
+ const lower=label.toLowerCase();
+ if(text.toLowerCase().startsWith(lower)||/^when\b/i.test(text))return '';
+ return (label==='Turn Start'?'At turn start':label==='Turn End'?'At turn end':label)+': ';
+}
 export const cardAbilities=definition=>definition.abilities||[];
 export const attachmentAbility=ability=>(ability.effects||[]).some(effect=>effect.type==='attach');
 
@@ -44,19 +54,20 @@ export function abilityText(ability,{expandStatuses=false}={}){
 
 // The element an attack deals: its sub-element, its own element, else the card's (fallback).
 export function attackElementTag(attack,fallbackAffinity=''){const sub=attack?.subElement&&subElements[attack.subElement],affinity=attack?.affinity||fallbackAffinity;return sub?'['+sub.name+'] ':affinity?'['+nameCase(affinity)+'] ':'';}
-export function attackText(attack,fallbackAffinity=''){
+export function attackText(attack,fallbackAffinity='',{printsRest=false}={}){
  const element=attackElementTag(attack,fallbackAffinity);
  const base=attack.damageFormula?element+valueText(attack.damageFormula):attack.scaling?element+'escalating damage, starting at '+attack.scaling.start+' and gaining '+attack.scaling.step+' per use (max '+attack.scaling.max+')':element+'ATK';
- const reach=attack.targeted?' to a non-leader enemy you choose':attack.maxTargets>1?' to up to '+attack.maxTargets+' distinct recipients':'';
+ const chosenByDefender=!attack.pattern||['single','cleave'].includes(attack.pattern);
+ const reach=attack.targeted?' to an enemy you choose':chosenByDefender&&attack.maxTargets>1?' to up to '+attack.maxTargets+' cards':'';
  const lines=[attack.fixedDamage?'Deal '+Math.max(0,attack.bonus||0)+' '+element+'damage'+reach+'.':'Deal '+base+' '+((attack.bonus||0)<0?'− '+Math.abs(attack.bonus):'+ '+(attack.bonus||0))+reach+'.'];
  if(attack.damageFormula||attack.scaling)lines[0]=lines[0].replace(/ \+ 0(?=\.| to)/,'');
  lines[0]=lines[0].replace(/^Deal (\[[^\]]+\] )?ATK \+ 0(?=\.| to)/,'Deal $1ATK');
  if(manaCostParts(attack.attackCost).length)lines.unshift('Pay '+manaCostParts(attack.attackCost).join(' + ')+':');
- if(attack.pattern&&attack.pattern!=='single')lines.push(({cleave:'The defender chooses distinct recipients.','enemy-characters':'Hit all enemy characters.','enemy-board':'Hit the entire enemy field.','entire-board':'Hit every character, location and district on both fields, including self.','random-enemies':'Randomly hit up to '+(attack.maxTargets||2)+' distinct enemy characters.'})[attack.pattern]||'');
- if(attack.crit)lines.push('[Crit]: roll dice and add the result to this attack.');
+ if(attack.pattern&&attack.pattern!=='single')lines.push(({'enemy-characters':'Hit all enemy characters.','enemy-board':'Hit the entire enemy field.','entire-board':'Hit both fields.','random-enemies':'Randomly hit up to '+(attack.maxTargets||2)+' enemy characters.'})[attack.pattern]||'');
+ if(attack.crit)lines.push('[Crit].');
  if(attack.ignoreDefense)lines.push('Ignore DEF.');
  if(attack.condition)lines.unshift('Requires '+conditionText(attack.condition)+'.');
- if(attack.rest)lines.push('Then rest self.');
+ if(attack.rest&&printsRest)lines.push('Then rest this location.');
  if(attack.pierceDefense)lines.push('Ignore '+attack.pierceDefense+' DEF.');
  for(const effect of attack.onHit||[])lines.push(effect.type==='status'?'On hit'+(effect.requiresInt?' with '+effect.requiresInt+'+ INT':'')+', '+statusText(effect).replace(/^A/,'a'):effect.type==='leader-heal'?'On hit, restore '+valueText(effect.amount)+' HP to your leader.':effect.type==='remove-status'?'On hit, '+removalText(effect,'the target').replace(/^R/,'r'):'');
  if(attack.attackMana)lines.push('On attack, create '+manaCostParts(attack.attackMana).join(' + ')+' mana.');

@@ -1,17 +1,16 @@
 {
   "default_card":"001",
   "cards":{
-    "100":{"id":"100","card_number":"057 S1","name":"Chaos Bloom","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C9","C15"],"design":{"full_art_rules":true},
+    "100":{"id":"100","card_number":"057 S1","name":"Chaos Bloom","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus","maxTargets"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus","maxTargets"],"compact":"Attack"}
       ],
       "game":{"id":"skill-chaos-bloom","type":"skill","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,"abilities":[],"damageFormula":{"of":"self","stat":"int","multiplier":0.5,"min":2,"max":4},"pattern":"random-enemies","maxTargets":2,"bonus":0,"ignoreDefense":true,"onHit":[{"type":"status","id":"bleed","amount":1,"turns":1}]}
     },
-    "101":{"id":"101","card_number":"058 S1","name":"World Ripple","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},
+    "101":{"id":"101","card_number":"058 S1","name":"World Ripple","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]},
-        {"text":"","generated":true,"abilityId":"recede"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"recede","compact":true}
       ],
       "game":{"id":"skill-world-ripple","type":"skill","affinity":"water","cost":{"colorless":2,"water":2},"useAuthoredRules":true,"damageFormula":{"of":"self","stat":"int","multiplier":0.5,"min":2,"max":4},"pattern":"entire-board","ignoreDefense":true,"bonus":0,
         "abilities":[
@@ -19,10 +18,10 @@
         ]
       }
     },
-    "102":{"id":"102","card_number":"059 S1","name":"Seeking Light Sphere","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},
+    "102":{"id":"102","card_number":"059 S1","name":"Seeking Light Sphere","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
-        {"text":"","generated":true,"abilityId":"aura-renewal"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"aura-renewal","compact":true}
       ],
       "game":{"id":"skill-dazzling-flare","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"onHit":[{"type":"status","id":"blind","amount":0,"turns":2}],"bonus":1,
         "abilities":[
@@ -31,10 +30,10 @@
         ]
       }
     },
-    "103":{"id":"103","card_number":"060 S1","name":"Black Ice Seal","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},
+    "103":{"id":"103","card_number":"060 S1","name":"Black Ice Seal","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]},
-        {"text":"","generated":true,"abilityId":"black-ice"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"black-ice","compact":true}
       ],
       "game":{"id":"skill-black-ice-seal","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"bonus":1,"pattern":"single",
         "abilities":[
@@ -42,9 +41,9 @@
         ]
       }
     },
-    "104":{"id":"104","card_number":"061 S1","name":"Angel’s Benediction","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+    "104":{"id":"104","card_number":"061 S1","name":"Angel’s Benediction","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
       "additional":[
-        {"text":"","generated":true,"ruleTags":["Mage"],"abilityIds":["resolve"]}
+        {"text":"","generated":true,"abilityIds":["resolve"]}
       ],
       "game":{"id":"mage-angel-benediction","type":"skill","affinity":"light","cost":{"colorless":1,"light":2},"useAuthoredRules":true,"spellMode":"mage",
         "abilities":[
@@ -52,9 +51,9 @@
         ]
       }
     },
-    "105":{"id":"105","card_number":"062 S1","name":"Dispel Convergence","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+    "105":{"id":"105","card_number":"062 S1","name":"Dispel Convergence","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
       "additional":[
-        {"text":"","generated":true,"ruleTags":["Mage"],"abilityIds":["resolve"]}
+        {"text":"","generated":true,"abilityIds":["resolve"]}
       ],
       "game":{"id":"mage-dispel-convergence","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"spellMode":"mage",
         "abilities":[
@@ -62,7 +61,7 @@
         ]
       }
     },
-    "106":{"id":"106","card_number":"063 S1","name":"Enlightened Mode","rarity":"SSR","category":"Skill","art":"/images/ai_ML/skill/enlightened_mode1.jpg","stats":{},"character_tags":["C1"],"design":{"full_art_rules":true},
+    "106":{"id":"106","card_number":"063 S1","name":"Enlightened Mode","rarity":"SSR","category":"Skill","art":"/images/ai_ML/skill/enlightened_mode1.jpg","stats":{},"design":{"full_art_rules":true},"character_tags":["C1"],
       "additional":[
         {"text":"<b class=\"box box1\">Awakening</b> Only Avery Obtainia can use&nbsp;skill&nbsp;(once per match/character): +2 ATK, +1 DEF, +1 INT. Any element ally/self deals to opponents lingers for 1 turn as an aura.","generated":false,"ruleTag":"Awakening","cardFields":["awakening"],"abilityIds":["ability-mxgus7fr","ability-mxgvbexg","ability-mxgvdrz4","ability-mxgvewvo","ability-mxgvgmf7","ability-mxgvhmmt"]},
         {"text":"<b class=\"box box1\">Attack</b> Deal ATK -1 to up to 3 recipients.","style":{"paddingTop":5},"generated":false,"abilityId":"@printed-attack-mxgzuz0m"},
@@ -87,21 +86,21 @@
         ]
       }
     },
-    "107":{"id":"107","card_number":"064 S1","name":"Ice Prince","rarity":"UR","category":"Skill","art":"/images/ai_ML/kaden1.jpeg","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},
+    "107":{"id":"107","card_number":"064 S1","name":"Ice Prince","rarity":"UR","category":"Skill","art":"/images/ai_ML/kaden1.jpeg","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"<b class=\"box box1\">Awakening</b> Only Kaden Icelander can use skill (once per match/character): +1 ATK, +2 DEF, +1 INT while attached.","generated":false,"ruleTag":"Awakening","ruleTags":[],"cardFields":["awakening"]},
-        {"text":"<b class=\"box box1\">Attack</b> Deal ATK + 1 to up to 2 distinct recipients. Overcharge: pay 2 [Water] + 1 [Colorless] for +2 damage. Resonance: +2 damage after a [Wind] attack this turn (once per turn).","generated":false,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]}
+        {"text":"<b class=\"box box1\">Attack</b> Deal ATK + 1 to up to 2 cards. Overcharge: pay 2 [Water] + 1 [Colorless] for +2 damage. Resonance: +2 damage after a [Wind] attack this turn (once per turn).","generated":false,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]}
       ],
       "game":{"id":"awakening-ice-prince","type":"skill","affinity":"water","cost":{"colorless":2,"water":2},"bonus":1,"useAuthoredRules":true,"overcharge":{"cost":{"water":2,"colorless":1},"bonus":2},"resonance":{"from":"wind","bonus":2},"awakening":{"characterId":"kaden","characterName":"Kaden Icelander","stats":{"atk":1,"def":2,"int":1}},"abilities":[],"maxTargets":2}
     },
-    "108":{"id":"108","card_number":"065 S1","name":"Lightning God Mode","rarity":"UR","category":"Skill","art":"/images/ai_ML/kiara1.jpeg","stats":{},"character_tags":["C10"],"design":{"full_art_rules":true},
+    "108":{"id":"108","card_number":"065 S1","name":"Lightning God Mode","rarity":"UR","category":"Skill","art":"/images/ai_ML/kiara1.jpeg","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"<b class=\"box box1\">Awakening</b> Only Kiara Katzol can use skill (once per match/character). +2 ATK, +1 DEF, +1 INT while attached.","generated":false,"ruleTag":"Awakening","ruleTags":[],"cardFields":["awakening"]},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]}
       ],
       "game":{"id":"awakening-lightning-god","type":"skill","affinity":"wind","cost":{"colorless":2,"wind":1,"shadow":1},"bonus":2,"useAuthoredRules":true,"overcharge":{"cost":{"wind":1,"colorless":1},"bonus":2},"resonance":{"from":"water","bonus":2},"awakening":{"characterId":"kiara","characterName":"Kiara Katzol","stats":{"atk":2,"def":1,"int":1}},"abilities":[]}
     },
-    "109":{"id":"109","card_number":"066 S1","name":"Light Compression","rarity":"SR","category":"Skill","art":"/images/ai_ML/avery1.jpeg","stats":{},"character_tags":["C1"],"design":{"full_art_rules":true},
+    "109":{"id":"109","card_number":"066 S1","name":"Light Compression","rarity":"SR","category":"Skill","art":"/images/ai_ML/avery1.jpeg","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]},
         {"text":"","generated":true,"abilityId":"avatar-coronation"}
@@ -112,7 +111,7 @@
         ]
       }
     },
-    "110":{"id":"110","card_number":"067 S1","name":"Shadow Miasma Lance","rarity":"SR","category":"Skill","art":"/images/ai_ML/kaden1.jpeg","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},
+    "110":{"id":"110","card_number":"067 S1","name":"Shadow Miasma Lance","rarity":"SR","category":"Skill","art":"/images/ai_ML/kaden1.jpeg","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["overcharge","resonance","bonus"]},
         {"text":"","generated":true,"abilityId":"ice-reclamation"}
@@ -123,9 +122,8 @@
         ]
       }
     },
-    "111":{"id":"111","card_number":"068 S1","name":"Mistywood Vines","rarity":"SR","category":"Skill","art":"/images/ai_ML/jane1.jpg","stats":{},"character_tags":["C12"],"design":{"full_art_rules":true},
+    "111":{"id":"111","card_number":"068 S1","name":"Mistywood Vines","rarity":"SR","category":"Skill","art":"/images/ai_ML/jane1.jpg","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach"},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["subElement","overcharge","resonance","onHit","bonus"]}
       ],
       "game":{"id":"skill-mistywood","type":"skill","affinity":"earth","cost":{"earth":1,"colorless":1},"bonus":1,"useAuthoredRules":true,"abilities":[],"overcharge":{"cost":{"earth":1,"colorless":1},"bonus":2},"resonance":{"from":"water","bonus":1},"subElement":"plant","onHit":[{"type":"status","id":"earth-aura","amount":1,"turns":2}]}
@@ -214,12 +212,12 @@
         ]
       }
     },
-    "site-light":{"id":"site-light","card_number":"069 S1","sample":true,"name":"Regnum Infirmary","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C1","C20"],
+    "site-light":{"id":"site-light","card_number":"069 S1","sample":true,"name":"Regnum Infirmary","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"abilityId":"sanctuary-prayer"},
-        {"text":"","generated":true,"abilityId":"@printed-dawnbreak-ray"},
-        {"text":"[True Light] Once per turn, when an ally’s [Light] damage hits a [Burn] or [Scorch] enemy, it gains 1 [True Light] for 2 turns.","generated":false,"reactionIds":["sanctuary-true-light"]},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityId":"@printed-dawnbreak-ray","compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"sanctuary-prayer","compact":true},
+        {"text":"[True Light] Once per turn, when an ally’s [Light] damage hits a [Burn] or [Scorch] enemy, it gains 1 [True Light] for 2 turns.","generated":false,"reactionIds":["sanctuary-true-light"]}
       ],
       "game":{"id":"site-light","type":"location","affinity":"light","cost":{"colorless":3},"dp":2,"production":{"light":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
@@ -231,11 +229,11 @@
         ]
       }
     },
-    "site-shadow":{"id":"site-shadow","card_number":"070 S1","sample":true,"name":"IT Agency Intel Office","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":1},"character_tags":["C10","C8","C16"],
+    "site-shadow":{"id":"site-shadow","card_number":"070 S1","sample":true,"name":"IT Agency Intel Office","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":1},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"abilityId":"storm-array"},
-        {"text":"[Lightning] Once per turn, when any ally’s [Wind] damage hits a [Charged] enemy: remove 1 [Charged] stack and apply 1 [Lightning] for 2 turns.","generated":false,"reactionIds":["observatory-lightning"]},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityId":"storm-array","compact":true},
+        {"text":"[Lightning] Once per turn, when any ally’s [Wind] damage hits a [Charged] enemy: remove 1 [Charged] stack and apply 1 [Lightning] for 2 turns.","generated":false,"reactionIds":["observatory-lightning"]}
       ],
       "game":{"id":"site-shadow","type":"location","affinity":"shadow","cost":{"shadow":1,"colorless":1},"dp":1,"production":{"shadow":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
@@ -244,11 +242,11 @@
         ]
       }
     },
-    "site-fire":{"id":"site-fire","card_number":"071 S1","sample":true,"name":"District 3 Foundry","rarity":"UN","category":"Location","art":"","stats":{"hp":5,"defense":0,"dp":3},"character_tags":["C7"],
+    "site-fire":{"id":"site-fire","card_number":"071 S1","sample":true,"name":"District 3 Foundry","rarity":"UN","category":"Location","art":"","stats":{"hp":5,"defense":0,"dp":3},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"abilityId":"furnace-pulse"},
-        {"text":"","generated":true,"abilityId":"@printed-forge-flare"},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityId":"@printed-forge-flare","compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"furnace-pulse","compact":true}
       ],
       "game":{"id":"site-fire","type":"location","affinity":"fire","cost":{"colorless":4},"dp":3,"production":{"fire":2},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
@@ -259,11 +257,11 @@
         ]
       }
     },
-    "site-water":{"id":"site-water","card_number":"072 S1","sample":true,"name":"Atalanta Harbor","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C2","C5","C6"],
+    "site-water":{"id":"site-water","card_number":"072 S1","sample":true,"name":"Atalanta Harbor","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":2},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"abilityId":"harbor-renewal"},
-        {"text":"","generated":true,"abilityId":"@printed-harbor-cannon"},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityId":"@printed-harbor-cannon","compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"harbor-renewal","compact":true}
       ],
       "game":{"id":"site-water","type":"location","affinity":"water","cost":{"colorless":3},"dp":2,"production":{"water":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
@@ -274,11 +272,11 @@
         ]
       }
     },
-    "site-wind":{"id":"site-wind","card_number":"073 S1","sample":true,"name":"Lux Urbis Perimeter","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":1},"character_tags":["C9","C15"],
+    "site-wind":{"id":"site-wind","card_number":"073 S1","sample":true,"name":"Lux Urbis Perimeter","rarity":"UN","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":1},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"abilityId":"@printed-gale-needle"},
-        {"text":"[Glass] When any ally’s [Wind] damage hits an enemy with [Water Aura], the aura shatters: that ally gains 1 [Glass] for 2 turns.","generated":false,"reactionIds":["passage-glass"]},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityId":"@printed-gale-needle","compact":"Attack"},
+        {"text":"[Glass] When any ally’s [Wind] damage hits an enemy with [Water Aura], the aura shatters: that ally gains 1 [Glass] for 2 turns.","generated":false,"reactionIds":["passage-glass"]}
       ],
       "game":{"id":"site-wind","type":"location","affinity":"wind","cost":{"wind":1,"colorless":1},"dp":1,"production":{"wind":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
@@ -289,12 +287,12 @@
         ]
       }
     },
-    "site-earth":{"id":"site-earth","card_number":"074 S1","sample":true,"name":"Stone Workshop","rarity":"UN","category":"Location","art":"","stats":{"hp":7,"defense":1,"dp":3},"character_tags":["C3","C12","C14"],
+    "site-earth":{"id":"site-earth","card_number":"074 S1","sample":true,"name":"Stone Workshop","rarity":"UN","category":"Location","art":"","stats":{"hp":7,"defense":1,"dp":3},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"stone-foundation","generated":true},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
-        {"text":"","generated":true,"ruleTag":"Aura","cardFields":["intAura","guardAura","matchAttack"]},
-        {"text":"","abilityId":"@printed-quarry-shot","generated":true}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"ruleTag":"Aura","cardFields":["intAura","guardAura","matchAttack"],"compact":"Territory"},
+        {"text":"","abilityId":"@printed-quarry-shot","generated":true,"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"stone-foundation","compact":true}
       ],
       "game":{"id":"site-earth","type":"location","affinity":"earth","cost":{"colorless":4},"dp":3,"production":{"earth":2},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":1,"useAuthoredRules":true,
         "abilities":[
@@ -305,12 +303,10 @@
         ]
       }
     },
-    "skill-radiance":{"id":"skill-radiance","card_number":"023 S1","sample":true,"name":"Radiant Strike","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],
+    "skill-radiance":{"id":"skill-radiance","card_number":"023 S1","sample":true,"name":"Radiant Strike","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
-        {"text":"","abilityId":"combat-mastery","generated":true},
-        {"text":"","generated":true,"abilityId":"renewed-purpose"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityIds":["combat-mastery","renewed-purpose"],"compact":true}
       ],
       "game":{"id":"skill-radiance","type":"skill","affinity":"light","cost":{"light":1,"colorless":1},"bonus":2,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"leader-heal","amount":1}],"useAuthoredRules":true,
         "abilities":[
@@ -320,12 +316,10 @@
         ]
       }
     },
-    "skill-frost":{"id":"skill-frost","card_number":"024 S1","sample":true,"name":"Glacial Edge","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2","C5","C6"],
+    "skill-frost":{"id":"skill-frost","card_number":"024 S1","sample":true,"name":"Glacial Edge","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
-        {"text":"","abilityId":"combat-mastery","generated":true},
-        {"text":"","generated":true,"abilityId":"frost-renewal"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityIds":["combat-mastery","frost-renewal"],"compact":true}
       ],
       "game":{"id":"skill-frost","type":"skill","affinity":"water","cost":{"water":1,"colorless":1},"bonus":1,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"frozen","amount":0,"turns":2,"requiresInt":7}],"useAuthoredRules":true,
         "abilities":[
@@ -335,12 +329,10 @@
         ]
       }
     },
-    "skill-inferno":{"id":"skill-inferno","card_number":"025 S1","sample":true,"name":"Inferno Burst","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C7"],
+    "skill-inferno":{"id":"skill-inferno","card_number":"025 S1","sample":true,"name":"Inferno Burst","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
-        {"text":"","abilityId":"combat-mastery","generated":true},
-        {"text":"","generated":true,"abilityId":"blood-ember"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityIds":["combat-mastery","blood-ember"],"compact":true}
       ],
       "game":{"id":"skill-inferno","type":"skill","affinity":"fire","cost":{"fire":1,"colorless":1},"bonus":2,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"burn","amount":1,"turns":2}],"useAuthoredRules":true,
         "abilities":[
@@ -349,12 +341,10 @@
         ]
       }
     },
-    "skill-shadow":{"id":"skill-shadow","card_number":"026 S1","sample":true,"name":"Shadow Severance","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C10","C8","C16"],
+    "skill-shadow":{"id":"skill-shadow","card_number":"026 S1","sample":true,"name":"Shadow Severance","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus","pierceDefense"]},
-        {"text":"","abilityId":"combat-mastery","generated":true},
-        {"text":"","generated":true,"abilityId":"soul-exchange"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus","pierceDefense"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityIds":["combat-mastery","soul-exchange"],"compact":true}
       ],
       "game":{"id":"skill-shadow","type":"skill","affinity":"shadow","cost":{"shadow":1,"colorless":1},"bonus":2,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"marked","amount":1,"turns":2}],"useAuthoredRules":true,"pierceDefense":2,
         "abilities":[
@@ -363,10 +353,10 @@
         ]
       }
     },
-    "weapon-sword":{"id":"weapon-sword","card_number":"090 S1","sample":true,"name":"Runic Blade","rarity":"R","category":"Equipment","art":"","stats":{},"character_tags":["C1","C20"],
+    "weapon-sword":{"id":"weapon-sword","card_number":"090 S1","sample":true,"name":"Runic Blade","rarity":"R","category":"Equipment","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk","attackMana"],"ruleTags":["On Attack"]},
-        {"text":"","generated":true,"abilityId":"battle-temper"}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk","attackMana"],"ruleTags":["On Attack"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityId":"battle-temper","compact":true}
       ],
       "game":{"id":"weapon-sword","type":"equipment","subtype":"weapon","affinity":"light","cost":{"colorless":2,"light":1},"onEquipHeal":0,"atk":2,"attackMana":{"light":1},"useAuthoredRules":true,
         "abilities":[
@@ -374,11 +364,10 @@
         ]
       }
     },
-    "weapon-staff":{"id":"weapon-staff","card_number":"091 S1","sample":true,"name":"Mana Conduit","rarity":"R","category":"Equipment","art":"","stats":{},"character_tags":["C9","C15"],
+    "weapon-staff":{"id":"weapon-staff","card_number":"091 S1","sample":true,"name":"Mana Conduit","rarity":"R","category":"Equipment","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"conduit-conversion","generated":true},
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk","int"]},
-        {"text":"","generated":true,"abilityId":"battle-temper"}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk","int"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityIds":["conduit-conversion","battle-temper"],"compact":true}
       ],
       "game":{"id":"weapon-staff","type":"equipment","subtype":"weapon","affinity":"wind","cost":{"colorless":2},"onEquipHeal":0,"int":2,"useAuthoredRules":true,"atk":1,
         "abilities":[
@@ -387,12 +376,11 @@
         ]
       }
     },
-    "artifact-aegis":{"id":"artifact-aegis","card_number":"092 S1","sample":true,"name":"Aegis Sigil","rarity":"R","category":"Equipment","art":"","stats":{},"character_tags":["C1","C20"],
+    "artifact-aegis":{"id":"artifact-aegis","card_number":"092 S1","sample":true,"name":"Aegis Sigil","rarity":"R","category":"Equipment","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"]},
-        {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal","onEquipShield"]},
-        {"text":"","generated":true,"ruleTag":"On Equip","ruleIndex":1,"cardFields":["onEquipHeal","onEquipShield"]},
-        {"text":"","generated":true,"abilityId":"aegis-response"}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"],"compact":"Equipped"},
+        {"text":"","generated":true,"ruleTags":["On Equip"],"cardFields":["onEquipHeal","onEquipShield"],"compact":"On Equip"},
+        {"text":"","generated":true,"abilityId":"aegis-response","compact":true}
       ],
       "game":{"id":"artifact-aegis","type":"equipment","subtype":"artifact","affinity":"light","cost":{"colorless":2,"light":1},"onEquipHeal":2,"def":2,"onEquipShield":2,"useAuthoredRules":true,
         "abilities":[
@@ -400,10 +388,10 @@
         ]
       }
     },
-    "artifact-mind":{"id":"artifact-mind","card_number":"093 S1","sample":true,"name":"Sage Insignia","rarity":"R","category":"Equipment","art":"","stats":{},"character_tags":["C10","C8","C16"],
+    "artifact-mind":{"id":"artifact-mind","card_number":"093 S1","sample":true,"name":"Sage Insignia","rarity":"R","category":"Equipment","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"sage-insight","generated":true},
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityId":"sage-insight","compact":true}
       ],
       "game":{"id":"artifact-mind","type":"equipment","subtype":"artifact","affinity":"shadow","cost":{"colorless":1},"onEquipHeal":0,"int":3,"useAuthoredRules":true,
         "abilities":[
@@ -414,7 +402,7 @@
     "lucy":{"id":"lucy","card_number":"007 S1","sample":false,"name":"Lucy Terner","rarity":"SR","category":"Character","art":"/images/ai_ML/lucy1.jpg","stats":{"hp":10,"attack":3,"defense":1,"intelligence":4},"character_tags":["C15"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"Rest self: create 1 [Wind] mana and +1 ATK for all allies for one turn. Pay 1 [Wind]: add a Skill from your deck to hand, then shuffle. Once per turn.","generated":false,"abilityIds":["channel","covert-exchange"]},
-        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Wind]: deal [Wind] ATK -1 to a non-leader&nbsp;target of choice. On hit, apply 1 [Charged] (max 5).","generated":false,"abilityId":"@printed-static-snipe"},
+        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Wind]: deal [Wind] ATK -1 to an enemy you choose. On hit, apply 1 [Charged] (max 5).","generated":false,"abilityId":"@printed-static-snipe"},
         {"text":"<span class=\"flavor\">\"Secretly an assassin.\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"lucy","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"summonDraw":0,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
@@ -473,12 +461,10 @@
         ]
       }
     },
-    "skill-gale":{"id":"skill-gale","card_number":"027 S1","sample":true,"name":"Gale Lance","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C9","C15"],
+    "skill-gale":{"id":"skill-gale","card_number":"027 S1","sample":true,"name":"Gale Lance","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]},
-        {"text":"","generated":true,"ruleTag":"After Attack","cardFields":["attackHeal"]},
-        {"text":"","generated":true,"abilityId":"tailwind-recall"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"tailwind-recall","ruleTags":["After Attack"],"cardFields":["attackHeal"],"compact":true}
       ],
       "game":{"id":"skill-gale","type":"skill","affinity":"wind","cost":{"wind":1,"colorless":1},"bonus":3,"attackHeal":1,"attackMana":{"wind":1},"useAuthoredRules":true,
         "abilities":[
@@ -486,17 +472,16 @@
         ]
       }
     },
-    "skill-stone":{"id":"skill-stone","card_number":"028 S1","sample":true,"name":"Stone Breaker","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C3","C12","C14"],
+    "skill-stone":{"id":"skill-stone","card_number":"028 S1","sample":true,"name":"Stone Breaker","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus","pierceDefense"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus","pierceDefense"],"compact":"Attack"}
       ],
       "game":{"id":"skill-stone","type":"skill","affinity":"earth","cost":{"earth":1,"colorless":2},"bonus":4,"attackHeal":0,"abilities":[],"pierceDefense":2,"useAuthoredRules":true,"onHit":[{"type":"status","id":"armor-break","amount":1,"turns":1}]}
     },
-    "weapon-axe":{"id":"weapon-axe","card_number":"094 S1","sample":true,"name":"Foundry Axe","rarity":"R","category":"Equipment","art":"","stats":{},"character_tags":["C7"],
+    "weapon-axe":{"id":"weapon-axe","card_number":"094 S1","sample":true,"name":"Foundry Axe","rarity":"R","category":"Equipment","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk","onHit"],"ruleTags":["On Attack"]},
-        {"text":"","generated":true,"abilityId":"battle-temper"}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk","onHit"],"ruleTags":["On Attack"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityId":"battle-temper","compact":true}
       ],
       "game":{"id":"weapon-axe","type":"equipment","subtype":"weapon","affinity":"fire","cost":{"colorless":3},"onEquipHeal":0,"atk":3,"onHit":[{"type":"status","id":"burn","amount":1,"turns":2}],"useAuthoredRules":true,
         "abilities":[
@@ -504,19 +489,18 @@
         ]
       }
     },
-    "artifact-ward":{"id":"artifact-ward","card_number":"095 S1","sample":true,"name":"Harbor Ward","rarity":"R","category":"Equipment","art":"","stats":{},"character_tags":["C2","C5","C6"],
+    "artifact-ward":{"id":"artifact-ward","card_number":"095 S1","sample":true,"name":"Harbor Ward","rarity":"R","category":"Equipment","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"]},
-        {"text":"","generated":true,"ruleTag":"Passive Effect","cardFields":["lowHpGuard"]},
-        {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal"]}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"],"compact":"Equipped"},
+        {"text":"","generated":true,"ruleTag":"Passive Effect","cardFields":["lowHpGuard"],"compact":"Equipped"},
+        {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal"],"compact":"On Equip"}
       ],
       "game":{"id":"artifact-ward","type":"equipment","subtype":"artifact","affinity":"water","cost":{"colorless":2,"water":1},"onEquipHeal":2,"abilities":[],"def":2,"lowHpGuard":{"hp":5,"amount":1},"useAuthoredRules":true}
     },
-    "regnum":{"id":"regnum","card_number":"075 S1","sample":true,"name":"Regnum Academy","rarity":"SSR","category":"District","art":"","stats":{"hp":20,"defense":1,"dp":0},"character_tags":["C1","C20"],
+    "regnum":{"id":"regnum","card_number":"075 S1","sample":true,"name":"Regnum Academy","rarity":"SSR","category":"District","art":"","stats":{"hp":20,"defense":1,"dp":0},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"Allies gain +{{abilities.academy-ranks.effects.0.stats.def}} DEF at {{abilities.academy-ranks.effects.0.filter.minStats.int}}+ INT, +{{abilities.academy-ranks.effects.1.stats.atk}} ATK at {{abilities.academy-ranks.effects.1.filter.minStats.int}}+ INT, and +{{abilities.academy-ranks.effects.2.stats.def}} DEF at {{abilities.academy-ranks.effects.2.filter.minStats.int}}+ INT. At turn start, {{abilities.founders-endowment.condition.right}}+ total ally INT gives {{abilities.founders-endowment.effects.0.amounts.light}} [Light]. At {{abilities.ability-mxih06i9.condition.all.0.right}}+, your characters also gain permanent +{{abilities.ability-mxih06i9.effects.0.stats.atk}} ATK / +{{abilities.ability-mxih06i9.effects.0.stats.def}} DEF.","generated":false,"abilityIds":["academy-ranks","founders-endowment","ability-mxih06i9"]},
-        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"]},
-        {"text":"","generated":true,"ruleTag":"Victory"}
+        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"],"compact":"Governing Effect"},
+        {"text":"Allies gain +{{abilities.academy-ranks.effects.0.stats.def}} DEF at {{abilities.academy-ranks.effects.0.filter.minStats.int}}+ INT, +{{abilities.academy-ranks.effects.1.stats.atk}} ATK at {{abilities.academy-ranks.effects.1.filter.minStats.int}}+ INT, and +{{abilities.academy-ranks.effects.2.stats.def}} DEF at {{abilities.academy-ranks.effects.2.filter.minStats.int}}+ INT. At turn start, {{abilities.founders-endowment.condition.right}}+ total ally INT gives {{abilities.founders-endowment.effects.0.amounts.light}} [Light]. At {{abilities.ability-mxih06i9.condition.all.0.right}}+, your characters also gain permanent +{{abilities.ability-mxih06i9.effects.0.stats.atk}} ATK / +{{abilities.ability-mxih06i9.effects.0.stats.def}} DEF.","generated":false,"abilityIds":["academy-ranks","founders-endowment","ability-mxih06i9"]}
       ],
       "game":{"id":"regnum","type":"district","affinity":"light","production":{"colorless":2,"light":1,"water":1},"governingStats":{"int":1},"useAuthoredRules":true,
         "abilities":[
@@ -526,9 +510,9 @@
         ]
       }
     },
-    "agency":{"id":"agency","card_number":"076 S1","sample":true,"name":"IT Tower","rarity":"SSR","category":"District","art":"","stats":{"hp":20,"defense":3,"dp":0},"character_tags":["C2","C5","C6"],
+    "agency":{"id":"agency","card_number":"076 S1","sample":true,"name":"IT Tower","rarity":"SSR","category":"District","art":"","stats":{"hp":20,"defense":3,"dp":0},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"Allies: +{{governingStats.def}} DEF. Per turn: {{production.colorless}} [Colorless], {{production.water}} [Water], {{production.wind}} [Wind], {{production.shadow}} [Shadow]. Lose if leader/district falls or foe hits 12 DP.","generated":false,"ruleTags":["Governing Effect","Victory"],"cardFields":["production","governingStats"]},
+        {"text":"Allies: +{{governingStats.def}} DEF. Per turn: {{production.colorless}} [Colorless], {{production.water}} [Water], {{production.wind}} [Wind], {{production.shadow}} [Shadow].","generated":false,"ruleTags":["Governing Effect"],"cardFields":["production","governingStats"]},
         {"text":"Once per turn each: sacrifice {{abilities.data-uplink.additionalCosts.0.amount}} construct + {{abilities.data-uplink.cost.water}} [Water] + {{abilities.data-uplink.cost.wind}} [Wind] to fetch Skill and Equipment. On equip: +{{abilities.firmware-boost.effects.0.stats.def}} DEF/+{{abilities.firmware-boost.effects.0.stats.int}} INT for {{abilities.firmware-boost.effects.0.duration.turns}} turns. Allied defeat: +{{abilities.salvage-signal.effects.0.amounts.water}} [Water]. {{abilities.construct-overclock.condition.right}}+ total ally INT: sacrifice {{abilities.construct-overclock.additionalCosts.0.amount}} construct. This turn: allies +{{abilities.construct-overclock.effects.0.stats.atk}} ATK, enemy characters take +{{abilities.construct-overclock.effects.1.amount}} from [Water] attacks.","abilityIds":["data-uplink","firmware-boost","salvage-signal","construct-overclock"],"generated":false}
       ],
       "game":{"id":"agency","type":"district","affinity":"water","production":{"colorless":1,"water":2,"wind":1,"shadow":1},"governingStats":{"def":1},"useAuthoredRules":true,
@@ -637,7 +621,7 @@
     "marin":{"id":"marin","card_number":"018 S2","name":"Marin Kne","rarity":"SSR","art":"/images/ai_ML/marin1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":16,"attack":4,"defense":0,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c22","character_tags":["C22"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"Pay 1 [Fire]; Remove all Shield from an enemy character&nbsp;and apply&nbsp;[Vulnerable]: take&nbsp;+2 [Fire] attack damage for 1&nbsp;turn; Once per turn.","abilityId":"armor-piercer","generated":false},
-        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Fire]: deal [Fire] ATK + 2 to a non-leader&nbsp;target of choice. Apply 1 [Bleed] to all enemy characters for 1 turn.","generated":false,"abilityIds":["@printed-strike","ability-mxgoov0q"]}
+        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Fire]: deal [Fire] ATK + 2 to an enemy you choose. Apply 1 [Bleed] to all enemy characters for 1 turn.","generated":false,"abilityIds":["@printed-strike","ability-mxgoov0q"]}
       ],
       "game":{"id":"marin","type":"character","affinity":"fire","cost":{"colorless":2,"fire":2},"useAuthoredRules":true,
         "abilities":[
@@ -649,11 +633,10 @@
         ]
       }
     },
-    "skill-echo":{"id":"skill-echo","card_number":"029 S2","name":"Echo Formation","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C10","C8","C16"],
+    "skill-echo":{"id":"skill-echo","card_number":"029 S2","name":"Echo Formation","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"echo-bodies","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"echo-bodies","compact":true}
       ],
       "game":{"id":"skill-echo","type":"skill","affinity":"shadow","cost":{"colorless":1,"shadow":1},"useAuthoredRules":true,"bonus":1,
         "abilities":[
@@ -661,23 +644,21 @@
         ]
       }
     },
-    "skill-second-wind":{"id":"skill-second-wind","card_number":"030 S2","name":"Second Wind","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C9","C15"],
+    "skill-second-wind":{"id":"skill-second-wind","card_number":"030 S2","name":"Second Wind","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"revive-momentum","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"revive-momentum","compact":true}
       ],
       "game":{"id":"skill-second-wind","type":"skill","affinity":"wind","cost":{"colorless":1,"wind":1},"useAuthoredRules":true,"bonus":1,
         "abilities":[
-          {"id":"revive-momentum","name":"Second Wind","trigger":"activated","target":"ally","limit":"turn","effects":[{"type":"ready"}],"cost":{"wind":2}}
+          {"id":"revive-momentum","name":"Second Wind","trigger":"activated","target":"ally","limit":"turn","effects":[{"type":"ready"}],"cost":{"wind":1}}
         ]
       }
     },
-    "skill-shatter":{"id":"skill-shatter","card_number":"031 S2","name":"Shatter Guard","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C7"],
+    "skill-shatter":{"id":"skill-shatter","card_number":"031 S2","name":"Shatter Guard","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"break","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"break","compact":true}
       ],
       "game":{"id":"skill-shatter","type":"skill","affinity":"fire","cost":{"colorless":1,"fire":1},"useAuthoredRules":true,"bonus":3,
         "abilities":[
@@ -685,11 +666,10 @@
         ]
       }
     },
-    "skill-fading-tide":{"id":"skill-fading-tide","card_number":"032 S2","name":"Fading Tide","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C2","C5","C6"],
+    "skill-fading-tide":{"id":"skill-fading-tide","card_number":"032 S2","name":"Fading Tide","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"recede","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"recede","compact":true}
       ],
       "game":{"id":"skill-fading-tide","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"bonus":2,
         "abilities":[
@@ -697,11 +677,10 @@
         ]
       }
     },
-    "skill-lost-pages":{"id":"skill-lost-pages","card_number":"033 S2","name":"Lost Pages","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C10","C8","C16"],
+    "skill-lost-pages":{"id":"skill-lost-pages","card_number":"033 S2","name":"Lost Pages","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"forget","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"forget","compact":true}
       ],
       "game":{"id":"skill-lost-pages","type":"skill","affinity":"shadow","cost":{"colorless":1,"shadow":1},"useAuthoredRules":true,"bonus":1,
         "abilities":[
@@ -709,11 +688,10 @@
         ]
       }
     },
-    "skill-wellspring":{"id":"skill-wellspring","card_number":"034 S2","name":"Wellspring","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C2","C5","C6"],
+    "skill-wellspring":{"id":"skill-wellspring","card_number":"034 S2","name":"Wellspring","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"refresh","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"refresh","compact":true}
       ],
       "game":{"id":"skill-wellspring","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"bonus":1,
         "abilities":[
@@ -721,18 +699,16 @@
         ]
       }
     },
-    "skill-ember-mark":{"id":"skill-ember-mark","card_number":"035 S2","name":"Ember Mark","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C7"],
+    "skill-ember-mark":{"id":"skill-ember-mark","card_number":"035 S2","name":"Ember Mark","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"}
       ],
       "game":{"id":"skill-ember-mark","type":"skill","affinity":"fire","cost":{"colorless":1,"fire":1},"abilities":[],"useAuthoredRules":true,"bonus":2,"onHit":[{"type":"status","id":"burn","amount":2,"turns":2}]}
     },
-    "skill-rally":{"id":"skill-rally","card_number":"036 S2","name":"Rallying Light","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C1","C20"],
+    "skill-rally":{"id":"skill-rally","card_number":"036 S2","name":"Rallying Light","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"rally","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"rally","compact":true}
       ],
       "game":{"id":"skill-rally","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"bonus":1,
         "abilities":[
@@ -740,11 +716,10 @@
         ]
       }
     },
-    "skill-rootward":{"id":"skill-rootward","card_number":"037 S2","name":"Rootward","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C3","C12","C14"],
+    "skill-rootward":{"id":"skill-rootward","card_number":"037 S2","name":"Rootward","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"rootwall","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"rootwall","compact":true}
       ],
       "game":{"id":"skill-rootward","type":"skill","affinity":"earth","cost":{"colorless":1,"earth":1},"useAuthoredRules":true,"bonus":1,"onHit":[{"type":"status","id":"earth-aura","amount":1,"turns":2}],
         "abilities":[
@@ -752,11 +727,10 @@
         ]
       }
     },
-    "skill-mana-shear":{"id":"skill-mana-shear","card_number":"038 S2","name":"Mana Shear","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C9","C15"],
+    "skill-mana-shear":{"id":"skill-mana-shear","card_number":"038 S2","name":"Mana Shear","rarity":"R","art":"","category":"Skill","subtype":"Skill","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"cut-supply","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"cut-supply","compact":true}
       ],
       "game":{"id":"skill-mana-shear","type":"skill","affinity":"wind","cost":{"colorless":1,"wind":1},"useAuthoredRules":true,"bonus":1,
         "abilities":[
@@ -764,10 +738,10 @@
         ]
       }
     },
-    "artifact-echo":{"id":"artifact-echo","card_number":"096 S2","name":"Echo Prism","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C10","C8","C16"],
+    "artifact-echo":{"id":"artifact-echo","card_number":"096 S2","name":"Echo Prism","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"mirror-bodies","generated":true},
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityId":"mirror-bodies","compact":true}
       ],
       "game":{"id":"artifact-echo","type":"equipment","affinity":"shadow","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","int":1,
         "abilities":[
@@ -775,10 +749,10 @@
         ]
       }
     },
-    "artifact-scroll":{"id":"artifact-scroll","card_number":"097 S2","name":"Quad 44 Field Notes","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C1","C20"],
+    "artifact-scroll":{"id":"artifact-scroll","card_number":"097 S2","name":"Quad 44 Field Notes","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"field-notes","generated":true},
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityId":"field-notes","compact":true}
       ],
       "game":{"id":"artifact-scroll","type":"equipment","affinity":"light","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","int":1,
         "abilities":[
@@ -786,11 +760,11 @@
         ]
       }
     },
-    "artifact-root":{"id":"artifact-root","card_number":"098 S2","name":"Rootheart Seal","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C3","C12","C14"],
+    "artifact-root":{"id":"artifact-root","card_number":"098 S2","name":"Rootheart Seal","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"regrow","generated":true},
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"]},
-        {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal"]}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"],"compact":"Equipped"},
+        {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal"],"compact":"On Equip"},
+        {"text":"","generated":true,"abilityId":"regrow","compact":true}
       ],
       "game":{"id":"artifact-root","type":"equipment","affinity":"earth","cost":{"colorless":3},"useAuthoredRules":true,"subtype":"artifact","def":2,"onEquipHeal":2,
         "abilities":[
@@ -798,10 +772,10 @@
         ]
       }
     },
-    "artifact-purge":{"id":"artifact-purge","card_number":"099 S2","name":"Purifying Charm","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C1","C20"],
+    "artifact-purge":{"id":"artifact-purge","card_number":"099 S2","name":"Purifying Charm","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"purify","generated":true},
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"]}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["def"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityId":"purify","compact":true}
       ],
       "game":{"id":"artifact-purge","type":"equipment","affinity":"light","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","def":1,
         "abilities":[
@@ -809,7 +783,7 @@
         ]
       }
     },
-    "weapon-lucis":{"id":"weapon-lucis","card_number":"100 S2","name":"Gladius Lucis","rarity":"SSR","art":"/images/ai_ML/weapon/gladius_lucis1.jpg","category":"Equipment","subtype":"Weapon","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},
+    "weapon-lucis":{"id":"weapon-lucis","card_number":"100 S2","name":"Gladius Lucis","rarity":"SSR","art":"/images/ai_ML/weapon/gladius_lucis1.jpg","category":"Equipment","subtype":"Weapon","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},"character_tags":["C1"],
       "additional":[
         {"text":"When equipped, gain +2 ATK. When healed, gain +2 Shield for 1&nbsp;turn, heal +1 HP. Pay 3 HP and 1 [Light], un-rest chosen ally/self.","generated":false,"cardFields":["atk"],"ruleTags":["Equipped"],"abilityIds":["lucis-shield","ability-mxihsgc6"]},
         {"text":"","generated":true,"abilityId":"battle-temper"},
@@ -823,7 +797,7 @@
         ]
       }
     },
-    "artifact-seal-ring":{"id":"artifact-seal-ring","card_number":"101 S2","name":"Icelander Seal Ring","rarity":"SSR","art":"/images/ai_ML/weapon/icelorian_sword1.jpg","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C2","C5","C6"],"design":{"full_art_rules":true},
+    "artifact-seal-ring":{"id":"artifact-seal-ring","card_number":"101 S2","name":"Icelander Seal Ring","rarity":"SSR","art":"/images/ai_ML/weapon/icelorian_sword1.jpg","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","abilityId":"iced-over","generated":true},
         {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int","def"]},
@@ -835,11 +809,10 @@
         ]
       }
     },
-    "weapon-breaker":{"id":"weapon-breaker","card_number":"102 S2","name":"Ward Breaker","rarity":"R","art":"","category":"Equipment","subtype":"Weapon","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C7"],
+    "weapon-breaker":{"id":"weapon-breaker","card_number":"102 S2","name":"Ward Breaker","rarity":"R","art":"","category":"Equipment","subtype":"Weapon","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"unseal","generated":true},
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk"]},
-        {"text":"","generated":true,"abilityId":"battle-temper"}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityIds":["unseal","battle-temper"],"compact":true}
       ],
       "game":{"id":"weapon-breaker","type":"equipment","affinity":"fire","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"weapon","atk":3,
         "abilities":[
@@ -848,12 +821,11 @@
         ]
       }
     },
-    "artifact-memory":{"id":"artifact-memory","card_number":"103 S2","name":"Memory Vessel","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"character_tags":["C10","C8","C16"],
+    "artifact-memory":{"id":"artifact-memory","card_number":"103 S2","name":"Memory Vessel","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":true,"collection":"Fieldcraft","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"recover","generated":true},
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int","def"]},
-        {"text":"","generated":true,"abilityId":"soul-release"},
-        {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal"]}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int","def"],"compact":"Equipped"},
+        {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal"],"compact":"On Equip"},
+        {"text":"","generated":true,"abilityIds":["recover","soul-release"],"compact":true}
       ],
       "game":{"id":"artifact-memory","type":"equipment","affinity":"shadow","cost":{"colorless":2,"shadow":1},"useAuthoredRules":true,"subtype":"artifact","int":1,"def":1,"onEquipHeal":1,
         "abilities":[
@@ -862,7 +834,7 @@
         ]
       }
     },
-    "site-training":{"id":"site-training","card_number":"077 S2","name":"Sky House","rarity":"SSR","art":"/images/character_art/Sketches/skyhouse.png","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":7,"defense":2,"dp":2},"character_tags":["C1","C20"],"design":{"full_art_rules":true},
+    "site-training":{"id":"site-training","card_number":"077 S2","name":"Sky House","rarity":"SSR","art":"/images/character_art/Sketches/skyhouse.png","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":7,"defense":2,"dp":2},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"abilityId":"study-session"},
         {"text":"","generated":true,"abilityId":"rest-and-recite"},
@@ -875,11 +847,10 @@
         ]
       }
     },
-    "site-mirror":{"id":"site-mirror","card_number":"078 S2","name":"Kingdom’s Pillars","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":7,"defense":0,"dp":2},"character_tags":["C2","C5","C6"],
+    "site-mirror":{"id":"site-mirror","card_number":"078 S2","name":"Kingdom’s Pillars","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":7,"defense":0,"dp":2},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"reflections","generated":true},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
-        {"text":"","generated":true,"abilityId":"mirror-recast"}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityIds":["reflections","mirror-recast"],"compact":true}
       ],
       "game":{"id":"site-mirror","type":"location","affinity":"water","cost":{"water":1,"shadow":1},"useAuthoredRules":true,"dp":2,"production":{"water":1,"wind":1},
         "abilities":[
@@ -888,10 +859,10 @@
         ]
       }
     },
-    "site-canopy":{"id":"site-canopy","card_number":"079 S2","name":"Canopy Lookout","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"character_tags":["C9","C15"],
+    "site-canopy":{"id":"site-canopy","card_number":"079 S2","name":"Canopy Lookout","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"scout","generated":true},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityId":"scout","compact":true}
       ],
       "game":{"id":"site-canopy","type":"location","affinity":"wind","cost":{"colorless":4},"useAuthoredRules":true,"dp":3,"production":{"wind":1},
         "abilities":[
@@ -900,10 +871,10 @@
         ]
       }
     },
-    "site-root":{"id":"site-root","card_number":"080 S2","name":"Rootbound Shelter","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"character_tags":["C3","C12","C14"],
+    "site-root":{"id":"site-root","card_number":"080 S2","name":"Rootbound Shelter","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"shelter","generated":true},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityId":"shelter","compact":true}
       ],
       "game":{"id":"site-root","type":"location","affinity":"earth","cost":{"colorless":4},"useAuthoredRules":true,"dp":3,"production":{"earth":1},
         "abilities":[
@@ -911,10 +882,10 @@
         ]
       }
     },
-    "site-archive":{"id":"site-archive","card_number":"081 S2","name":"Regnum Library","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"character_tags":["C10","C8","C16"],
+    "site-archive":{"id":"site-archive","card_number":"081 S2","name":"Regnum Library","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"archive","generated":true},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityId":"archive","compact":true}
       ],
       "game":{"id":"site-archive","type":"location","affinity":"shadow","cost":{"colorless":4},"useAuthoredRules":true,"dp":3,"production":{"shadow":1},
         "abilities":[
@@ -922,10 +893,10 @@
         ]
       }
     },
-    "site-forge":{"id":"site-forge","card_number":"082 S2","name":"Bourn Factory","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},"character_tags":["C7"],
+    "site-forge":{"id":"site-forge","card_number":"082 S2","name":"Bourn Factory","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":2},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"forge","generated":true},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityId":"forge","compact":true}
       ],
       "game":{"id":"site-forge","type":"location","affinity":"fire","cost":{"colorless":3},"useAuthoredRules":true,"dp":2,"production":{"fire":1},
         "abilities":[
@@ -933,11 +904,10 @@
         ]
       }
     },
-    "072":{"id":"072","card_number":"039 S1","sample":false,"name":"Dawnfire Oath","rarity":"SR","category":"Skill","art":"","stats":{},"collection":"Twin Test Decks","character_tags":["C7"],
+    "072":{"id":"072","card_number":"039 S1","sample":false,"name":"Dawnfire Oath","rarity":"SR","category":"Skill","art":"","stats":{},"collection":"Twin Test Decks","design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"dawnfire","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"dawnfire","compact":true}
       ],
       "game":{"id":"skill-dawnfire","type":"skill","affinity":"fire","cost":{"colorless":2,"fire":1},"useAuthoredRules":true,"bonus":1,
         "abilities":[
@@ -945,10 +915,10 @@
         ]
       }
     },
-    "073":{"id":"073","card_number":"104 S1","name":"Rune of the Spellcaster","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":false,"collection":"Twin Test Decks","stats":{},"character_tags":["C1","C20"],
+    "073":{"id":"073","card_number":"104 S1","name":"Rune of the Spellcaster","rarity":"R","art":"","category":"Equipment","subtype":"Artifact","sample":false,"collection":"Twin Test Decks","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"dawn-tutor","generated":true},
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"]}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityId":"dawn-tutor","compact":true}
       ],
       "game":{"id":"artifact-dawn-lens","type":"equipment","affinity":"light","cost":{"colorless":2},"useAuthoredRules":true,"subtype":"artifact","int":1,
         "abilities":[
@@ -956,12 +926,10 @@
         ]
       }
     },
-    "074":{"id":"074","card_number":"040 S1","sample":false,"name":"Tempest Cascade","rarity":"SR","category":"Skill","art":"","stats":{},"collection":"Twin Test Decks","character_tags":["C2","C5","C6"],
+    "074":{"id":"074","card_number":"040 S1","sample":false,"name":"Tempest Cascade","rarity":"SR","category":"Skill","art":"","stats":{},"collection":"Twin Test Decks","design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"resonant-squall","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus","maxTargets"]},
-        {"text":"","generated":true,"abilityId":"pressure-release"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus","maxTargets"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityIds":["resonant-squall","pressure-release"],"compact":true}
       ],
       "game":{"id":"skill-tempest-cascade","type":"skill","affinity":"water","cost":{"colorless":1,"water":1,"wind":1},"useAuthoredRules":true,"bonus":1,"maxTargets":2,"rest":true,
         "abilities":[
@@ -970,11 +938,10 @@
         ]
       }
     },
-    "075":{"id":"075","card_number":"105 S1","sample":false,"name":"Storm Rod","rarity":"R","category":"Equipment","art":"","stats":{},"collection":"Twin Test Decks","character_tags":["C9","C15"],
+    "075":{"id":"075","card_number":"105 S1","sample":false,"name":"Storm Rod","rarity":"R","category":"Equipment","art":"","stats":{},"collection":"Twin Test Decks","design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk","int","onHit"],"ruleTags":["On Attack"]},
-        {"text":"","generated":true,"abilityId":"battle-temper"},
-        {"text":"","generated":true,"abilityId":"storm-frame"}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["atk","int","onHit"],"ruleTags":["On Attack"],"compact":"Equipped"},
+        {"text":"","generated":true,"abilityIds":["battle-temper","storm-frame"],"compact":true}
       ],
       "game":{"id":"weapon-storm-rod","type":"equipment","affinity":"wind","cost":{"colorless":2,"wind":1},"useAuthoredRules":true,"subtype":"weapon","atk":2,"int":2,"onHit":[{"type":"status","id":"charged","amount":1,"turns":1,"requiresInt":5}],
         "abilities":[
@@ -1028,7 +995,7 @@
         ]
       }
     },
-    "079":{"id":"079","card_number":"083 S1","sample":true,"name":"The Park","rarity":"SR","category":"Location","art":"/images/character_art/Sketches/averypark.png","stats":{"hp":6,"defense":1,"dp":2},"character_tags":["C1"],"design":{"full_art_rules":true},"subtype":"",
+    "079":{"id":"079","card_number":"083 S1","sample":true,"name":"The Park","rarity":"SR","category":"Location","art":"/images/character_art/Sketches/averypark.png","stats":{"hp":6,"defense":1,"dp":2},"design":{"full_art_rules":true},"subtype":"",
       "additional":[
         {"text":"","abilityId":"harbor-renewal","generated":true},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
@@ -1053,7 +1020,7 @@
         ]
       }
     },
-    "081":{"id":"081","card_number":"041 S1","name":"Purifying Gale","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{},"character_tags":["C20"],"design":{"full_art_rules":true},
+    "081":{"id":"081","card_number":"041 S1","name":"Purifying Gale","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"abilityId":"cleansing-wake"},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]},
@@ -1068,7 +1035,7 @@
         ]
       }
     },
-    "082":{"id":"082","card_number":"042 S1","name":"Storm Conductor","rarity":"SR","category":"Skill","art":"/images/character_art/kiara_asoryne_charged.png","stats":{},"character_tags":["C10"],"design":{"full_art_rules":true},
+    "082":{"id":"082","card_number":"042 S1","name":"Storm Conductor","rarity":"SR","category":"Skill","art":"/images/character_art/kiara_asoryne_charged.png","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"abilityId":"grounded-arc"},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
@@ -1082,7 +1049,7 @@
         ]
       }
     },
-    "083":{"id":"083","card_number":"043 S1","name":"Undertow Relay","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/kaden_spirit_ring.png","stats":{},"character_tags":["C2","C6"],"design":{"full_art_rules":true},
+    "083":{"id":"083","card_number":"043 S1","name":"Undertow Relay","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/kaden_spirit_ring.png","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"abilityId":"relay-current"},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
@@ -1093,12 +1060,11 @@
         ]
       }
     },
-    "084":{"id":"084","card_number":"106 S1","name":"I.T.E.R. Mana Capacitor","rarity":"SR","category":"Equipment","art":"","stats":{},"character_tags":["C2","C10"],"design":{"full_art_rules":true},
+    "084":{"id":"084","card_number":"106 S1","name":"I.T.E.R. Mana Capacitor","rarity":"SR","category":"Equipment","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int","def"]},
-        {"text":"","generated":true,"abilityId":"capture-echo"},
-        {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal"]},
-        {"text":"","generated":true,"abilityId":"capacitor-release"}
+        {"text":"","generated":true,"ruleTag":"Equipped","cardFields":["int","def"],"compact":"Equipped"},
+        {"text":"","generated":true,"ruleTag":"On Equip","cardFields":["onEquipHeal"],"compact":"On Equip"},
+        {"text":"","generated":true,"abilityIds":["capture-echo","capacitor-release"],"compact":true}
       ],
       "game":{"id":"artifact-echo-capacitor","type":"equipment","affinity":"shadow","cost":{"colorless":2,"shadow":1},"useAuthoredRules":true,"int":1,"subtype":"artifact","def":1,"onEquipHeal":1,
         "abilities":[
@@ -1107,11 +1073,10 @@
         ]
       }
     },
-    "085":{"id":"085","card_number":"084 S1","name":"I.T.E.R. Research Lab","rarity":"R","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":3},"character_tags":["C2","C5"],"design":{"full_art_rules":true},
+    "085":{"id":"085","card_number":"084 S1","name":"I.T.E.R. Research Lab","rarity":"R","category":"Location","art":"","stats":{"hp":6,"defense":0,"dp":3},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"abilityId":"reassemble"},
-        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
-        {"text":"","generated":true,"abilityId":"scrap-tide"}
+        {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
+        {"text":"","generated":true,"abilityIds":["reassemble","scrap-tide"],"compact":true}
       ],
       "game":{"id":"site-reclamation","type":"location","affinity":"shadow","cost":{"colorless":2,"water":1,"shadow":1},"useAuthoredRules":true,"dp":3,"production":{"shadow":1,"water":1},
         "abilities":[
@@ -1120,7 +1085,7 @@
         ]
       }
     },
-    "086":{"id":"086","card_number":"085 S1","name":"Florabloom Grove","rarity":"R","category":"Location","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{"hp":6,"defense":0,"dp":2},"character_tags":["C20"],"design":{"full_art_rules":true},
+    "086":{"id":"086","card_number":"085 S1","name":"Florabloom Grove","rarity":"R","category":"Location","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{"hp":6,"defense":0,"dp":2},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","abilityId":"grove-restoration","generated":true},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]},
@@ -1133,7 +1098,7 @@
         ]
       }
     },
-    "087":{"id":"087","card_number":"044 S1","name":"Dawn Accord","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
+    "087":{"id":"087","card_number":"044 S1","name":"Dawn Accord","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/ceresara_spirit_ring.png","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
       "additional":[
         {"text":"","generated":true,"abilityId":"radiant-convergence"}
       ],
@@ -1143,9 +1108,9 @@
         ]
       }
     },
-    "088":{"id":"088","card_number":"045 S1","name":"Riptide Sigil","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/kaden_spirit_ring.png","stats":{},"character_tags":["C2","C10"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
+    "088":{"id":"088","card_number":"045 S1","name":"Riptide Sigil","rarity":"SR","category":"Skill","art":"/images/character_art/Spirit_Rings/kaden_spirit_ring.png","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
       "additional":[
-        {"text":"","generated":true,"ruleTags":["Sage","Shared Aura"],"abilityIds":[],"abilityId":"tide-salvage"}
+        {"text":"","generated":true,"ruleTags":["Shared Aura"],"abilityIds":[],"abilityId":"tide-salvage"}
       ],
       "game":{"id":"skill-riptide-sigil","type":"skill","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"spellMode":"sage","sageAura":{"affinity":"water","amount":1},
         "abilities":[
@@ -1153,9 +1118,9 @@
         ]
       }
     },
-    "089":{"id":"089","card_number":"046 S1","name":"Scholar’s Horizon","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C15"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+    "089":{"id":"089","card_number":"046 S1","name":"Scholar’s Horizon","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
       "additional":[
-        {"text":"","generated":true,"ruleTags":["Mage"],"abilityIds":["resolve"]}
+        {"text":"","generated":true,"abilityIds":["resolve"]}
       ],
       "game":{"id":"mage-scholars-horizon","type":"skill","affinity":"wind","cost":{"colorless":3,"wind":2},"useAuthoredRules":true,"spellMode":"mage",
         "abilities":[
@@ -1163,9 +1128,9 @@
         ]
       }
     },
-    "090":{"id":"090","card_number":"047 S1","name":"Soul Sever","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C10","C8"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+    "090":{"id":"090","card_number":"047 S1","name":"Soul Sever","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
       "additional":[
-        {"text":"","generated":true,"ruleTags":["Mage"],"abilityIds":["resolve"]}
+        {"text":"","generated":true,"abilityIds":["resolve"]}
       ],
       "game":{"id":"mage-soul-sever","type":"skill","affinity":"shadow","cost":{"colorless":2,"shadow":2},"useAuthoredRules":true,"spellMode":"mage",
         "abilities":[
@@ -1173,9 +1138,9 @@
         ]
       }
     },
-    "091":{"id":"091","card_number":"048 S1","name":"Complete Recall","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2","C5"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+    "091":{"id":"091","card_number":"048 S1","name":"Complete Recall","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
       "additional":[
-        {"text":"","generated":true,"ruleTags":["Mage"],"abilityIds":["resolve"]}
+        {"text":"","generated":true,"abilityIds":["resolve"]}
       ],
       "game":{"id":"mage-complete-recall","type":"skill","affinity":"water","cost":{"colorless":1,"water":2},"useAuthoredRules":true,"spellMode":"mage",
         "abilities":[
@@ -1183,7 +1148,7 @@
         ]
       }
     },
-    "092":{"id":"092","card_number":"049 S1","name":"Cinder Rain","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C3"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+    "092":{"id":"092","card_number":"049 S1","name":"Cinder Rain","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
       "additional":[
         {"text":"","generated":true,"abilityId":"resolve"}
       ],
@@ -1193,9 +1158,9 @@
         ]
       }
     },
-    "093":{"id":"093","card_number":"050 S1","name":"Infinity Banquet","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C4"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+    "093":{"id":"093","card_number":"050 S1","name":"Infinity Banquet","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
       "additional":[
-        {"text":"","generated":true,"ruleTags":["Mage"],"abilityIds":["resolve"]}
+        {"text":"","generated":true,"abilityIds":["resolve"]}
       ],
       "game":{"id":"mage-bean-banquet","type":"skill","affinity":"earth","cost":{"colorless":3,"earth":1,"light":1},"useAuthoredRules":true,"spellMode":"mage",
         "abilities":[
@@ -1203,7 +1168,7 @@
         ]
       }
     },
-    "094":{"id":"094","card_number":"051 S1","name":"Astral Reversal","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C1","C20"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
+    "094":{"id":"094","card_number":"051 S1","name":"Astral Reversal","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Mage</span>",
       "additional":[
         {"text":"","generated":true,"abilityId":"resolve"}
       ],
@@ -1213,35 +1178,34 @@
         ]
       }
     },
-    "095":{"id":"095","card_number":"052 S1","name":"Zero Hour","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
+    "095":{"id":"095","card_number":"052 S1","name":"Zero Hour","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Sage","ruleTags":["Sage","Shared Aura"],"abilityIds":[]}
+        {"text":"","generated":true,"ruleTags":["Shared Aura"],"abilityIds":[]}
       ],
       "game":{"id":"sage-zero-hour","type":"skill","affinity":"water","cost":{"colorless":1,"water":1},"useAuthoredRules":true,"abilities":[],"sageAura":{"affinity":"wind","amount":-1},"spellMode":"sage"}
     },
-    "096":{"id":"096","card_number":"053 S1","name":"Prismatic Convergence","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C20"],"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
+    "096":{"id":"096","card_number":"053 S1","name":"Prismatic Convergence","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},"subtype":"<span class=\"box\">Sage</span>",
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Sage","ruleTags":["Sage","Shared Aura"],"abilityIds":[]}
+        {"text":"","generated":true,"ruleTags":["Shared Aura"],"abilityIds":[]}
       ],
       "game":{"id":"sage-prismatic-convergence","type":"skill","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"abilities":[],"sageAura":{"affinity":"light","amount":1},"spellMode":"sage"}
     },
-    "097":{"id":"097","card_number":"054 S1","name":"Deflecting Edge","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C2","C5"],"design":{"full_art_rules":true},
+    "097":{"id":"097","card_number":"054 S1","name":"Deflecting Edge","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]},
-        {"text":"","generated":true,"abilityId":"defensive-reprise"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"defensive-reprise","compact":true}
       ],
       "game":{"id":"skill-deflecting-edge","type":"skill","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"damageFormula":{"of":"self","stat":"def","multiplier":1,"min":0,"max":10},"bonus":0,"pattern":"single","resonance":{"from":"wind","bonus":1},
         "abilities":[
-          {"id":"defensive-reprise","name":"Defensive Reprise","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"ready"},{"type":"buff","stats":{"def":2},"duration":{"turns":2}}],"cost":{"water":1},"additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}]},
+          {"id":"defensive-reprise","name":"Defensive Reprise","trigger":"activated","limit":"turn","target":"self","effects":[{"type":"ready"},{"type":"buff","stats":{"def":2},"duration":{"turns":2}}],"cost":{},"additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}]},
           {"id":"reaction-glass","name":"Glass","trigger":"on-element-hit","limit":"none","target":"self","elementReaction":{"kind":"glass","element":"water","statuses":["charged","electrocute"],"match":"any"},"effects":[{"type":"status","id":"glass","amount":1,"turns":2},{"type":"shield","amount":1,"duration":{"turns":2}}]}
         ]
       }
     },
-    "098":{"id":"098","card_number":"055 S1","name":"Mirror Verdict","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C8","C10"],"design":{"full_art_rules":true},
+    "098":{"id":"098","card_number":"055 S1","name":"Mirror Verdict","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"hush","generated":true},
-        {"text":"","generated":true,"ruleTag":"Attach"},
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"]}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"hush","compact":true}
       ],
       "game":{"id":"skill-mirror-verdict","type":"skill","affinity":"shadow","cost":{"colorless":2,"shadow":1},"useAuthoredRules":true,"damageFormula":{"of":"target","stat":"def","multiplier":1,"min":1,"max":8},"ignoreDefense":true,"bonus":0,"pattern":"single",
         "abilities":[
@@ -1249,10 +1213,10 @@
         ]
       }
     },
-    "099":{"id":"099","card_number":"056 S1","name":"Ascending Flame","rarity":"SR","category":"Skill","art":"","stats":{},"character_tags":["C3"],"design":{"full_art_rules":true},
+    "099":{"id":"099","card_number":"056 S1","name":"Ascending Flame","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
-        {"text":"","generated":true,"abilityId":"stoke-flame"}
+        {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"},
+        {"text":"","generated":true,"abilityId":"stoke-flame","compact":true}
       ],
       "game":{"id":"skill-ascending-flame","type":"skill","affinity":"fire","cost":{"colorless":1,"fire":1},"useAuthoredRules":true,"scaling":{"start":1,"step":1,"max":7},"bonus":0,"onHit":[{"type":"status","id":"scorch","amount":1,"turns":3}],"pattern":"single",
         "abilities":[
@@ -1260,11 +1224,10 @@
         ]
       }
     },
-    "cinderhold":{"id":"cinderhold","card_number":"086 S3","sample":true,"name":"Cinderhold Keep","rarity":"SR","category":"District","art":"","stats":{"hp":26,"defense":1,"dp":0},"character_tags":["C7","C22"],
+    "cinderhold":{"id":"cinderhold","card_number":"086 S3","sample":true,"name":"Cinderhold Keep","rarity":"SR","category":"District","art":"","stats":{"hp":26,"defense":1,"dp":0},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"stoke","generated":true},
-        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"]},
-        {"text":"","generated":true,"ruleTag":"Victory"}
+        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"],"compact":"Governing Effect"},
+        {"text":"","generated":true,"abilityId":"stoke","compact":true}
       ],
       "game":{"id":"cinderhold","type":"district","affinity":"fire","production":{"colorless":1,"fire":2,"wind":2},"governingStats":{"atk":1},"useAuthoredRules":true,
         "abilities":[
@@ -1272,11 +1235,10 @@
         ]
       }
     },
-    "bedrock":{"id":"bedrock","card_number":"087 S3","sample":true,"name":"Bedrock Citadel","rarity":"SR","category":"District","art":"","stats":{"hp":32,"defense":1,"dp":0},"character_tags":["C14","C3","C12","C16"],
+    "bedrock":{"id":"bedrock","card_number":"087 S3","sample":true,"name":"Bedrock Citadel","rarity":"SR","category":"District","art":"","stats":{"hp":32,"defense":1,"dp":0},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"bulwark","generated":true},
-        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"]},
-        {"text":"","generated":true,"ruleTag":"Victory"}
+        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"],"compact":"Governing Effect"},
+        {"text":"","generated":true,"abilityId":"bulwark","compact":true}
       ],
       "game":{"id":"bedrock","type":"district","affinity":"earth","production":{"colorless":1,"earth":2,"water":1},"governingStats":{"def":1},"useAuthoredRules":true,
         "abilities":[
@@ -1284,11 +1246,10 @@
         ]
       }
     },
-    "galehaven":{"id":"galehaven","card_number":"088 S3","sample":true,"name":"Galehaven Spire","rarity":"SR","category":"District","art":"","stats":{"hp":24,"defense":1,"dp":0},"character_tags":["C15","C10"],
+    "galehaven":{"id":"galehaven","card_number":"088 S3","sample":true,"name":"Galehaven Spire","rarity":"SR","category":"District","art":"","stats":{"hp":24,"defense":1,"dp":0},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"static-field","generated":true},
-        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"]},
-        {"text":"","generated":true,"ruleTag":"Victory"}
+        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"],"compact":"Governing Effect"},
+        {"text":"","generated":true,"abilityId":"static-field","compact":true}
       ],
       "game":{"id":"galehaven","type":"district","affinity":"wind","production":{"colorless":2,"wind":2,"shadow":1},"governingStats":{"int":1},"useAuthoredRules":true,
         "abilities":[
@@ -1296,11 +1257,10 @@
         ]
       }
     },
-    "umbral":{"id":"umbral","card_number":"089 S3","sample":true,"name":"Umbral Crypt","rarity":"SR","category":"District","art":"","stats":{"hp":26,"defense":1,"dp":0},"character_tags":["C2"],
+    "umbral":{"id":"umbral","card_number":"089 S3","sample":true,"name":"Umbral Crypt","rarity":"SR","category":"District","art":"","stats":{"hp":26,"defense":1,"dp":0},"design":{"full_art_rules":true},
       "additional":[
-        {"text":"","abilityId":"exhume","generated":true},
-        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"]},
-        {"text":"","generated":true,"ruleTag":"Victory"}
+        {"text":"","generated":true,"ruleTag":"Governing Effect","cardFields":["production","governingStats"],"compact":"Governing Effect"},
+        {"text":"","generated":true,"abilityId":"exhume","compact":true}
       ],
       "game":{"id":"umbral","type":"district","affinity":"shadow","production":{"colorless":2,"shadow":2,"water":1},"governingStats":{"int":1},"useAuthoredRules":true,
         "abilities":[
@@ -1309,6 +1269,6 @@
       }
     }
   },
-  "decks":[{"id":"starter","name":"Regnum Legends","description":"Light / Water / Fire · Study at Sky House, defend your allies with Light Healing, and use the Rune of the Spellcaster to find the Skill you need.","leader":"avery","district":"regnum","deck":["avery","skill-world-ripple","lux","josh","pyrus","site-forge","river","raymond","marin","mage-angel-benediction","ceresara","site-light","site-water","site-fire","skill-radiance","site-training","site-training","site-purification","site-purification","skill-dazzling-flare","awakening-enlightened","skill-frost","skill-ascending-flame","skill-inferno","site-forge","weapon-staff","skill-dawnfire","skill-undertow-relay","skill-purifying-gale","site-water","weapon-sword","josh","artifact-aegis","artifact-scroll","artifact-scroll","skill-light-compression","weapon-lucis","mage-dispel-convergence","artifact-dawn-lens"]},{"id":"frozen-watch","name":"Districts' Rally","description":"Water / Wind / Shadow · Rally the IT Agency and Tempest Aquia. Set up Charged, then press with piercing Ice Pillars and construct-powered combos.","leader":"kaden","district":"agency","deck":["kaden","kiara","kiara","lucy","lucy","charlotte","raymond","josh","atlas","site-water","alteria","site-water","site-wind","site-wind","site-shadow","site-shadow","site-mirror","skill-gale","site-reclamation","skill-gale","skill-frost","awakening-ice-prince","charlotte","skill-shadow","skill-mirror-verdict","skill-tempest-cascade","site-mirror","skill-storm-conductor","artifact-echo-capacitor","weapon-staff","carla","skill-shadow","mage-soul-sever","awakening-lightning-god","artifact-seal-ring","weapon-storm-rod","weapon-storm-rod","weapon-staff","site-reclamation"]}],
+  "decks":[{"id":"starter","name":"Regnum Legends","description":"Light / Water / Fire · Study at Sky House, defend your allies with Light Healing, and use the Rune of the Spellcaster to find the Skill you need.","leader":"avery","district":"regnum","deck":["avery","skill-fading-tide","lux","josh","pyrus","site-forge","river","raymond","marin","mage-angel-benediction","ceresara","site-light","site-water","site-fire","skill-radiance","site-training","site-training","site-purification","site-purification","skill-dazzling-flare","awakening-enlightened","skill-frost","skill-ascending-flame","skill-inferno","site-forge","weapon-staff","skill-dawnfire","skill-undertow-relay","skill-purifying-gale","site-water","weapon-sword","josh","artifact-aegis","artifact-scroll","artifact-scroll","skill-light-compression","weapon-lucis","mage-dispel-convergence","artifact-dawn-lens"]},{"id":"frozen-watch","name":"Districts' Rally","description":"Water / Wind / Shadow · Rally the IT Agency and Tempest Aquia. Set up Charged, then press with piercing Ice Pillars and construct-powered combos.","leader":"kaden","district":"agency","deck":["kaden","kiara","kiara","lucy","lucy","charlotte","raymond","josh","atlas","site-water","alteria","site-water","site-wind","site-wind","site-shadow","site-shadow","site-mirror","skill-gale","site-reclamation","skill-second-wind","skill-frost","awakening-ice-prince","charlotte","skill-shadow","skill-mirror-verdict","skill-tempest-cascade","site-mirror","skill-storm-conductor","artifact-echo-capacitor","weapon-staff","carla","skill-deflecting-edge","mage-soul-sever","awakening-lightning-god","artifact-seal-ring","weapon-storm-rod","weapon-storm-rod","weapon-staff","site-reclamation"]}],
   "statusDefinitions":{"charged":{"description":"Stacks to five; the next [Water] attack discharges for +5 damage.","rules":{"maxStacks":5,"duration":"permanent"}},"light-aura":{"name":"Light Aura","description":"A lingering aura from a previous [Light] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"water-aura":{"name":"Water Aura","description":"A lingering aura from a previous [Water] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"wind-aura":{"name":"Wind Aura","description":"A lingering aura from a previous [Wind] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"earth-aura":{"name":"Earth Aura","description":"A lingering aura from a previous [Earth] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"fire-aura":{"name":"Fire Aura","description":"A lingering aura from a previous [Fire] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"shadow-aura":{"name":"Shadow Aura","description":"A lingering aura from a previous [Shadow] attack. Contributes to reactions.","kind":"neutral","stats":{},"rules":{"duration":1}},"enlightened":{"description":"Gain +1 ATK and +1 DEF per stack. Once per turn, un-rest when this effect is applied to a rested character or when the affected character rests.","abilities":[{"trigger":"on-rest","target":"self","limit":"turn","effects":[{"type":"ready"}],"id":"extra-mxihhbub","onApply":true,"resting":"only"}]}}
 }

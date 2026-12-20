@@ -1,9 +1,27 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {catalog} from '../webpages/apps/tcg/shared/cards.js';
-import {characterPortraitCards,galleryURL} from '../webpages/apps/tcg/shared/character-tags.js';
+import {catalog,normalizeCard} from '../webpages/apps/tcg/shared/cards.js';
+import {characterCards,characterTagOptions,galleryURL} from '../webpages/apps/tcg/shared/character-tags.js';
+import roster from '../images/mlg-assets/data-character.json' with {type:'json'};
 import {safeLobbyURL,returnFromDuel,listenForDuelReturn} from '../webpages/apps/tcg/game/navigation.js';
-test('character profile previews contain only character cards and link to a matching gallery filter',()=>{
- const cards=characterPortraitCards(Object.values(catalog),'C10');assert.ok(cards.some(c=>c.id==='kiara'));assert.ok(cards.every(c=>c.type==='character'));assert.ok(cards.every(c=>c.characterTags.includes('C10')));assert.match(galleryURL('C10','kiara','character'),/character=C10&card=kiara&type=character/);
+test('character libraries include tagged cards of every type and gallery links keep all types available',()=>{
+ const [first,second]=characterTagOptions(roster).map(([tag])=>tag);
+ const typed=new Map(Object.values(catalog).map(card=>[card.type,card]));
+ const tagged=[...typed.values()].map(card=>normalizeCard({...card.print,character_tags:[first,second]}));
+ for(const tag of [first,second]){
+  const cards=characterCards(tagged,tag);
+  assert.deepEqual(new Set(cards.map(c=>c.type)),new Set(typed.keys()));
+  const link=new URL(galleryURL(tag,cards[0].id),'https://example.test');
+  assert.equal(link.searchParams.get('character'),tag);
+  assert.equal(link.searchParams.get('type'),null);
+ }
+});
+test('editor character choices use roster names and share a tag across alternate forms',()=>{
+ const options=new Map(characterTagOptions(roster));
+ for(const [id,character] of Object.entries(roster)){
+  const tag=(character.base_character||id).toUpperCase();
+  assert(options.get(tag)?.includes(character.name),character.name);
+  if(character.base_character)assert(!options.has(id.toUpperCase()));
+ }
 });
 test('returning from a duel notifies its original lobby, closes its tab and has a safe fallback for direct-open tabs',()=>{
  const calls=[],host={location:{origin:'https://example.org',replace:url=>calls.push(['replace',url])},close:()=>calls.push(['close']),setTimeout:fn=>fn()};

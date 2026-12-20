@@ -81,6 +81,8 @@ When a paid reaction can trigger (for example Avery resting while an ally attack
 
 Cards that can still attack this turn show a red sword in a small box under their side stats.
 
+The Actions button by the card tray lists playable hand cards, ready attackers, and cards with available abilities. Simple plays and single attack options start from that list. Choices such as sacrifices and attack recipients still open the regular card controls. Deck pickers search the full list and add full card previews in batches. Solo AI evaluates moves in a worker, keeping its search off the main screen thread.
+
 In the Battlefield (Board State), the players' fields switch with small clickable names instead of large buttons. While you choose blockers, a note at the top reads, for example, "Choose 1 blocker · 5 [Fire] ATK incoming from Pyrus Bourn’s Inferno Raine".
 
 ## Save, refresh and connection recovery

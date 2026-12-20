@@ -5,6 +5,7 @@ import {configureStatuses} from '../shared/status-codex.js';
 import {configureReactionIndex} from '../shared/reaction-index.js';
 import {configureEffectDescriptions} from '../shared/effect-glossary.js';
 import {identityFields} from './identity-fields.js';
+import {characterTagFields} from './character-tag-fields.js';
 import {effectDiagnostics} from './validation.js';
 import {editorAccess} from '../shared/editor-access.js';
 import {elements} from '../shared/elements.js';
@@ -109,7 +110,7 @@ function renderInspector(){const host=$('card-properties'),c=card(),propertiesOp
  const details=el('details','editor-properties');details.dataset.cardProperties='';details.open=propertiesOpen;details.append(el('summary','','Card basics · type, rarity, art, stats & mana cost'));host.append(details);const grid=el('div','editor-fields');details.append(grid);
  for(const [key,label]of Object.entries({card_number:'Card Number',rarity:'Rarity',art:'Artwork Path',role:'Role Icon Path'}))labeled(grid,label,key==='rarity'?select(['C','UN','R','SR','SSR','UR','LR'],c.rarity,label,v=>{c[key]=v;commit(false);}):input(c[key]||'',label,v=>{c[key]=v;commit(false,{typing:true});}));
  if(c.game.type==='character')identityFields(details,c,Object.values(db.cards),commit);
- labeled(grid,'Character Tags (C1, C2…)',input((c.character_tags||[]).join(', '),'Character Tags',value=>{c.character_tags=[...new Set(value.toUpperCase().split(/[ ,]+/).filter(tag=>/^C[1-9]\d*$/.test(tag)))];commit(false,{typing:true});}));
+ grid.append(characterTagFields(c,()=>{commit(false);renderLibrary();}));
  labeled(grid,'Card Type',select(types,c.game.type,'Card Type',v=>{if(v!=='skill'&&c.game.spellMode){setSkillMode(c,'');delete c.game.bonus;c.additional=c.additional.filter(p=>!(p.generated&&p.ruleTag==='Attack'));}c.game.type=v;c.category=title(v);commit(true);}));labeled(grid,'Game ID',input(c.game.id,'Game ID',v=>{const old=c.game.id;c.game.id=v;for(const deck of db.decks||[]){if(deck.leader===old)deck.leader=v;if(deck.district===old)deck.district=v;deck.deck=deck.deck.map(id=>id===old?v:id);}commit(false,{typing:true});}));
  labeled(grid,'Affinity',select(elements,c.game.affinity,'Card Affinity',v=>{c.game.affinity=v;commit(false);}));labeled(grid,'Sample',input(c.sample,'Sample Card',v=>{c.sample=v;commit(false);},'checkbox'));
  if(c.game.type==='skill')labeled(grid,'Skill Mode',select([['','Attack · Attach to Character'],['mage','Mage · Cast Once'],['sage','Sage · Shared Field Spell']],c.game.spellMode||'','Skill Mode',value=>{setSkillMode(c,value);paragraph=Math.min(paragraph,c.additional.length-1);commit(true);}));

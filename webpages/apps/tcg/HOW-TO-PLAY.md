@@ -28,7 +28,9 @@ Two ready-made decks are listed under "Decks" below. Each has a leader, a distri
 
 2. Main phase, in any order: play characters, attach skills, equip equipment from your armory, cast Mage and Sage spells, play one location from hand, use abilities and attack with each ready character once.
 
-3. End your turn with End Turn in Board State. It needs two taps: the first turns it amber, the second ends the turn. With keyboard shortcuts on, press E twice.
+3. End your turn with End Turn in Actions or Board State. It needs two taps: the first turns it amber, the second ends the turn. With keyboard shortcuts on, press E twice.
+
+Open Actions beside your hand to see cards you can play, attacks you can start, and abilities you can use this turn. An action that needs a target or another choice opens the matching card controls.
 
 Against the computer you can take back your own moves this turn with ↶ Undo in Board State (or Ctrl/Cmd+Z). Undo is cleared when the computer acts or when a move draws, shuffles or rolls dice.
 
@@ -58,7 +60,11 @@ Constructs are facedown units made by effects, usually from the top cards of you
 
 Choose a ready character (or a location with an attack), choose one of its attacks, pay any attack cost, and declare it. Attacking rests a character until its owner’s next turn. Resting characters cannot block unless their card says so.
 
-Blocking means choosing which of your cards takes the incoming hit: any eligible character, location or your district. Ready characters can block any number of attacks. An attack that hits several recipients asks for that many different blockers.
+Choose a ready card to block. Each card’s first block each opposing turn is free. That same card can block later attacks for 1 [Colorless], then 2, then 3, and so on. Another card starts at zero. A single attack still needs a different card for each hit.
+
+If nobody can block, the district takes the hit. A [Marked] card still takes its required hit if it cannot block. These forced hits do not spend mana or trigger blocking abilities.
+
+Paid actions show how much mana you would have left. The values follow your choices when you pick mana manually.
 
 Damage from an attack is its damage minus the recipient’s DEF (never below zero). Shield is used up before HP. Guard and similar effects reduce damage while defending. Effect damage (for example [Burn] ticks) ignores DEF.
 

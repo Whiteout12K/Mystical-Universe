@@ -165,3 +165,10 @@ In 64 paired Standard AI games, Vanguard and Tempest finished 34–30 with no un
 - **Location DP** ranges from 1 to 3. The IT Agency Intel Office and Lux Urbis Perimeter pay off early at 1 DP each. Kingdom’s Pillars gives 2 DP for two required elements. District 3 Foundry and the I.T.E.R. Research Lab each cost four mana and give 3 DP. Both starter decks retain ten locations and the race still ends at 12 DP.
 
 The paired Standard AI sample finished 34–30 for Regnum Legends across 64 games, matching the prior lists on the same seeds. Mean match length was 11.4 turns and every duel finished without a rejected action.
+
+### Starter tempo and counterplay
+
+- Regnum Legends runs Fading Tide in place of World Ripple. It attaches for two mana, gives the deck another Water attack, and lets Avery bounce an opposing non-leader character without hitting his own field.
+- Districts' Rally trades one Gale Lance and one Shadow Severance for Second Wind and Deflecting Edge. Second Wind readies another ally for one Wind. Deflecting Edge sacrifices a construct to ready and gain DEF, which also powers its DEF-based attack. Both decks retain ten locations.
+
+Across 64 paired Standard AI matches, Regnum Legends won 34 and Districts' Rally won 30. Matches averaged 11.4 turns with no unfinished games or rejected actions.

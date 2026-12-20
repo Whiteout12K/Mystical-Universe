@@ -74,7 +74,9 @@ Read-only helpers tell the interface what is legal: `legalTargets`, `abilityStat
 
 **Targeted attacks.** `characterAttacks` lists the available attack sources. `targetedAttackTargets(game, attacker, attackDefinition)` applies field eligibility and card-specific conditions. The same `attack()` call validates the target UID, collects payment, rolls any [Crit], and resolves damage and hit effects. Forecasts simulate each eligible target on its own copy and stop before damage. Online rooms send eligible target UIDs for the active player and check both forecasts and moves against the room revision.
 
-**Forced first hit ([Marked]).** `legalTargets` returns only `must-be-hit-first` characters and locations of the defender (never leaders or districts) until one has taken a hit from the current attack (`pending.markedHit`); `targetedAttackTargets` likewise narrows to them. Blocking is simply choosing which eligible card receives the hit; nothing is "unblockable" unless a future [Unblockable] rule sends damage straight to a leader or district.
+**Blocking.** `defenseOptions` returns the ready, affordable blockers. The current-turn block count is recorded on each instance as `blockTurn` and `blocksThisTurn`, survives a Ready effect, and sets the next Colorless cost. `defend` validates payment before changing the board. If no eligible card can block, the district takes a direct hit without block triggers. One attack still tracks far-side recipients in `pending.usedTargets`.
+
+**Forced first hit ([Marked]).** `defenseOptions` restricts the first recipient to `must-be-hit-first` characters and locations until one takes the hit (`pending.markedHit`). If none can block, one of those cards takes a direct hit instead. `targetedAttackTargets` also honors [Marked].
 
 **Silence and Rooted.** `dispatch` skips abilities of a card whose statuses prevent `triggers`, and `addAuraStats` skips its auras; `abilityState` refuses rest costs when `rest` is prevented. Status-held abilities (such as [Poison] ticks) still run on a silenced card.
 

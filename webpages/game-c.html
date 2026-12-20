@@ -636,7 +636,15 @@ hr.my-4{
   <div id="characterTeams" class="character-team-list"></div>
 </section>
 
-<section id="characterTcgSection" class="container my-4" data-character-tcg aria-labelledby="characterTcgHeading"><h5 id="characterTcgHeading" class="mb-3">TCG Card Gallery</h5><p data-tcg-count>Explore this character’s cards.</p><div class="tcg-character-cards" data-character-cards></div><a class="tcg-link" data-tcg-gallery-link href="/webpages/apps/tcg/gallery.html">View Card Gallery</a></section>
+<section id="characterTcgSection" class="container my-4" data-character-tcg aria-labelledby="characterTcgHeading">
+  <h5 id="characterTcgHeading" class="mb-3">TCG Card Gallery</h5>
+  <p data-tcg-count>Explore this character’s cards.</p>
+  <div id="characterTcgCards" class="tcg-character-cards" data-character-cards></div>
+  <div class="tcg-character-links">
+    <button type="button" class="tcg-link" data-tcg-more aria-controls="characterTcgCards" aria-expanded="false" hidden>Show All Cards</button>
+    <a class="tcg-link" data-tcg-gallery-link href="/webpages/apps/tcg/gallery.html">View Card Gallery</a>
+  </div>
+</section>
 <script type="module" src="/webpages/apps/tcg/character-preview.js"></script>
 <script>
 "use strict";

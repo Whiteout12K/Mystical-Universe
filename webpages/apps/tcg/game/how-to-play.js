@@ -17,7 +17,8 @@ export const howToPlay=[
  {title:'Your turn',paragraphs:[
   '1. Turn start: last turn’s unspent mana is gone, then your district and every location you own (active or destroyed) produce their mana. Effects that tick at turn start (such as [Burn] and [Poison]) happen, then you draw.',
   '2. Main phase, in any order: play characters, attach skills, equip equipment from your armory, cast Mage and Sage spells, play one location from hand, use abilities and attack with each ready character once.',
-  '3. End your turn with End Turn in Board State. It needs two taps: the first turns it amber, the second ends the turn. With keyboard shortcuts on, press E twice.',
+  '3. End your turn with End Turn in Actions or Board State. It needs two taps: the first turns it amber, the second ends the turn. With keyboard shortcuts on, press E twice.',
+  'Open Actions beside your hand to see cards you can play, attacks you can start, and abilities you can use this turn. An action that needs a target or another choice opens the matching card controls.',
   'Against the computer you can take back your own moves this turn with ↶ Undo in Board State (or Ctrl/Cmd+Z). Undo is cleared when the computer acts or when a move draws, shuffles or rolls dice.'
  ]},
  {title:'Mana and costs',paragraphs:[
@@ -35,7 +36,9 @@ export const howToPlay=[
  ]},
  {title:'Attacking and blocking',paragraphs:[
   'Choose a ready character (or a location with an attack), choose one of its attacks, pay any attack cost, and declare it. Attacking rests a character until its owner’s next turn. Resting characters cannot block unless their card says so.',
-  'Blocking means choosing which of your cards takes the incoming hit: any eligible character, location or your district. Ready characters can block any number of attacks. An attack that hits several recipients asks for that many different blockers.',
+  'Choose a ready card to block. Each card’s first block each opposing turn is free. That same card can block later attacks for 1 [Colorless], then 2, then 3, and so on. Another card starts at zero. A single attack still needs a different card for each hit.',
+  'If nobody can block, the district takes the hit. A [Marked] card still takes its required hit if it cannot block. These forced hits do not spend mana or trigger blocking abilities.',
+  'Paid actions show how much mana you would have left. The values follow your choices when you pick mana manually.',
   'Damage from an attack is its damage minus the recipient’s DEF (never below zero). Shield is used up before HP. Guard and similar effects reduce damage while defending. Effect damage (for example [Burn] ticks) ignores DEF.',
   'Targeted attacks hit one enemy character or location you choose. Select its card or press Hit on the target screen. The attack pays its cost and resolves immediately, including any [Crit] roll, without a blocker. If you choose mana manually, the hit lands when you confirm payment. Leaders and districts cannot be chosen.',
   '[Invisible]: opponents cannot choose the affected card for a targeted attack or ability. Neither player can return it to hand. Allies may still choose it for support, it can still block, and untargeted area or random effects still hit it. It lasts 2 turns unless the source says otherwise.',

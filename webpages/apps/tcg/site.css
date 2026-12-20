@@ -26,3 +26,5 @@
 .tcg-public-card[hidden],.tcg-public-empty[hidden]{display:none!important}.tcg-public-empty{grid-column:1/-1;color:#bcb8b0}
 /* On phones the search box takes its own row so the two menus stay readable. */
 @media(max-width:560px){.tcg-public-controls input{flex-basis:100%}.tcg-public-controls select{flex:1 1 0}}
+.tcg-character-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tcg-character-links>[hidden]{display:none}

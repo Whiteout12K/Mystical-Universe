@@ -12,6 +12,8 @@ New Card offers Avery (`001`) as the character template and existing cards as te
 
 All cards retain the `001` structure: printed metadata, `additional` paragraphs and a `game` object. Custom paragraphs keep their text. Generated paragraphs store an empty `text`, `generated:true`, and references (`abilityId`, `abilityIds`, `ruleTag`, `ruleIndex`, or `ruleTags`) so generated descriptions are not duplicated in JSON. `cardFields` links passive controls to the paragraph. Rendering derives generated text from the same live mechanics used by the game. Keep IDs stable when editing the source directly.
 
+In **Card basics → Character Tags**, choose characters by name for any card type. These tags place the card in each character’s Game-C library and the corresponding Card Gallery filter. Alternate forms share their base character’s tag.
+
 Effect and printed-attack boxes offer **⋯ → Move to paragraph…**. Choose an existing paragraph or **+ New paragraph**, then Move. Reactions offer the same control. This transfers the existing reference without cloning mechanics and supports Undo. New paragraphs are inserted before splash text; generated wording follows the mechanics, while custom wording stays unchanged. Implementation: `moveParagraphEffect` in `editor/model.js`; regression coverage: `tests/test-tcg-paragraph-moves.mjs`.
 
 Edit the `game.abilities` array on a card in `tcg-cards.json`. The same data generates its rule text, trigger heading, target field, Activate button, and gameplay effect. Each ability gets its own section. No custom button name or character-specific menu code is needed.
@@ -127,7 +129,7 @@ To add an entirely new primitive, add its template in `effects.js`, sentence in 
 
 `game/card-feedback.js` leases temporary foreground emphasis to damage, healing and effect cues. Overlapping cues release independently. Status positions update only on scroll, resize, layout changes and card motion; there is no permanent animation loop.
 
-Every source card has `character_tags`, such as `["C1"]` or `["C2","C6"]`. These are related-character associations: a character card identifies its character; shared locations, skills and equipment can belong to multiple character collections. The editor exposes the tags, and the public gallery and character-profile previews use `shared/character-tags.js`. Public gallery URLs accept `?character=C10&card=kiara`.
+Cards can have `character_tags`, such as `["C1"]` or `["C2","C6"]`. A character card identifies its character. Use the editor to add tags manually to other card types. The public gallery and character-profile previews use `shared/character-tags.js`. Public gallery URLs accept `?character=C10&card=kiara`.
 
 ## Website rendering and lobby
 
@@ -146,7 +148,9 @@ Damage events record the source element and actual HP loss on the recipient. `ga
 
 ## Compact printed reminders
 
-Printed rules must stay in the **lower half** of the 430 × 602 card (the rules box may not start above y = 301). Generated wording is deliberately short so this holds for every card: “+2 DP while active. Produces 1 [Fire] each turn, even after defeat.”, “Attach to a [Water] character.”, “Apply 1 [Burn] for 2 turns.”, “Pay 2 HP”, “Sacrifice 1 construct”, “Ready an ally; Give it +1 DEF…”. A named effect prints only its name and amount; tapping [Name] gives the full explanation. A second effect on the same chosen card reads “it/them”. Errors and in-game notes keep the fuller wording (for example `skillIdentityText`). The card editor shows a green/red fit bar under the preview and draws the midline when text rises too high; fix it by shortening wording, not by shrinking the type. Printed production persists after defeat; DP and other active effects still end. Do not add a separate generated Retained Source/On Defeat paragraph.
+Printed rules must stay in the **lower half** of the 430 × 602 card (the rules box may not start above y = 301). Generated wording is deliberately short so this holds for every card: “Produces 1 [Fire] per turn.”, “Apply 1 [Burn] for 2 turns.”, “Pay 2 HP”, “Sacrifice 1 construct”, “Ready an ally; Give it +1 DEF…”. A named effect prints only its name and amount; tapping [Name] gives the full explanation. A second effect on the same chosen card reads “it/them”. Errors and in-game notes keep the fuller wording (for example `skillIdentityText`). The card editor shows a green/red fit bar under the preview and draws the midline when text rises too high; fix it by shortening wording, not by shrinking the type. Printed production persists after defeat; DP and other active effects still end. The DP stat is printed on the card face. Universal rules such as retained production, equipment returning to the armory, skill attachment eligibility, victory conditions and blocking belong in How to Play.
+
+Cards awaiting artwork use the same full-art rules typography as the leaders. Use `compact: true` on a generated paragraph to group linked abilities with their trigger wording inline. Use a trigger tag such as `compact: "Attack"` for a paragraph that should start with that brown heading. Keep the linked `abilityIds` and `ruleTags` so wording follows card edits.
 
 For deployment builds, set `ML_PAGES_OUTPUT_DIR` to a temporary directory outside Google Drive, then remove that generated directory after deploying. Avoid leaving duplicate website uploads or installed tool dependencies inside this repository.
 

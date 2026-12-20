@@ -14,7 +14,7 @@ import {
   stats,
   statusLabels,
 } from '../online/engine-bridge.js';
-import {attack,characterAttacks,targetedAttackTargets,simulationCopy,legalTargets,damagePreview} from '../engine.js';
+import {attack,characterAttacks,targetedAttackTargets,simulationCopy,legalTargets,defenseOptions,damagePreview} from '../engine.js';
 
 export function handAvailability(game, index, owner = game.active) {
   if(game.online)return game.online.hands[index]||{enabled:false,reason:'Card unavailable.'};
@@ -129,9 +129,11 @@ export function attackForecast(game, uid, attackId, targetCount = 1, options = {
   }
   const copy=simulate(),pending=copy.pending;
   if(!pending)return {power:0,rows:[],notice:'An attack trigger ends the battle before blocking.'};
-  const targets=pending.pattern==='random-enemies'?copy.players[1-copy.active].characters:legalTargets(copy);
+  const rows=pending.areaTargets
+    ?(pending.pattern==='random-enemies'?copy.players[1-copy.active].characters:legalTargets(copy)).map(c=>rowFor(copy,c))
+    :defenseOptions(copy).map(({card,cost,forced})=>({...rowFor(copy,card),blockCost:cost,forced}));
   return {power:pending.power,targeted,onHit:onHit(pending),variable:pending.damageFormula?.of==='target',
-    rows:targets.map(c=>rowFor(copy,c)),notice:(pending.needsRoll?'Crit adds dice result after declaration. ':'')+
+    rows,notice:(pending.needsRoll?'Crit adds dice result after declaration. ':'')+
     (pending.pattern==='random-enemies'?'These are possible targets; distinct recipients are randomized on declaration.':
       pending.areaTargets?'Every marked card is hit; no blockers are chosen.':
       'The defender chooses '+pending.remaining+' distinct recipient'+(pending.remaining===1?'':'s')+'.')+

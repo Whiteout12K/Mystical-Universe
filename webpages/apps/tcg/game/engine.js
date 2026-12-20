@@ -300,22 +300,53 @@ export function attack(g,uid,attackId='',{targetCount,overcharge=false,payment=n
  }
 }
 // The declaration locks the recipient. A card that leaves play before the hit cannot receive it.
-function strikeChosenTarget(g){const pending=g.pending;if(!pending?.forcedTarget||g.winner!==null)return;if(!legalTargets(g).length){g.pending=null;return;}if(!pending.needsRoll)resolveHit(g,pending.forcedTarget,{blocked:false});}
-export const canBlock=card=>card.hp>0&&!isSpell(definition(card))&&(definition(card).type!=='character'||!statusPrevents(card,'block')&&(!card.rested||!!definition(card).canBlockResting));
-export function legalTargets(g){if(!g.pending||g.winner!==null)return [];if(g.pending.forcedTarget)return g.players[1-g.active].characters.concat(g.players[1-g.active].locations).filter(c=>c.uid===g.pending.forcedTarget&&c.hp>0&&!c.leader&&!(g.pending.usedTargets||[]).includes(c.uid));if(g.pending.areaTargets)return g.players.flatMap(fieldCards).filter(c=>g.pending.areaTargets.includes(c.uid)&&!g.pending.usedTargets.includes(c.uid));const p=g.players[1-g.active],used=g.pending.usedTargets||[];
- // [Marked] and similar: until one of them has taken a hit from this attack, it must be hit first.
- // Leaders and districts are never forced: only characters and locations can draw a hit this way.
- const marked=fieldCards(p).filter(c=>c.hp>0&&!c.leader&&!['district'].includes(definition(c).type)&&!isSpell(definition(c))&&statusHas(c,'must-be-hit-first')&&!used.includes(c.uid));if(marked.length&&!g.pending.markedHit)return marked;
- return fieldCards(p).filter(c=>canBlock(c)&&!used.includes(c.uid));}
-export function defend(g,uid,{drawOnBlock=false,payment=null}={}){
- // A targeted attack is never blocked (a saved game from before this rule may still be waiting on one).
- if(g.pending?.forcedTarget)return resolveHit(g,uid,{blocked:false});
- return resolveHit(g,uid,{drawOnBlock,payment,blocked:true});
+function strikeChosenTarget(g){const pending=g.pending;if(!pending?.forcedTarget||g.winner!==null)return;if(!legalTargets(g).length){g.pending=null;return;}if(!pending.needsRoll)resolveHit(g,pending.forcedTarget);}
+export const canBlock=card=>card.hp>0&&!isSpell(definition(card))&&!statusPrevents(card,'block')&&(!card.rested||!!definition(card).canBlockResting);
+export const blockCost=(g,card)=>card.blockTurn===g.turn?card.blocksThisTurn||0:0;
+export function defenseOptions(g){
+ const pending=g.pending;
+ if(!pending||g.winner!==null||pending.forcedTarget||pending.areaTargets)return [];
+ const player=g.players[1-g.active],used=pending.usedTargets||[];
+ const field=fieldCards(player).filter(c=>c.hp>0&&!used.includes(c.uid)&&!isSpell(definition(c)));
+ const marked=pending.markedHit?[]:field.filter(c=>!c.leader&&c!==player.district&&statusHas(c,'must-be-hit-first'));
+ const candidates=marked.length?marked:field;
+ const blocks=candidates.filter(canBlock).map(card=>({card,cost:blockCost(g,card),forced:false}))
+  .filter(({cost})=>!cost||pay(player.mana,{colorless:cost},false));
+ if(blocks.length)return blocks;
+ // An attack keeps moving when no card can pay to block. A forced hit never counts as a block.
+ const recipients=marked.length?marked:field.filter(c=>c===player.district);
+ return recipients.map(card=>({card,cost:0,forced:true}));
 }
-function resolveHit(g,uid,{drawOnBlock=false,payment=null,blocked=true}={}){
- if(!g.pending||g.winner!==null)throw Error('No attack to defend.');if(g.pending.needsRoll)throw Error('Roll the critical die first.');if(g.pending.areaTargets&&!g.resolvingArea)throw Error('Resolve this area attack together.');const pending=g.pending,target=legalTargets(g).find(c=>c.uid===uid);if(!target)throw Error('Choose a legal defender.');const owner=ownerOf(g,target),p=g.players[owner];
- if(drawOnBlock&&payment!==null&&!pay(p.mana,{light:1},false,payment))throw Error('Choose a valid mana payment.');
- const listeners=p.characters.filter(c=>c.uid!==uid&&c.rested&&definition(c).allyBlockDraw),hit=dealDamage(g,owner,target,incomingPower(g,target),{attack:true,blocked:blocked&&!pending.areaTargets,pierce:pending.pierce,pierceDefense:pending.pierceDefense,affinity:pending.affinity,area:!!pending.areaTargets,label:pending.name+'’s '+pending.skill});if(statusHas(target,'must-be-hit-first'))pending.markedHit=true;if(!pending.areaTargets&&blocked)target.blocked=true;
+export function legalTargets(g){
+ if(!g.pending||g.winner!==null)return [];
+ if(g.pending.forcedTarget)return g.players[1-g.active].characters.concat(g.players[1-g.active].locations).filter(c=>c.uid===g.pending.forcedTarget&&c.hp>0&&!c.leader&&!(g.pending.usedTargets||[]).includes(c.uid));
+ if(g.pending.areaTargets)return g.players.flatMap(fieldCards).filter(c=>g.pending.areaTargets.includes(c.uid)&&!g.pending.usedTargets.includes(c.uid));
+ return defenseOptions(g).map(({card})=>card);
+}
+export function defend(g,uid,{drawOnBlock=false,payment=null,blockPayment=null}={}){
+ // A targeted attack is never blocked (a saved game from before this rule may still be waiting on one).
+ if(g.pending?.forcedTarget||g.pending?.areaTargets)return resolveHit(g,uid);
+ return resolveHit(g,uid,{drawOnBlock,payment,blockPayment,defending:true});
+}
+function resolveHit(g,uid,{drawOnBlock=false,payment=null,blockPayment=null,defending=false}={}){
+ if(!g.pending||g.winner!==null)throw Error('No attack to defend.');
+ if(g.pending.needsRoll)throw Error('Roll the critical die first.');
+ if(g.pending.areaTargets&&!g.resolvingArea)throw Error('Resolve this area attack together.');
+ const pending=g.pending,response=defending?defenseOptions(g).find(o=>o.card.uid===uid):null;
+ const target=defending?response?.card:legalTargets(g).find(c=>c.uid===uid);
+ if(!target)throw Error('Choose an eligible defender with enough mana to block.');
+ const owner=ownerOf(g,target),p=g.players[owner],blocked=!!response&&!response.forced;
+ if(blocked){
+  const cost=response.cost?{colorless:response.cost}:{},plan=paymentPlan(p.mana,cost,blockPayment);
+  if(!plan)throw Error('Choose a valid mana payment for this block.');
+  if(drawOnBlock&&payment!==null&&!pay(plan.remaining,{light:1},false,payment))throw Error('Choose a valid mana payment for the draw.');
+  if(response.cost){
+   pay(p.mana,cost,true,plan.payment);
+   recordLog(g,'Block',p.name+' pays '+price(plan.payment)+' mana to block with '+cardName(target)+'.',{...sourceDetails(target),player:owner});
+  }
+  target.blockTurn=g.turn;target.blocksThisTurn=response.cost+1;
+ }
+ const listeners=p.characters.filter(c=>c.uid!==uid&&c.rested&&definition(c).allyBlockDraw),hit=dealDamage(g,owner,target,incomingPower(g,target),{attack:true,blocked,pierce:pending.pierce,pierceDefense:pending.pierceDefense,affinity:pending.affinity,area:!!pending.areaTargets,label:pending.name+'’s '+pending.skill});if(statusHas(target,'must-be-hit-first'))pending.markedHit=true;if(blocked)target.blocked=true;
  if(g.winner!==null){g.pending=null;return;}
  if(hit>0)for(const reaction of pending.onHit||[]){const source=sourceEntry(g,reaction.sourceUid)?.source||{id:reaction.sourceId,uid:reaction.sourceUid},effect=reaction.effect;if(effect.type==='status'&&target.hp>0){applyStatus(g,target,effect,source);passive(g,source,'after-attack',attackerUnit(g,pending)||target,'applies ['+(statusCodex[effect.id]?.name||effect.id)+'] to '+cardName(target)+'.');}if(effect.type==='remove-status'&&target.hp>0){const removed=removeStatuses(target,effect,{random:randomSources.get(g)||Math.random});if(removed.length)passive(g,source,'after-attack',attackerUnit(g,pending)||target,'removes '+removed.map(s=>'['+(statusCodex[s.id]?.name||nameCase(s.id))+']').join(', ')+' from '+cardName(target)+'.');}if(effect.type==='leader-heal'){const leader=g.players[g.active].characters.find(c=>c.leader);if(leader&&heal(leader,effect.amount,g))passive(g,source,'after-attack',leader,'restores '+effect.amount+' HP to the leader.');}}
  if(blocked&&drawOnBlock&&definition(target).type==='character'&&listeners.length&&pay(p.mana,{light:1},true,payment)){const before=p.deck.length;draw(p,1,g);passive(g,listeners[0],'on-ally-block',listeners[0],p.name+' spends 1 [Light] mana to draw '+(p.deck.length<before?'1 card':'no cards (empty deck)')+' after '+cardName(target)+' blocks.');}

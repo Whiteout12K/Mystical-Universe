@@ -23,6 +23,10 @@ export function reactionDetails(g,id){
  return{ticket,entry:{source:find(g,d.sourceUid),host:find(g,d.hostUid),owner:ticket.owner},ability:d.ability,state:d.state,targets:d.targetUids.map(uid=>find(g,uid)).filter(Boolean),choices:d.choices};
 }
 export function legalTargets(g){return g.online?g.online.legalTargets.map(uid=>find(g,uid)).filter(Boolean):local.legalTargets(g);}
+export function defenseOptions(g){
+ if(!g.online?.defense)return local.defenseOptions(g);
+ return g.online.defense.map(({uid,...option})=>({...option,card:find(g,uid)})).filter(o=>o.card);
+}
 export function targetedAttackTargets(g,attacker,definition,id){
  const targets=g.online?.attackTargets;
  if(!targets)return local.targetedAttackTargets(g,attacker,definition);
