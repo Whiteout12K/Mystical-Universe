@@ -9,7 +9,7 @@ const field=(host,label,control)=>{const row=el('label','editor-field');row.appe
 export const reactionRefs=row=>Array.isArray(row?.reactionIds)?row.reactionIds:[];
 export function placeReaction(row,id){row.reactionIds=[...new Set([...reactionRefs(row),id])];}
 export function unplaceReaction(entry,id){for(const row of entry.additional){if(!row.reactionIds)continue;row.reactionIds=row.reactionIds.filter(x=>x!==id);if(!row.reactionIds.length)delete row.reactionIds;}}
-export function reactionPanel(entry,a,changed,{onRemove=null,onUnplace=null,moveControl=null}={}){
+export function reactionPanel(entry,a,changed,{canRemove=()=>true,onUnplace=null,moveControl=null}={}){
  const key=entry.game.id+':'+a.id,section=el('details','editor-effect-panel editor-link editor-reaction-panel'),summary=el('summary');
  section.open=opened.has(key);section.addEventListener('toggle',()=>section.open?opened.add(key):opened.delete(key));
  const title=el('h3','',reactionName(a.elementReaction));summary.append(title,el('span','editor-reaction-tag','Reaction'));section.append(summary);
@@ -23,12 +23,12 @@ export function reactionPanel(entry,a,changed,{onRemove=null,onUnplace=null,move
  if(a.condition)conditionForm(more,a.condition,(value,structural=true)=>{a.condition=value;update(structural);});else more.append(button('+ Additional Condition',()=>{a.condition={all:[]};update(true);}));
  if(a.additionalCosts||a.discardCost||a.exhaust){const costs={...(a.additionalCosts?{additionalCosts:a.additionalCosts}:{}),...(a.discardCost?{discardCost:a.discardCost}:{}),...(a.exhaust?{exhaust:a.exhaust}:{})};recordForm(more,costs,structural=>{for(const k of ['additionalCosts','discardCost','exhaust'])if(k in costs)a[k]=costs[k];else delete a[k];update(structural);});}
  when.append(more);section.append(when);
- const outcome=el('fieldset','editor-guide-step');outcome.append(effectHeading,el('p','editor-note','Only this description and these outcomes appear when [Name] is tapped. They apply to the recipient chosen above. Write [Name] in the card wording to make it tappable.'));
+ const outcome=el('fieldset','editor-guide-step');outcome.append(effectHeading,el('p','editor-note','The card shows [Name]. Its popup includes these outcomes, the trigger, any costs and the optional description.'));
  const description=formattedInput(a.elementReaction.description||'','Reaction Description (Explanation Only)',v=>{a.elementReaction.description=v;update(false);},{placeholder:'Optional explanation, e.g. Gain 1 ATK and apply [Glass].'});field(outcome,'Description · explanation only',description);
  arrayForm(outcome,'effects',a.effects,update,{target:a.target,allowed:reactionOutcomeTypes});section.append(outcome);
  const tools=el('div','editor-row-actions');
  if(moveControl)tools.append(moveControl);
  if(onUnplace)tools.append(button('Move out of this section',onUnplace));
- tools.append(button('Remove Reaction',()=>{entry.game.abilities=entry.game.abilities.filter(x=>x!==a);unplaceReaction(entry,a.id);for(const row of entry.additional)setLinks(row,links(row).filter(id=>id!==a.id));onRemove?.();changed(true);}));
+ tools.append(button('Remove Reaction',()=>{if(!canRemove())return;entry.game.abilities=entry.game.abilities.filter(x=>x!==a);unplaceReaction(entry,a.id);for(const row of entry.additional)setLinks(row,links(row).filter(id=>id!==a.id));changed(true);}));
  section.append(tools);return section;
 }

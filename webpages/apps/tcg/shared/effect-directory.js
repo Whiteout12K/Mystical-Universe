@@ -1,6 +1,6 @@
 import {statusCodex,statusIdFromName} from './status-codex.js';
 import {glossaryEntry,extraEffectNames} from './effect-glossary.js';
-import {reactionName} from './element-reactions.js';
+import {reactionName,reactionSource} from './element-reactions.js';
 import {elementEffectTypes,elementModifier,elementModifierLabel} from './element-effects.js';
 import {effectText} from './effect-text.js';
 import {elements} from './elements.js';
@@ -32,6 +32,10 @@ export function effectDirectory(cards){
    for(const v of Object.values(value))walk(v,abilityId);
   }
   walk(c.game);
+  for(const link of c.game?.reactionLinks||[]){
+   const source=reactionSource(cards,link);
+   if(source)addUse(entry(reactionName(source.elementReaction),'reaction',source.elementReaction.description||''),{cardId,cardName:c.name,abilityId:link.id});
+  }
   for(const p of c.additional||[])for(const [,name]of (p.text||'').matchAll(/\[([^\]]+)\]/g)){
    if(elements.includes(key(name)))continue;
    const ref={cardId,cardName:c.name,abilityId:[p.abilityId,...p.abilityIds||[]].find(id=>typeof id==='string'&&!id.startsWith('@'))||null};addUse(entry(name),ref);

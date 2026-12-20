@@ -11,7 +11,7 @@ import {el} from './shared/dom.js';
 export function galleryCard(card){const button=el('button','tcg-public-card');button.type='button';button.setAttribute('aria-label','View '+card.name);button.append(cardImage(card),el('span','tcg-public-card-name',card.name));button.onclick=()=>openCard(card);return button;}
 // An explanation pop-up; any [Effect] inside it opens its own explanation on top.
 function explainEffect(context){
- const open=(name,text)=>{const explanation=el('dialog','tcg-public-dialog tcg-effect-explanation'),heading=el('h2','',name),description=el('p'),close=el('button','tcg-link','Close');renderEffectDescription(description,name,text);close.onclick=()=>explanation.close();explanation.append(heading,description,close);explanation.onclick=e=>{if(e.target===explanation)explanation.close();};explanation.addEventListener('close',()=>explanation.remove(),{once:true});document.body.append(explanation);setEffectContext(explanation,context);bindEffectGlossary(description,open);explanation.showModal();};
+ const open=(name,text)=>{const explanation=el('dialog','tcg-public-dialog tcg-effect-explanation'),heading=el('h2','',name),description=el('p'),close=el('button','tcg-link','Close');renderEffectDescription(description,name,text);close.onclick=()=>explanation.close();explanation.append(heading,description,close);explanation.onclick=e=>{if(e.target===explanation)explanation.close();};explanation.addEventListener('close',()=>explanation.remove(),{once:true});document.body.append(explanation);setEffectContext(explanation,context);bindEffectGlossary(description,open,{exclude:name});explanation.showModal();};
  return open;
 }
 export function openCard(card){

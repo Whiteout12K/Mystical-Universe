@@ -3,7 +3,6 @@ import {applyCardLibrary,cardLibraryRevision} from '../shared/card-library.js';
 import {renderEffectDescription} from '../shared/effect-description.js';
 import {nameCase,bracketCase} from '../shared/name-case.js';
 import {setEffectContext} from '../shared/effect-glossary.js';
-import {reactionDescriptions} from '../shared/reaction-descriptions.js';
 import {additionalCostText} from '../shared/additional-costs.js';
 import {awakeningState} from '../shared/awakening-state.js';
 import {resonanceBonus} from '../shared/advanced-elements.js';
@@ -366,7 +365,7 @@ function resolveDefense(uid,{confirmed=false}={}){
  else commit(null);
 }
 function effectDescription(label,text,unit=null){return renderEffectDescription(node('p'),label,text,unit);}
-function showEffect(unit,label,parent){const sources=[definition(unit),...(unit.skills||[]).map(definition),...(unit.equipment||[]).map(definition),...(unit.statuses||[]).map(s=>catalog[s.sourceId])],details=reactionDescriptions(label.match(/\[[^\]]+\]/)?.[0]||label,sources);popup(label,effectDescription(label,(details.length?details:[effectDetails(unit,label)]).join('\n\n'),unit),{parent,closeOnly:true});}
+function showEffect(unit,label,parent){const context=[definition(unit),...(unit.skills||[]).map(definition),...(unit.equipment||[]).map(definition),...(unit.statuses||[]).map(s=>catalog[s.sourceId])];popup(label,effectDescription(label,effectDetails(unit,label),unit),{parent,closeOnly:true,context});}
 // End Turn is allowed for the seat on this screen when it is that seat's turn, nothing is
 // pending, and no Mage spell still needs resolving. The button and the E shortcut share these.
 function canEndTurn(){
@@ -513,10 +512,11 @@ function appendAbilities(actions,player,source,host=source){
 }
 let zoomDialog=null,libraryDialog=null;
 function closeZoom(){for(const dialog of [...document.querySelectorAll('dialog.tcg-zoom[open]')].reverse())dialog.close();zoomDialog=libraryDialog=null;}
-function popup(title,content,{showTitle=true,parent=null,closeOnly=false}={}){cancelAI();resetEndTurn();endTurnArmedUntil=0;if(!parent)closeZoom();const dialog=node('dialog','tcg-zoom');zoomDialog=dialog;dialog.setAttribute('aria-label',title);
+function popup(title,content,{showTitle=true,parent=null,closeOnly=false,context=null}={}){cancelAI();resetEndTurn();endTurnArmedUntil=0;if(!parent)closeZoom();const dialog=node('dialog','tcg-zoom');zoomDialog=dialog;dialog.setAttribute('aria-label',title);
  if(content.matches?.('p,.tcg-rules'))dialog.classList.add('tcg-prose-dialog');
  const heading=node('header','tcg-modal-heading');if(showTitle)heading.append(node('h2','',bracketCase(title)),button('Close ×',()=>dialog.close()));else dialog.classList.add('tcg-card-inspection');dialog.append(heading,content);document.body.append(dialog);
- dialog.addEventListener('click',e=>{if(e.target===dialog&&!closeOnly)dialog.close();});dialog.addEventListener('cancel',e=>{if(closeOnly)e.preventDefault();});dialog.addEventListener('close',()=>{releaseCardImages(dialog);for(const card of dialog.querySelectorAll('.tcg-card,.tcg-discard-slot,.tcg-mini-face'))unfitCard(card);dialog.remove();if(zoomDialog===dialog)zoomDialog=parent?.isConnected?parent:null;if(libraryDialog===dialog)libraryDialog=null;scheduleAI();},{once:true});formatParagraphs(dialog);bindEffectGlossary(dialog,(name,text)=>popup(name,effectDescription(name,text),{parent:dialog,closeOnly:true}));dialog.showModal();return dialog;
+ if(context)setEffectContext(dialog,context);
+ dialog.addEventListener('click',e=>{if(e.target===dialog&&!closeOnly)dialog.close();});dialog.addEventListener('cancel',e=>{if(closeOnly)e.preventDefault();});dialog.addEventListener('close',()=>{releaseCardImages(dialog);for(const card of dialog.querySelectorAll('.tcg-card,.tcg-discard-slot,.tcg-mini-face'))unfitCard(card);dialog.remove();if(zoomDialog===dialog)zoomDialog=parent?.isConnected?parent:null;if(libraryDialog===dialog)libraryDialog=null;scheduleAI();},{once:true});formatParagraphs(dialog);bindEffectGlossary(dialog,(name,text,detail)=>popup(name,effectDescription(name,text),{parent:dialog,closeOnly:true,context:detail.context}),{exclude:context?title:""});dialog.showModal();return dialog;
 }
 function choosePayment(cost,commit,owner=game.pending?1-game.active:game.active,{context=null,label='Activate',extraCostText=''}={}){
  const p=game.players[owner],initial=plannedPayment(p,cost);

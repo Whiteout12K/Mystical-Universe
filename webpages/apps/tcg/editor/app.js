@@ -1,5 +1,5 @@
 import {reactionPanel,focusReaction,reactionRefs,placeReaction,unplaceReaction} from './reaction-editor.js';
-import {reactionAbility,reactionElements,reactionName} from '../shared/element-reactions.js';
+import {reactionAbility,reactionElements,reactionName,reactionSource} from '../shared/element-reactions.js';
 import {openEffectManager} from './effect-manager.js';
 import {configureStatuses} from '../shared/status-codex.js';
 import {configureReactionIndex} from '../shared/reaction-index.js';
@@ -28,6 +28,21 @@ let db=prepareDatabase(cardDatabase),disk=structuredClone(cardDatabase),baseline
 const effectDisclosure=new Map();
 function effectPanel(key,label,tone){const panel=el('details','editor-link editor-effect-panel'),heading=el('summary','editor-link-heading');panel.dataset.tone=String(tone%3);panel.open=effectDisclosure.get(key)??false;panel.addEventListener('toggle',()=>effectDisclosure.set(key,panel.open));heading.append(el('h3','',label));panel.append(heading);return {panel,heading};}
 const card=()=>db.cards[active],row=()=>card().additional[paragraph];
+function canRemoveReaction(id){
+ const users=Object.values(db.cards).filter(entry=>entry.game.reactionLinks?.some(link=>link.cardId===active&&link.abilityId===id));
+ if(users.length)status('Remove the shared reaction link from '+users.map(entry=>entry.name).join(', ')+' first.',true);
+ return !users.length;
+}
+function removeSharedReaction(entry,id){
+ const section=entry.additional.find(row=>reactionRefs(row).includes(id));
+ entry.game.reactionLinks=entry.game.reactionLinks.filter(link=>link.id!==id);
+ if(!entry.game.reactionLinks.length)delete entry.game.reactionLinks;
+ unplaceReaction(entry,id);
+ if(section&&!section.text&&!section.reactionIds?.length&&!section.generated&&!links(section).length&&entry.additional.length>1){
+  entry.additional.splice(entry.additional.indexOf(section),1);paragraph=Math.min(paragraph,entry.additional.length-1);
+ }
+ commit(true);
+}
 let checkedRevision=null,checkedBaseline=null,hasChanges=false;
 function dirty(){
  const revision=revisions[position];
@@ -49,13 +64,13 @@ function applyEffectLibrary(){const key=JSON.stringify([db.statusDefinitions,db.
 function commit(structural=false,{typing=false}={}){
  applyEffectLibrary();
  searchIndex=null;
- synchronize(card());renderManaSummary();const snapshot=JSON.stringify(db),now=Date.now();
+ synchronize(card(),db);renderManaSummary();const snapshot=JSON.stringify(db),now=Date.now();
  if(snapshot!==revisions[position]){if(typing&&now-lastEdit<700&&position>0&&position===revisions.length-1)revisions[position]=snapshot;else{revisions=revisions.slice(0,position+1);revisions.push(snapshot);if(revisions.length>50)revisions.shift();position=revisions.length-1;}lastEdit=typing?now:0;}
  controls();draft();clearTimeout(previewTimer);if(!editing)previewTimer=setTimeout(renderPreview,100);if(structural){renderParagraphTools();renderInspector();renderLibrary();}
 }
 function undo(direction){flushEditing();const next=position+direction;if(next<0||next>=revisions.length)return;position=next;db=JSON.parse(revisions[position]);if(!db.cards[active])active=db.default_card;paragraph=Math.min(paragraph,card().additional.length-1);renderAll();draft();}
 function strip(html){const box=el('div');box.innerHTML=html;return box.textContent;}
-function cleanHTML(element){const clone=element.cloneNode(true);clone.querySelectorAll('.tcg-term,.tcg-number').forEach(n=>n.replaceWith(...n.childNodes));clone.querySelectorAll('div,p').forEach(n=>{n.before(document.createElement('br'));n.replaceWith(...n.childNodes);});const safe=el('div');rich(safe,clone.innerHTML,{numbers:false,terms:false});return safe.innerHTML;}
+function cleanHTML(element){const clone=element.cloneNode(true);clone.querySelectorAll('.tcg-linked-reaction').forEach(n=>n.remove());clone.querySelectorAll('.tcg-term,.tcg-number').forEach(n=>n.replaceWith(...n.childNodes));clone.querySelectorAll('div,p').forEach(n=>{n.before(document.createElement('br'));n.replaceWith(...n.childNodes);});const safe=el('div');rich(safe,clone.innerHTML,{numbers:false,terms:false});return safe.innerHTML;}
 function selectionOffsets(element){const selection=window.getSelection();if(!selection.rangeCount||!element.contains(selection.anchorNode)||!element.contains(selection.focusNode))return null;const range=selection.getRangeAt(0),prefix=document.createRange();prefix.selectNodeContents(element);prefix.setEnd(range.startContainer,range.startOffset);const start=prefix.toString().length;return {start,end:start+range.toString().length};}
 function restoreSelection(element,offsets){if(!element||!offsets)return;const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT),range=document.createRange();let cursor=0,start=null,end=null;while(walker.nextNode()){const node=walker.currentNode,len=node.textContent.length;if(!start&&offsets.start<=cursor+len)start=[node,Math.max(0,offsets.start-cursor)];if(offsets.end<=cursor+len){end=[node,Math.max(0,offsets.end-cursor)];break;}cursor+=len;}if(start){range.setStart(...start);range.setEnd(...(end||start));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);}}
 function flushEditing(){if(editing){editing.blur();editing=null;}clearTimeout(previewTimer);}
@@ -68,7 +83,7 @@ function bindEditable(element,index){
  element.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const selection=window.getSelection(),range=selection.rangeCount?selection.getRangeAt(0):null;let after='';if(range&&element.contains(range.startContainer)){range.deleteContents();const tail=range.cloneRange();tail.setEnd(element,element.childNodes.length);const box=el('div');box.append(tail.extractContents());after=cleanHTML(box);}card().additional[index].text=cleanHTML(element);card().additional[index].generated=false;card().additional.splice(index+1,0,{text:after,style:{paddingTop:5}});paragraph=index+1;editing=null;commit(true);renderPreview();const next=$('card-preview').querySelectorAll('[contenteditable]')[paragraph];next?.focus();restoreSelection(next,{start:0,end:0});}};
 }
 new ResizeObserver(([entry])=>{$('card-preview').style.setProperty('--editor-scale',Math.min(1,(entry.contentRect.width-24)/430,(entry.contentRect.height-24)/602));}).observe($('card-preview'));
-function renderPreview(){if(editing)return;synchronize(card());const face=cardFace(normalizeCard(card()));$('card-preview').replaceChildren(face);hydrateCardArt(face,{quality:'full'});face.querySelectorAll('.card-info>.additional').forEach(bindEditable);checkFit();}
+function renderPreview(){if(editing)return;synchronize(card(),db);const face=cardFace(normalizeCard(card(),db));$('card-preview').replaceChildren(face);hydrateCardArt(face,{quality:'full'});face.querySelectorAll('.card-info>.additional').forEach(bindEditable);checkFit();}
 // Printed rules must stay in the lower half of the 602-pixel card face.
 const CARD_MIDLINE=301;
 function checkFit(){
@@ -102,7 +117,7 @@ function renderLibrary(){
 }
 
 function chooseCard(id){flushEditing();active=id;paragraph=0;$('library-panel').classList.remove('is-open');const url=new URL(location.href);url.searchParams.set('id',id);window.history.replaceState(null,'',url);renderAll();}
-function renderParagraphTools(){const c=card(),host=$('paragraph-tools');host.replaceChildren();const rendered=normalizeCard(c).print.additional,opts=c.additional.map((p,i)=>[String(i),(i+1)+'. '+(strip(rendered[i]?.text||p.text).slice(0,75)||'Empty Paragraph')]);const outline=el('div','editor-paragraph-outline');outline.setAttribute('aria-label','Card sections');c.additional.forEach((p,i)=>{const b=button('',()=>{flushEditing();paragraph=i;renderPreview();renderParagraphTools();renderParagraphInspector();},'editor-section-tab');b.setAttribute('aria-pressed',String(i===paragraph));b.append(el('span','',String(i+1).padStart(2,'0')),el('strong','',strip(rendered[i]?.text||p.text).slice(0,48)||'New section'),el('small','',(links(p).length+(p.cardFields?.length||0))?links(p).length+(p.cardFields?.length||0)+' linked':'text only'));const chips=el('span','editor-section-chips');for(const id of links(p)){const a=c.game.abilities.find(x=>x.id===id);if(a)chips.append(targetChip(a.target||'self',{trigger:a.trigger}));}if(chips.childNodes.length)b.append(chips);outline.append(b);});host.append(outline);host.append(select(opts,String(paragraph),'Selected Paragraph',value=>{flushEditing();paragraph=Number(value);renderPreview();renderParagraphInspector();}));const tools=el('div','editor-row-actions');tools.append(button('+ Paragraph',()=>{flushEditing();const splash=c.additional.findIndex(p=>/class=["']flavor/.test(p.text||''));paragraph=splash<0?c.additional.length:splash;c.additional.splice(paragraph,0,{text:'',style:{paddingTop:5}});commit(true);renderPreview();}),button('+ Splash Text',()=>{flushEditing();c.additional.push({text:'<span class="flavor">Your character’s words.</span>',style:{paddingTop:5}});paragraph=c.additional.length-1;commit(true);renderPreview();}),button('↑',()=>moveParagraph(-1)),button('↓',()=>moveParagraph(1)),button('Duplicate',()=>{flushEditing();c.additional.splice(paragraph+1,0,structuredClone(row()));paragraph++;commit(true);renderPreview();}),button('Remove',()=>{flushEditing();c.additional.splice(paragraph,1);if(!c.additional.length)c.additional.push({text:'',style:{paddingTop:5}});paragraph=Math.min(paragraph,c.additional.length-1);commit(true);renderPreview();}));const more=el('details','editor-inline-more');more.append(el('summary','','⋯'));for(const b of [...tools.querySelectorAll('button')])if(['Duplicate','Remove','↑','↓'].includes(b.textContent))more.append(b);tools.append(more);host.append(tools);}
+function renderParagraphTools(){const c=card(),host=$('paragraph-tools');host.replaceChildren();const rendered=normalizeCard(c,db).print.additional,opts=c.additional.map((p,i)=>[String(i),(i+1)+'. '+(strip(rendered[i]?.text||p.text).slice(0,75)||'Empty Paragraph')]);const outline=el('div','editor-paragraph-outline');outline.setAttribute('aria-label','Card sections');c.additional.forEach((p,i)=>{const b=button('',()=>{flushEditing();paragraph=i;renderPreview();renderParagraphTools();renderParagraphInspector();},'editor-section-tab');b.setAttribute('aria-pressed',String(i===paragraph));b.append(el('span','',String(i+1).padStart(2,'0')),el('strong','',strip(rendered[i]?.text||p.text).slice(0,48)||'New section'),el('small','',(links(p).length+(p.cardFields?.length||0))?links(p).length+(p.cardFields?.length||0)+' linked':'text only'));const chips=el('span','editor-section-chips');for(const id of links(p)){const a=c.game.abilities.find(x=>x.id===id);if(a)chips.append(targetChip(a.target||'self',{trigger:a.trigger}));}if(chips.childNodes.length)b.append(chips);outline.append(b);});host.append(outline);host.append(select(opts,String(paragraph),'Selected Paragraph',value=>{flushEditing();paragraph=Number(value);renderPreview();renderParagraphInspector();}));const tools=el('div','editor-row-actions');tools.append(button('+ Paragraph',()=>{flushEditing();const splash=c.additional.findIndex(p=>/class=["']flavor/.test(p.text||''));paragraph=splash<0?c.additional.length:splash;c.additional.splice(paragraph,0,{text:'',style:{paddingTop:5}});commit(true);renderPreview();}),button('+ Splash Text',()=>{flushEditing();c.additional.push({text:'<span class="flavor">Your character’s words.</span>',style:{paddingTop:5}});paragraph=c.additional.length-1;commit(true);renderPreview();}),button('↑',()=>moveParagraph(-1)),button('↓',()=>moveParagraph(1)),button('Duplicate',()=>{flushEditing();c.additional.splice(paragraph+1,0,structuredClone(row()));paragraph++;commit(true);renderPreview();}),button('Remove',()=>{flushEditing();c.additional.splice(paragraph,1);if(!c.additional.length)c.additional.push({text:'',style:{paddingTop:5}});paragraph=Math.min(paragraph,c.additional.length-1);commit(true);renderPreview();}));const more=el('details','editor-inline-more');more.append(el('summary','','⋯'));for(const b of [...tools.querySelectorAll('button')])if(['Duplicate','Remove','↑','↓'].includes(b.textContent))more.append(b);tools.append(more);host.append(tools);}
 function moveParagraph(step){flushEditing();const list=card().additional,to=paragraph+step;if(to<0||to>=list.length)return;[list[paragraph],list[to]]=[list[to],list[paragraph]];paragraph=to;commit(true);renderPreview();}
 function labeled(host,label,control){const field=el('label','editor-field');field.append(el('span','',label),control);host.append(field);}
 function renderManaSummary(){const n=$('editor-mana-identity');if(!n)return;const c=card(),elements=c.game.type==='skill'?skillIdentity(c.game):manaIdentity(c.game);n.replaceChildren();formatText(n,(c.game.type==='skill'?'Required character identity: ':'Element identity: ')+(elements.length?elements.map(e=>'['+e+']').join(' + '):'Colorless')+'.');}
@@ -136,7 +151,7 @@ function paragraphMoveControl(id){
  return control;
 }
 function renderParagraphInspector(){const host=$('paragraph-editor'),c=card(),p=row();host.replaceChildren();if(!p)return;host.append(el('span','editor-step','SECTION '+(paragraph+1)+' / '+c.additional.length),el('h2','','Wording & effects'),el('p','editor-note','Each section is one paragraph on the card. Write it yourself, or link an effect below and choose “Use Rules Text” so the wording always matches the mechanics.'));
- const wording=el('details','editor-wording');wording.open=!p.generated;wording.append(el('summary','',p.generated?'Auto-written from effects':'Custom paragraph wording'));const copy=el('div','editor-paragraph-copy');rich(copy,normalizeCard(c).print.additional[paragraph]?.text||p.text);bindEditable(copy,paragraph);wording.append(copy);host.append(wording);
+ const wording=el('details','editor-wording');wording.open=!p.generated;wording.append(el('summary','',p.generated?'Auto-written from effects':'Custom paragraph wording'));const copy=el('div','editor-paragraph-copy');rich(copy,normalizeCard(c,db).print.additional[paragraph]?.text||p.text);bindEditable(copy,paragraph);wording.append(copy);host.append(wording);
  const quick=el('details','editor-recipe-picker');quick.append(el('summary','','+ Start from an effect recipe'));const recipeGroups=el('div','editor-recipe-groups');for(const group of [...new Set(recipes.map(r=>r.group))]){const section=el('section');section.append(el('h4','',group));for(const recipe of recipes.filter(r=>r.group===group))section.append(button(recipe.name,()=>{flushEditing();addRecipe(c,p,recipe.id);commit(true);renderPreview();}));recipeGroups.append(section);}quick.append(recipeGroups);host.append(quick);
  // One “+ Effect” control: a new ability, a new reaction, a printed attack, or something existing.
  const reactionCards=['character','skill','equipment','location','district'].includes(c.game.type),reactions=c.game.abilities.filter(a=>a.elementReaction);
@@ -148,7 +163,7 @@ function renderParagraphInspector(){const host=$('paragraph-editor'),c=card(),p=
   if(id.startsWith('new-reaction:')||id.startsWith('reaction:')){
    let a;if(id.startsWith('new-reaction:')){a=reactionAbility(id.slice(13));a.id+='-'+Date.now().toString(36);c.game.abilities.push(a);}else{a=c.game.abilities.find(x=>x.id===id.slice(9));unplaceReaction(c,a.id);}
    placeReaction(p,a.id);focusReaction(c,a.id);
-   const name='['+reactionName(a.elementReaction)+']';if(!strip(p.text||'').trim()&&!links(p).length&&!p.cardFields?.length){p.text=name;p.generated=false;}
+   if(!strip(p.text||'').trim()&&!links(p).length&&!p.cardFields?.length)p.generated=false;
    commit(true);renderPreview();return;
   }
   if(id==='@skill-attack-new'){delete c.game.noAttack;c.game.bonus??=0;c.game.pattern??='single';id='@skill-attack';}
@@ -166,10 +181,26 @@ function renderParagraphInspector(){const host=$('paragraph-editor'),c=card(),p=
  }
  if(showsAttack(p)){const key=active+':'+paragraph+':@skill-attack';const {panel:section,heading}=effectPanel(key,'Attack',links(p).length);const chips=el('div','editor-panel-chips');chips.append(...attackChips(c.game,c.game.affinity));heading.append(chips);const more=el('details','editor-inline-more');more.append(el('summary','','⋯'));more.append(button('Remove attack',()=>{if(!confirm('Remove '+c.name+'’s own attack? Its other effects stay.'))return;for(const key of attackKeys)delete c.game[key];c.game.noAttack=true;for(const row of c.additional){if(row.ruleTag==='Attack')delete row.ruleTag;if(row.ruleTags){row.ruleTags=row.ruleTags.filter(t=>t!=='Attack');if(!row.ruleTags.length)delete row.ruleTags;}if(row.cardFields){row.cardFields=row.cardFields.filter(k=>!attackKeys.includes(k));if(!row.cardFields.length)delete row.cardFields;}}commit(true);}));more.append(button('Unlink',()=>{if(p.ruleTag==='Attack')delete p.ruleTag;if(p.ruleTags){p.ruleTags=p.ruleTags.filter(t=>t!=='Attack');if(!p.ruleTags.length)delete p.ruleTags;}if(p.cardFields){p.cardFields=p.cardFields.filter(k=>!(attackKeys.includes(k)&&ruleTagFor(c,k)==='Attack'));if(!p.cardFields.length)delete p.cardFields;}commit(true);}));section.append(more);recordForm(section,c.game,structural=>{chips.replaceChildren(...attackChips(c.game,c.game.affinity));commit(structural);},{kind:'skill-attack'});host.append(section);}
  for(const key of p.cardFields||[]){if(!Object.hasOwn(c.game,key))continue;if(showsAttack(p)&&attackKeys.includes(key))continue;const {panel:section,heading}=effectPanel(active+':'+paragraph+':'+key,title(key),links(p).length+p.cardFields.indexOf(key));const more=el('details','editor-inline-more');more.append(el('summary','','⋯'));section.append(more);more.append(button('Unlink Rule',()=>{p.cardFields=p.cardFields.filter(k=>k!==key);p.ruleTags=(p.ruleTags||[]).filter(tag=>p.cardFields.some(k=>ruleTagFor(c,k)===tag));commit(true);}));const proxy={[key]:c.game[key]};recordForm(section,proxy,structural=>{if(Object.hasOwn(proxy,key))c.game[key]=proxy[key];else{delete c.game[key];p.cardFields=p.cardFields.filter(k=>k!==key);}commit(structural);});host.append(section);}
- for(const id of reactionRefs(p)){const a=c.game.abilities.find(x=>x.id===id&&x.elementReaction);if(a)host.append(reactionPanel(c,a,commit,{moveControl:paragraphMoveControl('reaction:'+id),onUnplace:()=>{unplaceReaction(c,a.id);commit(true);}}));}
+ for(const id of reactionRefs(p)){
+  const a=c.game.abilities.find(x=>x.id===id&&x.elementReaction);
+  if(a)host.append(reactionPanel(c,a,commit,{canRemove:()=>canRemoveReaction(id),moveControl:paragraphMoveControl('reaction:'+id),onUnplace:()=>{unplaceReaction(c,a.id);commit(true);}}));
+  const link=c.game.reactionLinks?.find(item=>item.id===id),source=link&&reactionSource(db.cards,link);
+  if(source){
+   const section=el('section','editor-link'),actions=el('div','editor-row-actions');
+   section.append(el('h3','','['+reactionName(source.elementReaction)+']'),el('p','editor-note','Shared with '+db.cards[link.cardId].name+'. Changes to that reaction apply here.'));
+   actions.append(button('View shared reaction',()=>showEffectManager(reactionName(source.elementReaction))),paragraphMoveControl('reaction:'+id),button('Remove link',()=>removeSharedReaction(c,id)));
+   section.append(actions);host.append(section);
+  }
+ }
  host.append(add);
  const unplaced=c.game.abilities.filter(a=>a.elementReaction&&!c.additional.some(row=>reactionRefs(row).includes(a.id)));
- if(unplaced.length){const box=el('details','editor-properties');box.append(el('summary','','Reactions not shown in any section · '+unplaced.length));for(const a of unplaced)box.append(button('Show ['+reactionName(a.elementReaction)+'] in this section',()=>{placeReaction(p,a.id);focusReaction(c,a.id);commit(true);}),button('Delete ['+reactionName(a.elementReaction)+']',()=>{c.game.abilities=c.game.abilities.filter(x=>x!==a);commit(true);}));host.append(box);}
+ if(unplaced.length){const box=el('details','editor-properties');box.append(el('summary','','Reactions not shown in any section · '+unplaced.length));for(const a of unplaced)box.append(button('Show ['+reactionName(a.elementReaction)+'] in this section',()=>{placeReaction(p,a.id);focusReaction(c,a.id);commit(true);}),button('Delete ['+reactionName(a.elementReaction)+']',()=>{if(!canRemoveReaction(a.id))return;c.game.abilities=c.game.abilities.filter(x=>x!==a);commit(true);}));host.append(box);}
+ for(const link of c.game.reactionLinks||[]){
+  if(c.additional.some(row=>reactionRefs(row).includes(link.id)))continue;
+  const source=reactionSource(db.cards,link);if(!source)continue;
+  const label='['+reactionName(source.elementReaction)+']',actions=el('div','editor-row-actions');
+  actions.append(button('Show '+label+' here',()=>{placeReaction(p,link.id);commit(true);}),button('Remove '+label+' link',()=>removeSharedReaction(c,link.id)));host.append(actions);
+ }
  const unlinked=[...c.game.abilities.filter(a=>!a.elementReaction).map(a=>[a.id,a.name||triggerLabel(a.trigger)+' · '+a.effects.map(e=>title(e.type)).join(' + ')]),...(c.game.attacks||[]).map(a=>['@printed-'+a.id,a.name])].filter(([id])=>!c.additional.some(p=>links(p).includes(id)));
  if(unlinked.length){const orphan=el('details','editor-properties');orphan.append(el('summary','','Unlinked Mechanics · '+unlinked.length));for(const [id,name]of unlinked)orphan.append(button('Link '+name,()=>{setLinks(p,[...links(p),id]);commit(true);}),button('Delete '+name,()=>{if(id.startsWith('@printed-'))c.game.attacks=c.game.attacks.filter(a=>'@printed-'+a.id!==id);else c.game.abilities=c.game.abilities.filter(a=>a.id!==id);commit(true);}));host.append(orphan);}
 }
@@ -205,8 +236,28 @@ async function writeConfirmedSave(text,expected){
 }
 function importDatabase(source){validateDatabase(prepareDatabase(source));db=prepareDatabase(source);disk=structuredClone(source);baseline=compactDatabase(db);active=db.cards[active]?active:db.default_card||Object.keys(db.cards)[0];paragraph=0;revisions=[JSON.stringify(db)];position=0;editing=null;renderAll();status('Imported card library. Further edits can be saved to the connected Mystical-Universe folder.');}
 function showEffectManager(initial=''){flushEditing();openEffectManager({initial,database:()=>db,changed:()=>{commit(true);renderAll();},openAbility:(cardId,abilityId,type)=>{
+ $('library-panel').classList.remove('is-open');
  if(cardId)active=cardId;
  if(type==='view-card'){paragraph=0;renderAll();return;}
+ if(type?.reaction){
+  const ref=type.reaction,c=card();
+  if(ref.cardId===active){status('This card already defines that reaction.');return;}
+  if(!reactionSource(db.cards,ref)){status('The shared reaction is unavailable.',true);return;}
+  c.game.reactionLinks??=[];
+  let link=c.game.reactionLinks.find(link=>link.cardId===ref.cardId&&link.abilityId===ref.abilityId);
+  if(!link){link={id:'shared-reaction-'+Date.now().toString(36),...ref};c.game.reactionLinks.push(link);}
+  paragraph=c.additional.findIndex(row=>reactionRefs(row).includes(link.id));
+  if(paragraph<0){
+   const flavor=c.additional.findIndex(row=>/class=["']flavor/.test(row.text||''));
+   paragraph=flavor<0?c.additional.length:flavor;
+   c.additional.splice(paragraph,0,{text:'',reactionIds:[link.id]});
+  }
+  commit(true);renderAll();$('paragraph-editor').scrollIntoView({block:'start',behavior:'smooth'});return;
+ }
+ if(abilityId&&card().game.reactionLinks?.some(link=>link.id===abilityId)){
+  paragraph=Math.max(0,card().additional.findIndex(row=>reactionRefs(row).includes(abilityId)));renderAll();
+  $('paragraph-editor').scrollIntoView({block:'start',behavior:'smooth'});return;
+ }
  if(abilityId&&card().game.abilities.find(a=>a.id===abilityId)?.elementReaction){let index=card().additional.findIndex(row=>reactionRefs(row).includes(abilityId));if(index<0){placeReaction(row(),abilityId);index=paragraph;}paragraph=index;focusReaction(card(),abilityId);commit(true);renderAll();$('paragraph-editor').scrollIntoView({block:'start',behavior:'smooth'});return;}
  if(!abilityId){const ability={id:'effect-'+Date.now().toString(36),trigger:'activated',target:'self',limit:'turn',effects:[type&&typeof type==='object'?structuredClone(type):effectTemplate(type||'heal')]};card().game.abilities.push(ability);abilityId=ability.id;card().additional.push({text:'',generated:true,abilityId});}
  paragraph=card().additional.findIndex(row=>links(row).includes(abilityId));if(paragraph<0){card().additional.push({text:'',generated:true,abilityId});paragraph=card().additional.length-1;}

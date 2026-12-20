@@ -1,4 +1,3 @@
-import {statusCodex} from './status-codex.js';
 import {reactionTriggerText} from './element-reactions.js';
 import {cardCondition} from './condition-display.js';
 import {additionalCostText} from './additional-costs.js';
@@ -35,7 +34,7 @@ export function inlineRuleHeading(tag,text=''){
 export const cardAbilities=definition=>definition.abilities||[];
 export const attachmentAbility=ability=>(ability.effects||[]).some(effect=>effect.type==='attach');
 
-export function abilityText(ability,{expandStatuses=false}={}){
+export function abilityText(ability,{compactStatuses=false}={}){
  if(ability.text&&!ability.elementReaction){const authored=ability.text.replace(/\{\{([^}]+)\}\}/g,(_,path)=>{const value=path.split('.').reduce((obj,key)=>obj&&Object.hasOwn(obj,key)?obj[key]:undefined,ability);return value&&typeof value==='object'?valueText(value):String(value??'');});const cost=additionalCostText(ability);return cost&&!authored.includes(cost)?cost+'. '+authored:authored;}
  const lines=[];if(ability.elementReaction)lines.push(reactionTriggerText(ability.elementReaction,ability.triggerScope));const filter=triggerFilterText(ability);if(filter)lines.push(filter);
  // "When one of your cards is defeated": an On Defeat ability that listens to allies, not just itself.
@@ -47,14 +46,20 @@ export function abilityText(ability,{expandStatuses=false}={}){
  if(ability.discardCost)lines.push(discardCostText(ability)+'.');
  if(ability.exhaust)lines.push('Rest self.');
  const plural=['all-allies','all-enemies','all-locations','all-enemy-locations','all-field','self-and-ally'].includes(ability.target);
- for(const [index,effect]of (ability.effects||[]).entries())lines.push(ability.elementReaction&&effect.type==='status'&&!expandStatuses?'Apply '+(effect.amount||'')+' ['+(statusCodex[effect.id]?.name||effect.id)+'] to '+(effect.target==='leader'?'your leader':effect.target==='self'||ability.target==='self'?'self':ability.target==='all-enemies'?'every enemy character':'the damaged opponent')+' for '+(effect.turns||1)+' turn'+((effect.turns||1)===1?'':'s')+'.':effectText(effect,ability.target,index>0&&!effect.target&&!ability.effects[index-1]?.target&&(ability.target||'self')!=='self'?(plural?'them':'it'):''));
+ for(const [index,effect]of (ability.effects||[]).entries()){
+  const target=effect.target||ability.target||'self';
+  const recipient=ability.elementReaction?{enemy:'the damaged opponent','self-or-ally':'the ally that hit','all-enemies':'every enemy character'}[target]||'':index>0&&!effect.target&&!ability.effects[index-1]?.target&&target!=='self'?(plural?'them':'it'):'';
+  lines.push(effectText(effect,ability.target,recipient,{compactStatuses}));
+ }
  if((ability.limit||'turn')==='turn'&&ability.trigger==='activated')lines.push('Once per turn.');
+ if(ability.elementReaction&&(ability.limit||'turn')==='turn')lines.push('Once per turn.');
+ if(ability.elementReaction&&ability.limit==='summon')lines.push('Once per summon.');
  const text=lines.join(' ');return ability.elementReaction?text.replace(/, (Apply|Give|Pay|Rest|Restore|Deal|Draw|Create|Remove|Ready)\b/g,(_,word)=>', '+word.toLowerCase()):text;
 }
 
 // The element an attack deals: its sub-element, its own element, else the card's (fallback).
 export function attackElementTag(attack,fallbackAffinity=''){const sub=attack?.subElement&&subElements[attack.subElement],affinity=attack?.affinity||fallbackAffinity;return sub?'['+sub.name+'] ':affinity?'['+nameCase(affinity)+'] ':'';}
-export function attackText(attack,fallbackAffinity='',{printsRest=false}={}){
+export function attackText(attack,fallbackAffinity='',{printsRest=false,compactStatuses=false}={}){
  const element=attackElementTag(attack,fallbackAffinity);
  const base=attack.damageFormula?element+valueText(attack.damageFormula):attack.scaling?element+'escalating damage, starting at '+attack.scaling.start+' and gaining '+attack.scaling.step+' per use (max '+attack.scaling.max+')':element+'ATK';
  const chosenByDefender=!attack.pattern||['single','cleave'].includes(attack.pattern);
@@ -69,10 +74,10 @@ export function attackText(attack,fallbackAffinity='',{printsRest=false}={}){
  if(attack.condition)lines.unshift('Requires '+conditionText(attack.condition)+'.');
  if(attack.rest&&printsRest)lines.push('Then rest this location.');
  if(attack.pierceDefense)lines.push('Ignore '+attack.pierceDefense+' DEF.');
- for(const effect of attack.onHit||[])lines.push(effect.type==='status'?'On hit'+(effect.requiresInt?' with '+effect.requiresInt+'+ INT':'')+', '+statusText(effect).replace(/^A/,'a'):effect.type==='leader-heal'?'On hit, restore '+valueText(effect.amount)+' HP to your leader.':effect.type==='remove-status'?'On hit, '+removalText(effect,'the target').replace(/^R/,'r'):'');
+ for(const effect of attack.onHit||[])lines.push(effect.type==='status'?'On hit'+(effect.requiresInt?' with '+effect.requiresInt+'+ INT':'')+', '+statusText(effect,'',{compact:compactStatuses}).replace(/^A/,'a'):effect.type==='leader-heal'?'On hit, restore '+valueText(effect.amount)+' HP to your leader.':effect.type==='remove-status'?'On hit, '+removalText(effect,'the target').replace(/^R/,'r'):'');
  if(attack.attackMana)lines.push('On attack, create '+manaCostParts(attack.attackMana).join(' + ')+' mana.');
- lines.push(advancedAttackText(attack));return lines.filter(Boolean).join(' ').replace(/^(Pay [^:]+:) Deal/,'$1 deal');
+ lines.push(advancedAttackText(attack,{compact:compactStatuses}));return lines.filter(Boolean).join(' ').replace(/^(Pay [^:]+:) Deal/,'$1 deal');
 }
 
 // Keep one activation sequence together while leaving decimals intact.
-export function abilitySequenceText(ability){return abilityText(ability).trim().replace(/\.(?=\s+[A-Z]|$)/g,';').replace(/;\s*$/,'').replace(/;\s+/g,'; ')+'.';}
+export function abilitySequenceText(ability,options){return abilityText(ability,options).trim().replace(/\.(?=\s+[A-Z]|$)/g,';').replace(/;\s*$/,'').replace(/;\s+/g,'; ')+'.';}

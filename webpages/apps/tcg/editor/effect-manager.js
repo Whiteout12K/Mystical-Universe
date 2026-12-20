@@ -5,6 +5,8 @@ import {statusCodex,builtinStatuses,statusRuleText,configureStatuses,statusDurat
 import {glossaryEntry} from '../shared/effect-glossary.js';
 import {validateEffectCustomization} from '../shared/effect-customization.js';
 import {abilitySequenceText,abilityText} from '../shared/abilities.js';
+import {reactionDescription} from '../shared/reaction-descriptions.js';
+import {hasReactionOutcome} from '../shared/element-reactions.js';
 import {effectDefinitions} from '../shared/effects.js';
 import {effectPurposes,triggerSentence,statusWording} from '../shared/ability-explain.js';
 // One place to manage named effects: name, stats, every rule the game applies,
@@ -123,15 +125,28 @@ export function openEffectManager({database,changed,openAbility,initial=''}){
    for(const d of directory){
     if(d.kind==='status'&&!d.reactions.length||!matches(d.name+' '+d.description+' '+d.uses.map(r=>r.cardName).join(' ')))continue;
     const card=el('section','editor-effect-card'),heading=el('h3');formatText(heading,'['+d.name+']');card.append(heading);
-    card.append(el('p','editor-note',d.reactions.length?'Card reaction · conditions and outcomes belong to each source card':d.kind==='wording'?'Wording only · no named effect or reaction is configured':'Modifier · values and duration belong to its source card'));
-    card.append(explanation(d.description||d.reactions[0]?.description||'Create a named effect or open its source card to configure what happens.'));
+    card.append(el('p','editor-note',d.reactions.length?'Reaction · cards that link to a variant share its trigger and outcomes':d.kind==='wording'?'Wording only · create a named effect to give it game rules':'Modifier · choose its values and duration when you add it to a card'));
+    if(!d.reactions.length)card.append(explanation(d.description||'Choose “Create named effect” to configure what happens.'));
     const actions=el('div','editor-row-actions');
     if(d.kind==='wording')actions.append(button('Create named effect',()=>namedForm(null,{name:d.name,description:'',kind:'neutral',stats:{},rules:{},abilities:[]})));
     else if(d.kind==='modifier'&&glossaryEntry(d.name))actions.append(button('Edit explanation',()=>descriptionForm(d.name)));
     if(d.template)actions.append(button('Add to current card',()=>{dialog.close();openAbility(null,null,d.template);}));
     card.append(actions);
     const refs=d.reactions.length?d.reactions:d.uses;
-    for(const ref of refs){const row=el('div','editor-row-actions');row.append(el('span','editor-note',ref.cardName),button(d.reactions.length?'Edit reaction':'Edit on card',()=>{dialog.close();openAbility(ref.cardId,ref.abilityId,ref.abilityId?null:'view-card');}));card.append(row);}
+    for(const ref of refs){
+     if(!ref.ability){sources(card,refs);break;}
+     const variant=el('details','editor-properties');
+     variant.append(el('summary','',ref.cardName),explanation(reactionDescription(ref.ability)));
+     if(database().cards[ref.cardId]?.game.abilities?.includes(ref.ability)){
+      const row=el('div','editor-row-actions');
+      row.append(button('Edit reaction',()=>{dialog.close();openAbility(ref.cardId,ref.abilityId);}));
+      if(hasReactionOutcome(ref.ability)){
+       row.append(button('Link to current card',()=>{dialog.close();openAbility(null,null,{reaction:{cardId:ref.cardId,abilityId:ref.abilityId}});}));
+      }
+      variant.append(row);
+     }
+     card.append(variant);
+    }
     grid.append(card);
    }
    if(!grid.children.length)grid.append(el('p','editor-note','No matching effects.'));body.append(grid);

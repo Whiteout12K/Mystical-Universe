@@ -415,7 +415,7 @@ export function abilityState(g,source,ability,automatic=null){
  else if(!entry||source.hp===0&&!(auto&&ability.trigger==='on-defeat'))reason='This card is not active on your field.';
  else if(!auto&&!['activated','on-summon','on-play'].includes(ability.trigger))reason='This is an automatic effect.';
  else if((!auto||abilityIsPaid(ability))&&statusPrevents(entry.host,'abilities'))reason='['+(statusCodex[statusPreventers(entry.host,'abilities')[0]?.id]?.name||'Frozen')+'] stops this character’s abilities.';
- else if((abilityLimit(ability)==='summon'||['on-summon','on-play'].includes(ability.trigger))&&!source.summonWindow)reason='This effect is no longer available.';
+ else if((abilityLimit(ability)==='summon'&&ability.trigger!=='on-element-hit'||['on-summon','on-play'].includes(ability.trigger))&&!source.summonWindow)reason='This effect is no longer available.';
  else if(ability.exhaust&&entry.host.attacked)reason='That character cannot act again this turn.';
  else if(ability.exhaust&&statusPrevents(entry.host,'rest'))reason='['+(statusCodex[statusPreventers(entry.host,'rest')[0]?.id]?.name||'Rooted')+'] stops this character from resting.';
  else if(ability.resting==='only'&&!entry.host.rested)reason='Only while '+definition(entry.host).name+' is resting.';

@@ -1,4 +1,4 @@
-import {reactionError} from '../shared/element-reactions.js';
+import {reactionError,reactionSource} from '../shared/element-reactions.js';
 import {validateEffectCustomization} from '../shared/effect-customization.js';
 import {builtinStatuses,configureStatuses} from '../shared/status-codex.js';
 import {additionalCostError} from '../shared/additional-costs.js';
@@ -44,9 +44,9 @@ export function moveParagraphEffect(entry,fromIndex,destination,id){
  }
  return rows.indexOf(target);
 }
-export function synchronize(entry){
+export function synchronize(entry,db){
  entry.additional=printedParagraphs(entry);
- const rendered=normalizeCard(entry).print.additional||[];for(const [index,row]of (entry.additional||[]).entries())if(row.generated)row.text=rendered[index]?.text||row.text;
+ const rendered=normalizeCard(entry,db).print.additional||[];for(const [index,row]of (entry.additional||[]).entries())if(row.generated)row.text=rendered[index]?.text||row.text;
  return entry;
 }
 // Compact only generated rows; authored wording and explicit custom layouts stay intact.
@@ -90,6 +90,15 @@ export function validateDatabase(db){
   const advancedError=advancedElementError(c.game);if(advancedError)throw Error(c.name+': '+advancedError);if(c.game.awakening&&!Object.values(db.cards).some(e=>e.game?.id===c.game.awakening.characterId&&e.game.type==='character'))throw Error(c.name+': awakening character does not exist.');const spellError=spellDefinitionError(c.game);if(spellError)throw Error(c.name+': '+spellError);if(c.game.type==='skill'&&!c.game.spellMode){const error=attackDefinitionError(c.game);if(error)throw Error(c.name+': '+error);}
   const issue=effectDiagnostics(c).find(i=>i.level==='error');if(issue)throw Error(c.name+': '+issue.message);
   const ids=new Set();for(const a of c.game.abilities||[]){const reactionIssue=reactionError(a);if(reactionIssue)throw Error(c.name+': '+reactionIssue);const costError=additionalCostError(a);if(costError)throw Error(c.name+': '+costError);const filterError=triggerFilterError(a);if(filterError)throw Error(c.name+': '+filterError);if(!a.id||ids.has(a.id))throw Error(c.name+': ability IDs must be unique.');ids.add(a.id);if(a.discardCost&&(!Number.isInteger(a.discardCost.amount)||a.discardCost.amount<1||a.discardCost.amount>5))throw Error(c.name+': discard costs require one to five cards.');if(!triggerOptions.includes(a.trigger)||!a.effects?.length||a.effects.some(e=>!effectOptions.includes(e.type)))throw Error(c.name+': choose a supported trigger and effect.');if((a.trigger==='while-active')!==a.effects.every(e=>e.type==='stat-aura'))throw Error(c.name+': "While this card is in play" abilities use Stat Aura steps, and Stat Aura steps need that trigger.');if(a.resting!==undefined&&!['only','never'].includes(a.resting))throw Error(c.name+': choose when the ability works while resting.');for(const e of a.effects)validateEffect(e,c.name);}
+  const reactionIds=new Set((c.game.abilities||[]).filter(a=>a.elementReaction).map(a=>a.id)),reactionSources=new Set();
+  if(c.game.reactionLinks!==undefined&&!Array.isArray(c.game.reactionLinks))throw Error(c.name+': invalid shared reaction links.');
+  for(const link of c.game.reactionLinks||[]){
+   if(!link?.id||ids.has(link.id)||link.cardId===key||!reactionSource(db.cards,link))throw Error(c.name+': a shared reaction is missing or has an invalid link.');
+   const source=JSON.stringify([link.cardId,link.abilityId]);
+   if(reactionSources.has(source))throw Error(c.name+': a shared reaction may only be linked once.');
+   reactionSources.add(source);reactionIds.add(link.id);ids.add(link.id);
+  }
+  for(const row of c.additional)for(const id of row.reactionIds||[])if(!reactionIds.has(id))throw Error(c.name+': a paragraph references a missing reaction ('+id+').');
   for(const a of c.game.attacks||[]){const error=attackDefinitionError(a);if(error)throw Error(c.name+': '+error);if(!a.id||ids.has('@printed-'+a.id))throw Error(c.name+': attack IDs must be unique.');ids.add('@printed-'+a.id);}
   for(const row of c.additional)for(const id of links(row))if(!ids.has(id))throw Error(c.name+': a paragraph references a missing mechanic ('+id+').');
   if((c.game.type==='skill'||c.game.type==='equipment')&&!c.game.cost)c.game.cost={};
@@ -140,15 +149,17 @@ export {effectTemplate} from '../shared/effects.js';
 export function setSkillMode(entry,mode){
  if(entry.game.type!=='skill'||!['','mage','sage'].includes(mode))throw Error('Choose a Skill mode.');
  const game=entry.game;
- entry.additional=entry.additional.filter(row=>!(row.generated&&['Attach','Attack','INT Check','After Attack','Mage','Sage','Shared Aura'].includes(row.ruleTag)));
+ const preserveReactions=row=>row.reactionIds?.length?[{text:'',reactionIds:row.reactionIds}]:[];
+ entry.additional=entry.additional.flatMap(row=>row.generated&&['Attach','Attack','INT Check','After Attack','Mage','Sage','Shared Aura'].includes(row.ruleTag)?preserveReactions(row):[row]);
  if(!mode){delete game.spellMode;delete game.sageAura;entry.subtype='';game.bonus??=1;entry.additional.push({text:'',generated:true,ruleTag:'Attack'});return;}
  game.spellMode=mode;entry.subtype='<span class="box">'+(mode==='mage'?'Mage':'Sage')+'</span>';
  for(const key of ['awakening','overcharge','resonance','subElement','bonus','maxTargets','damageFormula','scaling','pattern','crit','ignoreDefense','onHit','pierceInt','pierceDefense'])delete game[key];
- for(const ability of game.abilities||[]){ability.trigger='on-play';ability.limit='summon';ability.cost={};}
+ const spellAbilities=(game.abilities||[]).filter(ability=>!ability.elementReaction);
+ for(const ability of spellAbilities){ability.trigger='on-play';ability.limit='summon';ability.cost={};}
  if(mode==='mage'){
   delete game.sageAura;
-  if(!game.abilities?.length){game.abilities=[{id:'resolve',trigger:'on-play',target:'self',limit:'summon',effects:[{type:'draw',amount:1}]}];entry.additional.push({text:'',generated:true,abilityId:'resolve'});}
+  if(!spellAbilities.length){const ability={id:'resolve',trigger:'on-play',target:'self',limit:'summon',effects:[{type:'draw',amount:1}]};(game.abilities??=[]).push(ability);spellAbilities.push(ability);}
  }else{game.sageAura??={affinity:game.affinity||'light',amount:1};entry.additional.push({text:'',generated:true,ruleTag:'Shared Aura'});}
- entry.additional=entry.additional.filter(row=>!(row.generated&&(row.abilityId||row.abilityIds||row.ruleTag==='Shared Aura')));
- entry.additional.unshift({text:'',generated:true,...(mode==='sage'&&game.sageAura?{ruleTags:['Shared Aura']}:{}),abilityIds:(game.abilities||[]).map(a=>a.id)});
+ entry.additional=entry.additional.flatMap(row=>row.generated&&(row.abilityId||row.abilityIds||row.ruleTag==='Shared Aura')?preserveReactions(row):[row]);
+ entry.additional.unshift({text:'',generated:true,...(mode==='sage'&&game.sageAura?{ruleTags:['Shared Aura']}:{}),abilityIds:spellAbilities.map(a=>a.id)});
 }

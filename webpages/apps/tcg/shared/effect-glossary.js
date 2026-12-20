@@ -2,16 +2,18 @@ import {elementEffectInfo} from './element-effects.js';
 import {reactionDescriptions} from './reaction-descriptions.js';
 import {findReaction,reactionSources} from './reaction-index.js';
 import database from '../tcg-cards.json' with {type:'json'};
-import {statusCodex,statusIdFromName,addedStatusAbilities} from './status-codex.js';
+import {statusCodex,statusIdFromName,addedStatusAbilities,statusRuleText,statusRules} from './status-codex.js';
 import {subElements} from './advanced-elements.js';
 import {abilityText} from './abilities.js';
+import {effectText,statusText} from './effect-text.js';
+import {elements} from './elements.js';
 import {triggerSentence,statusWording} from './ability-explain.js';
 const extra={
  bastion:['Bastion','A named stat buff. Its source card sets the stat changes and duration.'],
  'element resistance':['Element Resistance','Reduce incoming damage of the specified element by X, to a minimum of zero. Other elements are unaffected. The source card sets the element, amount and duration.'],
  'element boost':['Element Boost','Increases attack damage only for the element named by the source card. The source states the amount and duration.'],
  weakened:['Weakened','Reduces attack damage only for the named element. The source states the amount and duration.'],
- vulnerable:['Vulnerable','Increases incoming attack damage of the named element by the printed amount.'],
+ vulnerable:['Vulnerable','Increases incoming attack damage from one element. The card applying it sets the element, amount and duration.'],
  grounded:['Grounded','A named defense buff. Read the source card for its DEF bonus and duration.'],
  regrowth:['Regrowth','A named healing and defense effect. Read the source card for its values and duration.'],
 };
@@ -33,12 +35,45 @@ function baseEntry(text){
 const effectContexts=new WeakMap();
 export function setEffectContext(root,definitions){effectContexts.set(root,definitions);}
 function effectContext(element){for(let node=element;node;node=node.parentElement)if(effectContexts.has(node))return effectContexts.get(node);return [];}
-export function bindEffectGlossary(root,open){
+const modifiers={'element boost':'element-buff',weakened:'element-weaken','element resistance':'element-resistance',vulnerable:'element-vulnerable'};
+function applicationDetails(name,definitions){
+ const id=statusIdFromName(name),key=name.toLowerCase(),modifier=elementEffectInfo(name),lines=new Set();
+ function visitEffect(effect,target,source){
+  let detail='';
+  if(effect.type==='status'&&effect.id===id)detail=statusText(effect);
+  if(effect.type===modifiers[key]||modifier&&modifier.type===effect.type&&modifier.affinity===effect.affinity||effect.label?.toLowerCase()===key)detail=effectText(effect,target).replace(/^\[[^\]]+\]:\s*/,'');
+  if(detail)lines.add(source+': '+detail);
+  if(effect.type==='summon-minions')visit(effect,effect.name||'Construct');
+ }
+ function visit(definition,source){
+  for(const a of definition.abilities||[])if(!a.elementReaction)for(const effect of a.effects||[])visitEffect(effect,a.target,a.name||source);
+  for(const a of definition.attacks||[])for(const effect of a.onHit||[])visitEffect(effect,'event-target',a.name||source);
+  for(const effect of definition.onHit||[])visitEffect(effect,'event-target',source);
+ }
+ for(const card of definitions)if(card)visit(card,card.name||'This card');
+ return [...lines];
+}
+export function effectPopupDetails(name,context=[]){
+ const known=glossaryEntry(name),reactions=reactionDescriptions(name,context,{full:true});
+ if(!reactions.length&&!known&&findReaction(name))reactions.push(...reactionDescriptions(name,reactionSources(),{full:true}));
+ const applications=applicationDetails(known?.name||name,context);
+ if(!known&&!reactions.length&&!applications.length)return null;
+ const status=statusCodex[statusIdFromName(name)],text=[];
+ if(reactions.length)text.push(...reactions);
+ if(known)text.push([reactions.length&&status?'['+status.name+'] status.':'',known.description,...(status&&(status.id!=='crit'||applications.length)?statusRuleText(statusRules(status.id)):[])].filter(Boolean).join(' '));
+ text.push(...applications);
+ return {name:known?.name||findReaction(name)?.name||name,text:text.join('\n\n'),reaction:reactions.length>0};
+}
+export function bindEffectGlossary(root,open,{exclude=''}={}){
  for(const element of root.querySelectorAll('.tcg-term,[class*="tcg-status-"]')){
-  const bracket=element.textContent.match(/\[([^\]]+)\]/);if(!bracket||element.querySelector('.tcg-effect-help'))continue;const raw=bracket[1],text=bracket[0],context=effectContext(element),local=reactionDescriptions(raw,context),known=glossaryEntry(text),global=!local.length&&!known&&findReaction(raw)?reactionDescriptions(raw,reactionSources()):[],entry=local.length||global.length?{name:findReaction(raw)?.name||raw,description:known?.description||'A configured reaction. Its conditions and outcomes are listed below.'}:known;if(!entry||element.closest('button,[role="button"]')||element.closest('.maker-shell'))continue;
+  const bracket=element.textContent.match(/\[([^\]]+)\]/);if(!bracket||element.querySelector('.tcg-effect-help')||element.closest('button,[role="button"],.maker-shell'))continue;
+  const raw=bracket[1],known=glossaryEntry(raw),reaction=findReaction(raw);
+  if(bracket[0].toLowerCase()===exclude.toLowerCase())continue;
+  if(!known&&!reaction&&elements.includes(raw.toLowerCase()))continue;
+  if(!known&&!reaction&&!applicationDetails(raw,effectContext(element)).length)continue;
   const target=bracketTarget(element,bracket.index,bracket[0].length);
-  target.tabIndex=0;target.setAttribute('role','button');target.classList.add('tcg-effect-help');target.title='Explain ['+entry.name+']';
-  const explain=e=>{e.preventDefault();e.stopPropagation();let reactions=reactionDescriptions(entry.name,effectContext(target));if(!reactions.length&&!known)reactions=reactionDescriptions(entry.name,reactionSources());open('['+entry.name+']',(reactions.length?reactions:[entry.description]).join('\n\n'),{reaction:reactions.length>0});};target.onclick=explain;target.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')explain(e);};
+  target.tabIndex=0;target.setAttribute('role','button');target.classList.add('tcg-effect-help');target.title='Explain ['+(known?.name||reaction?.name||raw)+']';
+  const explain=e=>{e.preventDefault();e.stopPropagation();const context=effectContext(target),detail=effectPopupDetails(raw,context);if(detail)open('['+detail.name+']',detail.text,{reaction:detail.reaction,context});};target.onclick=explain;target.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')explain(e);};
  }
 }
 

@@ -1,4 +1,5 @@
 import {statusCodex,statusIds} from './status-codex.js';
+import {nameCase} from './name-case.js';
 export const reactionName=rule=>(typeof rule.name==='string'?rule.name.trim():'')||reactionElements[rule.kind]||'Reaction';
 export const reactionElements={'true-light':'True Light',lightning:'Lightning',glass:'Glass',ice:'Ice',wildfire:'Wildfire',mud:'Mud'};
 export const reactionOutcomeTypes=['status','remove-status','buff','shield','heal','damage','mana','draw','ready','cleanse','element-buff','element-weaken','element-vulnerable','element-resistance','summon-minions'];
@@ -36,12 +37,21 @@ export function reactionError(a){
 }
 export function reactionTriggerText(rule,scope='self'){
  const names=rule.statuses.map(id=>'['+(statusCodex[id]?.name||id)+']').join(rule.match==='all'?' and ':' or ');
- return '['+reactionName(rule)+'] After '+(scope==='ally'?'any ally deals':'you deal')+' ['+rule.element+'] damage to an opponent with '+names+',';
+ return '['+reactionName(rule)+'] After '+(scope==='ally'?'any ally deals':'this card or its bearer deals')+' ['+nameCase(rule.element)+'] damage to an opponent with '+names+',';
+}
+
+export const hasReactionOutcome=ability=>(ability.effects||[]).some(effect=>effect.type!=='buff'||Object.values(effect.stats||{}).some(Boolean));
+export const reactionSource=(cards,link)=>cards?.[link.cardId]?.game?.abilities?.find(a=>a.id===link.abilityId&&a.elementReaction);
+export function linkedReactions(game,cards){
+ return (game.reactionLinks||[]).flatMap(link=>{
+  const source=reactionSource(cards,link);
+  return source?[{...source,id:link.id}]:[];
+ });
 }
 
 // Reaction configuration belongs to its dedicated editor, never a card paragraph.
 export function cardParagraphs(entry){
- const ids=new Set((entry.game?.abilities||entry.abilities||[]).filter(a=>a.elementReaction).map(a=>a.id));
+ const ids=new Set([...(entry.game?.abilities||entry.abilities||[]).filter(a=>a.elementReaction).map(a=>a.id),...(entry.game?.reactionLinks||[]).map(link=>link.id)]);
  return (entry.additional||[]).flatMap(row=>{
   const refs=[row.abilityId,...row.abilityIds||[]].filter(Boolean);
   if(!row.generated||!refs.some(id=>ids.has(id)))return [row];

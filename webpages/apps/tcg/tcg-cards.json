@@ -21,7 +21,7 @@
     "102":{"id":"102","card_number":"059 S1","name":"Seeking Light Sphere","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"},
-        {"text":"","generated":true,"abilityId":"aura-renewal","compact":true}
+        {"text":"","generated":true,"abilityId":"aura-renewal","compact":true,"reactionIds":["reaction-true-light"]}
       ],
       "game":{"id":"skill-dazzling-flare","type":"skill","affinity":"light","cost":{"colorless":1,"light":1},"useAuthoredRules":true,"onHit":[{"type":"status","id":"blind","amount":0,"turns":2}],"bonus":1,
         "abilities":[
@@ -159,7 +159,7 @@
     "003":{"id":"003","card_number":"003 S1","sample":false,"name":"Pyrus Bourn","rarity":"SSR","art":"/images/character_art/Sketches/pyrus.png","role":"/images/mlg-assets/Characters/c-roles/c7_role.svg","category":"Character","stats":{"hp":10,"attack":4,"intelligence":7,"defense":1},"labels":{"hp":"HP","attack":"ATK","intelligence":"INT"},"subtype":"<span class=\"box;species-larvan\">Larvan</span> / <span class=\"box;species-none\">Non-Mystical</span> / Villain / District 3","design":{"art_position":"center 30%","full_art_rules":true},"character_tags":["C7"],
       "additional":[
         {"text":"<b class=\"box box1\">On Summon</b> May search your deck for a District 3&nbsp;character and put into play, then shuffle.","abilityId":"district-recruit","generated":false},
-        {"text":"<b class=\"box box1\">Attack</b> Deal ATK +1 to up to 2&nbsp;recipients. After dealing damage, apply&nbsp;[Burn]: deal 1 damage on target’s turn for&nbsp;2 turns.","abilityId":"@printed-inferno-raine","generated":false},
+        {"text":"<b class=\"box box1\">Attack</b> Deal ATK +1 to up to 2&nbsp;recipients. On hit, apply 1 [Burn].","abilityId":"@printed-inferno-raine","generated":false},
         {"text":"<span class=\"flavor\">\"The World shall be mine for the taking!\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"pyrus","type":"character","affinity":"fire","cost":{"colorless":2,"fire":2},"artFallback":"/images/character_art/pyrus_bourn_full.png","useAuthoredRules":true,
@@ -174,7 +174,7 @@
     "kaden":{"id":"kaden","card_number":"004 S1","sample":true,"name":"Kaden Icelander","rarity":"LR","category":"Character","art":"/images/ai_ML/kaden1.jpeg","stats":{"hp":13,"attack":3,"defense":1,"intelligence":8},"design":{"full_art_rules":true},"character_tags":["C2"],"subtype":"<span class=\"box;species-icelorian\">Icelorian</span> / Mystical Legends / Blue Legion / IT Agency","role":"/images/mlg-assets/Characters/c-roles/c2_role.svg",
       "additional":[
         {"text":"Pay {{abilities.frostwork.cost.water}} [Water]: make a facedown Ice Pillar ({{abilities.frostwork.effects.0.hp}} HP / {{abilities.frostwork.effects.0.def}} DEF / {{abilities.frostwork.effects.0.atk}} ATK) that ignores {{abilities.frostwork.effects.0.attacks.0.pierceDefense}} DEF when attacking. Max {{abilities.frostwork.condition.right}} constructs, once per turn.","generated":false,"abilityId":"frostwork"},
-        {"text":"Rest self to choose one: create 1 [Water] and 1 [Wind] mana and restore 2 HP to self, apply [Frozen] to an enemy character for {{abilities.ice-lock.effects.0.turns}} turns, or pay 1 [Shadow] to attach a Skill or Artifact from hand or armory.","generated":false,"abilityIds":["channel","ice-lock","icy-defense"]},
+        {"text":"Rest self to choose one: create 1 [Water] and 1 [Wind] mana and restore 2 HP to self, apply [Frozen] to an enemy character, or pay 1 [Shadow] to attach a Skill or Artifact from hand or armory.","generated":false,"abilityIds":["channel","ice-lock","icy-defense"]},
         {"text":"<span class=\"flavor\">\"Stubborn world... don't toy with me!\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"kaden","type":"character","affinity":"water","cost":{"colorless":1,"water":2,"shadow":2},"passive":"","summonDraw":0,"onAttackHeal":0,"guard":1,"affinityAttack":0,"useAuthoredRules":true,
@@ -217,11 +217,11 @@
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
         {"text":"","generated":true,"abilityId":"@printed-dawnbreak-ray","compact":"Attack"},
         {"text":"","generated":true,"abilityId":"sanctuary-prayer","compact":true},
-        {"text":"[True Light] Once per turn, when an ally’s [Light] damage hits a [Burn] or [Scorch] enemy, it gains 1 [True Light] for 2 turns.","generated":false,"reactionIds":["sanctuary-true-light"]}
+        {"text":"","generated":false,"reactionIds":["sanctuary-true-light"]}
       ],
       "game":{"id":"site-light","type":"location","affinity":"light","cost":{"colorless":3},"dp":2,"production":{"light":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"sanctuary-prayer","name":"Sanctuary Prayer","trigger":"activated","limit":"turn","target":"self-or-ally","cost":{"light":1},"effects":[{"type":"heal","amount":3},{"type":"status","id":"hp-increase","amount":2,"turns":2}],"text":"Pay {{cost.light}} [Light]: heal an ally {{effects.0.amount}} HP and give it {{effects.1.amount}} [HP Increase] for {{effects.1.turns}} turns. Once per turn."},
+          {"id":"sanctuary-prayer","name":"Sanctuary Prayer","trigger":"activated","limit":"turn","target":"self-or-ally","cost":{"light":1},"effects":[{"type":"heal","amount":3},{"type":"status","id":"hp-increase","amount":2,"turns":2}],"text":"Pay {{cost.light}} [Light]: heal an ally {{effects.0.amount}} HP and give it {{effects.1.amount}} [HP Increase]. Once per turn."},
           {"id":"sanctuary-true-light","name":"True Light","trigger":"on-element-hit","triggerScope":"ally","target":"self-or-ally","limit":"turn","elementReaction":{"kind":"true-light","name":"True Light","element":"light","statuses":["burn","scorch"],"match":"any"},"effects":[{"type":"status","id":"true-light","amount":1,"turns":2}]}
         ],
         "attacks":[
@@ -233,7 +233,7 @@
       "additional":[
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
         {"text":"","generated":true,"abilityId":"storm-array","compact":true},
-        {"text":"[Lightning] Once per turn, when any ally’s [Wind] damage hits a [Charged] enemy: remove 1 [Charged] stack and apply 1 [Lightning] for 2 turns.","generated":false,"reactionIds":["observatory-lightning"]}
+        {"text":"","generated":false,"reactionIds":["observatory-lightning"]}
       ],
       "game":{"id":"site-shadow","type":"location","affinity":"shadow","cost":{"shadow":1,"colorless":1},"dp":1,"production":{"shadow":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
@@ -276,7 +276,7 @@
       "additional":[
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
         {"text":"","generated":true,"abilityId":"@printed-gale-needle","compact":"Attack"},
-        {"text":"[Glass] When any ally’s [Wind] damage hits an enemy with [Water Aura], the aura shatters: that ally gains 1 [Glass] for 2 turns.","generated":false,"reactionIds":["passage-glass"]}
+        {"text":"","generated":false,"reactionIds":["passage-glass"]}
       ],
       "game":{"id":"site-wind","type":"location","affinity":"wind","cost":{"wind":1,"colorless":1},"dp":1,"production":{"wind":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
@@ -306,20 +306,19 @@
     "skill-radiance":{"id":"skill-radiance","card_number":"023 S1","sample":true,"name":"Radiant Strike","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"},
-        {"text":"","generated":true,"abilityIds":["combat-mastery","renewed-purpose"],"compact":true}
+        {"text":"","generated":true,"abilityIds":["combat-mastery","renewed-purpose"],"compact":true,"reactionIds":["reaction-true-light"]}
       ],
-      "game":{"id":"skill-radiance","type":"skill","affinity":"light","cost":{"light":1,"colorless":1},"bonus":2,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"leader-heal","amount":1}],"useAuthoredRules":true,
+      "game":{"id":"skill-radiance","type":"skill","affinity":"light","cost":{"light":1,"colorless":1},"bonus":2,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"leader-heal","amount":1}],"useAuthoredRules":true,"reactionLinks":[{"id":"reaction-true-light","cardId":"102","abilityId":"reaction-true-light"}],
         "abilities":[
           {"id":"combat-mastery","name":"Combat Mastery","trigger":"after-attack","target":"self","limit":"turn","condition":{"left":{"of":"self","stat":"atk"},"operator":"lt","right":10},"effects":[{"type":"buff","stats":{"atk":{"of":"self","stat":"atk","multiplier":-1,"add":10,"min":0,"max":1}},"duration":"permanent"}],"text":"+{{effects.0.stats.atk.max}} ATK permanently (max {{condition.right}}). Once per turn."},
-          {"id":"renewed-purpose","name":"Renewed Purpose","trigger":"activated","limit":"none","target":"self","effects":[{"type":"ready"}],"cost":{"light":1},"additionalCosts":[{"type":"hp","who":"self","subjects":"characters","amount":2}],"discardCost":{"amount":1,"filter":{}},"condition":{"left":{"of":"self","stat":"rested"},"operator":"eq","right":1}},
-          {"id":"reaction-true-light","name":"True Light","trigger":"on-element-hit","limit":"none","target":"self","elementReaction":{"kind":"true-light","element":"light","statuses":["burn","scorch"],"match":"any"},"effects":[{"type":"status","id":"true-light","amount":1,"turns":2}]}
+          {"id":"renewed-purpose","name":"Renewed Purpose","trigger":"activated","limit":"none","target":"self","effects":[{"type":"ready"}],"cost":{"light":1},"additionalCosts":[{"type":"hp","who":"self","subjects":"characters","amount":2}],"discardCost":{"amount":1,"filter":{}},"condition":{"left":{"of":"self","stat":"rested"},"operator":"eq","right":1}}
         ]
       }
     },
     "skill-frost":{"id":"skill-frost","card_number":"024 S1","sample":true,"name":"Glacial Edge","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"],"compact":"Attack"},
-        {"text":"","generated":true,"abilityIds":["combat-mastery","frost-renewal"],"compact":true}
+        {"text":"","generated":true,"abilityIds":["combat-mastery","frost-renewal"],"compact":true,"reactionIds":["reaction-ice"]}
       ],
       "game":{"id":"skill-frost","type":"skill","affinity":"water","cost":{"water":1,"colorless":1},"bonus":1,"pierceInt":0,"attackHeal":0,"onHit":[{"type":"status","id":"frozen","amount":0,"turns":2,"requiresInt":7}],"useAuthoredRules":true,
         "abilities":[
@@ -402,7 +401,7 @@
     "lucy":{"id":"lucy","card_number":"007 S1","sample":false,"name":"Lucy Terner","rarity":"SR","category":"Character","art":"/images/ai_ML/lucy1.jpg","stats":{"hp":10,"attack":3,"defense":1,"intelligence":4},"character_tags":["C15"],"design":{"full_art_rules":true},
       "additional":[
         {"text":"Rest self: create 1 [Wind] mana and +1 ATK for all allies for one turn. Pay 1 [Wind]: add a Skill from your deck to hand, then shuffle. Once per turn.","generated":false,"abilityIds":["channel","covert-exchange"]},
-        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Wind]: deal [Wind] ATK -1 to an enemy you choose. On hit, apply 1 [Charged] (max 5).","generated":false,"abilityId":"@printed-static-snipe"},
+        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Wind]: deal [Wind] ATK -1 to an enemy you choose. On hit, apply 1 [Charged].","generated":false,"abilityId":"@printed-static-snipe"},
         {"text":"<span class=\"flavor\">\"Secretly an assassin.\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"lucy","type":"character","affinity":"wind","cost":{"colorless":2,"wind":1},"summonDraw":0,"onAttackHeal":0,"guard":0,"affinityAttack":0,"useAuthoredRules":true,
@@ -535,7 +534,7 @@
         ],
         "abilities":[
           {"id":"gale-scouts","name":"Wind Gust","trigger":"activated","limit":"turn","cost":{"wind":2,"shadow":0},"effects":[{"type":"summon-minions","amount":1,"hp":5,"def":0,"atk":1,"attacks":[{"id":"construct-strike","name":"Wind Burst","affinity":"wind","bonus":0,"pattern":"enemy-characters"}],"name":"Gale Sprite"}],"condition":{"left":{"of":"allies","filter":{"id":"body-minion"}},"operator":"lt","right":3},"text":"Pay {{cost.wind}} [Wind] + {{cost.shadow}} [Shadow]: create a facedown {{effects.0.name}} construct ({{effects.0.hp}} HP / {{effects.0.def}} DEF / {{effects.0.atk}} ATK). Max {{condition.right}} facedown constructs. Once per turn.","exhaust":true},
-          {"id":"pressure-front","name":"Pressure Front","trigger":"activated","limit":"turn","target":"enemy-character","cost":{"wind":1},"effects":[{"type":"element-vulnerable","affinity":"wind","amount":2,"duration":"next-turn"}],"text":"Pay {{cost.wind}} [Wind]: one enemy gains [Vulnerable], taking +{{effects.0.amount}} [Wind] attack damage until your next turn. Once per turn."}
+          {"id":"pressure-front","name":"Pressure Front","trigger":"activated","limit":"turn","target":"enemy-character","cost":{"wind":1},"effects":[{"type":"element-vulnerable","affinity":"wind","amount":2,"duration":"next-turn"}],"text":"Pay {{cost.wind}} [Wind]: one enemy gains [Wind Vulnerable]. Once per turn."}
         ]
       }
     },
@@ -594,7 +593,7 @@
     "lux":{"id":"lux","card_number":"016 S2","name":"Lux Luces","rarity":"SSR","art":"/images/ai_ML/lux1.jpg","category":"Character","subtype":"<span class=\"box;species-angelor\">Angelor</span> / Nuntios / Demoness Trio","sample":true,"collection":"Fieldcraft","stats":{"hp":12,"attack":3,"defense":2,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c20","character_tags":["C20"],"design":{"full_art_rules":true},"role":"/images/mlg-assets/Characters/c-roles/c20_role.svg",
       "additional":[
         {"text":"Pay 1 [Colorless] + 2 [Light]: place 1&nbsp;card from deck facedown as a&nbsp;Light Avatar (4 HP / 1 DEF / 2 ATK) with an attack. Once per turn.","abilityId":"afterimage","generated":false},
-        {"text":"<b class=\"box box1\">On Heal</b> Any ally healed gets&nbsp;[Enlightened]: un-rest&nbsp;if rested (once per turn),&nbsp;+1 ATK and +1 DEF&nbsp;for&nbsp;2&nbsp;turns.","generated":false,"abilityId":"enlightenment"},
+        {"text":"<b class=\"box box1\">On Heal</b> Apply [Enlightened] to the healed ally.","generated":false,"abilityId":"enlightenment"},
         {"text":"<span class=\"flavor\">\"Our little secret.\"</span>","style":{"paddingTop":5},"generated":false}
       ],
       "game":{"id":"lux","type":"character","affinity":"light","cost":{"colorless":2,"light":1},"useAuthoredRules":true,"attacks":[],
@@ -620,8 +619,8 @@
     },
     "marin":{"id":"marin","card_number":"018 S2","name":"Marin Kne","rarity":"SSR","art":"/images/ai_ML/marin1.jpg","category":"Character","subtype":"","sample":true,"collection":"Fieldcraft","stats":{"hp":16,"attack":4,"defense":0,"intelligence":3},"storySource":"images/mlg-assets/data-character.json#c22","character_tags":["C22"],"design":{"full_art_rules":true},
       "additional":[
-        {"text":"Pay 1 [Fire]; Remove all Shield from an enemy character&nbsp;and apply&nbsp;[Vulnerable]: take&nbsp;+2 [Fire] attack damage for 1&nbsp;turn; Once per turn.","abilityId":"armor-piercer","generated":false},
-        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Fire]: deal [Fire] ATK + 2 to an enemy you choose. Apply 1 [Bleed] to all enemy characters for 1 turn.","generated":false,"abilityIds":["@printed-strike","ability-mxgoov0q"]}
+        {"text":"Pay 1 [Fire]. Remove all Shield from an enemy character and apply [Fire Vulnerable] to it. Once per turn.","abilityId":"armor-piercer","generated":false},
+        {"text":"<b class=\"box box1\">Attack</b> Pay 1 [Fire]: deal [Fire] ATK + 2 to an enemy you choose. Apply 1 [Bleed] to all enemy characters.","generated":false,"abilityIds":["@printed-strike","ability-mxgoov0q"]}
       ],
       "game":{"id":"marin","type":"character","affinity":"fire","cost":{"colorless":2,"fire":2},"useAuthoredRules":true,
         "abilities":[
@@ -862,7 +861,7 @@
     "site-canopy":{"id":"site-canopy","card_number":"079 S2","name":"Canopy Lookout","rarity":"R","art":"","category":"Location","subtype":"Location","sample":true,"collection":"Fieldcraft","stats":{"hp":8,"defense":1,"dp":3},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"],"compact":"Territory"},
-        {"text":"","generated":true,"abilityId":"scout","compact":true}
+        {"text":"","generated":true,"abilityId":"scout","compact":true,"reactionIds":["canopy-wildfire"]}
       ],
       "game":{"id":"site-canopy","type":"location","affinity":"wind","cost":{"colorless":4},"useAuthoredRules":true,"dp":3,"production":{"wind":1},
         "abilities":[
@@ -997,7 +996,7 @@
     },
     "079":{"id":"079","card_number":"083 S1","sample":true,"name":"The Park","rarity":"SR","category":"Location","art":"/images/character_art/Sketches/averypark.png","stats":{"hp":6,"defense":1,"dp":2},"design":{"full_art_rules":true},"subtype":"",
       "additional":[
-        {"text":"","abilityId":"harbor-renewal","generated":true},
+        {"text":"","abilityId":"harbor-renewal","generated":true,"reactionIds":["park-mud"]},
         {"text":"","generated":true,"ruleTag":"Territory","cardFields":["production"]}
       ],
       "game":{"id":"new-location-079","type":"location","affinity":"water","cost":{"colorless":3},"dp":2,"production":{"water":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
@@ -1039,7 +1038,7 @@
       "additional":[
         {"text":"","generated":true,"abilityId":"grounded-arc"},
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["onHit","bonus"]},
-        {"text":"","generated":true,"abilityId":"storm-reboot"}
+        {"text":"","generated":true,"abilityId":"storm-reboot","reactionIds":["reaction-lightning"]}
       ],
       "game":{"id":"skill-storm-conductor","type":"skill","affinity":"wind","cost":{"colorless":1,"wind":1,"shadow":1},"useAuthoredRules":true,"bonus":2,"onHit":[{"type":"status","id":"charged","amount":1,"turns":1}],"resonance":{"from":"water","bonus":1},
         "abilities":[
@@ -1193,7 +1192,7 @@
     "097":{"id":"097","card_number":"054 S1","name":"Deflecting Edge","rarity":"SR","category":"Skill","art":"","stats":{},"design":{"full_art_rules":true},
       "additional":[
         {"text":"","generated":true,"ruleTag":"Attack","cardFields":["bonus"],"compact":"Attack"},
-        {"text":"","generated":true,"abilityId":"defensive-reprise","compact":true}
+        {"text":"","generated":true,"abilityId":"defensive-reprise","compact":true,"reactionIds":["reaction-glass"]}
       ],
       "game":{"id":"skill-deflecting-edge","type":"skill","affinity":"water","cost":{"colorless":2,"water":1},"useAuthoredRules":true,"damageFormula":{"of":"self","stat":"def","multiplier":1,"min":0,"max":10},"bonus":0,"pattern":"single","resonance":{"from":"wind","bonus":1},
         "abilities":[

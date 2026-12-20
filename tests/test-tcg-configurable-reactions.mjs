@@ -63,3 +63,45 @@ test('named reactions need no paragraph and stay off printed card faces',async()
 test('custom reaction names do not change configured behavior',()=>{
  const a=reactionAbility('custom');a.elementReaction.name='Radiant Promise';a.effects=[{type:'heal',amount:2}];fixture([a],(g,c,b)=>{c.hp=5;b.statuses=[{id:'burn',amount:1,turns:2}];hit(g,c,b);assert.equal(c.hp,7);});
 });
+
+test('a saved reaction link uses the current source rules in the popup and in battle',async()=>{
+ const {normalizeCard}=await import('../webpages/apps/tcg/shared/cards.js');
+ const {effectPopupDetails}=await import('../webpages/apps/tcg/shared/effect-glossary.js');
+ const db=prepareDatabase(cardDatabase),template=Object.values(db.cards).find(card=>card.game.type==='character');
+ const reaction={...reactionAbility('custom'),limit:'summon',effects:[{type:'heal',amount:2}]};
+ reaction.elementReaction.name='Shared Renewal';
+ const makeCard=(id,mechanics,additional)=>({...template,id,name:id,additional,game:{id,type:'character',affinity:'light',cost:{},useAuthoredRules:true,...mechanics}});
+ db.cards['source-fixture']=makeCard('source-fixture',{abilities:[reaction]},[{text:'',reactionIds:[reaction.id]}]);
+ const link={id:'linked-renewal',cardId:'source-fixture',abilityId:reaction.id};
+ db.cards['recipient-fixture']=makeCard('recipient-fixture',{reactionLinks:[link]},[{text:'',reactionIds:[link.id]}]);
+ validateDatabase(db);
+ const saved=JSON.parse(compactDatabase(db));
+ saved.cards['source-fixture'].game.abilities[0].effects[0].amount=3;
+ const recipient=normalizeCard(saved.cards['recipient-fixture'],saved);
+ assert.match(recipient.print.additional[0].text,/\[Shared Renewal\]/);
+ assert.doesNotMatch(recipient.print.additional[0].text,/Burn|Heal|Once/);
+ assert.match(effectPopupDetails('Shared Renewal',[recipient]).text,/Burn.*heal self 3 HP.*Once per summon/is);
+ fixture(recipient.abilities,(g,a,b)=>{
+  a.summonWindow=false;a.hp=5;
+  b.statuses=[{id:'burn',amount:1,turns:2}];
+  g.players[1].mana.colorless=1;
+  hit(g,a,b);assert.equal(a.hp,8);
+  a.rested=false;a.attacked=false;
+  hit(g,a,b);assert.equal(a.hp,8);
+ });
+ delete saved.cards['source-fixture'];
+ assert.throws(()=>validateDatabase(saved),/shared reaction is missing/i);
+});
+
+test('compact status text keeps an overridden duration in the effect popup',async()=>{
+ const {normalizeCard}=await import('../webpages/apps/tcg/shared/cards.js');
+ const {effectPopupDetails}=await import('../webpages/apps/tcg/shared/effect-glossary.js');
+ const source=Object.values(cardDatabase.cards).find(card=>card.game.type==='character');
+ const ability={id:'short-burn',name:'Quick Spark',trigger:'activated',target:'enemy-character',effects:[{type:'status',id:'burn',amount:2,turns:1}]};
+ const card=normalizeCard({...source,game:{...source.game,abilities:[ability],reactionLinks:[]},additional:[{text:'',generated:true,abilityId:ability.id}]});
+ assert.match(card.print.additional[0].text,/Apply 2 \[Burn\] to an enemy character/);
+ assert.doesNotMatch(card.print.additional[0].text,/for 1 turn/);
+ const popup=effectPopupDetails('Burn',[card]).text;
+ assert.match(popup,/Lose X HP at the start/);
+ assert.match(popup,/Quick Spark: Apply 2 \[Burn\] for 1 turn/);
+});

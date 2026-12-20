@@ -11,8 +11,8 @@ export function advancedElementError(d){
  return '';
 }
 export function resonanceBonus(player,d,turn){return d.resonance&&player.elementSequence?.turn===turn&&!player.elementSequence.resonated&&player.elementSequence.last===d.resonance.from?d.resonance.bonus:0;}
-export function advancedAttackText(d){const lines=[];
- if(d.subElement==='plant')lines.push('[Plant]: restore 1 HP to self on attack.');
+export function advancedAttackText(d,{compact=false}={}){const lines=[];
+ if(d.subElement==='plant'&&!compact)lines.push('[Plant]: restore 1 HP to self on attack.');
  if(d.overcharge)lines.push('Overcharge: pay '+Object.entries(d.overcharge.cost).map(([k,v])=>v+' ['+nameCase(k)+']').join(' + ')+' more for +'+d.overcharge.bonus+' damage.');
  if(d.resonance)lines.push('Resonance: +'+d.resonance.bonus+' damage after a ['+nameCase(d.resonance.from)+'] attack this turn (once per turn).');
  return lines.join(' ');
