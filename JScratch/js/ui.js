@@ -385,7 +385,7 @@ const UI_EXTRA_DEFAULTS={
     mana:{...UI_BAR_DEFAULTS,height:4,color:"#5ab8ff",lowColors:false},
     glassPanel:{width:260,height:140,radius:14,tint:UI_GLASS.tint},
     glassButton:{width:160,height:44,radius:22,text:"Button",textSize:16,textColor:"#fff",tint:"rgba(12,14,24,.36)"},
-    skill:{size:64,icon:"",key:"E",cooldown:0,cooldownMax:0,energy:0,energyMax:0,iconTint:"#ffffff",color:"#ffe082"},
+    skill:{size:64,ring:false,icon:"",key:"E",cooldown:0,cooldownMax:0,energy:0,energyMax:0,iconTint:"#ffffff",color:"#ffe082"},
     slider:{width:200,height:24,variable:"",min:0,max:100,step:1,color:UI_GLASS.accent},
     toggle:{variable:"",label:"",color:UI_GLASS.accent,textSize:15},
     input:{width:220,height:34,variable:"",placeholder:"Type here…",textSize:14,radius:9,color:UI_GLASS.accent},
@@ -679,8 +679,8 @@ const UI_PAINTERS={
         uiDrawText(context,String(v.text??""),w/2,h/2+pressed,{size:Number(v.textSize)||16,weight:"600",color:v.textColor||"#fff",outline:0});
     },
     skill:(context,v,w,h,frame)=>{
-        const energy=v._energy>=0,soft=uiTruthy(v.soft),hover=v._hover||0,scale=v._pressed?.94:1,accent=v.color||"#ffe082";
-        const R=Math.min(w,h)/2-(soft?(energy?2:1):(energy?4:1.5));
+        const energy=v._energy>=0,ring=energy||uiTruthy(v.ring),soft=uiTruthy(v.soft),hover=v._hover||0,scale=v._pressed?.94:1,accent=v.color||"#ffe082";
+        const R=Math.min(w,h)/2-(soft?(ring?2:1):(ring?4:1.5));
         context.translate(w/2,h/2);context.scale(scale,scale);
         if(uiTruthy(v.portrait)){
             context.save();
@@ -739,7 +739,7 @@ const UI_PAINTERS={
         if(!soft){
             context.beginPath();context.arc(0,0,R-.75,0,Math.PI*2);context.lineWidth=1.5;context.strokeStyle=`rgba(255,255,255,${(v._ready?.6:.38)+hover*.25})`;context.stroke();
         }
-        if(energy){
+        if(ring){
             const ringRadius=R+(soft?1:2.5);
             context.beginPath();context.arc(0,0,ringRadius,0,Math.PI*2);context.lineWidth=soft?1.2:3;context.strokeStyle="rgba(255,255,255,.18)";context.stroke();
             if(v._energy>0){context.beginPath();context.arc(0,0,ringRadius,-Math.PI/2,-Math.PI/2+Math.PI*2*v._energy);context.lineCap="round";context.strokeStyle=v._energy>=1?uiAlpha(accent,.75+.25*v._glow):uiAlpha(accent,.85);context.stroke();}

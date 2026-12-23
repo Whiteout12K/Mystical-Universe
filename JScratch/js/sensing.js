@@ -521,3 +521,38 @@ function stickHeld(){const stick=TOUCH_CONTROLS.stick;return TOUCH_CONTROLS.poin
 function stickAngle(){const stick=TOUCH_CONTROLS.stick;return stick&&stick.length>0?aimDegrees(stick.x,stick.y):0;}
 function stickStrength(){const stick=TOUCH_CONTROLS.stick;return stickHeld()?Math.min(1,stick.length):0;}
 function pointerSeenOnStage(){return !!lastPointerClient&&pointerInStage();}
+
+// Contact events use the existing alpha collision geometry and exact clone IDs.
+function touchingFamily(value,c){
+    const name=String(resolveValue(value,c)??"");
+    if(name==="self"){const sprite=getContextSprite(name,c,false);return sprite?[sprite]:[];}
+    return getAllSprites().filter(s=>!s.deleted&&(s.isClone?s.cloneIdName===name||s.cloneName===name:s.name===name));
+}
+function touchingCandidates(value,c){
+    const name=resolveValue(value,c),family=touchingFamily(name,c);
+    return family.length?family:combatCandidates(name);
+}
+function touchingMatch(b,c){
+    const source=getContextSprite(b.name,c,false);if(!source)return "";
+    const target=touchingCandidates(b.target,c).find(t=>t!==source&&spritesOverlap(source,t));
+    return target?combatName(target):"";
+}
+let touchingEvents=new WeakMap();
+ENGINE.resetHooks.push(()=>{touchingEvents=new WeakMap();});
+ENGINE.frameHooks.push(()=>{
+    if(!ENGINE.running||ENGINE.paused||ENGINE.suppressBroadcasts)return;
+    for(const hat of ENGINE.hats.whenTouching??[]){
+        let sources=touchingEvents.get(hat);if(!sources){sources=new WeakMap();touchingEvents.set(hat,sources);}
+        for(const source of touchingFamily(hat.name,null)){
+            const context=createScriptContext(source.isClone?source:null);
+            const previous=sources.get(source)??new Set(),current=new Set();sources.set(source,current);
+            for(const target of touchingCandidates(hat.target,context)){
+                if(target===source||!spritesOverlap(source,target))continue;
+                current.add(target);if(previous.has(target))continue;
+                const run=createScriptContext(source.isClone?source:null);
+                run.hitTargets=[target];run.touchingSource=source;run.scriptName="When "+combatName(source)+" touches "+combatName(target);
+                launchScript(hat.blocks,run);
+            }
+        }
+    }
+});

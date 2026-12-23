@@ -5805,5 +5805,89 @@
         "default": "120"
       }
     ]
+  },
+  {
+    "name": "whenTouching",
+    "label": "when sprite starts touching",
+    "category": "sensing",
+    "hat": true,
+    "reporter": false,
+    "container": true,
+    "rest": true,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Attack\""
+      },
+      {
+        "name": "target",
+        "label": "target",
+        "default": "\"enemies\""
+      }
+    ]
+  },
+  {
+    "name": "touchingId",
+    "label": "touching sprite ID",
+    "category": "sensing",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "touchingSourceId",
+    "label": "touching source ID",
+    "category": "sensing",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": []
+  },
+  {
+    "name": "touchingSpriteId",
+    "label": "touching sprite ID of",
+    "category": "sensing",
+    "reporter": true,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "target",
+        "label": "touching",
+        "default": "\"enemies\""
+      }
+    ]
+  },
+  {
+    "name": "mlEnemyTemplate",
+    "label": "set enemy clone template",
+    "category": "mlgame",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "sprite",
+        "picker": "sprite",
+        "default": "\"Enemy\""
+      },
+      {
+        "name": "template",
+        "label": "enemy ID",
+        "default": "\"training-dummy\""
+      },
+      {
+        "name": "stats",
+        "label": "stat overrides",
+        "default": "{}"
+      }
+    ]
   }
 ]

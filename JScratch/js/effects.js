@@ -253,7 +253,7 @@ function mlEffectSpriteOpacity(sprite){
 }
 
 const mlEnemySpriteName=sprite=>sprite.isClone?sprite.cloneIdName:sprite.name;
-const mlEnemyAlive=sprite=>!sprite.deleted&&mlEffectResource(sprite,"health")>0;
+const mlEnemyAlive=sprite=>!sprite.deleted&&!sprite.variables["Enemy Template"]&&mlEffectResource(sprite,"health")>0;
 function mlEnemyRow(sprite,enemy){
     const stats=Object.fromEntries(Object.keys(enemy.base).map(stat=>[stat,mlCombatStat(sprite,stat)]));
     return {
@@ -322,6 +322,20 @@ function mlAssignEnemyStats(sprite,id,profile,options,statKeys,c){
     // Read the same stats that the combat blocks use, even immediately after a hit.
     Object.defineProperty(ENGINE.lists,ML_ENEMY_LIST,{enumerable:true,configurable:true,get:mlActiveEnemies});
     if(enemy.bar)mlSetEnemyBar(sprite,enemy.mode,c);
+}
+// Enemy clones start with independent full resources and no inherited status stacks.
+ENGINE.cloneHooks.push((source,clone)=>{
+    const enemy=mlEnemies.get(source);if(!enemy)return;
+    clone.variables["Enemy Template"]=false;
+    const options={...enemy.base,name:clone.variables["Enemy Name"]||enemy.name,level:enemy.level};
+    mlAssignEnemyStats(clone,enemy.id,{stats:enemy.base,name:enemy.name,level:enemy.level},options,Object.keys(enemy.base),createScriptContext(clone));
+    const mode=clone.variables["Enemy Bar"]??enemy.mode;
+    if(mode!=="none")mlSetEnemyBar(clone,mode,createScriptContext(clone));
+});
+async function mlConfigureEnemyTemplate(b,c){
+    const sprite=getContextSprite(b.sprite,c,false);if(!sprite)return;
+    sprite.visible=false;sprite.variables["Enemy Template"]=true;
+    await mlRegisterEnemyActor(b,c);
 }
 async function mlSpawnWave(b,c){
     const entries=listValues(b.enemies,c);
@@ -462,7 +476,7 @@ function mlDispatchEnemyDefeats(){
     const handlers=ENGINE.hats.whenMLEnemyDefeated;
     if(!ENGINE.running||ENGINE.paused||!handlers?.length)return;
     for(const [sprite,enemy] of mlEnemies){
-        if(sprite.deleted)continue;
+        if(sprite.deleted||sprite.variables["Enemy Template"])continue;
         if(mlEnemyAlive(sprite)){enemy.defeatNotified=false;continue;}
         if(enemy.defeatNotified)continue;
         enemy.defeatNotified=true;

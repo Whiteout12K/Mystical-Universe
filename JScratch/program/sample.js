@@ -260,6 +260,16 @@ touchingMouse("Player1"); // Checks if sprite is touching the mouse and returns 
 
 touchingSprite("Player1", "Enemy1"); // Checks if sprite is touching another sprite, namely, if first is touching the second and vice versa.
 
+touchingSpriteId("Player1", "Enemy1"); // First overlapping original/clone ID, or "" when none. "enemies" and named lists also work.
+whenTouching("Attack", "enemies", // Fires once per contact entry, independently for every source clone and target.
+    setVar("Touched enemy", touchingId()), // E.g. "Enemy#42", usable by sprite/stat/effect blocks.
+    setVar("Enemy defense", mlEnemyInfo(touchingId(), "stats.defense")),
+    setVar("Enemy effects", mlEnemyInfo(touchingId(), "effects")),
+    setVar("Blind stacks", mlEffectStacks("blind", touchingId())), // Status/element effects on this specific target.
+    setSpriteVar(touchingId(), "Last attack", touchingSourceId()),
+); // Separating and touching again fires again. hitTarget() also reads this target; use forEachHit for repeated damage ticks.
+
+
 touchingColor("Player1", "#000000"); // Checks whether the own costume contains this color (cached).
 
 distanceMouse("Player1"); // Checks mouse pointer distance from sprite in game units and returns value.
@@ -701,6 +711,10 @@ mlBindEffectBar("ui-hp", getVar("P1"), "Player"); // Follow P1 across swaps and 
 mlLoadEnemyData(); // Load the catalog before reading its fields.
 mlEnemyData("training-dummy", "stats.health"); // Read a catalog value, even if no enemy has spawned.
 mlRegisterEnemy("Training Dummy", "training-dummy", {}); // Assign a catalog profile to an existing sprite.
+mlEnemyTemplate("Enemy", "training-dummy", {health: 2000, defense: 100}); // Register a hidden clone template. First create/set its costume.
+makeCloneWith("Enemy", 40, 20, {"Enemy Bar": "above", "Enemy Name": "Guard"}); // Inherits base stats, full independent resources; no inherited effects or movement.
+whenClone("Enemy", spriteShow("self")); // Make the initialized clone visible. mlRegisterEnemy("self", id, overrides) can give one clone different stats.
+
 mlSpawnEnemyWave([{enemy:"training-dummy", x:80, y:-7}, {enemy:"training-dummy", x:-80, y:-7, stats:{defense:2000}}]); // Spawn two independent dummies.
 mlEnemyHealthBar("Training Dummy", "boss"); // Top-screen bar with effects under it. Use "above" to follow the enemy.
 mlEnemyInfo(listItem("Active Enemies", 1), "stats.defense"); // Read live defense from the first registered living enemy.

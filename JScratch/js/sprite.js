@@ -138,13 +138,8 @@ registerBlock("goBack",async(block,c)=>{
 });
 
 registerBlock("deleteSprite",async(block,c)=>{
-    const name=String(resolveValue(block.name,c));
-    if(!name)return;
-
-    const s=spriteByName(name);
-    if(!s)return;
-
-    removeSpriteObject(s);
+    const s=getContextSprite(block.name,c,false);
+    if(s)removeSpriteObject(s);
 });
 
 registerBlock("deleteAllSprites",async()=>{

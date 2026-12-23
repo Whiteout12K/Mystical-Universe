@@ -485,6 +485,14 @@ whenBroadcast(
     waitUntil(equal(getVar("Scene"), "World")),
     makeList("Active Enemies"),
     mlLoadEnemyData(),
+    // Wait for the shared costume before creating any visible clones (including slow devices).
+    preloadImages([mlEnemyData("training-dummy", "costume")], ""),
+    // One hidden enemy template; every visible dummy is an independent clone.
+    createSprite("Training Dummy"),
+    spriteHide("Training Dummy"),
+    spriteCostume("Training Dummy", mlEnemyData("training-dummy", "costume"), mlEnemyData("training-dummy", "scale")),
+    setSpriteVar("Training Dummy", "Feet Offset", 45),
+    mlEnemyTemplate("Training Dummy", "training-dummy", {}),
     callFunction("Game: Spawn Dummy", "Training Dummy", 0, 90, getVar("Enemy: Dummy Bar Style")),
     callFunction("Game: Spawn Dummy", "Training Dummy 2", -170, 30, "above"),
     callFunction("Game: Spawn Dummy", "Training Dummy 3", 170, -60, "above"),
@@ -493,34 +501,30 @@ whenBroadcast(
 defineFunction(
     "Game: Spawn Dummy",
     ["name", "x", "y", "bar"],
-    createSprite(functionValue("name")),
-    spriteCostume(functionValue("name"), mlEnemyData("training-dummy", "costume"), mlEnemyData("training-dummy", "scale")),
-    moveTo(functionValue("name"), functionValue("x"), functionValue("y")),
-    // Ground point for the wooden base, measured down from the costume's center.
-    setSpriteVar(functionValue("name"), "Feet Offset", 45),
-    mlRegisterEnemy(functionValue("name"), "training-dummy"),
-    mlEnemyHealthBar(functionValue("name"), functionValue("bar")),
-    // Remembered so a defeated dummy can respawn in the same place.
-    setSpriteVar(functionValue("name"), "Respawns", true),
-    setVar(join(functionValue("name"), " Bar"), functionValue("bar")),
-    setVar(join(functionValue("name"), " X"), functionValue("x")),
-    setVar(join(functionValue("name"), " Y"), functionValue("y")),
+    makeCloneWith("Training Dummy", functionValue("x"), functionValue("y"), {
+        "Enemy Name": functionValue("name"), "Enemy Bar": functionValue("bar"),
+        "Respawns": true, "Spawn X": functionValue("x"), "Spawn Y": functionValue("y"),
+    }),
 );
 
-// Clicking a dummy deals one hit based on the active character’s attack.
-whenClicked(
+// Each stationary clone senses its own costume. Holding a press deals only one hit.
+whenClone(
     "Training Dummy",
-    callFunction("Game: Deal Click Damage", "Training Dummy", getVar("Active Character"), "basic"),
-);
-
-whenClicked(
-    "Training Dummy 2",
-    callFunction("Game: Deal Click Damage", "Training Dummy 2", getVar("Active Character"), "basic"),
-);
-
-whenClicked(
-    "Training Dummy 3",
-    callFunction("Game: Deal Click Damage", "Training Dummy 3", getVar("Active Character"), "basic"),
+    spriteHide("self"),
+    spriteCostume("self", mlEnemyData("training-dummy", "costume"), mlEnemyData("training-dummy", "scale")),
+    spriteEffect("self", "ghost", 0),
+    spriteShow("self"),
+    // A newly respawned dummy must not take a leftover held press.
+    waitUntil(not(keyPressed("leftclick"))),
+    whileBlock(
+        equal(getVar("Scene"), "World"),
+        ifBlock(
+            and(touchingMouse("self"), keyPressed("leftclick")),
+            callFunction("Game: Deal Click Damage", "self", getVar("Active Character"), "basic"),
+            waitUntil(or(not(keyPressed("leftclick")), not(equal(getVar("Scene"), "World")))),
+        ),
+        wait(0.02),
+    ),
 );
 
 whenMLEnemyDefeated(
@@ -535,6 +539,10 @@ defineFunction(
     "Game: Remove Defeated Enemy",
     ["dummy"],
     setFunctionValue("respawns", getSpriteVar(functionValue("dummy"), "Respawns")),
+    setFunctionValue("spawn x", getSpriteVar(functionValue("dummy"), "Spawn X")),
+    setFunctionValue("spawn y", getSpriteVar(functionValue("dummy"), "Spawn Y")),
+    setFunctionValue("bar", getSpriteVar(functionValue("dummy"), "Enemy Bar")),
+    setFunctionValue("label", getSpriteVar(functionValue("dummy"), "Enemy Name")),
     phaseOutSprite(functionValue("dummy"), 0.3),
     wait(0.3),
     deleteSprite(functionValue("dummy")),
@@ -543,7 +551,7 @@ defineFunction(
         wait(3),
         ifBlock(
             equal(getVar("Scene"), "World"),
-            callFunction("Game: Spawn Dummy", functionValue("dummy"), getVar(join(functionValue("dummy"), " X")), getVar(join(functionValue("dummy"), " Y")), getVar(join(functionValue("dummy"), " Bar"))),
+            callFunction("Game: Spawn Dummy", functionValue("label"), functionValue("spawn x"), functionValue("spawn y"), functionValue("bar")),
         ),
     ),
 );
@@ -618,10 +626,10 @@ defineFunction(
     coordinatePlane("ui-skill-page", "right", "bottom"),
     // The compact layout switches between two pages; the wide layout shows every skill.
     uiBind("ui-skill-page", "visible", equal(getVar("HUD: Skill Layout"), "compact")),
-    uiSkillButton("ui-skill-special1", 50, 79, 23, mlSkillData(getVar("Active Character"), "special1", "icon"), "", mlSkillData(getVar("Active Character"), "special1", "cooldown"), mlSkillData(getVar("Active Character"), "special1", "cooldownMax"), 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "special1", "elements"), coordinateMode: "screen", layer: 10000 }),
+    uiSkillButton("ui-skill-special1", 50, 79, 26, mlSkillData(getVar("Active Character"), "special1", "icon"), "", mlSkillData(getVar("Active Character"), "special1", "cooldown"), mlSkillData(getVar("Active Character"), "special1", "cooldownMax"), 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "special1", "elements"), coordinateMode: "screen", layer: 10000 }),
     coordinatePlane("ui-skill-special1", "right", "bottom"),
     uiBind("ui-skill-special1", "visible", or(equal(getVar("HUD: Skill Layout"), "row"), equal(getVar("HUD: Skill Page"), 1))),
-    uiSkillButton("ui-skill-special2", 25, 79, 23, mlSkillData(getVar("Active Character"), "special2", "icon"), "", mlSkillData(getVar("Active Character"), "special2", "cooldown"), mlSkillData(getVar("Active Character"), "special2", "cooldownMax"), 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "special2", "elements"), coordinateMode: "screen", layer: 10000 }),
+    uiSkillButton("ui-skill-special2", 25, 79, 26, mlSkillData(getVar("Active Character"), "special2", "icon"), "", mlSkillData(getVar("Active Character"), "special2", "cooldown"), mlSkillData(getVar("Active Character"), "special2", "cooldownMax"), 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "special2", "elements"), coordinateMode: "screen", layer: 10000 }),
     coordinatePlane("ui-skill-special2", "right", "bottom"),
     uiBind("ui-skill-special2", "visible", or(equal(getVar("HUD: Skill Layout"), "row"), equal(getVar("HUD: Skill Page"), 1))),
     uiSkillButton("ui-skill-technical", 50, 79, 23, mlSkillData(getVar("Active Character"), "technical", "icon"), "", 0, 0, 0, 0, { soft: true, elements: mlSkillData(getVar("Active Character"), "technical", "elements"), coordinateMode: "screen", layer: 10000 }),
@@ -768,26 +776,26 @@ defineFunction(
         callFunction("Game: Place Button", "ui-skill-basic", 33, 56),
         callFunction("Game: Place Button", "ui-skill-dash", 20, 125),
         callFunction("Game: Place Button", "ui-skill-page", 60, 71),
-        callFunction("Game: Place Button", "ui-skill-special1", 50, 97),
+        callFunction("Game: Place Button", "ui-skill-special1", 54, 97),
         callFunction("Game: Place Button", "ui-skill-special2", 25, 97),
         callFunction("Game: Place Button", "ui-skill-technical", 50, 97),
         callFunction("Game: Place Button", "ui-skill-ultimate", 25, 97),
         "else",
         // Desktop: one row, right to left Basic · Special 2 · Special 1 · Ultimate, with Technical and Dash above
-        // Basic. Every key hint sits on the same line (y 9), each button just above its hint; the upper pair
-        // has its own hint line (y 64).
+        // Basic. Keycaps overlap the bottom of each icon by two logical pixels.
+        // The lower keycap line is y 14; the upper Technical/Dash line is y 69.
         callFunction("Game: Place Button", "ui-skill-basic", 33, 36.5),
-        callFunction("Game: Place Button", "ui-skill-special2", 70, 28.5),
-        callFunction("Game: Place Button", "ui-skill-special1", 99, 28.5),
+        callFunction("Game: Place Button", "ui-skill-special2", 70, 30),
+        callFunction("Game: Place Button", "ui-skill-special1", 99, 30),
         callFunction("Game: Place Button", "ui-skill-ultimate", functionValue("ultimate x"), 30),
         callFunction("Game: Place Button", "ui-skill-technical", 50, 83.5),
         callFunction("Game: Place Button", "ui-skill-dash", 22, 81),
-        callFunction("Game: Place Button", "ui-key-basic", 33, 9),
-        callFunction("Game: Place Button", "ui-key-special2", 70, 9),
-        callFunction("Game: Place Button", "ui-key-special1", 99, 9),
-        callFunction("Game: Place Button", "ui-key-ultimate", functionValue("ultimate x"), 9),
-        callFunction("Game: Place Button", "ui-key-technical", 50, 64),
-        callFunction("Game: Place Button", "ui-key-dash", 22, 64),
+        callFunction("Game: Place Button", "ui-key-basic", 33, 14),
+        callFunction("Game: Place Button", "ui-key-special2", 70, 14),
+        callFunction("Game: Place Button", "ui-key-special1", 99, 14),
+        callFunction("Game: Place Button", "ui-key-ultimate", functionValue("ultimate x"), 14),
+        callFunction("Game: Place Button", "ui-key-technical", 50, 69),
+        callFunction("Game: Place Button", "ui-key-dash", 22, 69),
     ),
     // The health and mana bars always stay at the bottom middle (set in "Game Setup: UI"), on desktop and mobile.
 );

@@ -1,4 +1,5 @@
 /* CLONE BLOCKS */
+ENGINE.cloneHooks??=[];
 
 const cloneNum=(v,d=0)=>Number.isFinite(v=Number(resolveValue(v)))?v:d;
 const recordCloneBlock=(type,data)=>ENGINE.recordBlock(createBlock(type,data));
@@ -73,6 +74,7 @@ function createClone(source,position=null,variables=null){
     if(variables)Object.assign(clone.variables,variables);
 
     ENGINE.clones.push(clone);
+    for(const hook of ENGINE.cloneHooks)hook(source,clone);
     ENGINE.spriteOrderDirty=true;
 
     const listeners=ENGINE.cloneBroadcasts?.[clone.cloneName]||[];
