@@ -80,25 +80,27 @@ function createGifAnimation(gif){
         const pixels=pc.createImageData(d.width,d.height);pixels.data.set(frame.patch);pc.putImageData(pixels,0,0);
         context.drawImage(patch,d.left,d.top);previous=frame;
     }
-    return {surface,get revision(){return revision;},get index(){return index;},frame(clock){
-        if(epoch!==ENGINE.animationEpoch||clock<start){epoch=ENGINE.animationEpoch;start=clock;cycle=-1;}
+    return {surface,get revision(){return revision;},get index(){return index;},frame(clock,fps=0){
+        if(epoch!==ENGINE.animationEpoch){epoch=ENGINE.animationEpoch;start=clock;cycle=-1;}
         // Tolerate floating-point cancellation at exact frame boundaries.
-        const elapsed=Math.max(0,clock-start)+1e-7,finished=elapsed>=duration*iterations;
-        const nextCycle=finished?iterations-1:Math.floor(elapsed/duration);
-        const time=finished?duration-1:elapsed%duration;
+        const frameRate=Number.isFinite(fps)&&fps>0?fps:0;
+        const cycleDuration=frameRate?frames.length*1000/frameRate:duration;
+        const elapsed=Math.max(0,clock-start)+1e-7,finished=elapsed>=cycleDuration*iterations;
+        const nextCycle=finished?iterations-1:Math.floor(elapsed/cycleDuration);
+        const time=finished?cycleDuration-1e-7:elapsed%cycleDuration;
         let lo=0,hi=ends.length-1;
         while(lo<hi){const mid=(lo+hi)>>1;if(time<ends[mid])hi=mid;else lo=mid+1;}
-        const target=lo;
-        if(nextCycle!==cycle){clear();index=-1;previous=null;saved=null;cycle=nextCycle;}
+        const target=frameRate?Math.min(frames.length-1,Math.floor(time*frameRate/1000)):lo;
+        if(nextCycle!==cycle||target<index){clear();index=-1;previous=null;saved=null;cycle=nextCycle;}
         if(index!==target){for(let i=index+1;i<=target;i++)compose(i);index=target;revision++;}
         return {source:surface,width:surface.width,height:surface.height,version:revision};
     }};
 }
-function getImageFrame(image,clock=ENGINE.animationClock){
+function getImageFrame(image,clock=ENGINE.animationClock,fps=0){
     const provider=imageMedia.get(image)?.frameProvider;if(provider)return provider();
     const animation=imageMedia.get(image)?.animation;
     if(animation){
-        try{return animation.frame(clock);}
+        try{return animation.frame(clock,fps);}
         catch(error){imageMedia.get(image).animation=null;console.warn("GIF frame unavailable:",error.message);}
     }
     return {source:image,width:image?.naturalWidth||image?.width||0,height:image?.naturalHeight||image?.height||0,version:0};
@@ -108,6 +110,7 @@ function spriteAnimationSpeed(s){const v=Number(s?.animationSpeed);return Number
 function spriteAnimationClock(s){
     const now=ENGINE.animationClock;
     if(!s||s.animationSpeed===undefined)return now;
+    if(s._animationEpoch!==ENGINE.animationEpoch){s._animationEpoch=ENGINE.animationEpoch;s._animationClock=now;s._animationLast=now;}
     if(s._animationLast===undefined||s._animationLast>now){s._animationClock??=now;s._animationLast=now;}
     s._animationClock+=(now-s._animationLast)*spriteAnimationSpeed(s);s._animationLast=now;
     return s._animationClock;

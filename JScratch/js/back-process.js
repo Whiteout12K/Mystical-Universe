@@ -494,7 +494,7 @@ function sharedSpriteEffect(sprite,frame){
 }
 
 function applySpriteEffects(sprite){
-    const frame=getImageFrame(sprite.image,spriteAnimationClock(sprite));
+    const frame=getImageFrame(sprite.image,spriteAnimationClock(sprite),sprite.gifFPS);
     const shared=sharedSpriteEffect(sprite,frame);if(shared)return shared;
     const c=createEffectCanvas(sprite);
 

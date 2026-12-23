@@ -7,7 +7,6 @@ body:has(dialog[open])>.tcg-points-layer{visibility:hidden}.tcg-table :is(.tcg-m
 .tcg-field-status>:is(.is-effect,.is-buffed,.is-ready,.is-resting,.is-used,.tcg-shield-badge){text-align:center;justify-content:center;align-items:center;white-space:normal;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
 .tcg-attack-preview>.tcg-action-section{margin-bottom:20px;padding-bottom:16px}.tcg-attack-preview>.tcg-action-section button{margin-bottom:6px}.tcg-attack-preview-actions{gap:10px;margin-top:22px;padding-top:12px}
 .tcg-forecast-targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tcg-forecast-targets>.tcg-forecast-row{margin:0!important;min-width:0;padding:12px}.tcg-forecast-row button{margin-top:8px}
-.tcg-table .tcg-tray-controls .tcg-quick-actions{color:#ffdf9c;border:1px solid #d0ae6b85!important;background:#3d2a32!important;border-radius:8px;min-height:38px;margin-bottom:8px}
 .tcg-available-actions .tcg-board-tab{min-height:40px}
 .tcg-actions-grid>.tcg-board-overview-card{gap:14px}
 .tcg-zoom .tcg-picker-more{width:100%;margin-top:12px}

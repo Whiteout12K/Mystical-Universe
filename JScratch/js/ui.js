@@ -159,7 +159,7 @@ class UISprite extends Sprite{
     ensureRaster(){
         this.prepareFrame();const snapshot=this._uiSnapshot;if(!snapshot||this.deleted)return;
         try{
-            const asset=this._uiAsset,imageFrame=asset?.image?.naturalWidth?getImageFrame(asset.image):null;
+            const asset=this._uiAsset,imageFrame=asset?.image?.naturalWidth?getImageFrame(asset.image,spriteAnimationClock(this),this.gifFPS):null;
             // Rasterize at the on-screen resolution so text and glass edges stay sharp on zoomed/high-DPI canvases.
             const rasterScale=uiRasterScale(this,snapshot);
             const key=snapshot.key+"|"+rasterScale+"|"+(imageFrame?imageFrame.version+":ready":"pending");if(key===this._uiKey)return;

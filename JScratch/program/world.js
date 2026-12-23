@@ -107,7 +107,7 @@ defineFunction(
         "else",
         spriteCostume("Player", characterInfo(getVar("Active Character"), "costume"), 0.3),
     ),
-    setAnimationSpeed("Player", 0),
+    setAnimationSpeed("Player", 1),
 );
 
 defineFunction(

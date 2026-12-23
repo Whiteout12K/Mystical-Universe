@@ -221,7 +221,7 @@
       ],
       "game":{"id":"site-light","type":"location","affinity":"light","cost":{"colorless":3},"dp":2,"production":{"light":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"sanctuary-prayer","name":"Sanctuary Prayer","trigger":"activated","limit":"turn","target":"self-or-ally","cost":{"light":1},"effects":[{"type":"heal","amount":3},{"type":"status","id":"hp-increase","amount":2,"turns":2}],"text":"Pay {{cost.light}} [Light]: heal an ally {{effects.0.amount}} HP and give it {{effects.1.amount}} [HP Increase]. Once per turn."},
+          {"id":"sanctuary-prayer","name":"Sanctuary Prayer","trigger":"activated","limit":"turn","target":"self-or-ally","cost":{"light":1},"effects":[{"type":"heal","amount":2},{"type":"status","id":"hp-increase","amount":2,"turns":2},{"type":"shield","amount":1,"duration":"next-turn"}],"text":"Pay {{cost.light}} [Light]: heal an ally {{effects.0.amount}} HP, apply {{effects.1.amount}} [HP Increase], and give it {{effects.2.amount}} Shield until your next turn. Once per turn."},
           {"id":"sanctuary-true-light","name":"True Light","trigger":"on-element-hit","triggerScope":"ally","target":"self-or-ally","limit":"turn","elementReaction":{"kind":"true-light","name":"True Light","element":"light","statuses":["burn","scorch"],"match":"any"},"effects":[{"type":"status","id":"true-light","amount":1,"turns":2}]}
         ],
         "attacks":[
@@ -237,7 +237,7 @@
       ],
       "game":{"id":"site-shadow","type":"location","affinity":"shadow","cost":{"shadow":1,"colorless":1},"dp":1,"production":{"shadow":1},"turnHeal":0,"intAura":0,"matchAttack":0,"summonDraw":0,"turnMana":0,"guardAura":0,"useAuthoredRules":true,
         "abilities":[
-          {"id":"storm-array","name":"Storm Array","trigger":"activated","limit":"turn","target":"enemy-character","additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}],"effects":[{"type":"status","id":"charged","amount":2},{"type":"draw","amount":1}]},
+          {"id":"storm-array","name":"Storm Array","trigger":"activated","limit":"turn","target":"enemy-character","additionalCosts":[{"type":"discard-in-play","who":"other","subjects":"constructs","amount":1}],"effects":[{"type":"status","id":"charged","amount":2},{"type":"mana","amounts":{"water":1}},{"type":"draw","amount":1}]},
           {"id":"observatory-lightning","name":"Lightning","trigger":"on-element-hit","triggerScope":"ally","target":"enemy","limit":"turn","elementReaction":{"kind":"lightning","name":"Lightning","element":"wind","statuses":["charged"],"match":"any"},"effects":[{"type":"remove-status","mode":"specific","id":"charged","stacks":1},{"type":"status","id":"lightning","amount":1,"turns":2}]}
         ]
       }

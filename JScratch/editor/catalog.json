@@ -5486,6 +5486,26 @@
     ]
   },
   {
+    "name": "setGifFPS",
+    "label": "set GIF frame rate",
+    "category": "sprite",
+    "reporter": false,
+    "container": false,
+    "rest": false,
+    "params": [
+      {
+        "name": "name",
+        "picker": "sprite",
+        "default": "\"Player\""
+      },
+      {
+        "name": "fps",
+        "label": "frames / second",
+        "default": "12"
+      }
+    ]
+  },
+  {
     "name": "animationSpeed",
     "label": "animation speed of",
     "category": "combat",

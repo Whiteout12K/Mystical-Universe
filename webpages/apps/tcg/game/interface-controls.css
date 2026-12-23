@@ -15,8 +15,11 @@
 .tcg-table .tcg-pause-toggle{right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));font-size:20px;line-height:1}.tcg-table .tcg-pause-toggle small{font:700 9px/1.2 Arial,sans-serif;color:#f5d4b5}
 body.tcg-match>.tcg-status-box,.tcg-table>.tcg-status-box{top:max(64px,calc(env(safe-area-inset-top) + 58px))}
 .tcg-table.tcg-controls-collapsed :is(.tcg-mana,.tcg-tray-controls){opacity:0;transform:translateX(-125%);pointer-events:none}
-.tcg-board-state-actions{display:flex;align-items:center;gap:8px;padding:10px;margin:0 0 12px;border:1px solid #d0a2bc40;border-radius:10px;background:#bd85a211}
-.tcg-board-state-actions>button{flex:1;min-height:42px;margin:0;padding:8px 14px;border-radius:8px;font-size:13px}.tcg-board-state-actions .tcg-turn-armed{background:#8c3d4bd9!important;border-color:#f19aa6a6!important;color:#fff0f2}
+.tcg-board-state-actions{display:grid;gap:8px;padding:10px;margin:0 0 12px;border:1px solid #d0a2bc40;border-radius:10px;background:#bd85a211}
+.tcg-board-state-row{display:flex;gap:8px}
+.tcg-board-state-row>button{flex:1;min-width:0;min-height:42px;margin:0;padding:8px 14px;border-radius:8px;font-size:13px}
+.tcg-board-actions-toggle[aria-expanded=true]{background:#573a50;border-color:#dcabc9;color:#fff0db}
+.tcg-board-state-actions .tcg-turn-armed{background:#8c3d4bd9!important;border-color:#f19aa6a6!important;color:#fff0f2}
 .tcg-pause-turn{margin:0;color:#e8c5d8;font-weight:600}.tcg-game-menu>[data-connection],.tcg-game-menu>[data-save-status]{margin:0;padding:4px 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .tcg-table .tcg-board>.tcg-piles{inset:50px 8px auto auto;translate:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:5px;width:var(--pile-width,58px);max-height:none;min-height:0;margin:0}
 .tcg-table .tcg-board .tcg-pile{height:auto;min-height:0;display:grid;grid-template-rows:auto auto;gap:2px;padding:0;margin:0}.tcg-table .tcg-board .tcg-pile>.tcg-card-back,.tcg-table .tcg-board .tcg-discard-slot{height:64px;min-height:0;width:100%}.tcg-table .tcg-board .tcg-pile-label{gap:0;font-size:8px;line-height:1.1}.tcg-table .tcg-board .tcg-pile-label strong{font-size:10px;line-height:1.1}
@@ -26,7 +29,7 @@ body.tcg-match>.tcg-status-box,.tcg-table>.tcg-status-box{top:max(64px,calc(env(
  .tcg-table .tcg-tray-controls{left:8px;bottom:calc(var(--hand-height,140px) + 72px)}
  .tcg-table .tcg-board>.tcg-piles{top:48px;right:7px;gap:4px;width:38px}
  .tcg-table .tcg-board .tcg-pile>.tcg-card-back,.tcg-table .tcg-board .tcg-discard-slot{height:50px}
- .tcg-board-state-actions{gap:6px;padding:8px}.tcg-board-state-actions>button{font-size:12px;min-height:44px}
+ .tcg-board-state-actions{gap:6px;padding:8px}.tcg-board-state-row{gap:6px}.tcg-board-state-row>button{font-size:12px;min-height:44px}
 }
 @media(max-height:500px){.tcg-table .tcg-mana{position:fixed;left:105px;top:7px;max-height:calc(100dvh - 65px)}.tcg-table .tcg-board>.tcg-piles{top:30px;width:29px;gap:3px}.tcg-table .tcg-board .tcg-pile>.tcg-card-back,.tcg-table .tcg-board .tcg-discard-slot{height:37px}.tcg-table .tcg-tray-controls{bottom:calc(var(--hand-height,100px) + 48px)}}
 @media(prefers-reduced-motion:reduce){.tcg-table :is(.tcg-mana,.tcg-tray-controls){transition:none}}

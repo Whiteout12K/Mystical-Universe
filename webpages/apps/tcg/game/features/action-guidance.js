@@ -14,7 +14,7 @@ import {
   stats,
   statusLabels,
 } from '../online/engine-bridge.js';
-import {attack,characterAttacks,targetedAttackTargets,simulationCopy,legalTargets,defenseOptions,damagePreview} from '../engine.js';
+import {attack,characterAttacks,targetedAttackTargets,simulationCopy,legalTargets,defenseOptions,attackImpactPreview} from '../engine.js';
 
 export function handAvailability(game, index, owner = game.active) {
   if(game.online)return game.online.hands[index]||{enabled:false,reason:'Card unavailable.'};
@@ -106,9 +106,9 @@ export function attackForecast(game, uid, attackId, targetCount = 1, options = {
   const onHit = pending=>(pending?.onHit||[]).map(({effect})=>effect.type==='status'?statusText(effect):effect.type==='leader-heal'?'Restore '+effect.amount+' HP to your leader.':'').filter(Boolean);
   const rowFor = (copy,c)=>{
     const owner=copy.players.find(p=>[p.district,...p.characters,...p.locations].includes(c));
-    const damage=damagePreview(copy,c);
+    const {damage,shieldSpent}=attackImpactPreview(copy,c);
     return {uid:c.uid,name:definition(c).name,hp:c.hp,def:stats(owner,c).def,shield:shieldValue(c),
-      statuses:statusLabels(c,{includeShield:false,includeStats:false}),damage,lethal:damage>=c.hp,
+      statuses:statusLabels(c,{includeShield:false,includeStats:false}),damage,shieldSpent,lethal:damage>=c.hp,
       reaction:copy.pending.affinity==='water'&&(c.statuses||[]).some(s=>s.id==='charged'&&s.amount>=5)?'[Charged] discharges for +5 damage.':''};
   };
   if(targeted){

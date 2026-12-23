@@ -321,6 +321,8 @@ Crisp pixels and GIF autoplay are always enabled. There is no settings button an
 
 GIF costume URLs ending in `.gif` (including query/fragment suffixes) and GIF data URLs are parsed with the bundled decoder, rather than relying on native `drawImage()` playback. Sprite, background, and UI images share decoded assets and animation clocks. Frame delays, transparency, disposal modes, and GIF loop counts are respected; only a small patch cache is retained, not a canvas copy of every frame. Effects and collision masks refresh when the decoded frame changes. GIF asset readiness includes preparing the decoder. On a load/decode failure the native image remains available and a console warning explains why animation could not start.
 
+`setGifFPS("Player", 12)` sets a sprite’s GIF tick rate to 12 frames per second (each frame lasts 1/12 second). Use `0` to restore the file’s original frame delays. It also works on UI image sprites; clones inherit the setting. `setAnimationSpeed` multiplies this rate, with `0` explicitly freezing that sprite. Sprites sharing an asset can use different rates.
+
 GIF playback advances whenever the runtime is running and unpaused. Restart resets GIF timelines. Decode assets are shared across scenes and clones; clones using the same GIF share its animation phase. Legacy `setPixelCrisp()` / `setGifAutoPlay()` commands and matching `MLGame.configure()` options remain accepted for compatibility, but cannot disable these features.
 
 The standalone runtime serves its bundled decoder locally; it requires no CDN or runtime package installation. The decoder is gifuct-js 2.1.2 with js-binary-schema-parser 2.0.3; copyright/license notices are retained under `js/vendor/`.

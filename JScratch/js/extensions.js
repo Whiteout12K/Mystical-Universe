@@ -250,6 +250,11 @@ defineJScratchBlock({name:"mlDashResult",kind:"reporter",label:"last dash result
 // <----- Combat & Animation: build skills from visible blocks (animations, hitboxes, who gets hit). ----->
 defineJScratchBlock({name:"playFrames",kind:"command",label:"play costume frames",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"},{name:"path",default:"images/world/avery/fx/swing_{n}.png"},{name:"frames",default:4},{name:"fps",default:10},{name:"play",default:"once",options:["once","once and wait","loop"]}]},(b,c)=>actionPlayFrames(b,c));
 defineJScratchBlock({name:"setAnimationSpeed",kind:"command",label:"set animation speed",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"},{name:"multiplier",label:"× speed",default:1}]},(b,c)=>{const s=getContextSprite(b.name,c);if(s){spriteAnimationClock(s);const v=Number(resolveValue(b.multiplier,c));s.animationSpeed=Number.isFinite(v)?Math.max(0,v):1;}});
+defineJScratchBlock({name:"setGifFPS",kind:"command",label:"set GIF frame rate",category:"sprite",params:[{name:"name",default:"Player",picker:"sprite"},{name:"fps",label:"frames / second",default:12}]},(b,c)=>{
+    const s=getContextSprite(b.name,c),fps=Number(resolveValue(b.fps,c));
+    if(!Number.isFinite(fps)||fps<0)throw new Error("GIF frame rate must be a non-negative number (0 uses original timing)");
+    if(s)s.gifFPS=fps;
+});
 defineJScratchBlock({name:"animationSpeed",kind:"reporter",label:"animation speed of",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"}]},(b,c)=>spriteAnimationSpeed(getContextSprite(b.name,c)));
 defineJScratchBlock({name:"angleToPoint",kind:"reporter",label:"angle from",category:"combat",params:[{name:"name",default:"Player",picker:"sprite"},{name:"x",label:"to x",default:0},{name:"y",label:"y",default:0}]},(b,c)=>{const s=getContextSprite(b.name,c);if(!s)return 0;const p=getSpriteWorldGeometry(s);return aimDegrees(Number(resolveValue(b.x,c))-p.x,p.y-Number(resolveValue(b.y,c)));});
 defineJScratchBlock({name:"joystickActive",kind:"reporter",output:"boolean",label:"joystick held?",category:"sensing",params:[]},()=>stickHeld());

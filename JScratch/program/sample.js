@@ -729,6 +729,7 @@ mlDashResult(); // "dash" or "" after the dash block above.
 
 // Combat & Animation: build skills from blocks. Effects are clones that only hurt what they touch.
 playFrames("Player", "images/world/avery/idle_down_{n}.png", 6, getVar("Avery Idle FPS"), "loop"); // Numbered images: {n} = 1..6. A variable fps changes speed live. Another costume stops it.
+setGifFPS("Player", 12); // Each GIF frame lasts 1/12 second; 0 restores the GIF’s original frame delays. Clones inherit it.
 setAnimationSpeed("Player", 1.5); // GIF costumes and costume frames on this sprite play 1.5× as fast (0 freezes).
 animationSpeed("Player"); // Its current multiplier, 1 by default.
 angleToPoint("Player", mouseX(), mouseY()); // Degrees from Player to the mouse (0 right, 90 down) — store it in "Facing" to aim.

@@ -4,8 +4,15 @@ import {attackElement} from './engine.js';
 const cues=new Map();let layer=null,frame=0;
 export function scheduleBattleFeedback(){if(cues.size&&!frame)frame=requestAnimationFrame(positionFeedback);}
 function positionFeedback(){
- frame=0;const width=window.visualViewport?.width||innerWidth,height=window.visualViewport?.height||innerHeight,counts=new Map();
- for(const [label,card]of cues){if(!card.isConnected){label.remove();cues.delete(label);continue;}const rect=card.getBoundingClientRect(),slot=counts.get(card)||0;counts.set(card,slot+1);label.style.left=Math.max(8,Math.min(width-label.offsetWidth-8,rect.left+rect.width/2-label.offsetWidth/2))+'px';label.style.top=Math.max(8,Math.min(height-label.offsetHeight-8,rect.top+Math.min(20,rect.height*.12)+slot*32))+'px';}
+ frame=0;const width=window.visualViewport?.width||innerWidth,height=window.visualViewport?.height||innerHeight,anchors=new Map(),positions=[];
+ for(const [label,card]of cues){
+  if(!card.isConnected){label.remove();cues.delete(label);continue;}
+  if(!anchors.has(card))anchors.set(card,{rect:card.getBoundingClientRect(),count:0});
+  const anchor=anchors.get(card),rect=anchor.rect,w=label.offsetWidth,h=label.offsetHeight;
+  positions.push([label,Math.max(8,Math.min(width-w-8,rect.left+(rect.width-w)/2)),Math.max(8,Math.min(height-h-8,rect.top+Math.min(20,rect.height*.12)+anchor.count++*32))]);
+ }
+ for(const [label,left,top]of positions){label.style.left=left+'px';label.style.top=top+'px';}
+ if(!cues.size){layer?.remove();layer=null;}
 }
 export function floatBattleFeedback(card,label){
  if(!layer){layer=document.createElement('div');layer.className='tcg-feedback-layer';document.body.append(layer);}label.classList.add('tcg-floating-feedback');layer.append(label);cues.set(label,card);scheduleBattleFeedback();

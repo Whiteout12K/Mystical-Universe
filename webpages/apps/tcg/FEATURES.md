@@ -227,7 +227,7 @@ Multiplayer setup groups player name, deck/import controls, room code and Join R
 
 ## Battlefield control layout
 
-`interface-controls.js/css` owns the narrow mana rail, unboxed Hand/Armory labels, raised sidebar toggle and top-right Pause/turn icon. Tools and its separate utility panel are removed. Pause contains Replay, Battle Log, connection/save information and exit; narration starts below the icon. Board State opens Battlefield with End Turn (same two-click red confirmation) and Auto at the top, followed by both players' DP tabs and public cards. Optional Auto remains local-only. Deck/discard piles stay in a compact vertical stack near the top of each field, leaving room for the hand fan.
+`interface-controls.js/css` owns the narrow mana rail, unboxed Hand/Armory labels, raised sidebar toggle and top-right Pause/turn icon. Tools and its separate utility panel are removed. Pause contains Replay, Battle Log, connection/save information and exit; narration starts below the icon. Board State opens Battlefield with Actions followed by End Turn on the first row. Undo and Auto occupy the second row when available. Actions switches the field view to the Play, Attack and Abilities lists in the same dialog. End Turn uses the same two-click confirmation. Auto is available in local modes. Deck/discard piles stay in a compact vertical stack near the top of each field, leaving room for the hand fan.
 
 Player name and turn number remain at the top left. Pause contains only a centred SVG pause icon; the sidebar toggle uses a matching centred SVG. Shared native icon geometry lives in `interface-controls.js` to avoid platform font-baseline differences. Extra spacing separates Armory from the sidebar toggle, and Board State from the draw pile.
 

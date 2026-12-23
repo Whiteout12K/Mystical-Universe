@@ -220,7 +220,13 @@ function damagePlan(p,target,amount,{attack=false,pierce=false,pierceDefense=0,a
  const marked=attack?statusAttackDamage(target,affinity):0,raw=Math.max(0,amount-elementResistance(target,affinity)+(attack?elementTakenBonus(target,affinity):0)+marked-(attack&&!pierce&&!statusHas(target,'ignore-defense')?Math.max(0,stats(p,target).def-pierceDefense):0)),guard=attack&&!area?definition(target).guard||0:0,restBlock=attack&&!area&&target.rested&&!target.blocked?definition(target).restBlock||0:0,protection=protections(p,target),beforeShield=Math.max(0,raw-guard-restBlock-protection.reduce((n,s)=>n+s.amount,0));
  return {raw,guard,restBlock,protection,beforeShield,damage:Math.max(0,beforeShield-shieldValue(target))};
 }
-export function damagePreview(g,target){return g.pending?damagePlan(g.players[ownerOf(g,target)],target,incomingPower(g,target),{attack:true,pierce:g.pending.pierce,pierceDefense:g.pending.pierceDefense,affinity:g.pending.affinity,area:!!g.pending.areaTargets}).damage:0;}
+export function attackImpactPreview(g,target){
+ if(!g.pending)return {damage:0,shieldSpent:0};
+ const {pierce,pierceDefense,affinity,areaTargets}=g.pending;
+ const {beforeShield,damage}=damagePlan(g.players[ownerOf(g,target)],target,incomingPower(g,target),{attack:true,pierce,pierceDefense,affinity,area:!!areaTargets});
+ return {damage,shieldSpent:beforeShield-damage};
+}
+export const damagePreview=(g,target)=>attackImpactPreview(g,target).damage;
 function dealDamage(g,owner,target,amount,options={}){
  const p=g.players[owner],plan=damagePlan(p,target,amount,options),targetStatuses=(target.statuses||[]).map(s=>s.id),inflictorUid=options.attack?g.pending?.attacker:options.sourceUid,inflictorOwner=g.players.findIndex(p=>sourceEntries(p).some(e=>e.source.uid===inflictorUid)),inflictor=inflictorOwner<0?null:sourceEntries(g.players[inflictorOwner]).find(e=>e.source.uid===inflictorUid)?.host;
  if(options.attack&&plan.guard&&plan.raw>0)passive(g,target,'on-block',target,'reduces incoming damage by '+Math.min(plan.raw,plan.guard)+'.');

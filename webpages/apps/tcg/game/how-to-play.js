@@ -17,8 +17,8 @@ export const howToPlay=[
  {title:'Your turn',paragraphs:[
   '1. Turn start: last turn’s unspent mana is gone, then your district and every location you own (active or destroyed) produce their mana. Effects that tick at turn start (such as [Burn] and [Poison]) happen, then you draw.',
   '2. Main phase, in any order: play characters, attach skills, equip equipment from your armory, cast Mage and Sage spells, play one location from hand, use abilities and attack with each ready character once.',
-  '3. End your turn with End Turn in Actions or Board State. It needs two taps: the first turns it amber, the second ends the turn. With keyboard shortcuts on, press E twice.',
-  'Open Actions beside your hand to see cards you can play, attacks you can start, and abilities you can use this turn. An action that needs a target or another choice opens the matching card controls.',
+  '3. End your turn with End Turn in Board State. It needs two taps: the first turns it amber, the second ends the turn. With keyboard shortcuts on, press E twice.',
+  'Open Actions in Board State to see cards you can play, attacks you can start, and abilities you can use this turn. Choosing Actions again returns to the battlefield. An action that needs a target or another choice opens the matching card controls.',
   'Against the computer you can take back your own moves this turn with ↶ Undo in Board State (or Ctrl/Cmd+Z). Undo is cleared when the computer acts or when a move draws, shuffles or rolls dice.'
  ]},
  {title:'Mana and costs',paragraphs:[

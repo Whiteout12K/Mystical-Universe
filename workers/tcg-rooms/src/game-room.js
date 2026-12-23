@@ -1,4 +1,4 @@
-import {createGame,restoreGame,play,equip,attack,defend,rollCritical,resolveAreaAttack,discardSpell,endTurn,resolveOpening,activateAbility,activateReaction,definition,abilityState,abilityTargets,abilityChoices,attachmentChoices,summonCandidates,reactionDetails,refreshReactions,legalTargets,defenseOptions,damagePreview,characterAttacks,targetedAttackTargets} from '../../../webpages/apps/tcg/game/engine.js';
+import {createGame,restoreGame,play,equip,attack,defend,rollCritical,resolveAreaAttack,discardSpell,endTurn,resolveOpening,activateAbility,activateReaction,definition,abilityState,abilityTargets,abilityChoices,attachmentChoices,summonCandidates,reactionDetails,refreshReactions,legalTargets,defenseOptions,attackImpactPreview,characterAttacks,targetedAttackTargets} from '../../../webpages/apps/tcg/game/engine.js';
 import {cardAbilities} from '../../../webpages/apps/tcg/shared/abilities.js';
 import {catalog,deckPresets} from '../../../webpages/apps/tcg/shared/cards.js';
 import {validateOnlineDeck} from '../../../webpages/apps/tcg/shared/deck-code.js';
@@ -80,7 +80,9 @@ export function projectGame(source,seat){
  const p=game.players[seat],targets=legalTargets(game);
  const meta={seat,canAct,abilities:{},reactions:{},summons:{},attachments:{},attackTargets:{},hands:p.hand.map((_,i)=>handAvailability(game,i,seat)),legalTargets:targets.map(c=>c.uid),damage:{},
   defense: defenseOptions(game).map(({card,cost,forced})=>({uid:card.uid,cost,forced}))};
- for(const c of targets)meta.damage[c.uid]=damagePreview(game,c);
+ const impacts=new Map(targets.map(card=>[card.uid,attackImpactPreview(game,card)]));
+ for(const [uid,impact]of impacts)meta.damage[uid]=impact.damage;
+ for(const option of meta.defense)option.shieldSpent=impacts.get(option.uid)?.shieldSpent||0;
  const publicPlayers=game.players.map((p,i)=>({...p,district:cleanPublicUnit(p.district),characters:p.characters.map(cleanPublicUnit),locations:p.locations.map(cleanPublicUnit),armory:p.armory.map(cleanPublicUnit),spells:(p.spells||[]).map(cleanPublicUnit),hand:i===seat?[...p.hand]:Array(p.hand.length).fill(null),deck:i===seat?[...p.deck].sort():Array(p.deck.length).fill(null)}));
  for(const ticket of game.pendingReactions||[])if(ticket.owner===seat){const d=reactionDetails(game,ticket.id);if(d)meta.reactions[ticket.id]={sourceUid:d.entry.source.uid,hostUid:d.entry.host.uid,ability:d.ability,state:d.state,targetUids:d.targets.map(c=>c.uid),choices:choiceDescriptors(d.choices)};}
  game.active=seat;

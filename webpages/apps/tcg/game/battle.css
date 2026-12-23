@@ -131,8 +131,15 @@ body>.tcg-status-box{position:fixed}.tcg-status-box p{margin:0 0 8px}.tcg-status
 .tcg-table .tcg-board-opponent>.tcg-opponent-hand{top:49px}
 @media(max-width:700px){.tcg-table .tcg-board-opponent>.tcg-opponent-hand{top:48px}}
 /* Elemental hits sit on the affected face and animate only transform/opacity. */
-.tcg-element-impact{position:absolute;inset:-10%;z-index:70;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--impact-color) 75%,transparent),transparent 68%);box-shadow:inset 0 0 12px var(--impact-color);mix-blend-mode:screen}
-.tcg-element-impact::after{content:'';position:absolute;inset:16%;border:3px solid var(--impact-color);border-radius:50%;box-shadow:0 0 10px var(--impact-color)}
+.tcg-element-impact{position:absolute;inset:-4%;z-index:70;pointer-events:none;border:2px solid var(--impact-color);border-radius:10px;background:radial-gradient(ellipse,color-mix(in srgb,var(--impact-color) 36%,transparent),transparent 68%)}
+.tcg-element-impact.is-shield,.tcg-element-impact.is-block{inset:-6%;border-width:3px;border-radius:20px}
+.tcg-field-departure{position:fixed;z-index:590;pointer-events:none;border:1px solid #e2bd8e;border-radius:8px;background:linear-gradient(145deg,#c99a6744,#22182555)}
+.tcg-field-delta.is-shield{color:#c5e6ff}
+@media(prefers-reduced-motion:no-preference){
+ .tcg-zoom button:enabled:active,.tcg-dock-tabs button:enabled:active{scale:.98}
+ .tcg-match-result .tcg-result-sigil{animation:tcg-result-sigil .48s cubic-bezier(.2,.72,.28,1) both}
+ @keyframes tcg-result-sigil{from{scale:.72;opacity:0}to{scale:1;opacity:1}}
+}
 .impact-water::after{border-width:3px 0 5px;transform:rotate(-25deg);border-radius:40% 70% 30% 60%}.impact-fire::after{clip-path:polygon(50% 0,65% 35%,90% 20%,80% 65%,100% 80%,50% 100%,0 80%,20% 65%,10% 20%,35% 35%);background:var(--impact-color)}
 .impact-wind::after{border-width:2px 0 4px;transform:rotate(-40deg);border-radius:50% 15%}.impact-shadow{background:radial-gradient(ellipse,#3f1b63 15%,var(--impact-color) 40%,transparent 70%)}.impact-earth::after{border-radius:12%;transform:rotate(30deg)}.impact-light::after{background:linear-gradient(transparent 45%,var(--impact-color) 50%,transparent 55%),linear-gradient(90deg,transparent 45%,var(--impact-color) 50%,transparent 55%);border:0}
 
