@@ -20,7 +20,10 @@ async function loadLoggedInUser(){
 const loginUser=document.getElementById("loginUser"),loginMenu=document.getElementById("loginMenu"),userMenu=document.getElementById("userMenu"),profileImage=document.getElementById("profileImage"),usernameText=document.getElementById("usernameText"),mlGameProfile=document.getElementById("mlGameProfile");
 if(!loginUser||!loginMenu||!userMenu)return;
 
+const removePhysics=()=>document.querySelectorAll("[data-physics-shortcut]").forEach(row=>row.remove());
+removePhysics();
 const setLoggedOut=()=>{
+removePhysics();
 loginMenu.style.display="";
 userMenu.style.display="none";
 if(profileImage)profileImage.style.display="none";
@@ -42,6 +45,17 @@ loginMenu.style.display="none";
 userMenu.style.display="";
 if(profileImage){profileImage.src=data.appearance?.avatar_url||"/images/website/torch_full.png";profileImage.alt=user.username+" profile";profileImage.style.display="";}
 setupLogout();
+if(user.username==="Avery"){
+ try{
+ const response=await fetch("/api/physics-progress?access=1",{cache:"no-store",credentials:"same-origin"});
+ const verified=response.ok?await response.json():null;
+ const profileRow=mlGameProfile?.closest("li"),menu=profileRow?.parentElement;
+ if(verified?.username==="Avery"&&menu&&usernameText?.textContent==="Avery"&&userMenu.style.display!=="none"&&!menu.querySelector("[data-physics-shortcut]")){
+ const row=document.createElement("li"),link=document.createElement("a");
+ row.dataset.physicsShortcut="";link.className="dropdown-item";link.href="/webpages/physics/";link.textContent="Physics";row.append(link);profileRow.after(row);
+ }
+ }catch{}
+}
 }else setLoggedOut();
 
 }catch(error){

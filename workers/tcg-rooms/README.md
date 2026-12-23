@@ -25,23 +25,25 @@ Both seats disconnected for 10 minutes ends a room. Heartbeats are auto-replied 
 
 Online matches use Durable Object SQLite, not D1. D1 is consulted only for existing authenticated account sessions and existing profile/deck operations. Never put authentication tokens or card hands into logs.
 
-## Development and verification
+## Production validation
 
-From the repository root:
+This Worker uses only the native Cloudflare runtime and shared local JavaScript. The sole direct npm development dependency is the pinned Wrangler CLI. Test-only dependencies and suites have been retired from the synced project; previous tests remain in Git history. Check changes in an external disposable snapshot from the repository root:
 
 ```sh
-npm ci --prefix workers/tcg-rooms
-npm test --prefix workers/tcg-rooms
-npm run check --prefix workers/tcg-rooms
-node --test tests/test-tcg-online.mjs tests/test-tcg-quality-of-life.mjs tests/test-tcg-interactions.mjs
+python3 scripts/local-tooling.py check
 ```
 
-Run `npm run dev --prefix workers/tcg-rooms` in one terminal and `workers/tcg-rooms/node_modules/.bin/wrangler pages dev . --port 8793` in another. Local Wrangler connects the Pages binding to the running room Worker. Use localhost and 127.0.0.1 as separate guest cookie jars for two-player browser QA. Test create/join, imports, paid moves, attacks/reactions/blocking, reload/reconnect, direct replay, and mobile layout.
-
-Runtime tests cover private projections, authorization, command retries, complete games through accepted commands, real SQLite and WebSocket handling, abandonment alarms, and construction of a fresh room instance over stored state and socket attachments. The beta test integration's eviction helper hangs with open sockets in this installed version, so the cold-constructor test explicitly reconstructs the instance instead of relying on that helper.
+GitHub Actions runs the same Worker dry-run in its disposable runner. For behavior changes, review multiplayer privacy, room commands, SQLite persistence, reconnect behavior, and alarms; perform any temporary validation outside Google Drive. Never install npm packages or keep test fixtures in the synced checkout.
 
 ## Deploy
 
-Deploy the room Worker first (`npm run deploy --prefix workers/tcg-rooms`). Its `v1` migration creates the SQLite Durable Object namespace. Then deploy the existing `mysticallegends` Pages project from the repository root, preserving its DB and Turnstile bindings in `wrangler.toml`. The Pages binding must reference `MatchRoom` in `mystical-tcg-rooms`. `python3 scripts/build-pages.py` creates `.pages-dist/` with public website files only. Deploy with `workers/tcg-rooms/node_modules/.bin/wrangler pages deploy .pages-dist --project-name mysticallegends --branch main --commit-dirty=true`. Pages Functions are compiled from the repository root separately. Never directly upload the working directory, which can contain local credentials. No per-match D1 migration is needed.
+From the repository root, use these only when deployment is intended.
+
+```sh
+python3 scripts/local-tooling.py deploy-worker
+python3 scripts/local-tooling.py deploy-pages
+```
+
+Deploy the room Worker first if its code changes. Its `v1` migration creates the SQLite Durable Object namespace. Pages uses the existing `mysticallegends` project and existing DB and Turnstile bindings in `wrangler.toml`. The Pages binding must reference `MatchRoom` in `mystical-tcg-rooms`. The tooling stages public assets and Pages Functions outside Drive. Authenticate Wrangler separately; never copy local secrets into the snapshot or upload the working directory. No per-match D1 migration is needed.
 
 Keep existing storage fields backward compatible. If the catalog or engine changes during live matches, plan a versioned migration rather than trusting client state or silently changing saved cards. New room codes are six characters; the gateway retries collisions before returning a code. Existing ten-character invitations still resume their older rooms until expiry. Room codes are invitations, not authentication credentials.

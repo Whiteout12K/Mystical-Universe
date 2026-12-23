@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Physics Research Academy | Mystical Legends</title>
+<link rel="icon" href="/images/website/favicon.ico"><link rel="stylesheet" href="/assets/css/bootstrap-min.css"><link rel="stylesheet" href="/assets/css/home.css"><link rel="stylesheet" href="./physics.css">
+<script src="/assets/js/bootstrap-bundle-min.js" defer></script><script src="/assets/js/include.js" defer></script><script src="./math.js" defer></script><script type="module" src="./course.js"></script>
+</head><body>
+<div id="header-placeholder"></div>
+<main class="academy" id="academy">
+<div class="gate" id="gate" role="status"><h1>Physics Research Academy</h1><p>Verifying your Avery session…</p></div>
+<div id="workspace" hidden>
+<header class="physics-title"><h1>Physics Research Academy</h1></header>
+<nav class="tabs" aria-label="Study mode"><button data-mode="ordered" class="active">Ordered</button><button data-mode="course">Unordered</button><button data-mode="mixed">Mixed</button><button data-mode="review">Review</button><button data-mode="saved">Saved</button><button data-mode="lab">Lab</button><button data-mode="equations">Equations</button><button data-mode="reference">References</button></nav>
+<div id="study">
+<details id="practice-panel" class="filter-panel"><summary>Practice filters</summary><div class="study-controls" id="practice-controls">
+<div id="module-picker"><label for="module-list">Subject</label><select id="module-list"></select></div>
+<div><label for="level">Practice</label><select id="level"><option value="all">All questions</option><option value="new">Not attempted</option><option value="attempted">Previously attempted</option><option value="read-only">Read, not yet solved</option><option value="work">Needs work</option><option value="skilled">Skilled</option><option value="choice">Multiple choice</option><option value="number">Calculations</option></select></div>
+<div><label for="search">Search questions</label><input id="search" type="search" placeholder="e.g. SQUID, Rabi, noise"></div>
+</div></details>
+<section class="study-main">
+<div class="module-head"><div><p id="stage" class="eyebrow"></p><h2 id="module-title"></h2></div><div id="module-progress" class="module-progress"></div></div>
+<div class="question" id="question"><div class="q-top"><label class="question-jump" for="jump">Question <input id="jump" type="number" min="1" step="1" aria-label="Jump to question"><span id="counter"></span></label><span id="q-type"></span><button id="bookmark" class="quiet" aria-pressed="false">☆ Save</button></div>
+<h3 id="prompt" tabindex="-1"></h3><div id="answers"></div><div class="check-row"><button id="check" class="primary">Check answer</button><button id="reveal" class="quiet">Reveal answer</button><button id="retry" class="quiet" hidden>Try again</button></div>
+<div class="q-nav"><button id="previous">← Previous</button><button id="shuffle" class="quiet">Random</button><button id="next" class="primary">Next →</button></div>
+<details id="guided-lesson" class="guided-lesson" hidden><summary>Learn before answering</summary><div class="guided-content"></div><div id="feedback" hidden aria-live="polite"></div></details>
+<div id="confidence" class="confidence"><span>Confidence</span><button data-mark="work">Needs work</button><button data-mark="skilled">Skilled</button><button data-mark="none" class="quiet">Clear</button></div>
+<details class="notes"><summary>Personal notes</summary><label class="visually-hidden" for="note">Personal research notes</label><textarea id="note" rows="3" placeholder="Write a derivation or follow-up…"></textarea></details>
+</div>
+<div id="empty" class="empty" hidden>No matching questions. Try changing the practice filter or search.</div>
+</section>
+<details id="ordered-path" class="ordered-path" aria-label="Ordered learning path" hidden><summary>Learning path &amp; progress</summary><div class="path-body">
+<div class="path-top"><div><p class="path-label" id="path-phase"></p><h2 id="path-title"></h2></div><button id="path-resume" class="quiet" type="button">Resume next unfinished</button></div>
+<p id="path-objective"></p><div class="path-progress"><progress id="path-progress" max="1" value="0" aria-label="Ordered curriculum completion"></progress><span id="path-count"></span></div>
+<div id="path-phases" class="path-phases" aria-label="Progress by learning phase"></div>
+<p id="path-unit-progress" class="path-status"></p><p id="path-status" class="path-status" role="status"></p>
+<details id="path-outline" class="path-outline"><summary>Curriculum outline</summary><div id="path-outline-content"></div></details>
+</div></details>
+<details id="lesson" class="lesson"><summary>Study guide &amp; equations</summary><p id="module-description"></p><div id="lesson-content"></div></details>
+</div>
+<section id="extra" hidden></section>
+<details class="progress-details"><summary>My progress <span id="compact-progress"></span></summary><div class="metrics"><div><span>Studied</span><strong id="metric-done">0</strong></div><div><span>Accuracy</span><strong id="metric-accuracy">—</strong></div><div><span>Skilled</span><strong id="metric-skilled">0</strong></div><div><span>Review</span><strong id="metric-review">0</strong></div></div><div class="academy-footer"><span id="sync" role="status">Connecting…</span><button id="sync-now" class="quiet">Sync now</button><button id="export" class="quiet">Export progress</button><label class="quiet import-label">Import backup<input id="import" type="file" accept=".json,application/json" hidden></label></div></details>
+</div></main><div id="footer-placeholder"></div>
+</body></html>

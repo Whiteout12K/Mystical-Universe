@@ -6,13 +6,13 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = Path(os.environ.get('ML_PAGES_OUTPUT_DIR', ROOT / '.pages-dist')).resolve()
-if OUTPUT == ROOT or OUTPUT in ROOT.parents:
+OUTPUT = Path(os.environ.get('ML_PAGES_OUTPUT_DIR', Path.home() / ('Library/Caches' if os.sys.platform == 'darwin' else '.cache') / 'Mystical-Universe' / 'pages-dist')).resolve()
+if OUTPUT == ROOT or OUTPUT in ROOT.parents or ROOT in OUTPUT.parents:
     raise ValueError('The deployment output must be a separate generated directory.')
 PUBLIC_DIRS = {'assets', 'books', 'data', 'images', 'includes', 'JScratch', 'news', 'webpages', 'wiki'}
 PUBLIC_ROOT = {'404.html', 'index.html', 'robots.txt', 'sitemap.xml', '_headers', '_redirects'}
 paths = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=ROOT).decode().split('\0')
-OUTPUT.mkdir(exist_ok=True)
+OUTPUT.mkdir(parents=True, exist_ok=True)
 # This directory is generated exclusively by this script.
 for item in OUTPUT.iterdir():
     shutil.rmtree(item) if item.is_dir() else item.unlink()

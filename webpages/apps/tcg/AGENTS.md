@@ -20,7 +20,7 @@ Guidance for AI models and other contributors working in `webpages/apps/tcg/`. R
 **New cards always go in the gallery:** every card you add (including districts made for a deck) must be a full entry in `tcg-cards.json` with a `game` block and a gallery number that continues the existing order. The gallery, card editor and deck builder all read that file, so such a card shows everywhere automatically. Never make deck-only or hidden cards, and never remove cards the user has kept.
 ## Rules that always apply
 
-1. **The owner edits cards by hand all the time.** `tcg-cards.json` is the source of truth and changes often. Never overwrite it, or any other file, with an older copy. Never hard-code card names, numbers or wording in code or tests. Read the live data instead (see `tests/test-tcg-live-cards.mjs`).
+1. **The owner edits cards by hand all the time.** `tcg-cards.json` is the source of truth and changes often. Never overwrite it, or any other file, with an older copy. Never hard-code card names, numbers or wording in code or tests. Read the live data instead.
 2. **One rules engine.** All game rules live in `game/engine.js` plus the data-only helpers in `shared/`. The play screen, the computer player, attack previews and the online server all call the same functions. A preview runs the real function on `simulationCopy(game)`. Never write a second damage or legality formula in UI code.
 3. **Effects are data, never prose.** Card behaviour comes from `game.abilities`, `game.attacks` and the other `game` fields. Printed wording is generated from the same data. Never infer mechanics from text.
 4. **Multiplayer must keep working.** Any new player action must also exist as a server command (see [RECIPES.md](RECIPES.md#add-a-player-action)). The browser must never receive the opponent's hand or deck order.
@@ -48,23 +48,11 @@ Guidance for AI models and other contributors working in `webpages/apps/tcg/`. R
 
 ## Checking your work
 
-Run from the repository root.
-
-```sh
-# Every card-game test file passes (as of 2026-12-10). Quick core set:
-node --test tests/test-tcg-live-cards.mjs tests/test-tcg-live-mechanics.mjs tests/test-tcg-online-matches.mjs \
-  tests/test-tcg-online.mjs tests/test-tcg-ai.mjs tests/test-tcg-interactions.mjs tests/test-tcg-quality-of-life.mjs
-# Everything (a few minutes):
-node --test tests/test-tcg*.mjs
-# Balance: 2 games per seed, each deck going first once; prints how games ended and what each deck used.
-node scripts/tcg-balance-audit.mjs /tmp/audit.json standard 2
-```
-
-- `test-tcg-live-cards.mjs` checks every current card: the file passes the editor's save checks, every card prints readable text, every usable ability and attack resolves, every named effect is explained, preset decks are legal and full games finish. It reads the live data, so it keeps working as cards change.
-- `test-tcg-online-matches.mjs` plays 8 full matches through the online server's commands and checks hidden information after every move.
-- `test-tcg-live-mechanics.mjs` checks targeted attacks against every live card that has one, that stat sources add up during real games, and that quick playtests repeat exactly.
-- Tests that pinned old card wording or numbers were removed on 2026-12-10. New tests must read the live cards (find cards by their data, such as "has a targeted attack", never by name). If a test fails because the owner changed a card, change the test, never the card.
-- For UI changes, load `index.html#play`, `gallery.html`, `card_maker.html` and a solo match at desktop size and at 390×844. Check the browser console shows no errors (the `/api/*` 404s from a plain static server are expected locally).
+- This is a production-only synced checkout. Do not restore tests, test fixtures, local npm installations or test-only dependencies in Google Drive. Previous suites are available in Git history if needed for temporary external validation.
+- Run `python3 scripts/local-tooling.py check` from the repository root to confirm the Worker bundles; it uses an external temporary location.
+- For balance work, `node scripts/tcg-balance-audit.mjs /tmp/audit.json standard 2` produces an external report. Keep the shared engine and current card data authoritative.
+- For UI changes, inspect desktop and mobile gameplay; verify gallery, deck builder, solo and online matches as relevant. Never expose private hands or change legality to work around an error.
+- Do not deploy or push without the owner's request.
 
 ## Working on the owner's computer
 

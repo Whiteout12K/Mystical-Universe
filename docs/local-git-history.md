@@ -17,16 +17,8 @@ Restore full history with `git fetch --unshallow origin` (requires remote access
 With HTTPS access instead, use
 `git fetch --unshallow https://github.com/Whiteout12K/Mystical-Universe.git main`.
 
-## Google Drive pack storage
+## Google Drive storage
 
-Keep the actual `.git` directory beside the working files so Google Drive can
-sync it. Post-commit history trimming no longer forces a full garbage collection
-and repack every time. The hook uses `git gc --auto` only when Git's thresholds
-require housekeeping. This Mac uses `gc.auto=6700`, `gc.autoPackLimit=50`, and
-`gc.bigPackThreshold=50m` to avoid frequently rewriting large media packs. The
-normal two-week prune grace period remains enabled.
+The primary Mac should run `python3 scripts/local-tooling.py relocate` once, with no active Git or Wrangler processes. This relocates the existing Git database to `~/Library/Application Support/Mystical-Universe/repository.git` without changing refs, commits, or working files, verifies HEAD and status, and preserves the old npm install in a local backup. The synced `.git` file is a small machine-specific pointer, not a copy of the repository. Other computers should use a separate non-synced clone instead of trying to use this pointer. Do not delete the external Git directory: it contains the index, objects, and unpublished work. Back it up locally and push approved commits to origin/main as normal.
 
-These settings reduce sync churn, not the size of the current tracked media.
-Google Drive's stored file versions and trash are separate from Git and are not
-removed by Git housekeeping. There is no hard size cap or push restriction.
-Never manually delete `.git/objects/pack`: it contains required repository data.
+The existing post-commit hook runs threshold-based housekeeping; normal prune grace periods are preserved. Keep the shallow-history policy as configured. Do not rewrite published history to reduce storage. Google Drive trash and stored versions are separate from Git housekeeping.

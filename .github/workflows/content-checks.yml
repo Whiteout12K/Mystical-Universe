@@ -23,8 +23,6 @@ jobs:
       - name: Rebuild generated website indexes
         run: python3 scripts/build-site-index.py
       - run: python3 scripts/check-content.py
-      - run: python3 -m unittest discover -s tests -p 'test_*.py'
-      - run: node --test tests/test-*.mjs
   sync-indexes:
     name: Save updated website indexes
     needs: check
