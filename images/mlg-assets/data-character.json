@@ -38,7 +38,8 @@
     "costume_2": {
         "id": "2",
         "name": "True Transformation",
-        "preview_path": "/images/character_art/pixel_art/c1_costume/costume_2.png"
+        "preview_path": "/images/character_art/pixel_art/c1_costume/costume2_idle1.gif",
+        "preview_size": [24, 48]
     },
     "costume_3": {
         "id": "3",
