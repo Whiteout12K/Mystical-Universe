@@ -413,3 +413,63 @@ img{image-rendering:auto;-ms-interpolation-mode:bicubic}
  .character-details{animation:none}
  .character-tab,.character-chevron{transition:none}
 }
+
+/* Character build showcase */
+.character-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.character-actions .character-test-link{margin:0}
+.ranking-toggle,.ranking-refresh{border:1px solid #d6aa637f;border-radius:7px;padding:8px 13px;background:#d6aa631c;color:var(--gold2);font:700 .82rem system-ui,sans-serif}
+.ranking-toggle:hover,.ranking-refresh:hover,.ranking-toggle[aria-expanded="true"]{background:#d6aa6333;color:#fff}
+.ranking-showcase{--rank-gold:#efc77e;--rank-peer:#b8a4d0;min-width:0;overflow:hidden;border:1px solid #b58c5b77;border-radius:12px;background:radial-gradient(ellipse at 12% 15%,#59303966,transparent 50%),linear-gradient(135deg,#282131,#17151d);box-shadow:inset 0 1px #ffffff0a}
+.ranking-card-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #d6aa632e;background:#17131c91}
+.ranking-card-header h3{font:700 clamp(1.3rem,2.6vw,1.9rem) Georgia,serif;color:var(--gold2);margin:4px 0 0}
+.ranking-owner{color:var(--muted);font-size:.74rem}
+.ranking-card-level{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;color:var(--text);font-size:.85rem}
+.ranking-card-level img{object-fit:contain}
+.ranking-card-top{display:grid;grid-template-columns:minmax(155px, .85fr) minmax(350px,1.55fr) minmax(200px,1fr);gap:14px;padding:14px;align-items:start}
+.ranking-portrait{min-width:0;border:1px solid #d6aa6326;border-radius:8px;background:#120f1966;overflow:hidden}
+.ranking-portrait-art{position:relative;display:grid;place-items:center;min-height:270px;aspect-ratio:3/4;background:radial-gradient(ellipse at 50% 48%,#774b5366,transparent 67%),linear-gradient(145deg,#39283b,#17141e)}
+.ranking-portrait-art img{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 12px #0008)}
+.ranking-portrait .character-meta-section{padding:10px;margin:0;gap:6px}
+.ranking-portrait .character-meta-block{align-items:flex-start;gap:5px;flex-direction:column}
+.ranking-portrait .character-meta-label{flex-basis:auto;min-width:0}
+.ranking-portrait .character-meta-value,.ranking-portrait .character-affinity{font-size:.72rem}
+.ranking-stat-panel,.ranking-radar-panel{min-width:0}
+.ranking-showcase h4{margin:0 0 9px;font:700 1rem Georgia,serif;color:var(--gold2)}
+.ranking-table-wrap{overflow-x:auto}
+.ranking-table{width:100%;border-collapse:collapse;font-size:.74rem;font-variant-numeric:tabular-nums;text-align:right}
+.ranking-table th,.ranking-table td{padding:7px 4px;border-bottom:1px solid #ffffff0e;vertical-align:middle}
+.ranking-table thead th{font-size:.65rem;color:var(--muted);white-space:nowrap;font-weight:600;border-bottom-color:#d6aa633b}
+.ranking-table tbody th{font-weight:550;color:var(--text);text-align:left;overflow-wrap:anywhere}
+.ranking-table th:first-child{text-align:left}
+.ranking-table td{color:var(--muted);white-space:nowrap}
+.ranking-table td.ranking-own-value{color:#fff;font-weight:750}
+.ranking-table td.ranking-percentile-value{color:var(--rank-gold);font-weight:650}
+.ranking-table tbody tr:nth-child(odd){background:#ffffff05}
+.ranking-table tbody tr:hover{background:#d6aa6310}
+.ranking-radar-panel{padding:12px;border:1px solid #d6aa6326;background:#18131d80;border-radius:8px}
+.ranking-radar-svg{display:block;width:100%;max-width:360px;height:auto;margin:auto;overflow:visible}
+.ranking-radar-svg text{font:600 11px system-ui,sans-serif;fill:#e3d4bd}
+.ranking-radar-grid{fill:none;stroke:#9a8b9a4d;stroke-width:.8}
+.ranking-radar-peer{fill:#b8a4d01c;stroke:var(--rank-peer);stroke-width:1.7;stroke-dasharray:5 4}
+.ranking-radar-own{fill:#efc77e38;stroke:var(--rank-gold);stroke-width:2;stroke-linejoin:round}
+.ranking-radar-dot{fill:var(--rank-gold)}
+.ranking-radar-empty{display:grid;min-height:180px;place-items:center;padding:12px;text-align:center;color:var(--muted);font-size:.8rem;border:1px dashed #d6aa6333;border-radius:6px}
+.ranking-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;font-size:.68rem;color:var(--muted)}
+.ranking-legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px;background:var(--bar)}
+.ranking-own{--bar:var(--rank-gold)}.ranking-average{--bar:var(--rank-peer)}
+.ranking-radar-note,.ranking-status{color:var(--muted);font-size:.71rem;margin:9px 0 0}
+.ranking-refresh{font-size:.72rem;padding:6px 9px;margin-top:10px}
+.ranking-gear{padding:0 14px 14px;border-top:1px solid #d6aa6326}
+.ranking-gear .equipped-section{margin-top:12px}
+.ranking-gear .equipped-item{justify-content:flex-start}
+.ranking-gear .equipped-display{height:auto;min-height:100px}
+.ranking-gear .equipment-name,.ranking-gear .artifact-name,.ranking-gear .artifact-piece,.ranking-gear .artifact-sub-stat span{white-space:normal;overflow-wrap:anywhere}
+.ranking-gear .artifact-sub-stats{grid-template-columns:1fr}
+.ranking-gear .artifact-display{min-height:190px}
+@media(max-width:1040px){.ranking-card-top{grid-template-columns:minmax(150px,.8fr) minmax(0,1.6fr)}.ranking-radar-panel{grid-column:1/-1}.ranking-radar-svg{max-width:320px}.ranking-radar-panel{text-align:center}.ranking-radar-empty{min-height:100px}}
+@media(max-width:650px){.ranking-card-header{padding:12px;align-items:flex-start;flex-wrap:wrap}.ranking-card-level{justify-content:flex-start}.ranking-card-top{padding:10px;gap:12px;grid-template-columns:1fr}.ranking-portrait-art{aspect-ratio:4/3;min-height:230px;max-height:320px}.ranking-portrait .character-meta-block{flex-direction:row;align-items:center}.ranking-portrait .character-meta-label{flex-basis:70px}.ranking-table{font-size:.7rem}.ranking-table th,.ranking-table td{padding:6px 3px}.ranking-gear{padding:0 10px 10px}}
+.ranking-overall{display:grid;justify-items:center;gap:2px;margin:0 0 10px;padding:10px 6px;border:1px solid #d6aa6366;border-radius:8px;background:radial-gradient(ellipse at top,#d6aa6327,#17131d);text-align:center;font-variant-numeric:tabular-nums}
+.ranking-overall-label{color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.ranking-overall-top{font:700 clamp(1.35rem,2.4vw,1.9rem) Georgia,serif;color:var(--rank-gold)}
+.ranking-overall-position{color:var(--text);font-size:.9rem;font-weight:700}
+.ranking-overall-method,.ranking-overall-pending{color:var(--muted);font-size:.66rem;line-height:1.4}

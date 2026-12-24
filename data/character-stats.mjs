@@ -9,6 +9,9 @@ export const STAT_ORDER=["health","attack","defense","mana","mana_regen","stamin
 export const DATA_PATHS={character:"/images/mlg-assets/data-character.json",weapon:"/images/mlg-assets/data-weapon.json",accessory:"/images/mlg-assets/data-accessory.json",artifact:"/images/mlg-assets/data-artifact.json",rules:"/images/mlg-assets/equipment-rules.json"};
 const num=(v,f=0)=>{const n=Number(v);return Number.isFinite(n)?n:f;};
 export const normalizeKey=equipmentStatKey;
+export function rankingStatKeys(info){
+    return [...new Set(["health","attack","defense","crit_rate","crit_dmg","piercing","mana",normalizeKey(info?.stat_change_by_level?.unique_stat)])].filter(key=>STAT_ORDER.includes(key));
+}
 
 // "C1", "c1" and 1 all mean c1; alter forms keep their letter ("c1b").
 export function characterKey(value){

@@ -27,7 +27,7 @@
 const pathParts=location.pathname.split("/").filter(Boolean),params=new URLSearchParams(location.search);
 let username=params.get("username")||pathParts.at(-1);
 let characterDatabase={},accountStyleDatabase={},weaponDatabase={},accessoryDatabase={},artifactDatabase={},currentPlayerData={},equipmentStatModule,characterStatsModule,equipmentRules={};
-let currentProfileName="",profileSignature="";
+let currentProfileName="",profileSignature="",rankingRequest;
 const premiumNames={diamond_core:"Diamond Core",sr_star_lv_frag:"SR Star Lv. Fragments",ssr_star_lv_frag:"SSR Star Lv. Fragments",ur_star_lv_frag:"UR Star Lv. Fragments"};
 const rarityClasses=["","c","un","r","sr","ssr","ur","lr"];
 const rarityNames=["","C","UN","R","SR","SSR","UR","LR"];
@@ -91,7 +91,8 @@ async function loadProfile(){
 }
 
 function renderProfile(name,data){
- const owned=Array.isArray(data.c_owned)?data.c_owned.filter(Boolean).length:0;
+ rankingRequest?.abort();
+ const owned=ownedCharacterIds(data).length;
  const achievements=Object.values(data.achievements||{}).filter(Boolean).length;
  const avatar=getAvatarImage(num(data.avatar,1)),frame=getAvatarFrame(num(data.avatar_frame,1)),bg=getBackgroundImage(num(data.bg,1));
  const achievementsPanel=createAchievements(data);
@@ -123,6 +124,76 @@ function renderProfile(name,data){
  const search=document.getElementById("character-filter");
  search?.addEventListener("input",filterCharacters);
 }
+function ownedCharacterIds(data){
+ const originals=Array.isArray(data.c_owned)?data.c_owned.flatMap((v,i)=>Number(v)>0?[String(i+1)]:[]):[];
+ const alters=Object.keys(characterDatabase.characters||characterDatabase).filter(key=>/^c[1-9]\d*[a-z]$/.test(key)&&Number(data.c_alter_owned?.[key]??data[key]?.owned)>0).map(key=>key.slice(1));
+ return [...originals,...alters];
+}
+function savedCharacter(data,id){
+ const key=`c${id}`,p=data[key];
+ return p&&Object.keys(p).length?p:data[key.replace(/[a-z]$/,"")]||{};
+}
+function characterStatResult(id,data){
+ return characterStatsModule.computeCharacterStats({character:characterDatabase,weapon:weaponDatabase,accessory:accessoryDatabase,artifact:artifactDatabase,rules:equipmentRules},data,`c${id}`);
+}
+function toggleRanking(button,id){
+ const details=button.closest(".character-details"),panel=details.querySelector(".ranking-panel"),normal=details.querySelector(".character-normal"),open=panel.hidden;
+ rankingRequest?.abort();
+ panel.hidden=!open;normal.hidden=open;
+ button.setAttribute("aria-expanded",String(open));
+ button.textContent=open?"Back to character":"View rankings";
+ if(open)loadRanking(id,panel);
+}
+async function loadRanking(id,panel){
+ rankingRequest?.abort();
+ const controller=new AbortController();rankingRequest=controller;
+ const key=`c${id}`,i=getCharacterInfo(id),p=savedCharacter(currentPlayerData,id);
+ let stats;
+ try{
+  const info=characterStatsModule.getCharacterInfo(characterDatabase,key);
+  if(!info.base_stats)throw Error("Missing character stats");
+  const result=characterStatResult(id,currentPlayerData),star=Math.max(0,Math.min(16,Math.floor(num(p.star_level)))),rarity=result.rarity,splash=i.splash_image||"";
+  stats=Object.fromEntries(characterStatsModule.rankingStatKeys(info).filter(k=>Number.isFinite(result.stats[k])).map(k=>[k,result.stats[k]]));
+  panel.innerHTML=`<article class="ranking-showcase">
+   <header class="ranking-card-header"><div><div class="ranking-owner">${escapeHtml(currentProfileName)} · Character rankings</div><h3>${escapeHtml(result.name)}</h3></div><div class="ranking-card-level">${rarityHTML(rarity,i.rarity_img||"")}<strong>Lv. ${result.level}</strong><img src="/images/mlg-assets/Stars/Star-${star}.svg" alt="${star} Star Level" width="90" height="18"></div></header>
+   <div class="ranking-card-top"><div class="ranking-portrait"><div class="ranking-portrait-art">${splash?`<img src="${escapeAttribute(splash)}" alt="${escapeAttribute(result.name)}"${imageAttrs()} onerror="handleEquipmentImageError(this)">`:""}</div>${createCharacterMeta(getValues(i.species,p.species),getValues(i.role,p.role),getValues(i.affinity,p.affinity))}</div><div class="ranking-stat-panel"><h4>Combat stats</h4><div class="ranking-table-wrap">${createRankingTable(stats)}</div></div><div class="ranking-radar-panel"><h4>Build comparison</h4><div class="ranking-overall" aria-live="polite">${createOverallRanking()}</div><div class="ranking-radar">${createRankingRadar(stats)}</div><p class="ranking-status" role="status">Comparing with other saved builds…</p><button type="button" class="ranking-refresh" onclick="loadRanking('${id}',this.closest('.ranking-panel'))">Refresh comparison</button></div></div>
+   <div class="ranking-gear">${createEquipment(getCharacterEquipment(p))}</div></article>`;
+ }catch(e){panel.innerHTML='<p class="empty" role="status">Character stats unavailable.</p>';return;}
+ const status=panel.querySelector(".ranking-status");
+ try{
+  const query=new URLSearchParams({character:key,username:currentProfileName,stats:JSON.stringify(stats)});
+  const response=await fetch("/api/rankings?"+query,{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw Error("Rankings unavailable");
+  const result=await response.json();
+  if(controller.signal.aborted)return;
+  status.textContent=result.count?`Compared with ${formatStat(result.count)} other ${result.count===1?"owner":"owners"}. Percentile counts lower stats plus half of ties.`:"No other saved builds for this character yet.";
+  panel.querySelector(".ranking-overall").innerHTML=createOverallRanking(result.overall);
+  panel.querySelector(".ranking-table-wrap").innerHTML=createRankingTable(stats,result.stats);
+  panel.querySelector(".ranking-radar").innerHTML=createRankingRadar(stats,result.stats);
+ }catch(e){if(!controller.signal.aborted){status.textContent="Comparison unavailable. Your current build is shown.";panel.querySelector(".ranking-overall").innerHTML=createOverallRanking(null);}}
+}
+function createOverallRanking(overall){
+ if(overall===undefined)return '<span class="ranking-overall-pending">Calculating overall rank…</span>';
+ if(!overall||!Number.isFinite(overall.topPercent)||!Number.isInteger(overall.rank)||!Number.isInteger(overall.total))return '<span class="ranking-overall-pending">Overall rank unavailable</span>';
+ const top=overall.topPercent.toLocaleString(undefined,{maximumSignificantDigits:3});
+ return `<div class="ranking-overall-label">Overall rank</div><strong class="ranking-overall-top">Top ${top}%</strong><span class="ranking-overall-position">${overall.tied>1?"Tied ":""}#${formatStat(overall.rank)} of ${formatStat(overall.total)}</span><div class="ranking-overall-method">Equal-weight stat percentiles · Same character</div>`;
+}
+function createRankingTable(stats,comparison={}){
+ const percent=n=>Number.isFinite(n)?formatStat(n)+"%":"—";
+ return `<table class="ranking-table"><thead><tr><th scope="col">Stat</th><th scope="col">Profile</th><th scope="col">Avg.</th><th scope="col">% Avg.</th><th scope="col"><abbr title="Percentile">Pctile</abbr></th></tr></thead><tbody>${Object.entries(stats).map(([k,value])=>{
+  const row=comparison?.[k],avg=row?.average,rank=row?.percentile,hasAvg=Number.isFinite(avg),ratio=hasAvg&&avg!==0?value/avg*100:NaN;
+  return `<tr><th scope="row">${escapeHtml(getCharacterStatDisplayName(k))}</th><td class="ranking-own-value">${formatCharacterStat(k,value)}</td><td>${hasAvg?formatCharacterStat(k,avg):"—"}</td><td>${percent(ratio)}</td><td class="ranking-percentile-value">${percent(rank)}</td></tr>`;
+ }).join("")}</tbody></table>`;
+}
+function createRankingRadar(stats,comparison={}){
+ const labels={health:"HP",attack:"ATK",defense:"DEF",mana:"MP",mana_regen:"MP/s",stamina:"STA",stamina_regen:"STA/s",crit_rate:"CR",crit_dmg:"CD",speed:"SPD",piercing:"PEN",healing_rate:"HEAL",luck:"LUCK",gauge_gain:"EG",cooldown_red:"CDR"};
+ const keys=Object.keys(stats).filter(k=>Number.isFinite(comparison?.[k]?.average)&&comparison[k].average>0),size=320,cx=160,cy=160,r=112;
+ if(keys.length<3)return '<div class="ranking-radar-empty">Radar available when enough peer stats are present.</div>';
+ const point=(i,scale)=>{const angle=i*2*Math.PI/keys.length-Math.PI/2;return [cx+Math.cos(angle)*r*scale,cy+Math.sin(angle)*r*scale]};
+ const points=scale=>keys.map((k,i)=>point(i,typeof scale==="function"?scale(k):scale).map(n=>n.toFixed(1)).join(",")).join(" ");
+ const ratio=k=>Math.max(0,Math.min(2,stats[k]/comparison[k].average))/2;
+ return `<svg viewBox="0 0 ${size} ${size}" class="ranking-radar-svg" role="img" aria-label="Radar chart of character stats relative to peer averages. Gold shows the profile, dashed lavender shows 100 percent of the average. Exact values appear in the stat table.">${[.25,.5,.75,1].map(scale=>`<polygon class="ranking-radar-grid" points="${points(scale)}"/>`).join("")}${keys.map((k,i)=>{const [x,y]=point(i,1),[lx,ly]=point(i,1.18);return `<line class="ranking-radar-grid" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${labels[k]||escapeHtml(k)}</text>`}).join("")}<polygon class="ranking-radar-peer" points="${points(.5)}"/><polygon class="ranking-radar-own" points="${points(ratio)}"/>${keys.map((k,i)=>{const [x,y]=point(i,ratio(k));return `<circle class="ranking-radar-dot" cx="${x}" cy="${y}" r="2.7"/>`}).join("")}</svg><div class="ranking-legend"><span class="ranking-own">Profile</span><span class="ranking-average">Peer average</span></div><p class="ranking-radar-note">Rings: 50%, 100%, 150%, 200% of average. Zero averages excluded; values above 200% capped visually.</p>`;
+}
 function handleAvatarError(img){
  const a=img.parentElement;img.remove();
  if(a&&!a.querySelector(".avatar-fallback-letter")){
@@ -144,12 +215,12 @@ function createPremium(data){
  return`<section class="section" id="treasury"><h2 class="section-title">Premium Treasury</h2><dl class="grid treasury-grid">${Object.entries(premiumNames).map(([k,n])=>`<div class="item treasury-item"><dt class="item-name">${n}</dt><dd>${formatStat(num(p[k]))}</dd></div>`).join("")}</dl></section>`
 }
 function createCharacters(data){
- const owned=Array.isArray(data.c_owned)?data.c_owned:[],chars=owned.map((v,i)=>v?createCharacterTab(i+1,data):"").filter(Boolean);
+ const chars=ownedCharacterIds(data).map(id=>createCharacterTab(id,data));
  return`<section class="section character-collection" id="characters"><div class="collection-heading"><h2 class="section-title">Character Collection${chars.length?` <span class="collection-count">${chars.length} owned</span>`:""}</h2>${chars.length>6?'<label class="character-search"><span class="visually-hidden">Filter characters</span><input type="search" id="character-filter" placeholder="Find a character" autocomplete="off"></label>':""}</div>${chars.length?`<div id="character-list" class="character-list">${chars.join("")}</div><p id="character-empty" class="empty" role="status" hidden>No characters match your search.</p>`:`<div class="empty">No characters have been obtained yet.</div>`}</section>`
 }
 function createCharacterTab(id,data){
- const i=getCharacterInfo(id),p=data[`c${id}`]||{},name=i.name||p.name||`Character ${id}`,rarity=p.rarity??i.rarity??"",star=Math.max(0,Math.min(16,Math.floor(num(p.star_level)))),ri=i.rarity_img||"",img=i.profile_image||"";
- return`<button type="button" class="character-tab" data-character-id="${id}" data-character-name="${escapeAttribute(name.toLowerCase())}" data-rarity="${getRarityClass(rarity)}" aria-expanded="false" onclick="toggleCharacter(${id})"><div class="character-icon-wrap">${img?`<img class="character-icon" src="${escapeAttribute(img)}" alt=""${imageAttrs()} width="96" height="96" onerror="handleEquipmentImageError(this)">`:`<span class="item-symbol"></span>`}</div><div class="character-tab-info"><div class="character-name">${escapeHtml(name)}</div><div class="character-card-meta"><span>Lv. ${characterStatsModule.getCharacterLevel(p)}</span>${rarity!==""?rarityHTML(rarity,ri):""}</div><div class="character-id character-star-level"><img class="character-star-image" src="/images/mlg-assets/Stars/Star-${star}.svg" alt="${star} Star Level" width="90" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'"></div></div><span class="character-chevron" aria-hidden="true">⌄</span></button>`
+ const i=getCharacterInfo(id),p=savedCharacter(data,id),name=i.name||p.name||`Character ${id}`,rarity=p.rarity??i.rarity??"",star=Math.max(0,Math.min(16,Math.floor(num(p.star_level)))),ri=i.rarity_img||"",img=i.profile_image||"";
+ return`<button type="button" class="character-tab" data-character-id="${id}" data-character-name="${escapeAttribute(name.toLowerCase())}" data-rarity="${getRarityClass(rarity)}" aria-expanded="false" onclick="toggleCharacter('${id}')"><div class="character-icon-wrap">${img?`<img class="character-icon" src="${escapeAttribute(img)}" alt=""${imageAttrs()} width="96" height="96" onerror="handleEquipmentImageError(this)">`:`<span class="item-symbol"></span>`}</div><div class="character-tab-info"><div class="character-name">${escapeHtml(name)}</div><div class="character-card-meta"><span>Lv. ${characterStatsModule.getCharacterLevel(p)}</span>${rarity!==""?rarityHTML(rarity,ri):""}</div><div class="character-id character-star-level"><img class="character-star-image" src="/images/mlg-assets/Stars/Star-${star}.svg" alt="${star} Star Level" width="90" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'"></div></div><span class="character-chevron" aria-hidden="true">⌄</span></button>`
 }
 function rarityHTML(rarity,img=""){
  const c=getRarityClass(rarity),n=getRarityName(rarity);
@@ -157,6 +228,7 @@ function rarityHTML(rarity,img=""){
 }
 
 function closeCharacter(list){
+ rankingRequest?.abort();
  list.querySelector(".character-details")?.remove();
  const active=list.querySelector(".character-tab.active");
  active?.classList.remove("active");
@@ -189,9 +261,9 @@ function toggleCharacter(id){
 }
 
 function createCharacterDetails(id,data){
- const i=getCharacterInfo(id),p=data[`c${id}`]||{},name=i.name||p.name||`Character ${id}`,rarity=p.rarity??i.rarity??"",splash=i.splash_image||"",ri=i.rarity_img||"";
- const {level,breakdown}=characterStatsModule.computeCharacterStats({character:characterDatabase,weapon:weaponDatabase,accessory:accessoryDatabase,artifact:artifactDatabase,rules:equipmentRules},data,`c${id}`);
- return`<div class="character-details" id="character-details-${id}"><div class="character-details-top"><div class="character-splash-wrap">${splash?`<img class="character-splash" src="${escapeAttribute(splash)}" alt=""${imageAttrs()} width="320" height="320" onerror="handleEquipmentImageError(this)">`:`<span class="item-symbol"></span>`}</div><div class="character-info"><div class="character-detail-heading"><h3 class="character-detail-name">${escapeHtml(name)}</h3>${rarity!==""?`<div class="character-detail-rarity ${getRarityClass(rarity)}">${ri?`<img src="${escapeAttribute(ri)}" alt=""${imageAttrs()} onerror="this.style.display='none'">`:""}${escapeHtml(getRarityName(rarity))}</div>`:""}</div><div class="character-detail-level">Level <strong>${level}</strong></div>${createCharacterMeta(getValues(i.species,p.species),getValues(i.role,p.role),getValues(i.affinity,p.affinity))}${createCharacterStats(breakdown)}</div></div>${createEquipment(getCharacterEquipment(p))}${data[`c${id}`]?`<a class="character-test-link" href="/webpages/apps/damage_test.html?username=${encodeURIComponent(currentProfileName)}&amp;c=c${id}">Test this character’s damage <span aria-hidden="true">→</span></a>`:""}</div>`
+ const i=getCharacterInfo(id),p=savedCharacter(data,id),name=i.name||p.name||`Character ${id}`,rarity=p.rarity??i.rarity??"",splash=i.splash_image||"",ri=i.rarity_img||"";
+ const {level,breakdown}=characterStatResult(id,data);
+ return`<div class="character-details" id="character-details-${id}"><div class="character-actions"><button type="button" class="ranking-toggle" aria-expanded="false" aria-controls="ranking-panel-${id}" onclick="toggleRanking(this,'${id}')">View rankings</button>${data[`c${id}`]?`<a class="character-test-link" href="/webpages/apps/damage_test.html?username=${encodeURIComponent(currentProfileName)}&amp;c=c${id}">Test damage <span aria-hidden="true">→</span></a>`:""}</div><div class="character-normal"><div class="character-details-top"><div class="character-splash-wrap">${splash?`<img class="character-splash" src="${escapeAttribute(splash)}" alt=""${imageAttrs()} width="320" height="320" onerror="handleEquipmentImageError(this)">`:`<span class="item-symbol"></span>`}</div><div class="character-info"><div class="character-detail-heading"><h3 class="character-detail-name">${escapeHtml(name)}</h3>${rarity!==""?`<div class="character-detail-rarity ${getRarityClass(rarity)}">${ri?`<img src="${escapeAttribute(ri)}" alt=""${imageAttrs()} onerror="this.style.display='none'">`:""}${escapeHtml(getRarityName(rarity))}</div>`:""}</div><div class="character-detail-level">Level <strong>${level}</strong></div>${createCharacterMeta(getValues(i.species,p.species),getValues(i.role,p.role),getValues(i.affinity,p.affinity))}${createCharacterStats(breakdown)}</div></div>${createEquipment(getCharacterEquipment(p))}</div><div class="ranking-panel" id="ranking-panel-${id}" hidden></div></div>`
 }
 function createCharacterMeta(species,roles,affinities){
  const row=(label,items,type)=>items.length?`<div class="character-meta-block"><div class="character-meta-label">${label}</div><div class="character-meta-values">${createCharacterListItems(items,type)}</div></div>`:"";
