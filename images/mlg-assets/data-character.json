@@ -44,7 +44,8 @@
     "costume_3": {
         "id": "3",
         "name": "Cultivator",
-        "preview_path": "/images/character_art/pixel_art/c1_costume/costume_3.png"
+        "preview_path": "/images/character_art/pixel_art/c1_costume/costume3_idle1.gif",
+        "preview_size": [24, 48]
     },
 
     "base_stats": {
