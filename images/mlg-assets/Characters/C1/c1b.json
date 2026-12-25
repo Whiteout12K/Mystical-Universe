@@ -6,11 +6,11 @@
     "description": "{{nickname}} channels mana through {{possessive}} hands, forming spheres of energy and thrusting them at opponents.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Upon activation, converts the Basic Skill into special ranged orbs of light, dealing 270% of attack as small AoE damage. This state lasts 10 seconds and attacks at 90% of Basic Skill attack speed.",
+      {"text": "Upon activation, converts the Basic Skill into special ranged orbs of light, dealing <b><span data-dmg=\"value1\"></span>%</b> of attack as small AoE damage. This state lasts 10 seconds and attacks at 90% of Basic Skill attack speed.",
         "style": {"paddingTop": 7}},
-      {"text": "Orbs change to a random element from the unique elements represented by the active team. Each orb inflicts random debuffs and applies buffs to itself and allies based on its element.",
+      {"text": "Orbs change to a random element from the active team's unique elements. Each orb inflicts random debuffs and applies buffs to itself and allies based on its element.",
         "style": {"paddingTop": 7}},
-      {"text": "When {{nickname}} is off-field and the active character uses a Basic Skill Stage, 2 orbs rain down from the air at 1-second intervals, dealing {{possessive}} Basic Skill staged damage and conditions.",
+      {"text": "When {{nickname}} is off-field and the active character uses a Basic Skill Stage, 2 orbs rain down from the air instead at 1-second intervals, dealing {{possessive}} Basic Skill staged damage and conditions.",
         "style": {"paddingTop": 7}},
       {"text": "Hit opponents are chained to the ground, freezing their movement and decreasing their attack range until they break free. Each chain absorbs a single attack from its opponent before breaking.",
         "style": {"paddingTop": 7}},
@@ -18,7 +18,13 @@
         "style": {"paddingTop": 15, "fontSize": 7}},
       {"text": "Mana Cost: 250 MP",
         "style": {"paddingTop": 3, "fontSize": 7}}
-    ]
+    ],
+    "base_damage": {
+      "value1": 270
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 270, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "Alter-Dupes": {
