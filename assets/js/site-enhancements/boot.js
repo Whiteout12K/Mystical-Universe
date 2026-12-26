@@ -1,4 +1,4 @@
-import {isLocalEditorHost,canShowEditors,editorLinks} from './editor-navigation.js';
+import {isLocalEditorHost,canShowEditors,visibleEditorLinks} from './editor-navigation.js';
 import {flagsReady,el,link,readyWhen} from './core.js';
 const flags=await flagsReady;
 const stylesheet=el('link',{rel:'stylesheet',href:'/assets/css/site-enhancements.css'});document.head.append(stylesheet);
@@ -12,7 +12,7 @@ function syncEditorLinks(menu){
  menu.querySelectorAll('[data-editor-shortcut]').forEach(row=>row.remove());
  if(!canShowEditors(location.hostname,editorAccount))return;
  const heading=el('li',{class:'ml-local-editors-heading','data-editor-shortcut':''});heading.append(el('span',{},'Editors'));menu.append(heading);
- for(const item of editorLinks){const row=el('li',{'data-editor-shortcut':''}),anchor=link(item.label,item.href);if(!menu.classList.contains('wiki-nav-tree'))anchor.className='dropdown-item';row.append(anchor);menu.append(row);}
+ for(const item of visibleEditorLinks(location.hostname,editorAccount)){const row=el('li',{'data-editor-shortcut':''}),anchor=link(item.label,item.href);if(!menu.classList.contains('wiki-nav-tree'))anchor.className='dropdown-item';row.append(anchor);menu.append(row);}
 }
 document.addEventListener('ml-account-change',event=>{editorAccount=event.detail||{authenticated:false};for(const menu of exploreMenus)syncEditorLinks(menu);});
 if(!isLocalEditorHost(location.hostname))import('../account-preferences.js').then(module=>module.loadAccountPreferences()).then(account=>{editorAccount=account;for(const menu of exploreMenus)syncEditorLinks(menu);}).catch(()=>{});

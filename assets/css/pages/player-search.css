@@ -1,0 +1,58 @@
+body{margin:0;background:#12121a;color:#f6eee1;font-family:system-ui,sans-serif}
+#app{min-height:74vh}
+.profile-viewer{
+ --text:#f6eee1;--gold:#f4d69d;--muted:#c0b4ba;--line:#f4d69d33;
+ width:min(100% - 36px,820px);margin:auto;padding:clamp(27px,5vw,62px) 0 70px
+}
+.profile-viewer :is(a,input):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.viewer-header{
+ position:relative;isolation:isolate;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid var(--line);border-radius:18px;
+ background:radial-gradient(ellipse at 92% -16%,#5b3d50,transparent 65%),linear-gradient(135deg,#2a2438,#1a1827)
+}
+.viewer-header::before{content:"";position:absolute;z-index:-1;inset:0;background:url("/images/website/torch_trans.png") right 9% center / auto 88% no-repeat;opacity:.16}
+.viewer-header::after{content:"";position:absolute;inset:8px;border:1px solid #f4d69d29;border-radius:11px;pointer-events:none}
+.viewer-back{display:inline-block;margin-bottom:12px;color:var(--gold);font-size:.82rem;font-weight:650;text-decoration:none}
+.viewer-back:hover{color:#fff;text-decoration:underline}
+.viewer-title{margin:0;color:var(--text);font:clamp(2.1rem,5.5vw,3.65rem)/1.03 Georgia,serif}
+.viewer-subtitle{margin:9px 0 0;color:var(--muted);font-size:.94rem}
+.search-section{
+ margin-top:16px;padding:clamp(16px,3vw,25px);border:1px solid var(--line);border-radius:13px;
+ background:linear-gradient(145deg,#252133,#1c1a26)
+}
+.search-label{display:block;margin-bottom:8px;color:var(--gold);font-size:.89rem;font-weight:680}
+.search-input{width:100%;padding:11px 14px;border:1px solid #f4d69d52;border-radius:8px;background:#15131e;color:var(--text);color-scheme:dark;font:inherit}
+.search-input::placeholder{color:var(--muted)}
+.search-results{display:grid;gap:7px}
+.search-results:empty{display:none}
+.search-results:not(:empty){margin-top:10px}
+.search-result{
+ display:flex;align-items:center;gap:11px;padding:9px 12px;min-width:0;border:1px solid #ffffff18;border-radius:9px;
+ background:#1a1723;color:var(--text);text-decoration:none
+}
+.search-result:hover,.profile-box:hover{color:var(--text);border-color:#f4d69d81;background-color:#302735}
+.search-result-avatar,.avatar{
+ position:relative;flex:none;display:grid;place-items:center;border:1px solid #d6aa6370;border-radius:50%;
+ background:linear-gradient(145deg,#674452,#211b31);color:var(--gold)
+}
+.search-result-avatar{width:38px;height:38px}
+.search-result-avatar-image,.profile-avatar-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.search-result-avatar-frame,.profile-avatar-frame{position:absolute;inset:-7%;width:114%;height:114%;object-fit:contain;pointer-events:none}
+.search-result-name{min-width:0;overflow-wrap:anywhere;font-weight:700}
+.search-result-label{flex:none;margin-left:auto;color:var(--gold);font-size:.73rem}
+.search-message{margin:5px 0 0;color:var(--muted);font-size:.82rem}
+.profile-box{
+ display:block;position:relative;isolation:isolate;overflow:hidden;margin-top:16px;border:1px solid var(--line);
+ border-radius:14px;background:#292435;color:var(--text);text-decoration:none
+}
+.profile-box-banner{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 43%}
+.profile-box::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#181420e8,#2117278c)}
+.profile-box-inner{padding:clamp(17px,3vw,28px)}
+.profile-heading{display:flex;align-items:center;gap:clamp(12px,3vw,22px);min-width:0}
+.avatar-wrap{flex:none;width:clamp(56px,11vw,82px);aspect-ratio:1}
+.avatar{width:100%;height:100%;font:700 1.6rem Georgia,serif}
+.profile-info{min-width:0}
+.profile-name{margin:0;color:var(--text);font:700 clamp(1.25rem,4vw,1.85rem) Georgia,serif;overflow-wrap:anywhere}
+.profile-kicker{margin:0 0 3px;color:var(--muted);font-size:.71rem;font-weight:650}
+.rank{display:inline-block;margin-top:6px;color:var(--gold);font-size:.83rem;font-weight:650}
+.profile-arrow{margin-left:auto;color:var(--gold);font-size:1.3rem}
+.loading{padding:65px 20px;color:#c0b4ba;text-align:center}

@@ -66,7 +66,8 @@ setLoggedOut();
 
 function setupNavbarLogin(){
 const form=document.getElementById("navbarLoginForm"),dropdown=document.getElementById("loginDropdown"),message=document.getElementById("navbarLoginMessage");
-if(!form||!dropdown||!message)return;
+if(!form||!dropdown||!message||form.dataset.loginReady)return;
+form.dataset.loginReady="true";
 
 form.addEventListener("submit",async event=>{
 event.preventDefault();
@@ -102,15 +103,11 @@ window.location.reload();
 }
 
 function loadPageComponents(){
-loadComponent("header-placeholder","/includes/header.html");
-loadComponent("footer-placeholder","/includes/footer.html");
-loadComponent("subheader-placeholder","/includes/header.html");
-loadComponent("subfooter-placeholder","/includes/footer.html");
-loadComponent("sub4header-placeholder","/includes/header.html");
-loadComponent("sub4footer-placeholder","/includes/footer.html");
-
-loadComponent("homeheader-placeholder","/includes/header.html");
-loadComponent("homefooter-placeholder","/includes/footer.html");
+ for(const prefix of ["","sub","sub4","home"]){
+  for(const component of ["header","footer"]){
+   loadComponent(prefix+component+"-placeholder","/includes/"+component+".html");
+  }
+ }
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadPageComponents,{once:true});else loadPageComponents();
 

@@ -3,16 +3,17 @@
   const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname);
   const requestedPage=new URLSearchParams(location.search).get('page');
   const lockedPage=requestedPage&&/^\/wiki\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.html$/i.test(requestedPage)&&!requestedPage.includes('/wiki-editor/')&&!requestedPage.includes('/wiki-code/')?requestedPage.slice(6):null;
+  let hostedAccess=false,canReview=false;
   const state = {page:null, source:'', saved:'', pages:[], folder:null, remembered:null, handles:new Map(), mode:'visual', busy:false, history:[], historyIndex:0, lastEdit:0, lastBlock:null};
   const status = (text, error=false) => { $('status').textContent=text; $('status').classList.toggle('error',error); };
   function controls() {
     const dirty=state.source!==state.saved;
-    $('save').disabled=!state.page||!dirty||state.busy||(local&&!window.showDirectoryPicker);
+    $('save').disabled=!state.page||!dirty||state.busy||(!local&&!hostedAccess)||(local&&!window.showDirectoryPicker);
     $('discard').disabled=!state.page||!dirty||state.busy;
     $('undo').disabled=state.busy||state.historyIndex<=0;
     $('redo').disabled=state.busy||state.historyIndex>=state.history.length-1;
     $('insert-content').disabled=!state.page||state.busy;
-    $('change-state').textContent=state.busy?'Saving…':!state.page?'Choose a page':dirty?'Unsaved changes':'Saved';
+    $('change-state').textContent=state.busy?'Working…':!state.page?'Choose a page':dirty?'Unsaved changes':'Saved';
   }
   function resetHistory(){state.history=[state.source];state.historyIndex=0;state.lastEdit=0;}
   function changeSource(value,options={}){
@@ -27,6 +28,7 @@
   function historyStep(direction){const index=state.historyIndex+direction;if(state.busy||index<0||index>=state.history.length)return;state.historyIndex=index;state.source=state.history[index];state.lastEdit=0;render();status(direction<0?'Last change undone.':'Change restored.');}
   const wikiSource=/<script\b[^>]*\btype\s*=\s*["']text\/x-wiki["'][^>]*>([\s\S]*?)<\/script\s*>/i;
   async function readPage(path){
+    if(!local){const response=await fetch('/api/wiki-edits?'+new URLSearchParams({path:'/wiki/'+path}),{cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error||'Unable to load this wiki page.');return {path,source:WikiVisual.compactSource(data.source),baseHash:data.baseHash,revision:data.baseHash};}
     const handle=state.handles.get(path);
     let html;
     if(handle)html=await (await handle.getFile()).text();
@@ -37,12 +39,11 @@
   }
   async function savePage(){
     if(!local){
-      if(!lockedPage||state.page.path!==lockedPage)throw Error('Open Edit This Page on an existing article.');
-      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(state.page.html));
-      const baseHash=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('');
-      const response=await fetch('/api/wiki-edits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'/wiki/'+lockedPage,source:state.source,baseHash})});
-      const data=await response.json();if(!response.ok)throw Error(data.error||'Could not submit your edit.');
-      return {html:state.page.html,revision:state.page.revision,message:data.message};
+      if(!hostedAccess||!state.page||lockedPage&&state.page.path!==lockedPage)throw Error('Sign in and choose an existing wiki article.');
+      const response=await fetch('/api/wiki-edits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'/wiki/'+state.page.path,source:state.source,baseHash:state.page.baseHash})});
+      const data=await response.json();if(!response.ok)throw Error(data.error||'Could not submit your suggestion.');
+      return {baseHash:data.baseHash||state.page.baseHash,revision:data.baseHash||state.page.revision,message:data.message};
+
     }
     if(state.folder&&await state.folder.queryPermission({mode:'readwrite'})!=='granted'&&await state.folder.requestPermission({mode:'readwrite'})!=='granted')throw Error('Allow wiki folder access to save directly to this HTML file.');
     if(!state.folder){
@@ -84,8 +85,9 @@
     await writer.write(JSON.stringify({pages:state.pages.map(page=>({path:'/wiki/'+page.path.replace(/\.html?$/i,''),title:page.title}))},null,2)+'\n');await writer.close();
   }
   async function discoverPages(){
-    try{const r=await fetch('/wiki/article-index.json',{cache:'no-store'});if(r.ok){const data=await r.json();if(Array.isArray(data.pages)){state.pages=data.pages.map(page=>({path:page.path.slice(6)+(/\.html?$/i.test(page.path)?'':'.html'),title:page.title})).sort((a,b)=>a.path.localeCompare(b.path));tree();status('Wiki pages found automatically. Open Wiki Folder to include new local pages.');return;}}}catch{}
+    try{const r=await fetch('/wiki/article-index.json',{cache:'no-store'});if(r.ok){const data=await r.json();if(Array.isArray(data.pages)){state.pages=data.pages.map(page=>({path:page.path.slice(6)+(/\.html?$/i.test(page.path)?'':'.html'),title:page.title})).sort((a,b)=>a.path.localeCompare(b.path));tree();status(local?'Wiki pages found automatically. Open Wiki Folder to include new local pages.':'Choose an existing wiki article.');return;}}}catch{}
 
+    if(!local)throw Error('The wiki article index is unavailable. Try again later.');
     const response=await fetch('/sitemap.xml',{cache:'no-store'});
     if(!response.ok)throw Error('No wiki index found. Open Wiki Folder once to discover all local pages.');
     const xml=new DOMParser().parseFromString(await response.text(),'application/xml'),paths=new Set();
@@ -123,8 +125,8 @@
     if(!state.pages.length)$('page-tree').textContent='No wiki articles found.';
   }
   async function refresh(){
-    if(!local)return;
     try{
+      if(!local){await discoverPages();return;}
       if(!state.folder){await discoverPages();return;}
       const pages=[],handles=new Map();
       async function scan(folder,prefix=''){
@@ -156,7 +158,8 @@
     if(state.busy)return;
     if(lockedPage&&page.path!==lockedPage)return;
     if(state.source!==state.saved&&!confirm('Discard unsaved changes and open another page?'))return;
-    try{const data=await readPage(page.path);state.page=data;state.source=state.saved=data.source;resetHistory();$('page-title').textContent=page.title;$('open-page').href='/wiki/'+page.path;$('open-page').hidden=false;state.mode='visual';render();tree();sidebar(false);status('Editing wiki/'+page.path);}catch(error){status(error.message,true);}
+    state.busy=true;controls();$('editor-container').inert=true;status('Loading article…');
+    try{const data=await readPage(page.path);state.page=data;state.source=state.saved=data.source;resetHistory();$('page-title').textContent=page.title;$('open-page').href='/wiki/'+page.path;$('open-page').hidden=false;state.mode='visual';render();tree();sidebar(false);status('Editing wiki/'+page.path);}catch(error){status(error.message,true);}finally{state.busy=false;$('editor-container').inert=false;controls();}
   }
   function render(){
     state.lastBlock=null;state.selection=null;
@@ -251,16 +254,21 @@
   $('discard').addEventListener('click',()=>{if(confirm('Discard changes to this page?')){state.source=state.saved;resetHistory();render();status('Changes discarded.');}});
   $('save').addEventListener('click',async()=>{
     state.busy=true;controls();$('editor-container').inert=true;
-    try{const data=await savePage();state.page.html=data.html;state.page.revision=data.revision;state.saved=state.source;await refresh();status(data.message||'Saved wiki/'+state.page.path+'. Your normal GitHub push publishes it.');}
+    try{const data=await savePage();if(local){state.page.html=data.html;state.page.revision=data.revision;await refresh();}else{state.page.baseHash=data.baseHash;state.page.revision=data.revision;}state.saved=state.source;status(data.message||'Saved wiki/'+state.page.path+'. Your normal GitHub push publishes it.');}
     catch(error){status(error.message,true);}
     finally{state.busy=false;$('editor-container').inert=false;controls();}
   });
   window.addEventListener('beforeunload',event=>{if(state.source!==state.saved){event.preventDefault();event.returnValue='';}});
   if(lockedPage){$('toggle-pages').hidden=true;$('pages-panel').hidden=true;}
   if(!local){
-    $('choose-folder').hidden=true;$('toggle-pages').hidden=true;$('save').textContent='Submit Edit';
-    if(!lockedPage){document.querySelector('main').inert=true;status('Use Edit This Page on an existing wiki article.',true);return;}
-    openPage({path:lockedPage,title:lockedPage.split('/').pop().replace(/\.html$/,'')});
+    $('choose-folder').hidden=true;$('save').textContent='Submit suggestion';$('review-queue').hidden=true;
+    (async()=>{try{
+      const response=await fetch('/api/wiki-edits?capabilities=1',{cache:'no-store'}),access=await response.json();
+      if(!response.ok||!access.canSuggest){$('editor-container').inert=true;$('toggle-pages').hidden=true;status('Sign in to your Mystical Legends account to suggest wiki edits.',true);$('editor-sign-in').hidden=false;return;}
+      hostedAccess=true;canReview=access.canReview===true;$('review-queue').hidden=!canReview;$('save').textContent=canReview?'Save & publish':'Submit suggestion';
+      await refresh();sidebar(!lockedPage);
+      if(lockedPage){const page=state.pages.find(page=>page.path===lockedPage);if(!page)throw Error('This article is not in the current wiki index.');await openPage(page);}
+    }catch(error){status(error.message,true);}})();
     return;
   }
   if(!window.showDirectoryPicker){$('choose-folder').disabled=true;}

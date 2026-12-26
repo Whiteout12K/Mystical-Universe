@@ -1,0 +1,107 @@
+*{box-sizing:border-box}
+:root{--gold:#d6aa45;--gold2:#f0ca69;--text:#f5ead2;--muted:#a99e8e;--line:#d6aa4538}
+html{min-height:100%;background:#0c0b0c}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Arial,sans-serif;background:radial-gradient(circle at 50% -8%,#52342d 0,#241a1c 28%,#151315 60%,#0b0a0b 100%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.035;background-image:linear-gradient(#d6aa45 1px,transparent 1px),linear-gradient(90deg,#d6aa45 1px,transparent 1px);background-size:48px 48px}
+button,input,select{font:inherit}
+.tier-page{width:min(1180px,95%);margin:34px auto 160px}
+
+/* HEADER */
+.page-header{text-align:center;margin-bottom:20px}
+.page-header h1{margin:0;color:var(--gold2);font-family:Arial, Helvetica, sans-serif,serif;font-size:36px;letter-spacing:.07em;text-shadow:0 2px 13px #000}
+.page-header p{margin:7px 0 0;color:var(--muted);font-size:9px;letter-spacing:.17em;text-transform:uppercase}
+
+/* CONTROLS */
+.controls{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:0 auto 17px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(145deg,#21191bdd,#110f10ed);box-shadow:0 9px 28px #0009}
+.control-group{display:flex;align-items:center;gap:6px}
+.control-label{color:var(--muted);font-size:8px;font-weight:900;letter-spacing:.11em;text-transform:uppercase}
+.tier-count{width:61px;padding:7px 8px;border:1px solid #d6aa4540;border-radius:5px;outline:0;color:var(--text);background:#171314;font-size:10px;font-weight:800}
+.action-btn{padding:7px 11px;border:1px solid #d6aa4545;border-radius:5px;background:linear-gradient(#2a2021,#171314);color:var(--text);font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:.18s}
+.action-btn:hover{border-color:#d6aa4585;background:#342627;box-shadow:0 0 15px #d6aa4525}
+.export-btn{color:#17120b;border-color:#d6aa45;background:linear-gradient(#f1cf74,#c99535)}
+.export-btn:hover{background:linear-gradient(#ffe18b,#d5a33e)}
+
+/* EXPORT */
+.export-shell{position:relative}
+.export-area{width:100%;padding:13px;border:1px solid #d6aa4538;border-radius:10px;background:radial-gradient(circle at 50% 0,#58332426,transparent 35%),linear-gradient(160deg,#201719,#0e0d0e 68%);box-shadow:0 15px 38px #000c}
+.tier-title{display:block;width:100%;margin:0 0 11px;padding:4px 8px;color:var(--gold2);font-family:Georgia,serif;font-size:25px;font-weight:900;text-align:center;outline:0;border:1px solid transparent;border-radius:4px;text-shadow:0 2px 10px #000}
+.tier-title:hover,.tier-title:focus{border-color:#d6aa4538;background:#0002}
+.tier-title:empty:before{content:"Mystical Legends Tier List";color:#71675b}
+
+/* TIER */
+.tier-wrapper{position:relative;padding-right:38px}
+.tier-wrapper+.tier-wrapper{margin-top:1px}
+.tier-row{--tier:#d76868;display:grid;grid-template-columns:150px 1fr;min-height:91px;border:1px solid #d6aa4520;border-radius:4px;overflow:hidden;background:#0d0c0d}
+.tier-label{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;padding:7px 10px;background:var(--tier);color:#171313;text-align:center;box-shadow:inset -1px 0 #0005}
+.tier-name{width:100%;outline:0;font-size:17px;font-weight:1000;line-height:1.05;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px #fff4}
+.tier-name:empty:before{content:"Tier";opacity:.45}
+
+/* TIER TOOLS */
+.tier-tools{position:absolute;right:4px;top:50%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;transform:translateY(-50%)}
+.color-wrap{position:relative;width:25px;height:25px;border:1px solid #d6aa4570;border-radius:50%;background:#171314;box-shadow:0 3px 10px #0009;overflow:hidden;cursor:pointer}
+.color-wrap:before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--tier);pointer-events:none}
+.tier-color{position:absolute;inset:-6px;width:40px;height:40px;padding:0;border:0;opacity:0;cursor:pointer}
+.tier-delete{width:25px;height:25px;padding:0;border:1px solid #d6aa4535;border-radius:50%;background:#171314;color:#c7b8a4;font-size:14px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 3px 10px #0009;transition:.15s}
+.tier-delete:hover{border-color:#c85e65;color:#fff;background:#55232a}
+
+/* DROP */
+.tier-drop{min-width:0;min-height:89px;padding:5px;display:flex;align-items:flex-start;align-content:flex-start;flex-wrap:wrap;gap:4px;background:linear-gradient(135deg,#131113,#0e0d0e);transition:.15s}
+.tier-drop.drag-over{background:#292019;box-shadow:inset 0 0 25px #d6aa4525}
+
+/* RARITY BACKGROUNDS */
+.rarity-c{background:linear-gradient(145deg,#636363,#181818)}
+.rarity-un{background:linear-gradient(145deg,#80bd66,#3c5b32)}
+.rarity-r{background:linear-gradient(145deg,#2929ff,#222271)}
+.rarity-sr{background:linear-gradient(145deg,#a726fd,#431960)}
+.rarity-ssr{background:linear-gradient(145deg,#f6a42a,#834b10)}
+.rarity-ur{background:linear-gradient(145deg,#ff3737,#741111)}
+.rarity-lr{background:linear-gradient(145deg,#d3acbf,#644b58)}
+
+/* CHARACTER - EXACT 10/14 */
+.character-card{position:relative;flex:0 0 58px;width:58px;aspect-ratio:10/14;overflow:hidden;border:0;border-radius:5px;cursor:grab;padding:0;isolation:isolate;box-shadow:0 3px 8px #000c;transition:.13s}
+.character-card:hover{z-index:5;transform:translateY(-2px) scale(1.025);filter:brightness(1.08);box-shadow:0 6px 13px #000d,0 0 10px var(--rarity-glow,#d6aa4528)}
+.character-card:active{cursor:grabbing}
+.character-card.dragging{opacity:.25;transform:scale(.92)}
+.character-card.selected{outline:2px solid var(--gold2);box-shadow:0 0 0 2px #d6aa4535,0 5px 13px #000e}
+.character-card:before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border:1px solid #f0ca6940;border-radius:inherit}
+.character-card:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,#fff0 55%,#0005 100%)}
+.character-image{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none}
+
+/* Keeps rarity color visibly behind/around image */
+.character-card .character-image{background:transparent}
+
+/* UNRANKED */
+.unranked-wrap{margin-top:18px}
+.unranked-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.unranked-title{color:var(--gold2);font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.unranked-count{color:var(--muted);font-size:8px}
+.unranked{min-height:101px;padding:7px;display:flex;align-items:flex-start;align-content:flex-start;flex-wrap:wrap;gap:5px;border:1px solid #d6aa4530;border-radius:7px;background:linear-gradient(145deg,#20191a,#100e0f);box-shadow:0 8px 22px #0009}
+.unranked.drag-over{background:#2a211c;box-shadow:inset 0 0 25px #d6aa4526}
+.loading{width:100%;padding:28px;text-align:center;color:var(--muted);font-size:10px}
+.help{margin-top:8px;text-align:center;color:#81766a;font-size:8px;line-height:1.5}
+
+/* EXPORT MODE */
+.exporting .tier-title{border-color:transparent;background:transparent}
+.exporting .character-card{transform:none!important;outline:0!important}
+.exporting .tier-drop.drag-over{background:linear-gradient(135deg,#131113,#0e0d0e);box-shadow:none}
+.exporting .tier-wrapper{padding-right:0}
+.exporting .tier-tools{display:none}
+
+/* MOBILE */
+@media(max-width:700px){
+ .tier-page{width:calc(100% - 14px);margin:21px auto 125px}
+ .page-header{margin-bottom:15px}.page-header h1{font-size:26px}.page-header p{font-size:7px}
+ .controls{gap:5px;padding:7px}.action-btn{padding:6px 8px;font-size:7px}.control-label{font-size:7px}.tier-count{width:53px;padding:6px;font-size:9px}
+ .export-area{padding:7px}.tier-title{font-size:18px;margin-bottom:8px}
+ .tier-wrapper{padding-right:31px}
+ .tier-row{grid-template-columns:92px 1fr;min-height:73px}
+ .tier-label{padding:5px}.tier-name{font-size:12px}
+ .tier-drop{min-height:71px;padding:3px;gap:3px}
+ .character-card{flex-basis:46px;width:46px;border-radius:4px}
+ .tier-tools{right:2px;gap:4px}.color-wrap,.tier-delete{width:21px;height:21px}.tier-delete{font-size:11px}
+ .unranked{min-height:84px;gap:4px;padding:5px}.help{font-size:7px}
+}
+@media(max-width:420px){
+ .tier-row{grid-template-columns:78px 1fr}.tier-name{font-size:10px}
+ .character-card{flex-basis:41px;width:41px}.tier-drop{gap:2px}
+}

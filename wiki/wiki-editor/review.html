@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Wiki Edit Reviews</title><link rel="stylesheet" href="/wiki/wiki-editor/editor.css"><script type="module" src="/wiki/wiki-editor/review.js"></script></head><body>
-<header><h1>Wiki Edit Reviews</h1><a href="/">← Back to Home</a><button id="refresh-reviews" type="button">Refresh</button></header>
-<main><p id="review-status" role="status">Loading…</p><div id="review-list"></div></main>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Wiki Suggestion Review</title><link rel="stylesheet" href="/wiki/wiki-editor/editor.css"><script type="module" src="/wiki/wiki-editor/review.js"></script></head><body>
+<header><h1>Wiki Suggestions</h1><a href="/wiki/wiki-editor/index.html">Wiki Editor</a><a href="/wiki/home">Wiki Home</a><button id="refresh-reviews" type="button">Refresh</button></header>
+<main><p id="review-status" role="status">Loading…</p>
+<section id="review-toolbar" hidden aria-label="Review filters and actions">
+ <div class="review-toolbar-row"><label>Status <select id="review-filter"><option value="pending">Pending</option><option value="published">Published</option><option value="all">All</option></select></label><label>Find suggestion <input id="review-search" type="search" placeholder="Article or author"></label></div>
+ <div class="review-toolbar-row"><label><input type="checkbox" id="review-select-all"> Select visible suggestions</label><span id="review-selection"></span><button id="review-approve" type="button">Publish selected</button><button id="review-discard" type="button">Discard selected</button><button id="review-remove" type="button">Remove selected history</button></div>
+</section>
+<div id="review-results" role="status"></div><div id="review-list"></div>
+<nav id="review-pagination" hidden aria-label="Review pages"><button id="review-prev" type="button">Previous</button><span id="review-page"></span><button id="review-next" type="button">Next</button></nav>
+</main></body></html>

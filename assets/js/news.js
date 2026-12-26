@@ -7,6 +7,7 @@
   const titleTags = {'mlg hub':'Game', 'mystical legends book series':'Series'};
   const pageTag = container.dataset.newsTag || Object.entries(titleTags).find(([key]) => document.title.toLowerCase().includes(key))?.[1];
   let articles = [], count = 2, tag = pageTag || 'all', query = '', ready = false;
+  const dateFormat = new Intl.DateTimeFormat('en-US', {month:'long', day:'numeric', year:'numeric', timeZone:'UTC'});
   const status = document.createElement('p');
   status.setAttribute('role', 'status'); container.before(status);
   const retry = document.createElement('button');
@@ -37,7 +38,7 @@
         } else { link.append(image); }
       }
       const date = document.createElement('time'); date.className = 'news-card-date'; date.dateTime = item.date;
-      date.textContent = new Intl.DateTimeFormat('en-US', {month:'long', day:'numeric', year:'numeric', timeZone:'UTC'}).format(new Date(item.date)); link.append(date);
+      date.textContent = dateFormat.format(new Date(item.date)); link.append(date);
       const heading = document.createElement('h3'); heading.textContent = item.title; link.append(heading); container.append(link);
     }
     more.style.display = count < filtered.length ? 'block' : 'none';
@@ -49,8 +50,15 @@
     if (pageTag) return;
     for (const value of ['all', ...new Set(articles.flatMap(a => a.tags))]) {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'tag-btn'; button.textContent = value === 'all' ? 'All' : value;
-      button.classList.toggle('active', value === tag); button.setAttribute('aria-pressed', String(value === tag));
-      button.addEventListener('click', () => { tag = value; count = 2; buildTags(); render(); }); bar.append(button);
+      button.dataset.newsTag = value;
+      button.addEventListener('click', () => { tag = value; count = 2; syncTags(); render(); }); bar.append(button);
+    }
+    syncTags();
+  }
+  function syncTags() {
+    for (const button of bar.querySelectorAll('[data-news-tag]')) {
+      const active = button.dataset.newsTag === tag;
+      button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
     }
   }
   async function load() {

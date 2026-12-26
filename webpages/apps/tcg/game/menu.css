@@ -118,3 +118,17 @@ body.tcg-menu{background:radial-gradient(ellipse at 18% 22%,#6e593c20,transparen
 .tcg-template-copy h3{margin:0 0 10px;font:22px Georgia,serif;color:#f0d59b}.tcg-template-copy p{margin:0 0 14px;color:#c9c3ba;font:13px/1.6 Arial,sans-serif}
 .tcg-template-copy button{min-height:44px;width:100%;font-weight:600}
 @media(max-width:450px){.tcg-template-choice{grid-template-columns:78px minmax(0,1fr);padding:13px;gap:13px}.tcg-template-copy h3{font-size:19px}.tcg-template-copy p{font-size:12px}}
+
+/* Campaign uses the existing game theme and responsive mode shell. */
+.tcg-campaign{width:100%;max-width:1080px;margin:auto;display:grid;gap:28px}
+.tcg-campaign-header{padding:clamp(18px,4vw,32px);border:1px solid #d5b47855;border-radius:14px;background:radial-gradient(ellipse at top right,#77465b44,transparent 65%),#201723}
+.tcg-campaign-header h2{font-size:clamp(1.8rem,4vw,2.7rem);margin:.25em 0}
+.tcg-campaign-header progress{display:block;width:100%;height:9px;accent-color:#d5b478;margin:12px 0}
+.tcg-campaign-chapter>header{border-left:3px solid var(--chapter-color);padding:5px 15px;margin-bottom:15px}
+.tcg-campaign-chapter>header h3{color:var(--chapter-color);margin:3px 0}
+.tcg-campaign-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcg-campaign-mission{display:flex;flex-direction:column;gap:7px;padding:18px;border:1px solid #d5b47838;border-radius:12px;background:linear-gradient(150deg,#382635,#1f1925);min-width:0}
+.tcg-campaign-mission h4{font-size:1.2rem;margin:0;color:#f2d9aa}.tcg-campaign-mission p{margin:0;font-size:.93rem}.tcg-campaign-medals{color:#e3c17d;font-size:.8rem;letter-spacing:.04em}
+.tcg-campaign-status{margin-top:auto!important;padding-top:10px;color:#dfc6d5;font-size:.78rem!important}.tcg-campaign-actions{display:flex;gap:7px;flex-wrap:wrap}.tcg-campaign-actions button{flex:1;min-width:0}.tcg-campaign-mission.is-locked{opacity:.64}
+.tcg-campaign-brief{display:grid;gap:10px}.tcg-campaign-brief p,.tcg-campaign-brief h3{margin:0}.tcg-campaign-brief ul{padding-left:20px;line-height:1.6}
+@media(max-width:680px){.tcg-campaign-grid{grid-template-columns:1fr}.tcg-campaign-header{padding:16px}.tcg-campaign-mission{padding:14px}}

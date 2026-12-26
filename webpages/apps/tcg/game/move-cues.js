@@ -2,7 +2,7 @@ import {catalog} from '../shared/cards.js';
 import {definition,attackPower,attackElement,defenseOptions,damagePreview,reactionDetails,characterAttacks} from './engine.js';
 import {cardAbilities,triggerLabel} from '../shared/abilities.js';
 import {effectDefinitions} from '../shared/effects.js';
-export const moveHoldMs=2700;
+export const moveHoldMs=2000;
 export function describeMove(game,action,owner){
  if(action.kind==='roll-crit')return{text:'Rolling [Crit] · dice',sourceUid:game.pending?.attacker};
  if(action.kind==='resolve-area')return{text:'Resolving the area attack.',sourceUid:game.pending?.attacker};

@@ -17,7 +17,7 @@
   document.addEventListener('ml-wiki-theme-change',apply);apply();
   const anchor=document.querySelector('[data-wiki-back-to-top]');if(anchor){anchor.after(toggle);toggle.after(message);
     if(document.querySelector('script[type="text/x-wiki"]')){
-      const edit=document.createElement('a');edit.className='wiki-theme-toggle';edit.textContent='Edit This Page';
+      const edit=document.createElement('a');edit.className='wiki-theme-toggle';edit.textContent=/^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(location.hostname)||account.currentAccount()?.authenticated?'Edit This Page':'Sign in to suggest edits';
       let path=location.pathname.replace(/\/$/,'');if(!path.endsWith('.html'))path+='.html';
       edit.href='/wiki/wiki-editor/?'+new URLSearchParams({page:path});message.after(edit);
     }}

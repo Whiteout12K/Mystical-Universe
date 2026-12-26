@@ -10,16 +10,15 @@ export async function submitSkillSave({path,source,baseSaved,baseHash,fetcher=fe
   const result=await response.json().catch(()=>null);
   if(!result)throw Error('The save service returned an invalid response. Your draft is still available; try again.');
   if(!response.ok)throw Error(result.error||'Could not submit skill changes.');
-  if(typeof result.message!=='string'||typeof result.id!=='string')throw Error('The save service did not confirm this revision. Your draft is still available. Check the review queue before retrying.');
-  if(typeof result.published!=='boolean')result.published=Boolean(result.commit);
+  if(result.published!==true||typeof result.message!=='string'||typeof result.id!=='string')throw Error('The save service did not confirm this revision. Your draft is still available. Reload the latest source before retrying if needed.');
   return result;
  }catch(error){
-  if(controller.signal.aborted)throw Error('The save request timed out. Your draft is still available. Check the review queue before retrying.');
+  if(controller.signal.aborted)throw Error('The save request timed out. Your draft is still available. Reload the latest source before retrying if needed.');
   throw error;
  }finally{clearTimeout(timer);}
 }
 export function completeSkillSave(entry,snapshot,result){
  entry.saved=snapshot;
- entry.pendingReview=result.published===false;
+ entry.baseSaved=snapshot;
  if(result.published&&result.baseHash)entry.baseHash=result.baseHash;
 }

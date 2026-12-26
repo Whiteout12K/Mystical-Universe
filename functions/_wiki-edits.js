@@ -1,5 +1,5 @@
 import {ensureReviewRetention} from './_review-retention.js';
-import {currentPlayerUser,digest} from './_player-session.js';
+import {digest} from './_player-session.js';
 export const wikiBlock=/<script\b[^>]*\btype\s*=\s*["']text\/x-wiki["'][^>]*>([\s\S]*?)<\/script\s*>/i;
 export function wikiPath(value){
  const path=String(value||'');
@@ -11,10 +11,20 @@ export function replaceWiki(html,source){
  if(!wikiBlock.test(html))throw Error('This page is not an editable wiki article.');
  return html.replace(wikiBlock,full=>full.slice(0,full.indexOf('>')+1)+source+full.slice(full.lastIndexOf('</')));
 }
-export async function reviewer(context){
- const user=await currentPlayerUser(context.request,context.env);
- const allowed=String(context.env.WIKI_REVIEWERS||'Avery,Admin').split(',').map(name=>name.trim());
- return user&&allowed.includes(user.username)?user:null;
+export const isWikiReviewer=user=>['Avery','Admin'].includes(user?.username);
+export async function existingWikiPath(context,value){
+ const path=wikiPath(value),response=await context.env.ASSETS.fetch(new URL('/wiki/article-index.json',context.request.url));
+ if(!response.ok)throw Error('Wiki article index is unavailable.');
+ const {pages}=await response.json();
+ if(!Array.isArray(pages)||!pages.some(page=>page.path===path||page.path+'.html'===path))throw Error('Choose an existing indexed wiki article.');
+ return path;
+}
+const decodeGitHub=content=>new TextDecoder().decode(Uint8Array.from(atob(content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+export async function readWikiArticle(context,path,live=false){
+ await existingWikiPath(context,path);let html;
+ if(live&&context.env.WIKI_GITHUB_TOKEN){const file=await github(context.env,path);if(file.type!=='file'||!file.sha||!file.content)throw Error('Only existing wiki pages can be edited.');html=decodeGitHub(file.content);}
+ else{let url=new URL(path,context.request.url),asset;for(let hop=0;hop<4;hop++){asset=await context.env.ASSETS.fetch(url);if(![301,302,307,308].includes(asset.status))break;const next=new URL(asset.headers.get('Location'),url);if(next.origin!==new URL(context.request.url).origin)throw Error('Invalid wiki redirect.');url=next;}if(!asset.ok)throw Error('Only existing wiki pages can be edited.');html=await asset.text();}
+ const source=wikiBlock.exec(html)?.[1];if(source==null)throw Error('This page is not an editable wiki article.');return {html,source,baseHash:await digest(source)};
 }
 export async function ensureWikiEdits(env){
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS wiki_edits (id TEXT PRIMARY KEY,path TEXT NOT NULL,source TEXT NOT NULL,base_source TEXT,base_hash TEXT NOT NULL,author TEXT NOT NULL,client_hash TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at INTEGER NOT NULL,reviewer TEXT,commit_sha TEXT)`).run();
@@ -24,6 +34,10 @@ export async function ensureWikiEdits(env){
   catch(error){if(!String(error.message).includes('duplicate column'))throw error;}
  }
  await ensureReviewRetention(env.DB,'wiki_edits');
+ await env.DB.prepare('CREATE INDEX IF NOT EXISTS wiki_edits_status_time ON wiki_edits(status,created_at,id)').run();
+ await env.DB.prepare('CREATE INDEX IF NOT EXISTS wiki_edits_author_time ON wiki_edits(author,created_at)').run();
+ await env.DB.prepare('CREATE INDEX IF NOT EXISTS wiki_edits_path_author ON wiki_edits(path,author,status)').run();
+ await env.DB.prepare("UPDATE wiki_edits SET status='pending',published_at=NULL WHERE status='publishing' AND published_at<?").bind(Date.now()-600000).run();
 }
 export async function github(env,path,options={}){
  if(!env.WIKI_GITHUB_TOKEN)throw Error('Publishing needs the WIKI_GITHUB_TOKEN server secret. The edit remains in the queue.');
@@ -33,14 +47,18 @@ export async function github(env,path,options={}){
  return response.json();
 }
 export async function publishWikiEdit(context,edit,user){
- wikiPath(edit.path);
+ if(!isWikiReviewer(user))throw Error('Reviewer sign-in required.');
+ await existingWikiPath(context,edit.path);
  const file=await github(context.env,edit.path);
  if(file.type!=='file'||!file.sha||!file.content)throw Error('An existing HTML page is required.');
- const html=new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
- if(await digest(html)!==edit.base_hash)throw Error('This page changed after this edit was started. Reopen it and merge the changes before publishing.');
- const updated=replaceWiki(html,edit.source),bytes=new TextEncoder().encode(updated);
+ const html=decodeGitHub(file.content),current=wikiBlock.exec(html)?.[1];
+ if(current==null)throw Error('This page is no longer an editable wiki article.');
+ const updated=replaceWiki(html,edit.source),currentHash=await digest(current);
+ if(current===edit.source){await context.env.DB.prepare("UPDATE wiki_edits SET status='published',reviewer=?,published_at=?,source=? WHERE id=? AND status='publishing'").bind(user.username,Date.now(),edit.source,edit.id).run();return null;}
+ if(currentHash!==edit.base_hash&&current!==edit.base_source&&await digest(html)!==edit.base_hash)throw Error('This page changed. Review its latest source and merge before publishing.');
+ const bytes=new TextEncoder().encode(updated);
  let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
  const result=await github(context.env,edit.path,{method:'PUT',body:JSON.stringify({message:'Update wiki article: '+edit.path+' (review '+edit.id+')',content:btoa(binary),sha:file.sha,branch:context.env.WIKI_GITHUB_BRANCH||'main'})});
- await context.env.DB.prepare("UPDATE wiki_edits SET status='published',reviewer=?,commit_sha=?,published_at=? WHERE id=?").bind(user.username,result.commit.sha,Date.now(),edit.id).run();
+ await context.env.DB.prepare("UPDATE wiki_edits SET status='published',reviewer=?,commit_sha=?,published_at=?,source=?,base_source=?,base_hash=? WHERE id=? AND status='publishing'").bind(user.username,result.commit.sha,Date.now(),edit.source,current,currentHash,edit.id).run();
  return result.commit.sha;
 }

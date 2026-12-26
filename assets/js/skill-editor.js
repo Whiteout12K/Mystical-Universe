@@ -24,7 +24,7 @@ const el = (tag, text, className) => {
   if (className) node.className = className;
   return node;
 };
-const documents = new Map();
+const documents = new Map(),sourceHashes=new Map();
 let sharedSkills={},effectsSource='',effectsDirectory=null;
 let roster = {}, effects = {}, currentId = '', sourceId = '', selectedSkill = '', view = 'visual';
 let saving = false,canPublish=false;
@@ -51,6 +51,7 @@ async function skillSourceResponse(path){
   const response=await fetch('/api/skill-edits?'+new URLSearchParams({path}),{cache:'no-store',signal:AbortSignal.timeout(15000)});
   const result=await response.json().catch(()=>null);
   if(!response.ok||!result?.source)throw Error(result?.error||'Could not load the latest skill file. Try again.');
+  sourceHashes.set(path,result.baseHash);
   return new Response(result.source,{headers:{'Content-Type':'application/json'}});
  }
  return fetch(path,{cache:'no-cache'});
@@ -64,7 +65,7 @@ let draftTimer,pendingDraft,refreshFrame=0;
 function persistDraft(id,entry){
  if(!entry)return;
  try{
-  if(JSON.stringify(entry.data)===entry.saved&&!entry.pendingReview)localStorage.removeItem(storageKey(id));
+  if(JSON.stringify(entry.data)===entry.saved)localStorage.removeItem(storageKey(id));
   else localStorage.setItem(storageKey(id),JSON.stringify(entry.data));
   storageFailed=false;
  }catch{storageFailed=true;status('This browser cannot keep a local draft. Copy, download, or save your JSON before leaving.',true);}
@@ -95,7 +96,7 @@ function updateSaveButton() {
   }
   $('save-file').textContent=saving?'Saving…':'Save';
   $('save-file').setAttribute('aria-busy',String(saving));
-  $('save-file').disabled = (local&&!(catalogMode()?effectsDirectory:directory)) || !entry || saving || !changed;
+  $('save-file').disabled = (!local&&!canPublish) || (local&&!(catalogMode()?effectsDirectory:directory)) || !entry || saving || !changed;
 }
 function refreshState() {
   const entry = current();
@@ -104,7 +105,7 @@ function refreshState() {
   for(const section of $('skill-fields').querySelectorAll('[data-skill-id]'))section.toggleAttribute('data-editor-active',section.dataset.skillId===selectedSkill);
   $('preview-level').max=Math.max(10,...Object.values(entry.data).map(item=>item.max_level||1));
   $('preview-level-label').textContent='Level';
-  $('change-state').textContent = changed ? 'Unsaved changes' : entry.pendingReview?'Queued for review':'Loaded JSON';
+  $('change-state').textContent = changed ? 'Unsaved changes' : 'Loaded JSON';
   const selectedOption = $('skill-select').selectedOptions[0];
   if (selectedOption && skill()) selectedOption.textContent = selectedSkill + (skill().name ? ' · ' + skill().name : '');
   $('undo').disabled = !entry.undo.length;
@@ -213,7 +214,7 @@ async function selectEffects(){
  if(!documents.has('effects')){
   let data=clone(effects);const saved=JSON.stringify(data);
   try{const draft=localStorage.getItem(storageKey('effects'));if(draft)data=validateEffects(JSON.parse(draft));}catch{}
-  documents.set('effects',{data,saved,baseSaved:saved,undo:[],redo:[]});
+  documents.set('effects',{data,saved,baseSaved:saved,baseHash:sourceHashes.get('/images/mlg-assets/data-effects.json'),undo:[],redo:[]});
  }
  selectedSkill=Object.keys(current().data)[0]||'';view='visual';sourceDirty=false;
  $('character-title').textContent='Effects';$('file-path').textContent='images/mlg-assets/data-effects.json';$('open-character').href='/webpages/game-codex.html';$('open-character').hidden=false;$('workspace').hidden=false;$('variant-control').hidden=true;
@@ -230,7 +231,7 @@ async function selectEquipment(kind){
    const response=await skillSourceResponse('/images/mlg-assets/'+equipmentEditors[kind].file);if(!response.ok)throw Error('Could not load equipment.');
    const original=await response.text();catalogSources[kind]=original;equipmentTemplates[kind]=Object.values(JSON.parse(original))[0];let data=validateEquipment(JSON.parse(original),kind);const saved=JSON.stringify(data);
    try{const draft=localStorage.getItem(storageKey(kind));if(draft)data=validateEquipment(JSON.parse(draft),kind);}catch{}
-   documents.set(kind,{data,saved,baseSaved:saved,undo:[],redo:[]});
+   documents.set(kind,{data,saved,baseSaved:saved,baseHash:sourceHashes.get('/images/mlg-assets/'+equipmentEditors[kind].file),undo:[],redo:[]});
   }
   if(version!==loadVersion)return;
   selectedSkill=Object.keys(current().data)[0]||'';view='visual';sourceDirty=false;
@@ -331,7 +332,7 @@ async function selectCharacter(id) {
         if (draft) { data = parseDocument(draft); restored = true; }
       } catch { /* The source file remains available if browser storage is unavailable. */ }
       const colored = colorSkillDocument(data, colorHTML);
-      documents.set(fileId, {data: colored, saved, baseSaved:saved, undo: JSON.stringify(colored) === JSON.stringify(data) ? [] : [clone(data)], redo: [], missing, restored});
+      documents.set(fileId, {data: colored, saved, baseSaved:saved, baseHash:sourceHashes.get(path), undo: JSON.stringify(colored) === JSON.stringify(data) ? [] : [clone(data)], redo: [], missing, restored});
     }
     if (version !== loadVersion) return;
     const inherited=skillSourceIds(roster,id).filter(key=>key!==fileId);
@@ -1121,7 +1122,7 @@ $('open-folder').onclick = async () => {
   } catch (error) { if (error.name !== 'AbortError') status(error.message, true); }
 };
 $('save-file').onclick = async () => {
-  if (saving || !current() || (local&&!(catalogMode()?effectsDirectory:directory)) || !applySource()) return;
+  if ((!local&&!canPublish) || saving || !current() || (local&&!(catalogMode()?effectsDirectory:directory)) || !applySource()) return;
   const entry=current(),id=sourceId,isCatalog=catalogMode(),filename=isCatalog?catalogFile():null;
   const targetDirectory=isCatalog?effectsDirectory:directory,path=isCatalog?'/images/mlg-assets/'+filename:skillSourcePath(roster,id);
   const snapshot=JSON.stringify(entry.data);
@@ -1150,10 +1151,10 @@ window.addEventListener('beforeunload', event => {
 });
 async function start() {
   try {
+    if(!local){document.body.inert=true;try{const response=await fetch('/api/skill-edits?capabilities=1',{cache:'no-store',signal:AbortSignal.timeout(5000)});canPublish=response.ok&&(await response.json()).canPublish===true;}catch{}document.body.inert=false;if(!canPublish){for(const child of [...document.body.children])if(!child.matches('script,style,link')){child.hidden=true;child.inert=true;child.style.display='none';}const notice=el('main');notice.append(el('h1','Skill Editor'),el('p','Only Avery can edit skills. Sign in as Avery to continue.'));const link=el('a','Sign in');link.href='/webpages/account.html';notice.append(link);document.body.append(notice);return;}}
     const rememberedFolder = folderStore().catch(() => null);
     const rememberedEffects=folderStore(undefined,'effects-folder').catch(()=>null);
     const cssRequest = fetch('/assets/css/mlg.css').then(response => response.text());
-    if(!local){try{const response=await fetch('/api/skill-edits?capabilities=1',{cache:'no-store',signal:AbortSignal.timeout(5000)});canPublish=response.ok&&(await response.json()).canPublish===true;}catch{}}
     [roster,effectsSource]=await Promise.all([json('/images/mlg-assets/data-character.json'),skillSourceResponse('/images/mlg-assets/data-effects.json').then(response=>{if(!response.ok)throw Error('Could not load effects.');return response.text();})]);
     effects=validateEffects(JSON.parse(effectsSource));
     for (const [id, effect] of Object.entries(effects).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)))) {

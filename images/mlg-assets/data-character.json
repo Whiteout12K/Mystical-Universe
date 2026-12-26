@@ -299,7 +299,7 @@
     "id": 4,
     "profile_image": "/images/character_art/Character_Heads/main_character_head.png",   
 
-    "splash_image": "/images/character_art/alana_thelio_full.png",
+    "splash_image": "/images/character_art/zilana_thelio_full.png",
     "splash_color": "drop-shadow(0 0 18px rgba(80, 168, 240, 0.378))",
     "button_color": "#b6e4a7",
 
@@ -902,9 +902,9 @@
 
   "c13": {
     "id": 13,
-    "profile_image": "",
+    "profile_image": "/images/character_art/Character_Heads/elmor_locks_head.png",
 
-    "splash_image": "/images/character_art/Sketches/elmorlocks.png",
+    "splash_image": "/images/character_art/elmor_locks_full.png",
     "splash_color": "drop-shadow(0 0 18px rgba(190, 128, 47, 0.725))",
     "button_color": "#fcd781",
 
