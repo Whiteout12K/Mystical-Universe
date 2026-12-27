@@ -8,14 +8,14 @@
     "reference_sections": [
       {
         "title": "Weapon Skill: Night’s Bitter Edge",
-        "paragraphs": ["When attacking air, creates a cut in space.", "Cooldown: 10 seconds", "Energy Gauge: 15%"]
+        "paragraphs": ["Swing the Gathering Sickle to cut through space, dealing <b class=\"codex-value\"><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"dark\">[Dark]</b> damage. The cut in space remains for 4 seconds and deals <b class=\"codex-value\"><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"dark\">[Dark]</b> damage per second to opponents in contact with it.", "<u>Soul Harvest</u>: When using the Weapon Skill, consume up to 10 points on the soul meter (if present). Each point consumed will increase the initial cut’s damage by an additional <b class=\"codex-value\"><span data-dmg=\"value3\"></span>%</b> of attack and restore <b class=\"codex-value\"><span data-dmg=\"value4\"></span>%</b> of the equipping character’s max health. If 10 points are consumed, the initial cut becomes <span class=\"empowered\">empowered</span> and applies <b class=\"severance\">[Severance]</b> for 3 seconds before dealing damage.", "{{effect:severance}}", "Cooldown: 10 seconds", "Energy Gauge: 15%"]
       },
       {
         "title": "Passives",
-        "paragraphs": ["Seal Ring (unlocked in the Seal Ritual): Hits on opponents have a 4% chance to apply <b class=\"severance\">[Severance]</b>. Item pickup range increases while equipped.", "{{effect:severance}}"]
+        "paragraphs": ["Seal Ring (unlocked in the Seal Ritual): Hits on opponents have a <b class=\"codex-value\"><span data-dmg=\"value5\"></span>%</b> chance to apply <b class=\"severance\">[Severance]</b> for 3 seconds. Item pickup range increases by <b class=\"codex-value\">+<span data-dmg=\"value6\"></span>%</b> while equipped.", "<u>Harvest</u>: Dropped materials within pickup range will automatically be gathered into the Seal Ring’s pocket space and added to the inventory. Defeating an opponent inflicted with <b class=\"severance\">[Severance]</b> gives a <b class=\"codex-value\"><span data-dmg=\"value7\"></span>%</b> chance to double the amount of materials dropped by that opponent.", "The equipping character gains a soul meter with up to 20 points for the battle. Each crit hit on an opponent gives 1 point, or 2 points if the opponent is inflicted with <b class=\"severance\">[Severance]</b> (Cooldown: 0.5 seconds). Defeating an opponent inflicted with <b class=\"severance\">[Severance]</b> gives 5 points.", "Each material gathered during battle also gives 1 point on the soul meter, up to 5 points through this method per battle."]
       }
     ],
-    "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support", "modified": "2026-10-19"},
+    "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support (original weapon entry and stats)", "modified": "2026-10-19"},
     "quantity": false,
     "level": 100,
     "xp_level": 0,
@@ -28,7 +28,17 @@
     "stat_change_by_level": {"main_stat_formula": "base_stat * (weight * (level - 1))", "main_stat_weight": 0.07, "main_1": "attack", "main_1_value": 85, "main_2": "crit_dmg", "main_2_value": 11},
     "seal_ring_name": "Funeral Ring of Death",
     "restriction": "",
-    "weapon_type": "Spear"
+    "weapon_type": "Spear",
+    "base_damage": {"value1": 350, "value2": 100, "value3": 40, "value4": 1.5, "value5": 4, "value6": 100, "value7": 40},
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 350, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value2": {"order": 2, "base": 100, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value3": {"order": 3, "base": 40, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value4": {"order": 4, "base": 1.5, "unit": "%", "type": "healing", "scaling": "fixed", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
+      "value5": {"order": 5, "base": 4, "unit": "%", "type": "chance", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value6": {"order": 6, "base": 100, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value7": {"order": 7, "base": 40, "unit": "%", "type": "chance", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "w3": {

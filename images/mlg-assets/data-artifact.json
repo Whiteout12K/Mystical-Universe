@@ -1,4 +1,164 @@
 {
+  "o13": {
+    "artifact_id": 13,
+    "name": "Elemental Conductor’s Attire",
+    "type": "Artifact",
+    "rarities": ["SSR", "SR"],
+    "rarity": "SSR",
+    "reference_sections": [],
+    "quantity": false,
+    "level": 20,
+    "xp_level": 0,
+    "piece_num_1_name": "Resonance Circlet",
+    "piece_num_1_img": "",
+    "piece_num_2_name": "Conductor’s Mantle",
+    "piece_num_2_img": "",
+    "piece_num_3_name": "Auraweave Leggings",
+    "piece_num_3_img": "",
+    "piece_num_4_name": "Conductor’s Boots",
+    "piece_num_4_img": "",
+    "artifact_img": "",
+    "stat_change_by_level": {"main_stat_formula": "main * (weight * (level - 1))", "sub_stat_formula": "sub * (sub_rolls + 1)", "main_stat_weight": 1},
+    "set_bonuses": [
+      {
+        "pieces": 2,
+        "description": ["Increases the duration of applied elemental auras by +30%."]
+      },
+      {
+        "pieces": 4,
+        "description": ["When an ally is the inflictor of an elemental discharge and the equipping character is the contributor, the inflictor will gain +40% damage of the element used to trigger the discharge for 10 seconds.", "The equipping character will also gain +20% damage of the element used to apply the aura for the same duration."]
+      }
+    ]
+  },
+
+  "o12": {
+    "artifact_id": 12,
+    "name": "Cohort Relay Uniform",
+    "type": "Artifact",
+    "rarities": ["SSR", "SR"],
+    "rarity": "SSR",
+    "reference_sections": [],
+    "quantity": false,
+    "level": 20,
+    "xp_level": 0,
+    "piece_num_1_name": "Relay Cap",
+    "piece_num_1_img": "",
+    "piece_num_2_name": "Cohort Jacket",
+    "piece_num_2_img": "",
+    "piece_num_3_name": "Messenger Leggings",
+    "piece_num_3_img": "",
+    "piece_num_4_name": "Relay Boots",
+    "piece_num_4_img": "",
+    "artifact_img": "",
+    "stat_change_by_level": {"main_stat_formula": "main * (weight * (level - 1))", "sub_stat_formula": "sub * (sub_rolls + 1)", "main_stat_weight": 1},
+    "set_bonuses": [
+      {
+        "pieces": 2,
+        "description": ["Increases energy gauge accumulation by +20%."]
+      },
+      {
+        "pieces": 4,
+        "description": ["After healing an ally or granting them a <b class=\"shield\">[Shield]</b> from a Special Skill or Ultimate Skill, switching out within 10 seconds will buff the next active character.", "The new active character gains +40% energy gauge accumulation and -25% Special Skill cooldown for 10 seconds.", "{{effect:shield}}"]
+      }
+    ]
+  },
+
+  "o11": {
+    "artifact_id": 11,
+    "name": "Remote Operations Uniform",
+    "type": "Artifact",
+    "rarities": ["SSR", "SR"],
+    "rarity": "SSR",
+    "reference_sections": [],
+    "quantity": false,
+    "level": 20,
+    "xp_level": 0,
+    "piece_num_1_name": "Operator Headset",
+    "piece_num_1_img": "",
+    "piece_num_2_name": "Command Vest",
+    "piece_num_2_img": "",
+    "piece_num_3_name": "Relay Trousers",
+    "piece_num_3_img": "",
+    "piece_num_4_name": "Deployment Boots",
+    "piece_num_4_img": "",
+    "artifact_img": "",
+    "stat_change_by_level": {"main_stat_formula": "main * (weight * (level - 1))", "sub_stat_formula": "sub * (sub_rolls + 1)", "main_stat_weight": 1},
+    "set_bonuses": [
+      {
+        "pieces": 2,
+        "description": ["Increases own Skill damage while off-field by +25%."]
+      },
+      {
+        "pieces": 4,
+        "description": ["When hitting an opponent with a Basic Skill, Special Skill, or Ultimate Skill while off-field, the opponent will receive +25% more Basic and Special Skill damage from the active character for 8 seconds."]
+      }
+    ]
+  },
+
+  "o10": {
+    "artifact_id": 10,
+    "name": "Field Infiltrator’s Rig",
+    "type": "Artifact",
+    "rarities": ["SSR", "SR"],
+    "rarity": "SSR",
+    "reference_sections": [],
+    "quantity": false,
+    "level": 20,
+    "xp_level": 0,
+    "piece_num_1_name": "Infiltration Hood",
+    "piece_num_1_img": "",
+    "piece_num_2_name": "Insulated Tactical Vest",
+    "piece_num_2_img": "",
+    "piece_num_3_name": "Utility Trousers",
+    "piece_num_3_img": "",
+    "piece_num_4_name": "Infiltrator Boots",
+    "piece_num_4_img": "",
+    "artifact_img": "",
+    "stat_change_by_level": {"main_stat_formula": "main * (weight * (level - 1))", "sub_stat_formula": "sub * (sub_rolls + 1)", "main_stat_weight": 1},
+    "set_bonuses": [
+      {
+        "pieces": 2,
+        "description": ["Decreases Special Skill cooldown by -15%."]
+      },
+      {
+        "pieces": 4,
+        "description": ["When applying a debuff on an opponent through own Skills, additionally apply the <b class=\"debuff-contagion\">[Debuff Contagion]</b> effect (Cooldown: 10 seconds). This effect can also trigger while off-field.", "Opponents inflicted with <b class=\"debuff-contagion\">[Debuff Contagion]</b> by the equipping character will receive +25% more damage from debuffs for its duration.", "{{effect:debuff-contagion}}"]
+      }
+    ]
+  },
+
+  "o9": {
+    "artifact_id": 9,
+    "name": "Black Rampart Recon Gear",
+    "type": "Artifact",
+    "rarities": ["SSR", "SR"],
+    "rarity": "SSR",
+    "reference_sections": [],
+    "quantity": false,
+    "level": 20,
+    "xp_level": 0,
+    "piece_num_1_name": "Recon Visor",
+    "piece_num_1_img": "",
+    "piece_num_2_name": "Silentweave Vest",
+    "piece_num_2_img": "",
+    "piece_num_3_name": "Scout Leggings",
+    "piece_num_3_img": "",
+    "piece_num_4_name": "Shadowstep Boots",
+    "piece_num_4_img": "",
+    "artifact_img": "",
+    "stat_change_by_level": {"main_stat_formula": "main * (weight * (level - 1))", "sub_stat_formula": "sub * (sub_rolls + 1)", "main_stat_weight": 1},
+    "set_bonuses": [
+      {
+        "pieces": 2,
+        "description": ["Increases movement speed by +20%."]
+      },
+      {
+        "pieces": 4,
+        "description": ["When hitting an opponent inflicted with <b class=\"marked\">[Marked]</b>, <b class=\"slowness\">[Slowness]</b>, <b class=\"freeze\">[Freeze]</b>, or <b class=\"dazed\">[Dazed]</b> with a Special Skill, apply <b class=\"vulnerable\">[Vulnerable]</b> on the opponent and increase own crit rate by +25% for 10 seconds.", "When attacking opponents from behind during this time, crit damage further increases by +35%.", "{{effect:vulnerable}}"]
+      }
+    ]
+  },
+
   "o8": {
     "artifact_id": 8,
     "name": "Tournament Battler’s Avatar",
