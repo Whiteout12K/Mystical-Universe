@@ -161,3 +161,31 @@
 .rich-text .undim{text-decoration:underline solid #8edcff;text-underline-offset:4px}
 
 .skill-source-attribution{display:block;font:400 12px/1.5 Arial,sans-serif;color:#bba77e;margin-top:3px}
+
+
+/* Equipment is edited as a continuous document, just like character skills. */
+.equipment-document-section .equipment-editor-list{margin:5px 0 10px}
+.equipment-document-section .equipment-editor-list>h3{font-size:13px;margin:4px 0 6px}
+.equipment-document-section .equipment-editor-list:is([data-field="reference_sections"],[data-field="paragraphs"],[data-field="description"])>h3{display:none}
+.equipment-document-section .equipment-editor-entry{position:relative;display:block;border:0;background:none;padding:4px 30px 6px 0;margin:0 0 6px}
+.equipment-document-section .equipment-editor-entry>label{margin:4px 0}
+.equipment-document-section .equipment-editor-list[data-field="reference_sections"]>.equipment-editor-entry,
+.equipment-document-section .equipment-editor-list[data-field="set_bonuses"]>.equipment-editor-entry{padding-bottom:10px;margin-bottom:10px}
+.equipment-document-section .equipment-section-title{font-size:0}
+.equipment-document-section .equipment-section-title input{font:600 16px Georgia,serif;color:var(--gold);width:100%}
+.equipment-document-section :is(.field-row,.equipment-editor-list,.equipment-editor-fields) input:not([type="checkbox"]){background:transparent;border:0;border-bottom:1px solid #e4c57930;border-radius:0;padding:4px 2px;min-width:0}
+.equipment-document-section :is(.field-row,.equipment-editor-list,.equipment-editor-fields) input:focus{border-bottom-color:var(--gold)}
+.equipment-document-section .equipment-editor-fields{gap:10px;padding:4px 0}
+.equipment-document-section .equipment-field-group{border:0;padding-bottom:3px}
+.equipment-document-section .equipment-field-group>h3{margin:0 0 5px;font-size:13px}
+.equipment-document-section .equipment-field-row{gap:6px 12px}
+.equipment-document-section .equipment-field-row>label{gap:2px}
+.equipment-document-section .equipment-editor-list>button{padding:3px 6px;background:none;border-color:transparent;font-size:11px;color:var(--muted)}
+.equipment-document-section .equipment-editor-list>button:hover{border-color:var(--border);color:var(--gold)}
+.equipment-document-section .equipment-entry-options{position:absolute;top:3px;right:0;margin:0}
+.equipment-document-section .equipment-entry-options>summary{border:0;background:none;padding:0 7px;font-size:18px;line-height:24px;color:var(--muted)}
+.equipment-document-section .equipment-entry-options>summary::after{content:none}
+.equipment-document-section .equipment-entry-options[open]{z-index:9}
+.equipment-document-section .equipment-entry-options .action-menu-panel{min-width:125px}
+.equipment-document-section .writing-line>.rich-text{background:none;border:0}
+@media(max-width:700px){.equipment-document-section .equipment-editor-entry{padding-right:26px}.equipment-document-section .equipment-section-title input{font-size:15px}}

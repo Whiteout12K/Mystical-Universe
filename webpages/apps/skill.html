@@ -96,8 +96,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
       return value;
     }
     const [charResponse,effectResponse]=await Promise.all([
-      params.get("editor")==="1"&&window.parent!==window?Promise.resolve(null):Promise.all(skillSourceIds(roster,selectedId).map(async id=>{const response=await fetch(skillSourcePath(roster,id));if(!response.ok)throw Error('Unable to load '+id+'.json');return [id,await response.json()];})).then(entries=>({ok:true,json:async()=>mergeSkillSources(roster,Object.fromEntries(entries),selectedId)})),
-      fetch(EFFECT_PATH)
+      params.get("editor")==="1"&&window.parent!==window?Promise.resolve(null):Promise.all(skillSourceIds(roster,selectedId).map(async id=>{const response=await fetch(skillSourcePath(roster,id),{cache:'no-cache'});if(!response.ok)throw Error('Unable to load '+id+'.json');return [id,await response.json()];})).then(entries=>({ok:true,json:async()=>mergeSkillSources(roster,Object.fromEntries(entries),selectedId)})),
+      fetch(EFFECT_PATH,{cache:'no-cache'})
     ]);
 
     if(charResponse&&!charResponse.ok)throw new Error(`Unable to load ${character}.json`);

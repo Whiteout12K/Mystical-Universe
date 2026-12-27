@@ -24,7 +24,7 @@ const el = (tag, text, className) => {
   if (className) node.className = className;
   return node;
 };
-const documents = new Map(),sourceHashes=new Map();
+const documents = new Map(),sourceHashes=new Map(),advancedEffectDrafts=new Map();
 let sharedSkills={},effectsSource='',effectsDirectory=null;
 let roster = {}, effects = {}, currentId = '', sourceId = '', selectedSkill = '', view = 'visual';
 let saving = false,canPublish=false;
@@ -85,7 +85,7 @@ function scheduleRefresh(){
 }
 function updateSaveButton() {
   const entry = current();
-  let changed = entry && JSON.stringify(entry.data) !== entry.saved;
+  let changed = entry && (JSON.stringify(entry.data) !== entry.saved || (effectsMode()&&advancedEffectDrafts.size>0));
   if (entry && sourceDirty) {
     try {
       const source = catalogMode()?parseCurrent($('source').value):colorSkillDocument(parseCurrent($('source').value),colorHTML);
@@ -96,12 +96,12 @@ function updateSaveButton() {
   }
   $('save-file').textContent=saving?'Saving…':'Save';
   $('save-file').setAttribute('aria-busy',String(saving));
-  $('save-file').disabled = (!local&&!canPublish) || (local&&!(catalogMode()?effectsDirectory:directory)) || !entry || saving || !changed;
+  $('save-file').disabled = (!local&&!canPublish) || !entry || saving || !changed;
 }
 function refreshState() {
   const entry = current();
   if (!entry) return;
-  const changed = JSON.stringify(entry.data) !== entry.saved;
+  const changed = JSON.stringify(entry.data) !== entry.saved || (effectsMode()&&advancedEffectDrafts.size>0);
   for(const section of $('skill-fields').querySelectorAll('[data-skill-id]'))section.toggleAttribute('data-editor-active',section.dataset.skillId===selectedSkill);
   $('preview-level').max=Math.max(10,...Object.values(entry.data).map(item=>item.max_level||1));
   $('preview-level-label').textContent='Level';
@@ -138,6 +138,7 @@ function change(mutate, render = false) {
   if (entry.undo.length > 100) entry.undo.shift();
   entry.redo = [];
   scheduleDraft();
+  updateSaveButton();
   if (render) renderEditor();
   else scheduleRefresh();
 }
@@ -169,7 +170,20 @@ function history(direction) {
     }
   }
 }
+function applyAdvancedEffects(){
+  if(!effectsMode()||!advancedEffectDrafts.size)return true;
+  try{
+    const changes=Object.fromEntries([...advancedEffectDrafts].map(([id,draft])=>{
+      if(!current().data[id]||JSON.stringify(current().data[id])!==draft.base)throw Error(id+' was also edited in the visual editor. Reset its Advanced JSON or copy your changes and reapply them before saving.');
+      return [id,validateEffects({[id]:JSON.parse(draft.text)})[id]];
+    }));
+    advancedEffectDrafts.clear();
+    change(data=>Object.assign(data,changes),true);
+    return true;
+  }catch(error){status(error.message,true);return false;}
+}
 function applySource() {
+  if(!applyAdvancedEffects())return false;
   flushDraft();
   if (!sourceDirty) return true;
   try {
@@ -241,6 +255,7 @@ async function selectEquipment(kind){
  }catch(error){if(version===loadVersion)status(error.message,true);}
 }
 function renderEquipment(host,id){
+ host.classList.add('equipment-document-section');
  const item=()=>current().data[id];
  const label=key=>String(typeof key==='number'?'Entry '+(key+1):key).replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const at=path=>path.reduce((value,key)=>value[key],item());
@@ -248,7 +263,7 @@ function renderEquipment(host,id){
  const arrayDefault=key=>key==='reference_sections'?{title:'Passives',paragraphs:[]}:key==='set_bonuses'?{pieces:2,description:[]}:key==='reference_stats'?{name:'Attack',level_1:0,level_100:0,unit:''}:'';
  function fields(parent,path,value){
   if(Array.isArray(value)){
-   const group=el('div',undefined,'equipment-editor-list');group.append(el('h3',label(path.at(-1))));
+   const group=el('div',undefined,'equipment-editor-list');group.dataset.field=path.at(-1);group.append(el('h3',label(path.at(-1))));
    value.forEach((entry,index)=>{
     const entryPath=[...path,index],paragraph=['paragraphs','description'].includes(path.at(-1)),owner=()=>at(path.slice(0,-1)),key=path.at(-1);
     const actions={connected:true,first:index===0,last:index===value.length-1,
@@ -256,7 +271,7 @@ function renderEquipment(host,id){
      duplicate:()=>change(()=>{if(paragraph)editEquipmentParagraphs(owner(),key,index,'duplicate');else at(path).splice(index+1,0,clone(at(entryPath)));},true),
      remove:()=>change(()=>{if(paragraph)editEquipmentParagraphs(owner(),key,index,'remove');else at(path).splice(index,1);},true)};
     if(typeof entry==='string'&&['paragraphs','description'].includes(path.at(-1)))renderBlock(group,'Paragraph '+(index+1),()=>({text:at(entryPath),style:owner()[key+'_styles']?.[index]||{}}),next=>{assign(entryPath,next.text);if(Object.keys(next.style||{}).length||owner()[key+'_styles']){const styles=owner()[key+'_styles']||Array.from(at(path),()=>({}));styles[index]=next.style||{};owner()[key+'_styles']=styles;}},actions);
-    else{const row=el('div',undefined,'equipment-editor-entry');fields(row,entryPath,entry);const tools=el('div',undefined,'block-head');for(const [delta,text]of [[-1,'↑'],[1,'↓']]){const b=button(text,()=>actions.move(delta));b.disabled=delta<0?actions.first:actions.last;tools.append(b);}tools.append(button('Duplicate',actions.duplicate),button('Remove',actions.remove));row.append(tools);group.append(row);}
+    else{const row=el('div',undefined,'equipment-editor-entry');fields(row,entryPath,entry);const menu=el('details',undefined,'action-menu equipment-entry-options'),summary=el('summary','⋯'),tools=el('div',undefined,'action-menu-panel');summary.setAttribute('aria-label',label(path.at(-1))+' entry '+(index+1)+' options');for(const [delta,text]of [[-1,'Move up'],[1,'Move down']]){const b=button(text,()=>actions.move(delta));b.disabled=delta<0?actions.first:actions.last;tools.append(b);}tools.append(button('Duplicate',actions.duplicate),button('Remove',actions.remove));menu.append(summary,tools);row.append(menu);group.append(row);}
    });
    group.append(button('Add '+(['paragraphs','description'].includes(path.at(-1))?'Paragraph':'Entry'),()=>change(()=>{if(['paragraphs','description'].includes(path.at(-1)))editEquipmentParagraphs(at(path.slice(0,-1)),path.at(-1),0,'add');else at(path).push(clone(arrayDefault(path.at(-1))));},true)));parent.append(group);
   }else if(value!==null&&typeof value==='object'){
@@ -278,7 +293,7 @@ function renderEquipment(host,id){
   }else if(typeof value==='boolean'){
    const wrap=el('label',label(path.at(-1))),input=el('input');input.type='checkbox';input.checked=value;input.onchange=()=>change(()=>assign(path,input.checked));wrap.append(input);parent.append(wrap);
   }else if(value===null){const wrap=el('p',label(path.at(-1))+': null (editable in JSON source)');parent.append(wrap);}
-  else parent.append(inputField(label(path.at(-1)),value,next=>change(()=>assign(path,next)),typeof value==='number'?'number':'text'));
+  else{const field=inputField(label(path.at(-1)),value,next=>change(()=>assign(path,next)),typeof value==='number'?'number':'text');if(path.at(-1)==='title'&&path[0]==='reference_sections')field.classList.add('equipment-section-title');parent.append(field);}
  }
  const basics=el('div',undefined,'field-row');for(const key of ['name','rarity',sourceId==='artifacts'?'artifact_img':sourceId==='weapons'?'weapon_img':'accessory_img'])if(Object.hasOwn(item(),key))fields(basics,[key],item()[key]);host.append(basics);
  for(const key of ['reference_sections','set_bonuses'])if(Object.hasOwn(item(),key))fields(host,[key],item()[key]);
@@ -882,7 +897,7 @@ function renderEditor() {
         duplicate:()=>change(()=>{current().data[id]=editEffectDescriptions(current().data[id],index,'duplicate');},true),
         remove:()=>change(()=>{current().data[id]=editEffectDescriptions(current().data[id],index,'remove');},true)});
       section.append(button('Add Description',()=>change(()=>{const keys=Object.keys(skill()).filter(key=>/^description\d*$/.test(key));const n=Math.max(1,...keys.map(key=>Number(key.slice(11))||1))+1;const key=keys.length?'description'+n:'description';skill()[key]='';skill()[key+'_style']={paddingTop:7};},true)));
-      const advanced=el('details',undefined,'skill-settings');advanced.append(el('summary','Effect JSON · Advanced Fields'));const source=el('textarea');source.value=JSON.stringify(data[id],null,2);source.setAttribute('aria-label','Effect JSON '+id);const apply=button('Apply Effect JSON',()=>{try{const value=validateEffects({[id]:JSON.parse(source.value)})[id];change(()=>{current().data[id]=value;},true);}catch(error){status(error.message,true);}});advanced.append(source,apply);section.append(advanced);host.append(section);continue;
+      const advanced=el('details',undefined,'skill-settings');advanced.append(el('summary','Effect JSON · Advanced Fields'));const source=el('textarea');source.value=advancedEffectDrafts.get(id)?.text??JSON.stringify(data[id],null,2);source.setAttribute('aria-label','Effect JSON '+id);source.oninput=()=>{const base=advancedEffectDrafts.get(id)?.base??JSON.stringify(current().data[id]);if(source.value===JSON.stringify(current().data[id],null,2))advancedEffectDrafts.delete(id);else advancedEffectDrafts.set(id,{base,text:source.value});$('change-state').textContent='JSON changes awaiting Apply';updateSaveButton();};const apply=button('Apply Effect JSON',()=>{applyAdvancedEffects();});advanced.append(source,apply,button('Reset Effect JSON',()=>{advancedEffectDrafts.delete(id);source.value=JSON.stringify(current().data[id],null,2);refreshState();}));section.append(advanced);host.append(section);continue;
     }
     const fields = el('div', undefined, 'field-row');
     fields.append(inputField('Skill name', skill().name, value => change(() => { skill().name = value; })), inputField('Skill type', skill().type, value => change(() => { skill().type = value; })));
@@ -1100,29 +1115,30 @@ $('open-folder').onclick = async () => {
   if (!window.showDirectoryPicker) { status('Folder saving is available in Chrome or Edge on localhost or HTTPS. Copy or download JSON in this browser.'); return; }
   try {
     const chosen = await window.showDirectoryPicker({mode: 'readwrite'});
-    if(catalogMode()){
-      effectsDirectory=chosen.name==='mlg-assets'?chosen:await(await chosen.getDirectoryHandle('images')).getDirectoryHandle('mlg-assets');
-      await ensureFolderPermission(effectsDirectory);await folderStore(effectsDirectory,'effects-folder');updateSaveButton();status('Equipment and effects folder connected. Save updates '+catalogFile()+'.');return;
+    if(chosen.name==='Characters'){
+      if(catalogMode())throw Error('Choose the mlg-assets folder or the Mystical-Universe repository folder to save equipment and effects.');
+      await ensureFolderPermission(chosen);directory=chosen;
+      updateSaveButton();
+      try{await folderStore(directory);status('Characters folder connected. To save catalogs too, choose the repository folder.');}
+      catch{status('Folder connected for this visit. Browser storage could not remember it for future visits.',true);}return;
     }
-    let charactersFolder;
-    if (chosen.name === 'Characters') charactersFolder = chosen;
-    else {
-      try { charactersFolder = await (await (await chosen.getDirectoryHandle('images')).getDirectoryHandle('mlg-assets')).getDirectoryHandle('Characters'); }
-      catch { throw Error('Choose the Characters folder, or the Mystical-Universe repository folder.'); }
-    }
-    directory = charactersFolder;
-    updateSaveButton();
-    $('open-folder').textContent = 'Change folder';
-    try {
-      await folderStore(directory);
-      status('Folder remembered. Use Save JSON for future changes.');
-    } catch {
-      status('Folder connected for this visit. Browser storage could not remember it for future visits.', true);
-    }
+    let assetsFolder,charactersFolder;
+    try{
+      assetsFolder=chosen.name==='mlg-assets'?chosen:await(await chosen.getDirectoryHandle('images')).getDirectoryHandle('mlg-assets');
+      charactersFolder=await assetsFolder.getDirectoryHandle('Characters');
+    }catch{throw Error('Choose the Mystical-Universe repository folder or its mlg-assets folder.');}
+    await ensureFolderPermission(assetsFolder);
+    directory=charactersFolder;effectsDirectory=assetsFolder;
+    updateSaveButton();$('open-folder').textContent='Change Folder';
+    try{
+      await Promise.all([folderStore(directory),folderStore(effectsDirectory,'effects-folder')]);
+      status('Folder connected. Save updates character skills, effects, weapons, accessories and artifacts.');
+    }catch{status('Folder connected for this visit. Browser storage could not remember it for future visits.',true);}
   } catch (error) { if (error.name !== 'AbortError') status(error.message, true); }
 };
 $('save-file').onclick = async () => {
-  if ((!local&&!canPublish) || saving || !current() || (local&&!(catalogMode()?effectsDirectory:directory)) || !applySource()) return;
+  if ((!local&&!canPublish) || saving || !current() || !applySource()) return;
+  if(local&&!(catalogMode()?effectsDirectory:directory)){await $('open-folder').onclick();if(!(catalogMode()?effectsDirectory:directory))return;}
   const entry=current(),id=sourceId,isCatalog=catalogMode(),filename=isCatalog?catalogFile():null;
   const targetDirectory=isCatalog?effectsDirectory:directory,path=isCatalog?'/images/mlg-assets/'+filename:skillSourcePath(roster,id);
   const snapshot=JSON.stringify(entry.data);
@@ -1130,16 +1146,21 @@ $('save-file').onclick = async () => {
   if(snapshot===entry.saved){updateSaveButton();return;}
   saving=true;updateSaveButton();status('Saving '+path.split('/').at(-1)+'…');
   try{
-    let result={published:true};
+    let result={published:true,source:text};
     if(local){
       await ensureFolderPermission(targetDirectory);
       if(isCatalog){const handle=await targetDirectory.getFileHandle(filename);const writer=await handle.createWritable();try{await writer.write(text);await writer.close();}catch(error){await writer.abort().catch(()=>{});throw error;}}
       else await writeCharacterFile(targetDirectory,id,text,roster);
     }else result=await submitSkillSave({path,source:text,baseSaved:entry.baseSaved,baseHash:entry.baseHash});
-    completeSkillSave(entry,snapshot,result);
+    const newer=completeSkillSave(entry,snapshot,result);
+    if(isCatalog&&result.source){
+      if(id==='effects'){effectsSource=result.source;effects=entry.data;}
+      else catalogSources[id]=result.source;
+    }
+    if(result.baseHash)sourceHashes.set(path,result.baseHash);
     // Saving one document must not clear another document's draft after navigation.
     persistDraft(id,entry);
-    if(sourceId===id){refreshState();status((result.message||'Saved '+path+'.')+(JSON.stringify(entry.data)!==snapshot?' Newer changes are still unsaved.':''));}
+    if(sourceId===id){if(!newer&&!sourceDirty)$('source').value=serializeCurrent(entry.data);refreshState();status((result.message||'Saved '+path+'.')+(newer||sourceDirty?' Newer changes are still unsaved.':''));}
   }catch(error){if(sourceId===id)status('Could not save: '+error.message,true);}
   finally{saving=false;updateSaveButton();}
 };
@@ -1147,7 +1168,7 @@ window.addEventListener('pagehide',flushDraft);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushDraft();});
 window.addEventListener('beforeunload', event => {
   flushDraft();
-  if (saving || sourceDirty || storageFailed) { event.preventDefault(); event.returnValue = ''; }
+  if (saving || sourceDirty || advancedEffectDrafts.size || storageFailed) { event.preventDefault(); event.returnValue = ''; }
 });
 async function start() {
   try {

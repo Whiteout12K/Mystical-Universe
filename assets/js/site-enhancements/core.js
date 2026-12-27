@@ -2,7 +2,7 @@ export const flagsReady=fetch('/data/site-features.json',{cache:'no-cache'}).the
 export const normalize=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export function el(tag,attrs={},text){const node=document.createElement(tag);for(const [key,value]of Object.entries(attrs)){if(key==='class')node.className=value;else node.setAttribute(key,value);}if(text!==undefined)node.textContent=text;return node;}
 export const link=(text,href)=>el('a',{href},text);
-export async function json(path){const response=await fetch(path);if(!response.ok)throw Error('Unable to load '+path);return response.json();}
+export async function json(path){const response=await fetch(path,{cache:'no-cache'});if(!response.ok)throw Error('Unable to load '+path);return response.json();}
 export function status(host,message){host.replaceChildren(el('p',{role:'status'},message));}
 export function saved(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
 export function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}

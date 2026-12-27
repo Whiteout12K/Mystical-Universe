@@ -20,7 +20,7 @@ export function folderStore(handle,key='characters-folder') {
 export async function ensureFolderPermission(directory) {
   const options = {mode: 'readwrite'};
   if (await directory.queryPermission(options) === 'granted') return;
-  if (await directory.requestPermission(options) !== 'granted') throw Error('Allow access to the remembered Characters folder to save JSON.');
+  if (await directory.requestPermission(options) !== 'granted') throw Error('Allow access to the connected folder to save JSON.');
 }
 
 export async function writeCharacterFile(directory, id, text, roster={}) {

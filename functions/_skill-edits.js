@@ -45,12 +45,14 @@ export async function readSkillSource(context,path,live=false){
 }
 export async function publishSkillEdit(context,edit,user){
  if(user?.username!=='Avery')throw Error('Only Avery can publish skill changes.');
+ if(!context.env.WIKI_GITHUB_TOKEN)throw Object.assign(Error('Online saving requires the WIKI_GITHUB_TOKEN server secret. Your draft has not been published.'),{status:503});
  skillPath(edit.path);const source=safeSkillSource(edit.source,edit.path),file=await github(context.env,edit.path);
- if(file.type!=='file'||!file.sha||!file.content)throw Error('Only existing character files can be edited.');
+ if(file.type!=='file'||!file.sha||!file.content)throw Error('Only existing skill and Codex files can be edited.');
  const original=new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
- if(await skillHash(original)===await skillHash(source))return null;
- if(await skillHash(original)!==edit.base_hash)throw Error('This character changed. Reload and merge your changes before submitting again.');
+ const baseHash=await skillHash(source),originalHash=await skillHash(original);
+ if(originalHash===baseHash)return {commit:null,source:original,baseHash};
+ if(originalHash!==edit.base_hash)throw Object.assign(Error('This file changed. Reload and merge your changes before saving again.'),{status:409});
  let binary='';for(const byte of new TextEncoder().encode(source))binary+=String.fromCharCode(byte);
- const result=await github(context.env,edit.path,{method:'PUT',body:JSON.stringify({message:'Update character skills: '+edit.path,content:btoa(binary),sha:file.sha,branch:context.env.WIKI_GITHUB_BRANCH||'main'})});
- return result.commit.sha;
+ const result=await github(context.env,edit.path,{method:'PUT',body:JSON.stringify({message:(edit.path.startsWith('/images/mlg-assets/data-')?'Update game codex: ':'Update character skills: ')+edit.path,content:btoa(binary),sha:file.sha,branch:context.env.WIKI_GITHUB_BRANCH||'main'})});
+ return {commit:result.commit.sha,source,baseHash};
 }

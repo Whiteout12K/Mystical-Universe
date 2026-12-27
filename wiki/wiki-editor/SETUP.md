@@ -60,7 +60,11 @@ Hosted saves use `/api/skill-edits`. **Only Avery** can load the editor’s late
 source and publish skill changes. Admin and other profiles cannot submit or
 approve skill changes. Skills publish directly without a review queue, using
 the same GitHub secret and existing-file/conflict checks. Failed saves keep
-the local draft. Existing historical skill review records are not migrated or
+the local draft. Public effect, equipment, and character skill JSON URLs also read
+the latest GitHub revision of existing deployed files, with a 45-second edge cache
+and deployed-asset fallback if GitHub is unavailable. A save invalidates the
+current edge cache; other regions refresh when their cache expires. This does not
+require a new Pages deployment for content-only changes once the routes are deployed. Existing historical skill review records are not migrated or
 deleted. Localhost retains the owner’s existing direct folder save behavior.
 Character names/pronouns and dynamic values retain their existing JSON token
 conversion, and compact JSON formatting is preserved. Alter forms with their own `skill_file` use separate documents and reference

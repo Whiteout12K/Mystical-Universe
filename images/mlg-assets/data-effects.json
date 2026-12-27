@@ -4,7 +4,15 @@
 
 
   "knockback": {
-    "jscratch": {"inputs": [{"key": "meters", "label": "meters", "default": 5}]},
+    "jscratch": {
+      "inputs": [
+        {
+          "key": "meters",
+          "label": "meters",
+          "default": 5
+        }
+      ]
+    },
     "name": "Knockback",
     "class": "knockback",
     "icon": "/images/mlg-assets/Effect-Icons/knockback.svg",
@@ -16,7 +24,15 @@
 
 
   "knockback3": {
-    "jscratch": {"inputs": [{"key": "meters", "label": "meters", "default": 15}]},
+    "jscratch": {
+      "inputs": [
+        {
+          "key": "meters",
+          "label": "meters",
+          "default": 15
+        }
+      ]
+    },
     "name": "Knockback III",
     "class": "knockback",
     "icon": "/images/mlg-assets/Effect-Icons/knockback.svg",
@@ -28,7 +44,15 @@
 
 
   "burn": {
-    "jscratch": {"duration": 5, "interval": 2, "scale": {"stat": "health", "percent": 0.5, "basis": "target"}},
+    "jscratch": {
+      "duration": 5,
+      "interval": 2,
+      "scale": {
+        "stat": "health",
+        "percent": 0.5,
+        "basis": "target"
+      }
+    },
     "name": "Burn",
     "class": "burn",
     "icon": "/images/mlg-assets/Effect-Icons/burn.svg",
@@ -40,7 +64,15 @@
 
 
   "burn2": {
-    "jscratch": {"duration": 5, "interval": 2, "scale": {"stat": "health", "percent": 1, "basis": "target"}},
+    "jscratch": {
+      "duration": 5,
+      "interval": 2,
+      "scale": {
+        "stat": "health",
+        "percent": 1,
+        "basis": "target"
+      }
+    },
     "name": "Burn II",
     "class": "burn",
     "icon": "/images/mlg-assets/Effect-Icons/burn.svg",
@@ -52,7 +84,9 @@
 
 
   "blind": {
-    "jscratch": {"duration": 3},
+    "jscratch": {
+      "duration": 3
+    },
     "name": "Blind",
     "class": "blind",
     "icon": "/images/mlg-assets/Effect-Icons/blind.svg",
@@ -64,7 +98,14 @@
 
 
   "shield": {
-    "jscratch": {"duration": "i", "scale": {"stat": "health", "percent": 20, "basis": "target"}},
+    "jscratch": {
+      "duration": "i",
+      "scale": {
+        "stat": "health",
+        "percent": 20,
+        "basis": "target"
+      }
+    },
     "name": "Shield",
     "class": "shield",
     "icon": "/images/mlg-assets/Effect-Icons/shield.svg",
@@ -76,7 +117,9 @@
 
 
   "enlightened": {
-    "jscratch": {"duration": 20},
+    "jscratch": {
+      "duration": 20
+    },
     "name": "Enlightened",
     "class": "enlightened",
     "icon": "/images/mlg-assets/Effect-Icons/enlightened.svg",
@@ -100,7 +143,21 @@
 
 
   "embrace-goddess": {
-    "jscratch": {"duration": 5, "scale": {"stat": "health", "percent": 20, "basis": "target"}, "inputs": [{"key": "light", "label": "light points", "default": 0}]},
+    "jscratch": {
+      "duration": 5,
+      "scale": {
+        "stat": "health",
+        "percent": 20,
+        "basis": "target"
+      },
+      "inputs": [
+        {
+          "key": "light",
+          "label": "light points",
+          "default": 0
+        }
+      ]
+    },
     "name": "Embrace of the Goddess",
     "class": "embrace-goddess",
     "icon": "/images/mlg-assets/Effect-Icons/angel-touch.svg",
@@ -112,7 +169,9 @@
 
 
   "magni-mage": {
-    "jscratch": {"duration": 30},
+    "jscratch": {
+      "duration": 30
+    },
     "name": "The Magni Mage",
     "class": "magni-mage",
     "icon": "/images/mlg-assets/Effect-Icons/magni-mage.svg",
@@ -131,7 +190,9 @@
 
 
   "goddess-blessing": {
-    "jscratch": {"stackLimit": 5},
+    "jscratch": {
+      "stackLimit": 5
+    },
     "name": "Goddess' Blessing",
     "class": "goddess-blessing",
     "icon": "/images/mlg-assets/Effect-Icons/goddess-blessing.svg",
@@ -143,7 +204,10 @@
 
 
   "angel-touch": {
-    "jscratch": {"duration": 25, "stackLimit": "unlimited"},
+    "jscratch": {
+      "duration": 25,
+      "stackLimit": "unlimited"
+    },
     "name": "Angel's Touch",
     "class": "angel-touch",
     "icon": "/images/mlg-assets/Effect-Icons/angel-touch.svg",
@@ -168,7 +232,15 @@
 
 
   "rapid-recovery": {
-    "jscratch": {"duration": 30, "interval": 1, "scale": {"stat": "health", "percent": 2.5, "basis": "target"}},
+    "jscratch": {
+      "duration": 30,
+      "interval": 1,
+      "scale": {
+        "stat": "health",
+        "percent": 2.5,
+        "basis": "target"
+      }
+    },
     "name": "Rapid Recovery",
     "class": "rapid-recovery",
     "icon": "/images/mlg-assets/Effect-Icons/rapid-recovery.svg",
@@ -180,7 +252,9 @@
 
 
   "freeze": {
-    "jscratch": {"duration": 2},
+    "jscratch": {
+      "duration": 2
+    },
     "name": "Freeze",
     "class": "freeze",
     "icon": "/images/mlg-assets/Effect-Icons/freeze.svg",
@@ -192,7 +266,10 @@
 
 
   "ice-prince": {
-    "jscratch": {"duration": 15, "stackLimit": "unlimited"},
+    "jscratch": {
+      "duration": 15,
+      "stackLimit": "unlimited"
+    },
     "name": "Ice Prince",
     "class": "ice-prince",
     "icon": "/images/mlg-assets/Effect-Icons/ice-prince.svg",
@@ -219,7 +296,9 @@
 
 
   "shadow-miasma": {
-    "jscratch": {"duration": 4},
+    "jscratch": {
+      "duration": 4
+    },
     "name": "Shadow Miasma",
     "class": "shadow-miasma",
     "icon": "/images/mlg-assets/Effect-Icons/shadow-miasma.svg",
@@ -240,7 +319,9 @@
 
 
   "flash": {
-    "jscratch": {"stackLimit": "unlimited"},
+    "jscratch": {
+      "stackLimit": "unlimited"
+    },
     "name": "Flash",
     "class": "flash",
     "icon": "/images/mlg-assets/Effect-Icons/flash.svg",
@@ -265,7 +346,9 @@
 
 
   "fatigue": {
-    "jscratch": {"stackLimit": "unlimited"},
+    "jscratch": {
+      "stackLimit": "unlimited"
+    },
     "name": "Fatigue",
     "class": "fatigue",
     "icon": "/images/mlg-assets/Effect-Icons/fatigue.svg",
@@ -290,7 +373,9 @@
 
 
   "icengon": {
-    "jscratch": {"interval": 1},
+    "jscratch": {
+      "interval": 1
+    },
     "name": "Icengon",
     "class": "icengon",
     "icon": "/images/mlg-assets/Effect-Icons/icengon.svg",
@@ -326,7 +411,11 @@
 
 
   "midnight-frost": {
-    "jscratch": {"duration": 4, "stackLimit": 3, "interval": 1},
+    "jscratch": {
+      "duration": 4,
+      "stackLimit": 3,
+      "interval": 1
+    },
     "name": "Midnight Frost",
     "class": "midnight-frost",
     "icon": "",
@@ -346,7 +435,9 @@
 
 
   "dazed": {
-    "jscratch": {"duration": 2},
+    "jscratch": {
+      "duration": 2
+    },
     "name": "Dazed",
     "class": "dazed",
     "icon": "/images/mlg-assets/Effect-Icons/dazed.svg",
@@ -358,7 +449,9 @@
 
 
   "gamer": {
-    "jscratch": {"duration": 15},
+    "jscratch": {
+      "duration": 15
+    },
     "name": "Gamer",
     "class": "gamer",
     "icon": "/images/mlg-assets/Effect-Icons/gamer.svg",
@@ -377,7 +470,9 @@
 
 
   "tinkering": {
-    "jscratch": {"duration": 15},
+    "jscratch": {
+      "duration": 15
+    },
     "name": "Tinkering",
     "class": "tinkering",
     "icon": "/images/mlg-assets/Effect-Icons/tinkering.svg",
@@ -396,7 +491,9 @@
 
 
   "letm-cook": {
-    "jscratch": {"stackLimit": "unlimited"},
+    "jscratch": {
+      "stackLimit": "unlimited"
+    },
     "name": "Let'm Cook",
     "class": "letm-cook",
     "icon": "/images/mlg-assets/Effect-Icons/letm-cook.svg",
@@ -408,7 +505,9 @@
 
 
   "invention": {
-    "jscratch": {"stackLimit": "unlimited"},
+    "jscratch": {
+      "stackLimit": "unlimited"
+    },
     "name": "Invention",
     "class": "invention",
     "icon": "/images/mlg-assets/Effect-Icons/invention.svg",
@@ -419,7 +518,10 @@
         "stat": "damage_reduction",
         "operation": "add",
         "value": 30,
-        "requires_any_effects": ["shield", "ultimate-shield"]
+        "requires_any_effects": [
+          "shield",
+          "ultimate-shield"
+        ]
       },
       {
         "stat": "speed",
@@ -433,7 +535,9 @@
 
 
   "attack-down1": {
-    "jscratch": {"duration": 10},
+    "jscratch": {
+      "duration": 10
+    },
     "name": "Attack Down I",
     "class": "attack-down",
     "icon": "/images/mlg-assets/Effect-Icons/attack-down1.svg",
@@ -452,7 +556,9 @@
 
 
   "attack-down2": {
-    "jscratch": {"duration": 10},
+    "jscratch": {
+      "duration": 10
+    },
     "name": "Attack Down II",
     "class": "attack-down",
     "icon": "/images/mlg-assets/Effect-Icons/attack-down2.svg",
@@ -471,7 +577,9 @@
 
 
   "attack-down3": {
-    "jscratch": {"duration": 10},
+    "jscratch": {
+      "duration": 10
+    },
     "name": "Attack Down III",
     "class": "attack-down",
     "icon": "/images/mlg-assets/Effect-Icons/attack-down3.svg",
@@ -490,7 +598,9 @@
 
 
   "crit-down1": {
-    "jscratch": {"duration": 10},
+    "jscratch": {
+      "duration": 10
+    },
     "name": "Crit Down I",
     "class": "crit-down",
     "icon": "/images/mlg-assets/Effect-Icons/crit-down1.svg",
@@ -509,7 +619,9 @@
 
 
   "crit-down2": {
-    "jscratch": {"duration": 10},
+    "jscratch": {
+      "duration": 10
+    },
     "name": "Crit Down II",
     "class": "crit-down",
     "icon": "/images/mlg-assets/Effect-Icons/crit-down2.svg",
@@ -528,21 +640,35 @@
 
 
   "super-shield": {
-    "jscratch": {"duration": "i", "scale": {"stat": "health", "percent": 20, "basis": "target"}, "breakDamageTaken": 300},
+    "jscratch": {
+      "duration": "i",
+      "scale": {
+        "stat": "health",
+        "percent": 20,
+        "basis": "target"
+      },
+      "breakDamageTaken": 300
+    },
     "name": "Super Shield",
     "class": "shield",
     "icon": "/images/mlg-assets/Effect-Icons/super-shield.svg",
     "type": "Unremovable Buff",
     "description": "A special shield that requires <span class=\"empowered\">empowered</span> attacks to break, otherwise all other incoming attacks are reduced by -75%. An orange break bar overlays health and any regular shield. Super Shield persists until broken. If the bar is broken, the active character will be frozen for 8 seconds and will take +300% increased incoming damage during the duration.",
     "stat_modifiers": [
-      {"stat": "unempowered_reduction", "operation": "add", "value": 75}
+      {
+        "stat": "unempowered_reduction",
+        "operation": "add",
+        "value": 75
+      }
     ],
     "description_style": {"paddingTop": 3}
   },
 
 
   "overwhelming-mana": {
-    "jscratch": {"stackLimit": "unlimited"},
+    "jscratch": {
+      "stackLimit": "unlimited"
+    },
     "name": "Overwhelming Mana",
     "class": "overwhelming-mana",
     "icon": "/images/mlg-assets/Effect-Icons/overwhelming-mana.svg",
@@ -554,7 +680,9 @@
 
 
   "slowness": {
-    "jscratch": {"duration": 3},
+    "jscratch": {
+      "duration": 3
+    },
     "name": "Slowness",
     "class": "slowness",
     "icon": "/images/mlg-assets/Effect-Icons/slowness.svg",
@@ -573,7 +701,9 @@
 
 
   "speed-up": {
-    "jscratch": {"duration": 3},
+    "jscratch": {
+      "duration": 3
+    },
     "name": "Speed Up",
     "class": "speed-up",
     "icon": "/images/mlg-assets/Effect-Icons/speed-up.svg",
@@ -592,7 +722,9 @@
 
 
   "mana-recovery": {
-    "jscratch": {"duration": 5},
+    "jscratch": {
+      "duration": 5
+    },
     "name": "Mana Recovery",
     "class": "mana-recovery",
     "icon": "/images/mlg-assets/Effect-Icons/mana-recovery.svg",
@@ -604,7 +736,9 @@
 
 
   "magic-amplification": {
-    "jscratch": {"duration": 15},
+    "jscratch": {
+      "duration": 15
+    },
     "name": "Magic Amplification",
     "class": "magic-amplification",
     "icon": "/images/mlg-assets/Effect-Icons/magic-amplification.svg",
@@ -634,7 +768,15 @@
 
 
   "rouge": {
-    "jscratch": {"duration": 25, "interval": 1, "scale": {"stat": "health", "percent": 3, "basis": "target"}},
+    "jscratch": {
+      "duration": 25,
+      "interval": 1,
+      "scale": {
+        "stat": "health",
+        "percent": 3,
+        "basis": "target"
+      }
+    },
     "name": "Rouge",
     "class": "rouge",
     "icon": "/images/mlg-assets/Effect-Icons/rouge.svg",
@@ -653,7 +795,40 @@
 
 
   "jaune": {
-    "jscratch": {"duration": 25, "interval": 1, "scale": {"stat": "attack", "percent": 120, "basis": "target"}, "inputs": [{"key": "radius", "label": "radius", "default": 5}, {"key": "element", "label": "element", "default": "", "options": ["", "physical", "fire", "water", "wind", "earth", "lightning", "ice", "nature", "light", "dark"]}]},
+    "jscratch": {
+      "duration": 25,
+      "interval": 1,
+      "scale": {
+        "stat": "attack",
+        "percent": 120,
+        "basis": "target"
+      },
+      "inputs": [
+        {
+          "key": "radius",
+          "label": "radius",
+          "default": 5
+        },
+        {
+          "key": "element",
+          "label": "element",
+          "default": "",
+          "options": [
+            "",
+            "physical",
+            "fire",
+            "water",
+            "wind",
+            "earth",
+            "lightning",
+            "ice",
+            "nature",
+            "light",
+            "dark"
+          ]
+        }
+      ]
+    },
     "name": "Jaune",
     "class": "jaune",
     "icon": "/images/mlg-assets/Effect-Icons/jaune.svg",
@@ -665,7 +840,22 @@
 
 
   "vert": {
-    "jscratch": {"duration": 25, "interval": 1, "scale": {"stat": "health", "percent": 3, "basis": "target"}, "inputs": [{"key": "initialPercent", "label": "initial heal %", "default": 20}]},
+    "jscratch": {
+      "duration": 25,
+      "interval": 1,
+      "scale": {
+        "stat": "health",
+        "percent": 3,
+        "basis": "target"
+      },
+      "inputs": [
+        {
+          "key": "initialPercent",
+          "label": "initial heal %",
+          "default": 20
+        }
+      ]
+    },
     "name": "Vert",
     "class": "vert",
     "icon": "/images/mlg-assets/Effect-Icons/vert.svg",
@@ -721,7 +911,9 @@
 
 
   "infinity-beans": {
-    "jscratch": {"duration": "i"},
+    "jscratch": {
+      "duration": "i"
+    },
     "name": "Infinity Beans",
     "class": "infinity-beans",
     "icon": "/images/mlg-assets/Effect-Icons/infinity-beans.svg",
@@ -818,7 +1010,9 @@
 
 
   "indestructible": {
-    "jscratch": {"duration": 9},
+    "jscratch": {
+      "duration": 9
+    },
     "name": "Indestructible",
     "class": "indestructible",
     "icon": "/images/mlg-assets/Effect-Icons/indestructible.svg",
@@ -830,7 +1024,9 @@
 
 
   "weakened": {
-    "jscratch": {"duration": 15},
+    "jscratch": {
+      "duration": 15
+    },
     "name": "Weakened",
     "class": "weakened",
     "icon": "/images/mlg-assets/Effect-Icons/weakened.svg",
@@ -842,7 +1038,15 @@
 
 
   "inferno": {
-    "jscratch": {"inputs": [{"key": "auraMultiplier", "label": "aura time multiplier", "default": 0.5}]},
+    "jscratch": {
+      "inputs": [
+        {
+          "key": "auraMultiplier",
+          "label": "aura time multiplier",
+          "default": 0.5
+        }
+      ]
+    },
     "name": "Inferno",
     "class": "inferno",
     "icon": "/images/mlg-assets/Effect-Icons/inferno.svg",
@@ -877,7 +1081,9 @@
 
 
   "bandage": {
-    "jscratch": {"duration": 10},
+    "jscratch": {
+      "duration": 10
+    },
     "name": "Bandage",
     "class": "bandage",
     "icon": "/images/mlg-assets/Effect-Icons/bandage.svg",
@@ -896,7 +1102,15 @@
 
 
   "electrocute": {
-    "jscratch": {"duration": 4, "interval": 1, "scale": {"stat": "attack", "percent": 30, "basis": "target"}},
+    "jscratch": {
+      "duration": 4,
+      "interval": 1,
+      "scale": {
+        "stat": "attack",
+        "percent": 30,
+        "basis": "target"
+      }
+    },
     "name": "Electrocute",
     "class": "electrocute",
     "icon": "/images/mlg-assets/Effect-Icons/electrocute.svg",
@@ -908,7 +1122,15 @@
 
 
   "life-drain": {
-    "jscratch": {"duration": 9, "interval": 1, "scale": {"stat": "health", "percent": 0.5, "basis": "target"}},
+    "jscratch": {
+      "duration": 9,
+      "interval": 1,
+      "scale": {
+        "stat": "health",
+        "percent": 0.5,
+        "basis": "target"
+      }
+    },
     "name": "Life Drain",
     "class": "life-drain",
     "icon": "/images/mlg-assets/Effect-Icons/life-drain.svg",
@@ -920,7 +1142,15 @@
 
 
   "mana-drain": {
-    "jscratch": {"duration": 9, "interval": 1, "scale": {"stat": "mana", "percent": 0.5, "basis": "target"}},
+    "jscratch": {
+      "duration": 9,
+      "interval": 1,
+      "scale": {
+        "stat": "mana",
+        "percent": 0.5,
+        "basis": "target"
+      }
+    },
     "name": "Mana Drain",
     "class": "mana-drain",
     "icon": "/images/mlg-assets/Effect-Icons/mana-drain.svg",
@@ -932,7 +1162,16 @@
 
 
   "charged": {
-    "jscratch": {"stackLimit": 5, "inputs": [{"key": "radius", "label": "radius", "default": 5}]},
+    "jscratch": {
+      "stackLimit": 5,
+      "inputs": [
+        {
+          "key": "radius",
+          "label": "radius",
+          "default": 5
+        }
+      ]
+    },
     "name": "Charged",
     "class": "charged",
     "icon": "/images/mlg-assets/Effect-Icons/charged.svg",
@@ -952,7 +1191,9 @@
 
 
   "claw-mark": {
-    "jscratch": {"duration": 5},
+    "jscratch": {
+      "duration": 5
+    },
     "name": "Claw Mark",
     "class": "claw-mark",
     "icon": "/images/mlg-assets/Effect-Icons/claw-mark.svg",
@@ -964,7 +1205,9 @@
 
 
   "invincibility": {
-    "jscratch": {"duration": 6},
+    "jscratch": {
+      "duration": 6
+    },
     "name": "Invincibility",
     "class": "invincibility",
     "icon": "/images/mlg-assets/Effect-Icons/indestructible.svg",
@@ -987,7 +1230,9 @@
 
 
   "marked": {
-    "jscratch": {"duration": 3},
+    "jscratch": {
+      "duration": 3
+    },
     "name": "Marked",
     "class": "marked",
     "icon": "",
@@ -999,29 +1244,50 @@
 
 
   "valiant": {
-    "jscratch": {"duration": 10},
+    "jscratch": {
+      "duration": 10
+    },
     "name": "Valiant",
     "class": "valiant",
     "icon": "",
     "type": "Buff",
     "description": "Reduce incoming damage by -30% and increase movement speed by +20% for 10 seconds.",
     "stat_modifiers": [
-      {"stat": "damage_reduction", "operation": "add", "value": 30},
-      {"stat": "speed", "operation": "percent", "value": 20}
+      {
+        "stat": "damage_reduction",
+        "operation": "add",
+        "value": 30
+      },
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": 20
+      }
     ],
     "description_style": {"paddingTop": 3}
   },
 
 
   "ultimate-shield": {
-    "jscratch": {"duration": 5, "scale": {"stat": "health", "percent": 20, "basis": "target"}},
+    "jscratch": {
+      "duration": 5,
+      "scale": {
+        "stat": "health",
+        "percent": 20,
+        "basis": "target"
+      }
+    },
     "name": "Ultimate Shield",
     "class": "ultimate-shield",
     "icon": "",
     "type": "Buff",
     "description": "Creates an overshield that absorbs damage equal to a certain amount of health. If any remains for more than 5 seconds, it is then converted into healing equal to the value of the shield. Gains +20% damage reduction while having this buff.",
     "stat_modifiers": [
-      {"stat": "damage_reduction", "operation": "add", "value": 20}
+      {
+        "stat": "damage_reduction",
+        "operation": "add",
+        "value": 20
+      }
     ],
     "description_style": {"paddingTop": 3}
   },
@@ -1050,36 +1316,62 @@
 
 
   "miss": {
-    "jscratch": {"duration": 15, "stackLimit": 10},
+    "jscratch": {
+      "duration": 15,
+      "stackLimit": 10
+    },
     "name": "Miss",
     "class": "miss",
     "icon": "",
     "type": "Debuff",
     "description": "Decreases crit rate by -5% for 15 seconds (Stackable, up to 10 times).",
     "stat_modifiers": [
-      {"stat": "crit_rate", "operation": "add", "value": -5, "per_stack": true}
+      {
+        "stat": "crit_rate",
+        "operation": "add",
+        "value": -5,
+        "per_stack": true
+      }
     ],
     "description_style": {"paddingTop": 3}
   },
 
 
   "tactical-insight": {
-    "jscratch": {"duration": 10},
+    "jscratch": {
+      "duration": 10
+    },
     "name": "Tactical Insight",
     "class": "tactical-insight",
     "icon": "",
     "type": "Buff",
     "description": "Gain +15% crit rate and +60% crit damage for 10 seconds.",
     "stat_modifiers": [
-      {"stat": "crit_rate", "operation": "add", "value": 15},
-      {"stat": "crit_dmg", "operation": "add", "value": 60}
+      {
+        "stat": "crit_rate",
+        "operation": "add",
+        "value": 15
+      },
+      {
+        "stat": "crit_dmg",
+        "operation": "add",
+        "value": 60
+      }
     ],
     "description_style": {"paddingTop": 3}
   },
 
 
   "stealth": {
-    "jscratch": {"inputs": [{"key": "speed", "label": "hidden below speed", "default": 10}]},
+    "jscratch": {
+      "inputs": [
+        {
+          "key": "speed",
+          "label": "hidden below speed",
+          "default": 10
+        }
+      ]
+    },
     "name": "Stealth",
     "class": "stealth",
     "icon": "",
@@ -1091,7 +1383,10 @@
 
 
   "pen-testing": {
-    "jscratch": {"duration": 15, "stackLimit": 5},
+    "jscratch": {
+      "duration": 15,
+      "stackLimit": 5
+    },
     "name": "Pen Testing",
     "class": "pen-testing",
     "icon": "",
@@ -1103,7 +1398,15 @@
 
 
   "system-infiltration": {
-    "jscratch": {"duration": 10, "interval": 2, "scale": {"stat": "mana", "percent": 5, "basis": "target"}},
+    "jscratch": {
+      "duration": 10,
+      "interval": 2,
+      "scale": {
+        "stat": "mana",
+        "percent": 5,
+        "basis": "target"
+      }
+    },
     "name": "System Infiltration",
     "class": "system-infiltration",
     "icon": "",
@@ -1115,7 +1418,9 @@
 
 
   "skill-disable": {
-    "jscratch": {"duration": 5},
+    "jscratch": {
+      "duration": 5
+    },
     "name": "Skill Disable",
     "class": "skill-disable",
     "icon": "",
@@ -1127,21 +1432,38 @@
 
 
   "firewall": {
-    "jscratch": {"duration": 15, "stackLimit": 5},
+    "jscratch": {
+      "duration": 15,
+      "stackLimit": 5
+    },
     "name": "Firewall",
     "class": "firewall",
     "icon": "",
     "type": "Buff",
     "description": "Reduces incoming attacks’ chance to crit by -10% for 15 seconds, up to 5 stacks.",
     "stat_modifiers": [
-      {"stat": "incoming_crit_reduction", "operation": "add", "value": 10, "per_stack": true}
+      {
+        "stat": "incoming_crit_reduction",
+        "operation": "add",
+        "value": 10,
+        "per_stack": true
+      }
     ],
     "description_style": {"paddingTop": 3}
   },
 
 
   "holy-aura": {
-    "jscratch": {"duration": "i", "inputs": [{"key": "level", "label": "equipment level", "default": 0}]},
+    "jscratch": {
+      "duration": "i",
+      "inputs": [
+        {
+          "key": "level",
+          "label": "equipment level",
+          "default": 0
+        }
+      ]
+    },
     "name": "Holy Aura",
     "class": "holy-aura",
     "icon": "",
@@ -1158,7 +1480,9 @@
 
 
   "plant-tether": {
-    "jscratch": {"duration": 3},
+    "jscratch": {
+      "duration": 3
+    },
     "name": "Plant Tether",
     "class": "plant-tether",
     "icon": "",
@@ -1191,7 +1515,9 @@
 
 
   "angels-enlightened": {
-    "jscratch": {"duration": 15},
+    "jscratch": {
+      "duration": 15
+    },
     "name": "Angel’s Enlightened",
     "class": "angels-enlightened",
     "icon": "/images/mlg-assets/Effect-Icons/angels-enlightened.svg",
@@ -1211,7 +1537,9 @@
 
 
   "attack-up": {
-    "jscratch": {"duration": 10},
+    "jscratch": {
+      "duration": 10
+    },
     "name": "Attack Up I",
     "class": "attack-up",
     "icon": "/images/mlg-assets/Effect-Icons/attack-up.svg",
@@ -1222,7 +1550,23 @@
 
 
   "attack-up1-5": {
-    "jscratch": {"duration": 10, "inputs": [{"key": "tier", "label": "tier", "default": 1, "options": [1, 2, 3, 4, 5]}]},
+    "jscratch": {
+      "duration": 10,
+      "inputs": [
+        {
+          "key": "tier",
+          "label": "tier",
+          "default": 1,
+          "options": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
     "name": "Attack Up I-V",
     "class": "attack-up",
     "icon": "/images/mlg-assets/Effect-Icons/attack-up.svg",
@@ -1234,7 +1578,16 @@
 
 
   "lifelink": {
-    "jscratch": {"duration": "i", "inputs": [{"key": "group", "label": "group", "default": "party"}]},
+    "jscratch": {
+      "duration": "i",
+      "inputs": [
+        {
+          "key": "group",
+          "label": "group",
+          "default": "party"
+        }
+      ]
+    },
     "name": "Lifelink",
     "class": "lifelink",
     "icon": "/images/mlg-assets/Effect-Icons/lifelink.svg",
@@ -1246,7 +1599,9 @@
 
 
   "deliciousness": {
-    "jscratch": {"duration": 5},
+    "jscratch": {
+      "duration": 5
+    },
     "name": "Deliciousness",
     "class": "deliciousness",
     "icon": "/images/mlg-assets/Effect-Icons/deliciousness.svg",
@@ -1258,12 +1613,26 @@
 
 
   "armor-piercing": {
-    "jscratch": {"duration": 8, "stackLimit": 1, "inputs": [{"key": "maxStacks", "label": "stack limit", "default": 1, "options": [1, 2]}]},
+    "jscratch": {
+      "duration": 8,
+      "stackLimit": 1,
+      "inputs": [
+        {
+          "key": "maxStacks",
+          "label": "stack limit",
+          "default": 1,
+          "options": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
     "name": "Armor Piercing",
     "class": "armor-piercing",
     "icon": "/images/mlg-assets/Effect-Icons/armor-piercing.svg",
     "type": "Debuff",
-    "description": "Reduces the target’s defense by 30% per stack for 8 seconds. Normally applies one stack. Elmor’s 5th Gold Star lets him apply up to two stacks.",
+    "description": "Reduces the target’s defense by 30% per stack for 8 seconds. Normally applies one stack at a time. &nbsp;",
     "stat_modifiers": [
       {
         "stat": "defense",
@@ -1277,12 +1646,15 @@
 
 
   "armor-plating": {
-    "jscratch": {"duration": 8, "stackLimit": 3},
+    "jscratch": {
+      "duration": 8,
+      "stackLimit": 3
+    },
     "name": "Armor Plating",
     "class": "armor-plating",
     "icon": "/images/mlg-assets/Effect-Icons/armor-plating.svg",
     "type": "Buff",
-    "description": "Each stack grants +10% defense and makes incoming piercing 10% less effective by reducing the attack’s piercing stat by 20 points. Lasts 8 seconds and stacks up to 3 times. A new stack refreshes the duration.",
+    "description": "Each stack grants +10% defense and reduces incoming piercing damage by 20 points. Lasts 8 seconds and stacks up to 3 times. A new stack refreshes the duration.",
     "stat_modifiers": [
       {
         "stat": "defense",
@@ -1296,7 +1668,9 @@
 
 
   "hyped": {
-    "jscratch": {"duration": 5},
+    "jscratch": {
+      "duration": 5
+    },
     "name": "Hyped",
     "class": "hyped",
     "icon": "/images/mlg-assets/Effect-Icons/hyped.svg",
@@ -1308,7 +1682,9 @@
 
 
   "debuff-contagion": {
-    "jscratch": {"duration": 9},
+    "jscratch": {
+      "duration": 9
+    },
     "name": "Debuff Contagion",
     "class": "debuff-contagion",
     "icon": "/images/mlg-assets/Effect-Icons/debuff-contagion.svg",
@@ -1320,7 +1696,15 @@
 
 
   "poison": {
-    "jscratch": {"duration": 4, "interval": 1, "scale": {"stat": "defense", "percent": 60, "basis": "target"}},
+    "jscratch": {
+      "duration": 4,
+      "interval": 1,
+      "scale": {
+        "stat": "defense",
+        "percent": 60,
+        "basis": "target"
+      }
+    },
     "name": "Poison",
     "class": "poison",
     "icon": "/images/mlg-assets/Effect-Icons/poison.svg",
@@ -1332,7 +1716,10 @@
 
 
   "surge": {
-    "jscratch": {"duration": 35, "stackLimit": "unlimited"},
+    "jscratch": {
+      "duration": 35,
+      "stackLimit": "unlimited"
+    },
     "name": "Surge",
     "class": "surge",
     "icon": "/images/mlg-assets/Effect-Icons/surge.svg",
@@ -1344,7 +1731,14 @@
 
 
   "negative-shield": {
-    "jscratch": {"duration": "i", "scale": {"stat": "health", "percent": 20, "basis": "target"}},
+    "jscratch": {
+      "duration": "i",
+      "scale": {
+        "stat": "health",
+        "percent": 20,
+        "basis": "target"
+      }
+    },
     "name": "Negative Shield",
     "class": "negative-shield",
     "icon": "/images/mlg-assets/Effect-Icons/negative-shield.svg",
@@ -1356,7 +1750,9 @@
 
 
   "transparency": {
-    "jscratch": {"stackLimit": "unlimited"},
+    "jscratch": {
+      "stackLimit": "unlimited"
+    },
     "name": "Transparency",
     "class": "transparency",
     "icon": "/images/mlg-assets/Effect-Icons/transparency.svg",
@@ -1375,7 +1771,9 @@
 
 
   "broken-shard": {
-    "jscratch": {"duration": 8},
+    "jscratch": {
+      "duration": 8
+    },
     "name": "Broken Shard",
     "class": "broken-shard",
     "icon": "/images/mlg-assets/Effect-Icons/broken-shard.svg",
@@ -1387,7 +1785,9 @@
 
 
   "vulnerable": {
-    "jscratch": {"duration": 5},
+    "jscratch": {
+      "duration": 5
+    },
     "name": "Vulnerable",
     "class": "vulnerable",
     "icon": "/images/mlg-assets/Effect-Icons/vulnerable.svg",
@@ -1397,26 +1797,195 @@
     "description_style": {"paddingTop": 3}
   },
 
-  "mythical-healing-field": {"name": "Mythical Healing Field", "class": "mythical-healing-field", "type": "Debuff", "description": "Enemies in the field move 25% slower.", "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": -25}]},
 
-  "ice-beam-exposure": {"name": "Ice Beam Exposure", "class": "ice-beam-exposure", "type": "Debuff", "description": "Debuff resistance is reduced by 30 percentage points.", "stat_modifiers": [{"stat": "debuff_resistance", "operation": "add", "value": -30}]},
+  "mythical-healing-field": {
+    "name": "Mythical Healing Field",
+    "class": "mythical-healing-field",
+    "type": "Debuff",
+    "description": "Enemies in the field move 25% slower.",
+    "stat_modifiers": [
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": -25
+      }
+    ]
+  },
 
-  "aqua-guard": {"name": "Aqua Guard", "class": "aqua-guard", "type": "Buff", "description": "The party gains 35 percentage points of damage reduction while Avery’s Aqua Mode shield holds.", "stat_modifiers": [{"stat": "damage_reduction", "operation": "add", "value": 35}]},
 
-  "lightning-discharge": {"name": "Lightning Discharge", "class": "lightning-discharge", "type": "Buff", "description": "Kiara converts infused Wind attacks to Lightning while keeping Wind as the underlying element."},
+  "ice-beam-exposure": {
+    "name": "Ice Beam Exposure",
+    "class": "ice-beam-exposure",
+    "type": "Debuff",
+    "description": "Debuff resistance is reduced by 30 percentage points.",
+    "stat_modifiers": [
+      {
+        "stat": "debuff_resistance",
+        "operation": "add",
+        "value": -30
+      }
+    ]
+  },
 
-  "lightning-fracture": {"name": "Lightning Fracture", "class": "lightning-fracture", "type": "Debuff", "description": "Defense is reduced by 25%.", "jscratch": {"duration": 3}, "stat_modifiers": [{"stat": "defense", "operation": "percent", "value": -25}]},
 
-  "compressed-light-sword": {"name": "Compressed Light Sword", "class": "compressed-light-sword", "type": "Buff", "description": "Avery’s Basic Skills deal increased damage."},
+  "aqua-guard": {
+    "name": "Aqua Guard",
+    "class": "aqua-guard",
+    "type": "Buff",
+    "description": "The party gains 35 percentage points of damage reduction while Avery’s Aqua Mode shield holds.",
+    "stat_modifiers": [
+      {
+        "stat": "damage_reduction",
+        "operation": "add",
+        "value": 35
+      }
+    ]
+  },
 
-  "absolute-zero-field": {"name": "Absolute Zero Field", "class": "absolute-zero-field", "type": "Debuff", "description": "Water attacks freeze an enemy inside the ice field."},
 
-  "absolute-zero": {"name": "Absolute Zero", "class": "absolute-zero", "type": "Buff", "description": "Water and Shadow damage increase by 70%, and other elemental damage decreases by 100%.", "stat_modifiers": [{"stat": "water_damage", "operation": "add", "value": 70}, {"stat": "shadow_damage", "operation": "add", "value": 70}, {"stat": "fire_damage", "operation": "add", "value": -100}, {"stat": "wind_damage", "operation": "add", "value": -100}, {"stat": "light_damage", "operation": "add", "value": -100}, {"stat": "earth_damage", "operation": "add", "value": -100}]},
+  "lightning-discharge": {
+    "name": "Lightning Discharge",
+    "class": "lightning-discharge",
+    "type": "Buff",
+    "description": "Kiara converts infused Wind attacks to Lightning while keeping Wind as the underlying element."
+  },
 
-  "aqua-form": {"name": "Aqua Mode", "class": "aqua-form", "type": "Buff", "description": "Avery’s movement speed increases by 25% and skills become Water attacks.", "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": 25}]},
 
-  "lightning-god-mode": {"name": "Lightning God Mode", "class": "lightning-god-mode", "type": "Buff", "description": "Kiara’s basic attacks are infused with Wind while her power meter is active.", "stat_modifiers": [{"stat": "attack_speed", "operation": "add", "value": 20, "option": "bonus"}]},
+  "lightning-fracture": {
+    "name": "Lightning Fracture",
+    "class": "lightning-fracture",
+    "type": "Debuff",
+    "description": "Defense is reduced by 25%.",
+    "jscratch": {
+      "duration": 3
+    },
+    "stat_modifiers": [
+      {
+        "stat": "defense",
+        "operation": "percent",
+        "value": -25
+      }
+    ]
+  },
 
-  "golden-flash": {"name": "Golden Flash", "class": "golden-flash", "type": "Buff", "description": "Kiara gains movement speed and skill damage at the cost of defense for every charge spent.", "jscratch": {"stackLimit": 9, "duration": 9}, "stat_modifiers": [{"stat": "speed", "operation": "percent", "value": 20, "per_stack": true}, {"stat": "damage_increase", "operation": "add", "value": 9, "per_stack": true, "option": "bonus"}, {"stat": "defense", "operation": "percent", "value": -5, "per_stack": true}]}
+
+  "compressed-light-sword": {
+    "name": "Compressed Light Sword",
+    "class": "compressed-light-sword",
+    "type": "Buff",
+    "description": "Avery’s Basic Skills deal increased damage."
+  },
+
+
+  "absolute-zero-field": {
+    "name": "Absolute Zero Field",
+    "class": "absolute-zero-field",
+    "type": "Debuff",
+    "description": "Water attacks freeze an enemy inside the ice field."
+  },
+
+
+  "absolute-zero": {
+    "name": "Absolute Zero",
+    "class": "absolute-zero",
+    "type": "Buff",
+    "description": "Water and Shadow damage increase by 70%, and other elemental damage decreases by 100%.",
+    "stat_modifiers": [
+      {
+        "stat": "water_damage",
+        "operation": "add",
+        "value": 70
+      },
+      {
+        "stat": "shadow_damage",
+        "operation": "add",
+        "value": 70
+      },
+      {
+        "stat": "fire_damage",
+        "operation": "add",
+        "value": -100
+      },
+      {
+        "stat": "wind_damage",
+        "operation": "add",
+        "value": -100
+      },
+      {
+        "stat": "light_damage",
+        "operation": "add",
+        "value": -100
+      },
+      {
+        "stat": "earth_damage",
+        "operation": "add",
+        "value": -100
+      }
+    ]
+  },
+
+
+  "aqua-form": {
+    "name": "Aqua Mode",
+    "class": "aqua-form",
+    "type": "Buff",
+    "description": "Avery’s movement speed increases by 25% and skills become Water attacks.",
+    "stat_modifiers": [
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": 25
+      }
+    ]
+  },
+
+
+  "lightning-god-mode": {
+    "name": "Lightning God Mode",
+    "class": "lightning-god-mode",
+    "type": "Buff",
+    "description": "Kiara’s basic attacks are infused with Wind while her power meter is active.",
+    "stat_modifiers": [
+      {
+        "stat": "attack_speed",
+        "operation": "add",
+        "value": 20,
+        "option": "bonus"
+      }
+    ]
+  },
+
+
+  "golden-flash": {
+    "name": "Golden Flash",
+    "class": "golden-flash",
+    "type": "Buff",
+    "description": "Kiara gains movement speed and skill damage at the cost of defense for every charge spent.",
+    "jscratch": {
+      "stackLimit": 9,
+      "duration": 9
+    },
+    "stat_modifiers": [
+      {
+        "stat": "speed",
+        "operation": "percent",
+        "value": 20,
+        "per_stack": true
+      },
+      {
+        "stat": "damage_increase",
+        "operation": "add",
+        "value": 9,
+        "per_stack": true,
+        "option": "bonus"
+      },
+      {
+        "stat": "defense",
+        "operation": "percent",
+        "value": -5,
+        "per_stack": true
+      }
+    ]
+  }
 
 }

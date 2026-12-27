@@ -18,7 +18,11 @@ export async function submitSkillSave({path,source,baseSaved,baseHash,fetcher=fe
  }finally{clearTimeout(timer);}
 }
 export function completeSkillSave(entry,snapshot,result){
- entry.saved=snapshot;
- entry.baseSaved=snapshot;
+ const newer=JSON.stringify(entry.data)!==snapshot;
+ const saved=result.source?JSON.stringify(JSON.parse(result.source)):snapshot;
+ entry.saved=saved;
+ entry.baseSaved=saved;
+ if(!newer&&saved!==snapshot)entry.data=JSON.parse(saved);
  if(result.published&&result.baseHash)entry.baseHash=result.baseHash;
+ return newer;
 }

@@ -28,3 +28,10 @@ html.catalog-preview #ml-game-codex .codex-effect-art {flex-shrink:0}
 html.catalog-preview #ml-game-codex .ml-effect-card {padding:18px;box-sizing:border-box}
 .catalog-preview .preview-skill-section+.preview-skill-section {margin-top:16px}
 @media(max-width:600px){html.catalog-preview #ml-game-codex .ml-effect-card{padding:14px}}
+
+
+/* Keep rarity as a fine outline, with text inset inside the solid card body. */
+html.catalog-preview #ml-game-codex .codex-rarity-card{padding:1px}
+html.catalog-preview #ml-game-codex .codex-rarity-card .codex-rarity-wash{opacity:.55}
+html.catalog-preview #ml-game-codex .codex-rarity-card .codex-equipment-body{border-top:0;padding:14px;min-width:0}
+@media(max-width:600px){html.catalog-preview #ml-game-codex .codex-rarity-card .codex-equipment-body{padding:10px}}

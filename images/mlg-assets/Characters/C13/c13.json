@@ -21,13 +21,23 @@
     "base_damage": {
       "value1": 80,
       "value2": 125,
-      "value3": 150
+      "value3": 150,
+      "value4": 10,
+      "value5": 200
     },
     "dynamic_values": {
       "value1": {"order": 1, "base": 80, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value2": {"order": 2, "base": 125, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
-      "value3": {"order": 3, "base": 150, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
-    }
+      "value3": {"order": 3, "base": 150, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
+      "value4": {"order": 4, "base": 10, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["damage"]},
+      "value5": {"order": 5, "base": 200, "unit": "%", "type": "damage", "scaling": "skill-level", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []}
+    },
+    "additional": [
+      {"text": "When the Basic Skill is enhanced by wielding the Wind Emperor's Blade, {{nickname}} gains tremendous speed, up to +50% on his regular Basic Skill Stages. Having any buff/debuffs that stack, with a certain number and only the single highest stacking effect counting, will increase his Basic Skill damage by <b>+<span data-dmg=\"value4\"></span>%</b> for each stack.&nbsp;",
+        "style": {"paddingTop": 7}},
+      {"text": "With energy gauge&nbsp;<span>above 5%, {{nickname}} may consume 5% of his energy on his&nbsp;<u>Charged Skill: Sky Finishing</u>&nbsp;to deal</span>&nbsp;<b><span data-dmg=\"value5\"></span>%</b><span><strong></strong>&nbsp;of the combined attack of 3 Stages</span>&nbsp;as one massive wind gust, considered <span class=\"empowered\">super empowered</span>&nbsp;Basic Skill damage (Cooldown: Basic Skill unusable for 4 seconds).&nbsp;",
+        "style": {"paddingTop": 7}}
+    ]
   },
 
   "S1": {
@@ -36,9 +46,9 @@
     "description": "{{nickname}} compresses the air into a wind blade. For 12 seconds, {{possessive}} Basic Skill becomes a melee attack and deals <b>+<span data-dmg=\"value1\"></span>%</b> damage. Every third Basic Skill hit applies <b class=\"armor-piercing\">[Armor Piercing]</b> to the opponent hit.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "If {{nickname}} has at least 3 of {{possessive}} own silver swords from Emperor’s Blade, Equinox when casting, {{subject}} refines them. After 2 seconds on-field, the refined swords merge into a claymore and strike the ground, dealing super empowered AoE <b class=\"wind\">[Wind]</b> damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack. The strike consumes the swords and ends Wind Emperor’s Blade.",
+      {"text": "If&nbsp;<span class=\"skill-dynamic\">{{nickname}}</span>&nbsp;has at least 3 of his own silver swords from Emperor’s Blade, Equinox refines them when casting. After 2 seconds on the field, the refined swords merge into a claymore and strike the ground, dealing <span class=\"empowered\">super empowered</span> AoE <b class=\"wind\">[Wind]</b> damage equal to <b><span data-dmg=\"value2\"></span>%</b> of attack. The strike consumes the swords and ends Wind Emperor’s Blade.",
         "style": {"paddingTop": 7}},
-      {"text": "Switching out before the claymore strikes cancels the strike and returns the swords to their regular orbit for their remaining duration.",
+      {"text": "Switching out before the claymore strikes cancels the strike, returns the swords to their regular orbit for the remainder of their duration, and deals off-field damage.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:armor-piercing}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -94,7 +104,7 @@
     "description": "{{nickname}} loads 8 shots of condensed wind. Aim and press the Ultimate Skill to fire one shot at a time. {{Possessive}} energy gauge begins refilling after the last shot is spent.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "Each bullet travels in a line through multiple opponents and deals empowered ranged <b class=\"wind\">[Wind]</b> damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack. The damage bypasses <b class=\"shield\">[Shield]</b>. Each opponent hit has 3 seconds added to each of their Special Skills that is already on cooldown.",
+      {"text": "Each bullet travels in a line through multiple opponents and deals <span class=\"empowered\">empowered</span> ranged <b class=\"wind\">[Wind]</b> damage equal to <b><span data-dmg=\"value1\"></span>%</b> of attack. The damage bypasses <b class=\"shield\">[Shield]</b>. Each opponent hit has 3 seconds added to each of their Special Skills that is already on cooldown.",
         "style": {"paddingTop": 7}},
       {"text": "{{effect:shield}}",
         "style": {"paddingLeft": 15, "paddingTop": 5}},
@@ -117,13 +127,19 @@
     "description": "When {{nickname}} hits an opponent with <b class=\"wind\">[Wind]</b> damage from another attack, {{subject}} creates one silver wind sword per hit, up to 3 swords at once. Each sword lasts 15 seconds.",
     "description_style": {"paddingTop": 7},
     "additional": [
-      {"text": "The swords orbit the active character, including while {{nickname}} is off-field. Each sword hits independently for <b class=\"wind\">[Wind]</b> Basic Skill damage equal to 170% of {{nickname}}’s attack. The active character’s movement speed determines how quickly the swords orbit and how often they hit.",
+      {"text": "The swords orbit the active character, including while {{nickname}} is off-field. Each sword hits independently for <b class=\"wind\">[Wind]</b> Basic Skill damage equal to <b><span data-dmg=\"value1\"></span>%</b> of {{nickname}}’s attack. The active character’s movement speed determines how quickly the swords orbit and how often they hit.",
         "style": {"paddingTop": 7}},
       {"text": "Sword damage increases by +10% per level of Wind Emperor’s Blade. Casting that skill with at least 3 of {{nickname}}’s own swords refines them. Existing swords cannot generate new swords, and generation pauses while Wind Emperor’s Blade is active.",
         "style": {"paddingTop": 7}},
-      {"text": "<b>Resonance</b>: Any character that hits with <b class=\"wind\">[Wind]</b> damage can generate swords under the same cap. Each sword uses the creator’s attack and scales with their first equipped Special Skill. Only {{nickname}} can refine swords, using the ones {{subject}} created.",
+      {"text": "<b>Resonance</b>: Any character that hits with <b class=\"wind\">[Wind]</b> damage can generate swords under the same cap. Each sword uses the creator’s attack and scales with their first equipped Special Skill level. Only {{nickname}} can refine swords, using the ones {{subject}} created.",
         "style": {"paddingTop": 15}}
-    ]
+    ],
+    "base_damage": {
+      "value1": 170
+    },
+    "dynamic_values": {
+      "value1": {"order": 1, "base": 170, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+    }
   },
 
   "Dupes": {
@@ -170,7 +186,7 @@
         "style": {"paddingLeft": 15, "paddingTop": 5}},
 
       {"level": 6,
-        "text": "{{nickname}}’s Basic Skill hits add 0.5 seconds to the opponent’s Special Skills that are on cooldown. Each hit also extends the party’s active buffs and the debuffs it has inflicted on opponents by 0.5 seconds.",
+        "text": "{{nickname}}’s Basic Skill hits add +0.5 seconds to the opponent’s Special Skills that are on cooldown. Each hit also extends the party’s active buffs and debuffs by +0.5 seconds.",
         "style": {"paddingTop": 5}}
     ]
   }
