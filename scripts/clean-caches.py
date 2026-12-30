@@ -42,7 +42,8 @@ def clean(root=ROOT):
     except OSError:
         active = 0  # Preserve runtime files when process activity cannot be checked.
     if active == 1:
-        candidates.extend(root / name for name in ('.wrangler/cache', '.wrangler/tmp', '.wrangler/state/v3/cache'))
+        for base in (root, root / 'workers/tcg-rooms'):
+            candidates.extend(base / '.wrangler' / name for name in ('cache', 'tmp'))
     removed = 0
     for path in candidates:
         if not path.exists() or protected(path):

@@ -80,17 +80,45 @@ def tooling(mode):
                 '--branch', 'main', '--commit-dirty=true', cwd=stage, env=env)
 
 
+def disk_bytes(path):
+    return sum(p.stat().st_blocks * 512 for p in path.rglob('*')
+               if p.is_file() and not p.is_symlink()) if path.is_dir() else 0
+
+
+def storage():
+    git_dir = Path(os.fsdecode(git('rev-parse', '--absolute-git-dir').strip()))
+    for label, path in [('Git metadata', git_dir), ('Pages local state', ROOT / '.wrangler/state'),
+                        ('Pages temporary files', ROOT / '.wrangler/tmp'),
+                        ('TCG local state', ROOT / WORKER / '.wrangler/state'),
+                        ('TCG installed dependencies', ROOT / WORKER / 'node_modules')]:
+        location = 'in project' if ROOT in path.resolve().parents else 'outside project'
+        print(f'{label}: {disk_bytes(path) / 1024**2:.2f} MiB ({location})')
+
+
+def compact_git():
+    # Preserve every object, including unreachable/reflog-only objects. Repacking
+    # changes only their storage representation, not the history or working tree.
+    objects = lambda: sorted(git('cat-file', '--batch-all-objects', '--batch-check=%(objectname)').splitlines())
+    before = objects()
+    head = git('rev-parse', 'HEAD')
+    status = git('status', '--porcelain=v1', '-z')
+    run('git', 'repack', '-a', '-d', '--keep-unreachable')
+    if objects() != before or git('rev-parse', 'HEAD') != head or git('status', '--porcelain=v1', '-z') != status:
+        raise RuntimeError('Git verification changed; stop and inspect the local repository.')
+    print(f'Git compacted; all {len(before):,} objects, HEAD and working-tree changes preserved.')
+
+
 def relocate():
     local = safe_local()
     git_dir = Path(os.fsdecode(git('rev-parse', '--absolute-git-dir').strip()))
     target = local / 'repository.git'
+    busy = ['index.lock', 'shallow.lock', 'MERGE_HEAD', 'rebase-merge', 'rebase-apply',
+            'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'gc.pid', 'packed-refs.lock']
+    if any((git_dir / name).exists() for name in busy):
+        raise RuntimeError('Finish active Git operations before relocating or compacting repository metadata.')
     if git_dir == ROOT / '.git':
         if target.exists():
             raise RuntimeError(f'Git destination already exists: {target}; refusing to overwrite.')
-        busy = ['index.lock', 'shallow.lock', 'MERGE_HEAD', 'rebase-merge', 'rebase-apply',
-                'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'gc.pid', 'packed-refs.lock']
-        if any((git_dir / name).exists() for name in busy):
-            raise RuntimeError('Finish active Git operations before moving repository metadata.')
         if git('symbolic-ref', '--short', 'HEAD').strip() != b'main':
             raise RuntimeError('Expected the existing main checkout; refusing to change branches.')
         before = git('status', '--porcelain=v1', '-z')
@@ -103,6 +131,7 @@ def relocate():
         raise RuntimeError(f'Git already uses a different external directory: {git_dir}')
     else:
         print('Git metadata is already outside Google Drive.')
+    compact_git()
     # Move installed npm dependencies, rather than delete them, so the user
     # may recover them. No local SQL state is removed or relocated.
     modules = ROOT / WORKER / 'node_modules'
@@ -117,14 +146,17 @@ def relocate():
         shutil.move(str(modules), str(backup))
         print(f'Old reproducible npm install moved to {backup}. Delete this backup later if desired.')
     print('Local .wrangler state and website source remain untouched.')
+    storage()
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode', choices=['snapshot', 'check', 'deploy-worker', 'deploy-pages', 'relocate'])
+    p.add_argument('mode', choices=['storage', 'snapshot', 'check', 'deploy-worker', 'deploy-pages', 'relocate'])
     args = p.parse_args()
     if args.mode == 'relocate':
         relocate()
+    elif args.mode == 'storage':
+        storage()
     else:
         tooling(args.mode)
 
