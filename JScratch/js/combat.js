@@ -5,7 +5,8 @@
 const effectCatalogPath="/images/mlg-assets/data-effects.json";
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const scaleStat=(stat,percent)=>stat*(percent/100);
-const combatPower=stat=>1.2*stat("attack")+.2*stat("defense")+.1*stat("mana")+.5*stat("health");
+const combatPowerWeights=Object.freeze({attack:5,defense:1,health:.3,mana:.1});
+const combatPower=stat=>Object.entries(combatPowerWeights).reduce((sum,[key,weight])=>sum+weight*stat(key),0);
 const mlEffectPools=new Set(["health","mana","stamina","energy"]);
 const mlBeans=new Set(["rouge","jaune","vert","bleu","violet","blanc","noir"]);
 const mlFixedBonuses={
@@ -600,6 +601,6 @@ function createCombat({
 }
 
 globalThis.MLCombat=Object.freeze({
-    createCombat,effectCatalogPath,scaleStat,mlEffectNumber,mlStatKey,mlEffectPools,mlDamageBaseElement
+    createCombat,effectCatalogPath,scaleStat,mlEffectNumber,mlStatKey,mlEffectPools,mlDamageBaseElement,combatPowerWeights
 });
 })();

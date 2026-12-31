@@ -26,7 +26,7 @@
           <div>
             <h2 id="attacker-title">Attacker</h2>
             <div class="damage-combat-power">
-              <strong>Combat Power <output id="combat-power"></output></strong>
+              <strong>Combat Power <output id="combat-power"></output> <button type="button" id="combat-power-help" class="damage-power-help" aria-label="View Combat Power breakdown" aria-haspopup="dialog" aria-controls="combat-power-dialog">?</button></strong>
               <small id="combat-power-change" hidden></small>
             </div>
             <span id="profile-status" class="damage-muted" role="status">Manual build</span>
@@ -100,6 +100,15 @@
     </aside>
   </div>
   <a href="#result-title" class="damage-mobile-result"><span id="mobile-damage-label">Opponent HP lost</span><strong id="mobile-damage"></strong></a>
+  <dialog id="combat-power-dialog" aria-labelledby="combat-power-dialog-title">
+    <div class="damage-panel-title"><h2 id="combat-power-dialog-title">Combat Power</h2><form method="dialog"><button type="submit" aria-label="Close Combat Power breakdown">×</button></form></div>
+    <table class="damage-power-table">
+      <thead><tr><th scope="col">Stat</th><th scope="col">Value × Weight</th><th scope="col">Power</th></tr></thead>
+      <tbody id="combat-power-breakdown"></tbody>
+      <tfoot><tr><th scope="row" colspan="2">Total Combat Power</th><td id="combat-power-total"></td></tr></tfoot>
+    </table>
+    <p class="damage-muted">Includes equipment, stat adjustments and active effects.</p>
+  </dialog>
   <dialog id="base-dialog" aria-labelledby="base-dialog-title">
     <form id="base-form" method="dialog">
       <div class="damage-panel-title"><h2 id="base-dialog-title">Edit base stats</h2><button type="submit" value="cancel" formnovalidate aria-label="Close base stat editor">×</button></div>

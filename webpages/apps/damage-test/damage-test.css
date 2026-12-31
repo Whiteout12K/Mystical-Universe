@@ -32,6 +32,13 @@
 .damage-combat-power strong{font-size:.85rem;color:var(--gold)}
 .damage-combat-power output{margin-left:.3em}
 .damage-combat-power small{font-size:.72rem}
+.damage-page .damage-power-help{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;margin-left:3px;border-radius:50%;border-color:var(--gold);background:transparent;font-size:.8rem;vertical-align:middle}
+.damage-power-table{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+.damage-power-table th,.damage-power-table td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}
+.damage-power-table th:first-child{text-align:left}
+.damage-power-table thead th{color:var(--muted);font-size:.75rem}
+.damage-power-table tfoot{color:var(--gold);font-weight:700}
+#combat-power-dialog .damage-muted{margin:12px 0 0}
 .damage-combat-power [data-change=up]{color:#99e4bf}
 .damage-combat-power [data-change=down]{color:#f1aabb}
 .damage-page .damage-edit-base,.damage-actor-effects button[data-effect-side]{white-space:nowrap;padding:4px 8px;font-size:.74rem;color:var(--gold)}

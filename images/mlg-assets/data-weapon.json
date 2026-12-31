@@ -7,12 +7,29 @@
     "rarity": "SSR",
     "reference_sections": [
       {
-        "title": "Weapon Skill: Night’s Bitter Edge",
-        "paragraphs": ["Swing the Gathering Sickle to cut through space, dealing <b class=\"codex-value\"><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"dark\">[Dark]</b> damage. The cut in space remains for 4 seconds and deals <b class=\"codex-value\"><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"dark\">[Dark]</b> damage per second to opponents in contact with it.", "<u>Soul Harvest</u>: When using the Weapon Skill, consume up to 10 points on the soul meter (if present). Each point consumed will increase the initial cut’s damage by an additional <b class=\"codex-value\"><span data-dmg=\"value3\"></span>%</b> of attack and restore <b class=\"codex-value\"><span data-dmg=\"value4\"></span>%</b> of the equipping character’s max health. If 10 points are consumed, the initial cut becomes <span class=\"empowered\">empowered</span> and applies <b class=\"severance\">[Severance]</b> for 3 seconds before dealing damage.", "{{effect:severance}}", "Cooldown: 10 seconds", "Energy Gauge: 15%"]
+        "title": "Weapon Skill: Space Tearing",
+        "paragraphs": ["Swing the Gathering Sickle to cut through space, dealing <b class=\"codex-value\"><span data-dmg=\"value1\"></span>%</b> of attack as AoE&nbsp;<b class=\"dark\">[Dark]</b> damage. The cut in space remains for 4 seconds and deals <b class=\"codex-value\"><span data-dmg=\"value2\"></span>%</b> of attack as <b class=\"dark\">[Dark]</b> damage per second to opponents in contact with it.", "When using the Weapon Skill, consume up to 10 points on the soul meter (if present). Each point consumed will increase the initial cut’s damage by an additional&nbsp;<span class=\"skill-dynamic\"><b></b></span><b>+<span data-dmg=\"value3\"></span>%</b><span class=\"skill-dynamic\"><b></b></span>&nbsp;of attack and restore <b class=\"codex-value\"><span data-dmg=\"value4\"></span>%</b> of the equipping character’s max health. If 10 points are consumed, the initial cut becomes <span class=\"empowered\">empowered</span> and applies <b class=\"severance\">[Severance]</b> for 5 seconds before dealing damage.", "{{effect:severance}}", "Cooldown: 10 seconds", "Energy Gauge: 15%"],
+        "paragraphs_styles": [
+          {
+
+          },
+          {
+
+          },
+          {
+
+          },
+          {
+            "paddingTop": 15
+          },
+          {
+
+          }
+        ]
       },
       {
         "title": "Passives",
-        "paragraphs": ["Seal Ring (unlocked in the Seal Ritual): Hits on opponents have a <b class=\"codex-value\"><span data-dmg=\"value5\"></span>%</b> chance to apply <b class=\"severance\">[Severance]</b> for 3 seconds. Item pickup range increases by <b class=\"codex-value\">+<span data-dmg=\"value6\"></span>%</b> while equipped.", "<u>Harvest</u>: Dropped materials within pickup range will automatically be gathered into the Seal Ring’s pocket space and added to the inventory. Defeating an opponent inflicted with <b class=\"severance\">[Severance]</b> gives a <b class=\"codex-value\"><span data-dmg=\"value7\"></span>%</b> chance to double the amount of materials dropped by that opponent.", "The equipping character gains a soul meter with up to 20 points for the battle. Each crit hit on an opponent gives 1 point, or 2 points if the opponent is inflicted with <b class=\"severance\">[Severance]</b> (Cooldown: 0.5 seconds). Defeating an opponent inflicted with <b class=\"severance\">[Severance]</b> gives 5 points.", "Each material gathered during battle also gives 1 point on the soul meter, up to 5 points through this method per battle."]
+        "paragraphs": ["Seal Ring (unlocked in the Seal Ritual): Hits on opponents have a&nbsp;<b class=\"codex-value\"><span class=\"skill-dynamic\"><span data-dmg=\"value5\"></span></span>%</b> chance to apply <b class=\"severance\">[Severance]</b> for 5 seconds. Item pickup range increases by <b class=\"codex-value\">+<span data-dmg=\"value6\"></span>%</b> while equipped.", "<u>Soul Harvest</u>: Materials dropped within pickup range are automatically gathered into the Seal Ring’s pocket space and added to the inventory. Defeating an opponent afflicted with <b class=\"severance\">[Severance]</b> gives a <b class=\"codex-value\"><span data-dmg=\"value7\"></span>%</b> chance to double the amount of materials dropped by that opponent.", "The equipping character gains a Soul Meter with up to 20 points for the battle. Each crit hit on an opponent gives 1 point, or 2 points if the opponent is afflicted with <b class=\"severance\">[Severance]</b> (Cooldown: 0.5 seconds). Defeating an opponent afflicted with <b class=\"severance\">[Severance]</b> gives 5 points.", "Each point on Soul Meter increases attack by <b>+<span data-dmg=\"value8\"></span>%</b> and defense by <b>+<span data-dmg=\"value9\"></span>%</b>.&nbsp;"]
       }
     ],
     "source": {"title": "Mystical Legends Game Design", "url": "https://docs.google.com/document/d/1-95tvkDwbZnsN_vPy7gM4aJgFCXnzDQ2go8kIhIyAaw/edit", "section": "Equipment and Support (original weapon entry and stats)", "modified": "2026-10-19"},
@@ -29,15 +46,17 @@
     "seal_ring_name": "Funeral Ring of Death",
     "restriction": "",
     "weapon_type": "Spear",
-    "base_damage": {"value1": 350, "value2": 100, "value3": 40, "value4": 1.5, "value5": 4, "value6": 100, "value7": 40},
+    "base_damage": {"value1": 350, "value2": 100, "value3": 40, "value4": 1.5, "value5": 5, "value6": 100, "value7": 40, "value8": 3, "value9": 5},
     "dynamic_values": {
       "value1": {"order": 1, "base": 350, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value2": {"order": 2, "base": 100, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
       "value3": {"order": 3, "base": 40, "unit": "%", "type": "damage", "scaling": "fixed", "basis": {"stat":"attack","owner":"self","measure":"unspecified"}, "affected_stats": []},
-      "value4": {"order": 4, "base": 1.5, "unit": "%", "type": "healing", "scaling": "fixed", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
-      "value5": {"order": 5, "base": 4, "unit": "%", "type": "chance", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
-      "value6": {"order": 6, "base": 100, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
-      "value7": {"order": 7, "base": 40, "unit": "%", "type": "chance", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []}
+      "value4": {"order": 4, "base": 1.5, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":"health","owner":"self","measure":"maximum"}, "affected_stats": []},
+      "value5": {"order": 5, "base": 5, "unit": "%", "type": "chance", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value6": {"order": 6, "base": 100, "unit": "%", "type": "distance", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value7": {"order": 7, "base": 40, "unit": "%", "type": "chance", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": []},
+      "value8": {"order": 8, "base": 3, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["attack"]},
+      "value9": {"order": 9, "base": 5, "unit": "%", "type": "stat_modifier", "scaling": "fixed", "basis": {"stat":null,"owner":"unspecified","measure":"unspecified"}, "affected_stats": ["attack","defense"]}
     }
   },
 
@@ -94,7 +113,36 @@
     "reference_sections": [
       {
         "title": "Weapon Skill: Night’s Bitter Edge",
-        "paragraphs": ["<u>Oppression</u>: Lift the sword up and send 3 separate arcs of condensed ice, each dealing <b class=\"codex-value\"><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage. The attacks will stagger and impede opponents, inflicting <b class=\"knockback\">[Knockback]</b> and <b class=\"slowness\">[Slowness]</b>. When switching to Suppression immediately after skill use, regain <b class=\"codex-value\"><span data-dmg=\"value2\"></span>%</b> of energy gauge every 2 seconds for 8 seconds.", "<u>Suppression</u>: Draws all nearby opponents within 50 meters towards self and apply a stack of <b class=\"freeze\">[Freeze]</b> to them. When switching to Oppression immediately after skill use, implode the <b class=\"freeze\">[Freeze]</b> on them equal to <b class=\"codex-value\"><span data-dmg=\"value3\"></span>%</b> of their health multiplied by the number of stacks they have. Clear the stacks.", "After using Skill, press a second time immediately to change the equipping character’s alignment without activating the Weapon Skill. Can change alignment 1 second after using Weapon Skill also, but costing energy.", "{{effect:knockback}}", "{{effect:slowness}}", "Cooldown: 10 seconds", "Energy Gauge: 15%", "> Immediate 2nd Press - Energy Gauge: 0%", "> 2nd Press after Skill - Energy Gauge: 15%"]
+        "paragraphs": ["<u>Oppression</u>: Lift the sword up and send 3 separate arcs of condensed ice, each dealing <b class=\"codex-value\"><span data-dmg=\"value1\"></span>%</b> of attack as <b class=\"water\">[Water]</b> damage. The attacks will stagger and impede opponents, inflicting <b class=\"knockback\">[Knockback]</b> and <b class=\"slowness\">[Slowness]</b>. When switching to Suppression immediately after skill use, regain <b class=\"codex-value\"><span data-dmg=\"value2\"></span>%</b> of energy gauge every 2 seconds for 8 seconds.", "<u>Suppression</u>: Draws all nearby opponents within 50 meters towards self and apply a stack of <b class=\"freeze\">[Freeze]</b> to them. When switching to Oppression immediately after skill use, implode the <b class=\"freeze\">[Freeze]</b> on them equal to <b class=\"codex-value\"><span data-dmg=\"value3\"></span>%</b> of their health multiplied by the number of stacks they have. Clear the stacks.", "After using Skill, press a second time immediately to change the equipping character’s alignment without activating the Weapon Skill. Can change alignment 1 second after using Weapon Skill also, but costing energy.", "{{effect:knockback}}", "{{effect:slowness}}", "Cooldown: 10 seconds", "Energy Gauge: 15%", "> Immediate 2nd Press - Energy Gauge: 0%", "> 2nd Press after Skill - Energy Gauge: 15%"],
+        "paragraphs_styles": [
+          {
+
+          },
+          {
+
+          },
+          {
+
+          },
+          {
+
+          },
+          {
+
+          },
+          {
+            "paddingTop": 15
+          },
+          {
+
+          },
+          {
+
+          },
+          {
+
+          }
+        ]
       },
       {
         "title": "Passives",

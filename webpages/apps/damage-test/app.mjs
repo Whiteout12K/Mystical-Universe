@@ -1,7 +1,7 @@
 import {elements,statFields,statGroups,previewDamage} from './scenario.mjs';
 import {resolveDynamicHTML} from '../../../assets/js/dynamic-values.js';
 
-const {effectCatalogPath,mlDamageBaseElement}=globalThis.MLCombat;
+const {effectCatalogPath,mlDamageBaseElement,combatPowerWeights}=globalThis.MLCombat;
 const $=id=>document.getElementById(id);
 const formatter=new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
 const signedFormatter=new Intl.NumberFormat(undefined,{maximumFractionDigits:2,signDisplay:'exceptZero'});
@@ -352,6 +352,13 @@ function calculate(){
     const result=mode==='critical'?critical:normal;
     const {base,total}=normal.power,change=total-base;
     $('combat-power').textContent=fmt(total);
+    $('combat-power-total').textContent=fmt(total);
+    $('combat-power-breakdown').replaceChildren(...Object.entries(combatPowerWeights).map(([key,weight])=>{
+        const value=normal.attackerStats[key]??0,row=node('tr'),label=node('th',statLabels[key]);
+        label.scope='row';
+        row.append(label,node('td',fmt(value)+' × '+pct(weight*100)),node('td',fmt(value*weight)));
+        return row;
+    }));
     const powerChange=$('combat-power-change');
     powerChange.hidden=Math.abs(change)<.005;
     powerChange.dataset.change=change>0?'up':'down';
@@ -402,6 +409,7 @@ bind('element','change',()=>{
 });
 for(const id of ['base-element','skill','crit-mode','use-defense','use-piercing','backside','empowered','indirect-crit'])bind(id,'change',calculate);
 bind('bonus','input',calculate);
+bind('combat-power-help','click',()=>$('combat-power-dialog').showModal());
 bind('hit-resistance','input',()=>{
     const key=hitResistanceKey();
     if(!statByKey.has(key))return;

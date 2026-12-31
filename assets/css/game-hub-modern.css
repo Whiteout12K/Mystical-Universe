@@ -36,7 +36,6 @@ html.mlg-hub-root{min-height:100%;background:#101014}
 .mlg-hub-modern #char .character-grid{justify-content:center}
 .mlg-hub-modern #game-news{border-top:1px solid var(--hub-line)}
 .mlg-hub-modern #game-news h2{text-align:center;width:fit-content;max-width:100%;margin:0 auto 20px}
-.hub-advanced-filters>summary{display:none}
 .mlg-hub-modern a:focus-visible,.mlg-hub-modern button:focus-visible{outline:2px solid #f8d598;outline-offset:3px}
 @media(max-width:900px){.mlg-hub-modern .mlg-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
@@ -79,14 +78,9 @@ html.mlg-hub-root{min-height:100%;background:#101014}
  .mlg-hub-modern .filter-dropdown-menu{position:absolute;top:calc(100% + 6px);width:100%;min-width:0;max-height:min(320px,55vh);padding:8px;overflow:auto;margin:0}
  .mlg-hub-modern .filter-dropdown-options{max-height:min(235px,40vh);overscroll-behavior-y:contain}
  .mlg-hub-modern .filter-dropdown-option{min-height:44px;overflow-wrap:anywhere}
- .mlg-hub-modern .hub-advanced-filters>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px 12px;border:1px solid var(--hub-line);border-radius:5px;background:#19161c;color:#e8cc99;font-size:.9rem;cursor:pointer;list-style:none}
- .hub-advanced-filters>summary::-webkit-details-marker{display:none}
- .hub-advanced-filters>summary::after{content:"+";font-size:1.2rem}
- .hub-advanced-filters[open]>summary::after{content:"−"}
- .mlg-hub-modern .filter-section{grid-template-columns:1fr;gap:5px;margin-top:13px;min-height:0}
- .mlg-hub-modern .filter-options{gap:9px}
- .mlg-hub-modern .filter-icon-button{width:44px;height:44px;flex:0 0 44px}
- .mlg-hub-modern .filter-icon-button img{width:37px;height:37px}
+ .mlg-hub-modern #char .filter-section{grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:start}
+ .mlg-hub-modern #char .filter-title{padding-top:16px}
+ .mlg-hub-modern #char .filter-options{gap:4px 6px}
  .mlg-hub-modern .active-filter-tag{min-height:36px;font-size:.78rem;max-width:100%;overflow-wrap:anywhere}
  .mlg-hub-modern .character-result-info{margin-right:0;color:#c1b2a2}
  .mlg-hub-modern .character-no-results button{min-height:44px}

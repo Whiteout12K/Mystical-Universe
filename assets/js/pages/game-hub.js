@@ -446,12 +446,6 @@ function filterDropdownOptions(input){
   });
 }
 
-const mobileFilterLayout=window.matchMedia('(max-width: 640px)');
-const hubAdvancedFilters=document.getElementById('hubAdvancedFilters');
-function syncMobileFilters(){hubAdvancedFilters.open=!mobileFilterLayout.matches;}
-syncMobileFilters();
-mobileFilterLayout.addEventListener('change',syncMobileFilters);
-
 function setupDropdowns(){
   document.querySelectorAll(".filter-dropdown-button").forEach(button=>{
     button.addEventListener("click",event=>{

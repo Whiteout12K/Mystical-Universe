@@ -997,51 +997,6 @@
         margin-bottom:5px;
     }
 
-    .filter-section{
-        grid-template-columns:1fr;
-        gap:8px;
-        margin-top:17px;
-    }
-
-    .filter-title div{
-        flex:1;
-        width:auto;
-    }
-
-    .filter-options{
-        gap:12px;
-    }
-
-    .filter-icon-button{
-        width:43px;
-        height:43px;
-    }
-
-    .filter-icon-button img{
-        width:38px;
-        height:38px;
-    }
-
-    .role-icon{
-        width:48px;
-        height:45px;
-    }
-
-    .role-icon img{
-        width:45px;
-        height:45px;
-    }
-
-    .rarity-icon{
-        width:49px;
-        height:43px;
-    }
-
-    .rarity-icon img{
-        width:45px;
-        height:39px;
-    }
-
     .character-grid{
         grid-template-columns:repeat(auto-fill,130px);
         justify-content:center;
@@ -1093,20 +1048,6 @@
     .character-filter-panel{
         padding-left:10px;
         padding-right:10px;
-    }
-
-    .filter-options{
-        gap:9px;
-    }
-
-    .filter-icon-button{
-        width:40px;
-        height:40px;
-    }
-
-    .filter-icon-button img{
-        width:35px;
-        height:35px;
     }
 
     .mlg-tools-section{
