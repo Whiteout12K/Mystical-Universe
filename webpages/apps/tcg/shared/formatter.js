@@ -27,7 +27,7 @@ const prefixUnit='(?:'+[status,stat,affinity].map(term=>term.replace(/^\\b/,''))
 const suffixUnit='(?:\\b(?:HP|ATK|DEF|INT|DP)|'+[affinity,status].map(term=>term.replace(/\\b$/,'')).join('|')+'|'+bracket+')';
 const valuePrefix=new RegExp('^'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?','i');
 const valueSuffix=new RegExp('[ \\t]*(?::|=|of)?[ \\t]*'+number+'$','i');
-const terms=new RegExp('(?<![\\w.])'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?'+prefixUnit+'|'+suffixUnit+'[ \\t]*(?::|=|of)?[ \\t]*'+number+'|'+stat+'[ \\t]+(?::|=|of)?[ \\t]*'+number+'|'+unit+'|\\b(?:Skills?|Artifacts?|Weapons?|Leaders?|Characters?|Locations?|Districts?|Equipment|Rest|Resting)\\b','gi');
+const terms=new RegExp('(?<![\\w.])'+number+'[ \\t]*(?:or[ \\t]+(?:more|less|higher|lower)[ \\t]+)?'+prefixUnit+'|'+suffixUnit+'[ \\t]*(?::|=|of)?[ \\t]*'+number+'|'+stat+'[ \\t]+(?::|=|of)?[ \\t]*'+number+'|'+unit+'|\\b(?:Skills?|Artifacts?|Weapons?|Leaders?|Characters?|Locations?|Districts?|Equipment|Spells?|Constructs?|Minions?|Mages?|Sages?|Rest|Resting)\\b','gi');
 const make=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 export const authoredCard=d=>d.print||null;
 // [Effect Names] read in Title Case and stat words (atk, def, int, hp, dp) in capitals.
@@ -53,7 +53,7 @@ export function formatTerms(parent){
  const collect=element=>{for(const child of element.childNodes){
   if(child.nodeType===Node.TEXT_NODE){nodes.push({node:child,start:text.length,end:text.length+child.textContent.length});text+=child.textContent;}
   else if(child.nodeType===Node.ELEMENT_NODE){
-   if(child.matches('.tcg-term,.tcg-number,.tcg-identity-species,.tcg-identity-affiliation,.box1,.box2,.box3,.flavor,[class*="species-"],button,select,script,style')){text+='\n';continue;}
+   if(child.matches('.tcg-term,.tcg-number,.tcg-identity-species,.tcg-identity-affiliation,.tcg-log-card,.tcg-player-name,.box1,.box2,.box3,.flavor,[class*="species-"],button,select,script,style')){text+='\n';continue;}
    if(child.matches('br,p,div,li'))text+='\n';collect(child);if(child.matches('p,div,li'))text+='\n';
   }
  }};collect(parent);
@@ -122,7 +122,7 @@ export function appendIdentity(parent,d){
 // Mark only the numeric portion, preserving semantic colors on HP/ATK/affinities.
 export function markNumbers(parent){
  const walker=document.createTreeWalker(parent,NodeFilter.SHOW_TEXT),nodes=[];
- while(walker.nextNode()){const n=walker.currentNode;if(!n.parentElement?.closest('.tcg-number,.tcg-identity-species,.tcg-identity-affiliation,[class*="species-"]'))nodes.push(n);}
+ while(walker.nextNode()){const n=walker.currentNode;if(!n.parentElement?.closest('.tcg-number,.tcg-identity-species,.tcg-identity-affiliation,.tcg-log-card,.tcg-player-name,[class*="species-"]'))nodes.push(n);}
  for(const n of nodes){const text=n.textContent,pattern=/(?:[+−±–—-]\s*)?\d+(?:\.\d+)?%?/g;let last=0,found=false;const fragment=document.createDocumentFragment();
   for(const match of text.matchAll(pattern)){found=true;fragment.append(document.createTextNode(text.slice(last,match.index)),make('span','tcg-number',match[0]));last=match.index+match[0].length;}
   if(found){fragment.append(document.createTextNode(text.slice(last)));n.replaceWith(fragment);}
@@ -131,7 +131,7 @@ export function markNumbers(parent){
 
 // Format help and interface prose without replacing links or interactive controls.
 export function formatParagraphs(root){
- for(const parent of root.querySelectorAll('p:not(.tcg-formatted)')){parent.classList.add('tcg-formatted');formatTerms(parent);markNumbers(parent);}
+ for(const parent of root.querySelectorAll(':is(p,li,dt,dd):not(.tcg-formatted)')){parent.classList.add('tcg-formatted');formatTerms(parent);markNumbers(parent);}
 }
 
 // Reactions never print on card faces; facedown constructs list them in their expanded view,

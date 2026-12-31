@@ -39,7 +39,7 @@
 .maker-shell .stat-meter,.maker-shell .stat-level{display:none}
 .maker-shell .card-info{bottom:78px;padding:10px 12px;background:linear-gradient(135deg,#faf1dfed,#e9dfcde8);color:#29231e;border:1px solid #f7e6c18c;border-left:3px solid #b29563;box-shadow:0 4px 18px #0009;backdrop-filter:blur(5px);text-shadow:none;max-height:365px}
 .maker-shell .card-info .box{display:inline-block;background:#563a35;color:#fff0d1;border-color:#704c43;padding:2px 5px;text-shadow:none}
-.maker-shell .card-info .additional{color:#2c2721}.maker-shell .card-info .tcg-value{color:#71500e}.maker-shell .card-info .flavor{color:#67533d}
+.maker-shell .card-info .additional{color:#2c2721}.maker-shell .card-info .flavor{color:#67533d}
 .maker-shell .card-info .tcg-affinity-light{color:#a83c78}.maker-shell .card-info .tcg-affinity-fire{color:#b83f22}.maker-shell .card-info .tcg-affinity-water{color:#246a9a}.maker-shell .card-info .tcg-affinity-wind{color:#8d6c0b}.maker-shell .card-info .tcg-affinity-earth{color:#49782b}.maker-shell .card-info .tcg-affinity-shadow{color:#74419b}
 .maker-shell .maker-mana-cost{right:22px;bottom:17px;gap:4px;max-width:112px;padding:2px 3px}
 .maker-shell .mana-dot-light{--pip:#ffc7e6}.maker-shell .mana-dot-fire{--pip:#f36c37}.maker-shell .mana-dot-water{--pip:#4baceb}.maker-shell .mana-dot-wind{--pip:#f0cd55}.maker-shell .mana-dot-earth{--pip:#79bb5d}.maker-shell .mana-dot-shadow{--pip:#a574d6}

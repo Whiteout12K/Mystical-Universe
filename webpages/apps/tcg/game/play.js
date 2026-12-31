@@ -28,7 +28,7 @@ import {installCardKeyboard} from './features/keyboard.js';
 import {createMatchSession} from './features/match-session.js';
 import {recordBalance} from './features/balance.js';
 import {practiceConfigs,preparePractice,practiceScenarios} from './features/practice.js';
-import {campaignLaunch,campaignScreen,missionBrief,missionFor,prepareCampaign,recordCampaign} from './features/campaign.js';
+import {campaignLaunch,campaignScreen,missionBrief,missionFor,prepareCampaign,recordCampaign,lessonProgress,updateCampaign} from './features/campaign.js';
 import {replayViewer} from './features/replay.js';
 import {featurePanels} from './features/panels.js';
 import {explainAIAction} from './features/ai-explanations.js';
@@ -430,11 +430,12 @@ function boardGuide(viewer,blockerMode){
    '**3. Use abilities.** '+(usable?count(usable,'card')+' on your field '+(usable===1?'has':'have')+' an ability you can use. Open it with **View card**.':'No ability can be used right now.'),
    '**4. End Turn** when you are done (tap it twice).'];
  }
+ const lesson=viewer===0?lessonProgress(game):[];if(lesson.length){const next=lesson.find(s=>!s.done);lines=[...lesson.map((s,i)=>(s.done?'✓ ':'**'+(i+1)+'. ')+s.label+(s.done?'':'**')+(s===next?' — '+s.hint:'')),...(myTurn&&!game.pending?lines.slice(0,1):lines)];title=missionFor(game.campaignTraining.id).name+' · '+lesson.filter(s=>s.done).length+'/'+lesson.length+' objectives';}
  summary.append(formattedNode('span','tcg-board-guide-title',title),node('span','tcg-board-guide-toggle','What to do'));
  for(const line of lines)list.append(formattedNode('li','',line.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')));
  box.append(summary);if(lines.length)box.append(list);
  // Open by default; the player's own choice to fold it is remembered for this match.
- box.open=boardGuideOpen??false;box.addEventListener('toggle',()=>{boardGuideOpen=box.open;});
+ box.open=boardGuideOpen??true;box.addEventListener('toggle',()=>{boardGuideOpen=box.open;});
  return box;
 }
 function boardCardFrame(preview,unit,onInspect){
@@ -694,7 +695,7 @@ function initializeFeatures(){
  window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  const connection=()=>{if(!game||online)return;const n=document.querySelector('[data-connection]');if(n)n.textContent=navigator.onLine?'Connected · Match runs on this device':'Offline · Match continues on this device';};window.addEventListener('online',connection);window.addEventListener('offline',connection);
 }
-function captureMatch(){if(online||!game||!session?.record)return;session.capture(game,{persist:settings.autosave});if(game.winner!==null&&matchOptions.campaign){campaignResult=recordCampaign(featureStorage,featureScope,game,matchOptions.campaign);}else if(game.winner!==null&&settings.trackBalance)recordBalance(featureStorage,featureScope,session.record);}
+function captureMatch(){if(online||!game||!session?.record)return;updateCampaign(game,matchOptions.campaign);session.capture(game,{persist:settings.autosave});if(game.winner!==null&&matchOptions.campaign){campaignResult=recordCampaign(featureStorage,featureScope,game,matchOptions.campaign);}else if(game.winner!==null&&settings.trackBalance)recordBalance(featureStorage,featureScope,session.record);}
 async function showReplay(){try{replayViewer(online?await online.frames():session?.record?.frames||[],{node,button,cardView,inspect,popup,releaseCardImages,unfitCard});}catch(e){onlineError(e);}}
 function resumeMatch(record){openDuelTab(record.configs,record.options,{resume:record});}
 let campaignResult=null;
@@ -787,17 +788,22 @@ function showCampaign(){
 }
 function modes(){
  enterMenu('tcg-mode-screen');
- const heading=node('div','tcg-menu-heading');heading.append(node('h2','','Choose Your Mode'));
- const choices=node('div','tcg-mode-choices');
- const campaign=button('',showCampaign,'tcg-mode-choice'),emblem=node('span','tcg-mode-emblem'),copy=node('span','tcg-mode-copy');emblem.setAttribute('aria-hidden','true');emblem.append(cardBack(),cardBack(),node('span','tcg-mode-symbol','✦'));copy.append(node('span','tcg-mode-status','SOLO CHALLENGES'),node('strong','','Campaign'),node('span','tcg-mode-description','Nine missions. Learn the game and master increasingly demanding duels.'));campaign.append(emblem,copy,node('span','tcg-mode-arrow','Explore →'));choices.append(campaign);
- for(const ai of [false,true]){
-  const tile=button('',()=>setup(ai),'tcg-mode-choice');
-  const emblem=node('span','tcg-mode-emblem');emblem.setAttribute('aria-hidden','true');emblem.append(cardBack(),cardBack(),node('span','tcg-mode-symbol',ai?'◇':'VS'));
-  const copy=node('span','tcg-mode-copy');copy.append(node('span','tcg-mode-status',ai?'SOLO PLAY':'LOCAL MULTIPLAYER'),node('strong','',ai?'VS AI':'2 Player VS'),node('span','tcg-mode-description',ai?'Challenge a local AI opponent. No account required.':'Share a screen. Take turns. Keep your hand hidden.'));
-  tile.append(emblem,copy,node('span','tcg-mode-arrow','Play →'));choices.append(tile);
+ const heading=node('div','tcg-menu-heading');heading.append(node('h2','','Choose Your Mode'),node('p','tcg-muted','Learn the basics, practise a full duel, or play with a friend.'));
+ const choices=node('div','tcg-mode-choices');choices.setAttribute('aria-label','Game modes');
+ const modesList=[
+  {title:'Guided Campaign',tag:'START HERE',description:'Short lessons with 10–14-card decks, prepared hands and clear objectives.',action:'Learn to play →',symbol:'✦',open:showCampaign,recommended:true},
+  {title:'Play against AI',tag:'SOLO DUEL',description:'A full game with your saved deck. Choose your opponent’s difficulty.',action:'Set up duel →',symbol:'◇',open:()=>setup(true)},
+  {title:'Same-device game',tag:'LOCAL MULTIPLAYER',description:'Share one screen with a friend. Your hands stay hidden between turns.',action:'Set up players →',symbol:'VS',open:()=>setup(false)},
+  {title:'Online game',tag:'PLAY WITH A FRIEND',description:'Create a room or enter a six-character code. Guests are welcome.',action:'Create or join →',symbol:'↔',open:()=>onlineSetup()}
+ ];
+ for(const mode of modesList){
+  const tile=button('',mode.open,'tcg-mode-choice'+(mode.recommended?' is-recommended':'')),emblem=node('span','tcg-mode-emblem'),copy=node('span','tcg-mode-copy');
+  emblem.setAttribute('aria-hidden','true');emblem.append(cardBack(),node('span','tcg-mode-symbol',mode.symbol));
+  copy.append(node('span','tcg-mode-status',mode.tag),node('strong','',mode.title),node('span','tcg-mode-description',mode.description));
+  tile.append(emblem,copy,node('span','tcg-mode-arrow',mode.action));choices.append(tile);
  }
- const remote=button('',()=>onlineSetup(),'tcg-mode-choice'),remoteEmblem=node('span','tcg-mode-emblem'),remoteCopy=node('span','tcg-mode-copy');remoteEmblem.setAttribute('aria-hidden','true');remoteEmblem.append(cardBack(),cardBack(),node('span','tcg-mode-symbol','↔'));remoteCopy.append(node('span','tcg-mode-status','ONLINE MULTIPLAYER'),node('strong','','Play With a Code'),node('span','tcg-mode-description','Invite a friend. Guest players welcome.'));remote.append(remoteEmblem,remoteCopy,node('span','tcg-mode-arrow','Play →'));choices.append(remote);if(rememberedRoom())choices.append(button('Rejoin Last Online Room',()=>onlineSetup(rememberedRoom()),'tcg-text-button'));
- const foot=node('div','tcg-mode-footer'),facts=node('div','tcg-mode-facts'),links=node('nav','tcg-mode-links');links.setAttribute('aria-label','Game resources');facts.append(node('span','','40-Card Decks'),node('span','','12 DP to Win'));links.append(button('Card Library',()=>showLibrary(),'tcg-text-button'),button('How to Play',()=>popup('How to Play',rules()),'tcg-text-button'),button('Settings',()=>panels.settings(),'tcg-text-button'),button('Practice',()=>panels.practiceMenu(),'tcg-text-button'),button('Balance Notebook',()=>panels.balance(),'tcg-text-button'));foot.append(facts,links);
+ if(rememberedRoom())choices.append(button('Rejoin Last Online Room',()=>onlineSetup(rememberedRoom()),'tcg-text-button'));
+ const foot=node('div','tcg-mode-footer'),facts=node('div','tcg-mode-facts'),links=node('nav','tcg-mode-links');links.setAttribute('aria-label','Game resources');facts.append(node('span','','Full duels: 40 cards'),node('span','','Campaign: 10–14 cards'));links.append(button('Card Library',()=>showLibrary(),'tcg-text-button'),button('How to Play',()=>popup('How to Play',rules()),'tcg-text-button'),button('Settings',()=>panels.settings(),'tcg-text-button'),button('Practice',()=>panels.practiceMenu(),'tcg-text-button'),button('Balance Notebook',()=>panels.balance(),'tcg-text-button'));foot.append(facts,links);
  const decks=savedDeckSection({storage:deckProfile,cardView,inspect,popup,releaseCardImages,unfitCard});
  releaseDeckMenu=decks.dispose;app.append(heading);const saved=session?.read();if(saved){const resume=node('section','tcg-resume-match');resume.append(node('h3','',saved.game.winner===null?'Continue Your Duel':'Last Completed Duel'),node('p','',saved.game.players.map(p=>p.name).join(' vs ')+' · Turn '+saved.game.turn+' · Saved '+new Date(saved.savedAt).toLocaleString()),button(saved.game.winner===null?'Resume Match':'View Result & Replay',()=>resumeMatch(saved)));app.append(resume);}app.append(choices,decks.element,foot);deckProfile.initialize();formatParagraphs(app);
 }
@@ -873,12 +879,13 @@ function warmMatchCards(){
  const step=deadline=>{while(queue.length&&deadline.timeRemaining()>2){try{cardFace(catalog[queue.pop()],{hydrate:false});}catch{}}if(queue.length)idle(step);};idle(step);
 }
 function beginDuel(configs,options,resume=null){
- campaignResult=null;cancelAI();deferredHandoff=null;lastMove=null;autoPlayers=new Set();automationStates=new Map();matchConfigs=structuredClone(configs);matchOptions={...options};error='';undoStack=[];clearPlacements();if(resume){game=restoreGame(session.restore(resume));}else{matchConfigs=matchConfigs.map(config=>{
+ campaignResult=null;boardGuideOpen=null;cancelAI();deferredHandoff=null;lastMove=null;autoPlayers=new Set();automationStates=new Map();matchConfigs=structuredClone(configs);matchOptions={...options};error='';undoStack=[];clearPlacements();if(resume){game=restoreGame(session.restore(resume));}else{matchConfigs=matchConfigs.map(config=>{
   const preset=deckPresets.find(deck=>deck.id===config.presetId);
   return preset?{...config,deckName:preset.name,leader:preset.leader,district:preset.district,deck:[...preset.deck]}:config;
  });game=createGame(matchConfigs,Math.random,matchOptions);if(options.practice)preparePractice(game,options.practice);if(options.campaign)prepareCampaign(game,options.campaign);session.begin(matchConfigs,matchOptions);}captureMatch();session.flush();try{sessionStorage.setItem('ml-tcg-active-duel',session.record.id);}catch{}warmMatchCards();
  if(resume?.game.winner!==null&&resume){view='play';render();return;}
  handoff(game.phase==='opening'?game.openingPlayer:decisionOwner(game),game.phase==='opening'?'Review your opening hand privately.':'Your first turn awaits.',game.phase==='opening'?'opening':game.pending&&!game.pending.needsRoll?'defend':'play');
+ if(!resume&&options.campaign?.mode==='guided'){boardGuideOpen=true;showBoard(game.players[0]);}
 }
 function openingHand(){
  app.className='tcg-opening-screen';const player=game.players[game.openingPlayer],selected=new Set(),grid=node('div','tcg-opening-cards'),finish=button('Keep Hand',()=>{
@@ -949,7 +956,7 @@ function availableActions(player,owner,dialog){
  function paint(items){
   releaseCardImages(grid);unfitCards(grid);grid.replaceChildren();
   controls.forEach((control,index)=>control.setAttribute('aria-pressed',String(items===groups[index][1])));
-  if(!items.length){grid.append(node('p','tcg-muted','No cards available for this action.'));return;}
+  if(!items.length){reserveBoardStack(grid,[]);const spacer=node('div','tcg-action-empty-slot');spacer.setAttribute('aria-hidden','true');grid.append(spacer,node('p','tcg-muted tcg-actions-empty','No cards available for this action.'));return;}
   reserveBoardStack(grid,items.map(item=>item.unit).filter(Boolean));
   for(const {d,unit,source,label,commit,preferAction} of items){
    if(!source)continue;
@@ -1062,7 +1069,7 @@ function rewireBoard(section){
  for(const field of section.querySelectorAll('.tcg-free-field')){const cards=[...field.querySelectorAll(':scope>.tcg-field-card')];cards.forEach((card,i)=>movable(card,card.dataset.cardUid,{index:i,total:cards.length}));}
  for(const card of section.querySelectorAll('.tcg-move-source,.tcg-move-target'))card.classList.remove('tcg-move-source','tcg-move-target');
 }
-function board(player,interactive,{own=interactive,ownIndex=game.players.indexOf(player),canAct=interactive}={}){const section=node('section','tcg-board '+(own?'tcg-board-active':'tcg-board-opponent'));section.setAttribute('aria-label',player.name+' field');const points=formattedNode('strong','tcg-dp',dp(player)+' DP');points.setAttribute('aria-label',player.name+': '+dp(player)+' district points');section.append(points,sharedSpells(canAct,ownIndex,player));pinPoints(points);if(!own)section.append(opponentHand(player.hand.length,player));else section.append(button('Board State',()=>showBoard(player),'tcg-board-browser'));
+function board(player,interactive,{own=interactive,ownIndex=game.players.indexOf(player),canAct=interactive}={}){const section=node('section','tcg-board '+(own?'tcg-board-active':'tcg-board-opponent'));section.setAttribute('aria-label',player.name+' field');const points=formattedNode('strong','tcg-dp',dp(player)+' DP');points.setAttribute('aria-label',player.name+': '+dp(player)+' district points');section.append(points,sharedSpells(canAct,ownIndex,player));pinPoints(points);if(!own)section.append(opponentHand(player.hand.length,player));else{const lesson=lessonProgress(game),label=lesson.length?'Lesson '+lesson.filter(s=>s.done).length+'/'+lesson.length:'Board State',openBoard=button(label,()=>showBoard(player),'tcg-board-browser');openBoard.title=lesson.length?'Board State & lesson guide':'View Board State';section.append(openBoard);}
  section.append(area('District & locations',[player.district,...player.locations],c=>{const card=cardView(definition(c),c,player);if(!c.hp)card.classList.add('tcg-defeated');mountStatus(card,c,game,interactive);const locationAttacks=definition(c).type==='location'?characterAttacks(c):[];if(interactive&&c.hp&&(cardAbilities(definition(c)).length||locationAttacks.length))actionFactories.set(card,()=>{const actions=node('div','tcg-card-actions');if(game.active===game.players.indexOf(player)&&!game.pending)for(const option of locationAttacks)actions.append(attackSection(player,c,option));appendAbilities(actions,player,c);return actions;});card.dataset.cardUid=c.uid;return card;}));
  if(player.ruins.length)section.append(node('p','tcg-ruins','Retained mana sources: '+player.ruins.map(c=>definition(c).name).join(', ')));
  section.append(area('Characters',player.characters,c=>{

@@ -98,7 +98,7 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 .tcg-movable{touch-action:none;cursor:grab!important;translate:var(--place-x,0px) var(--place-y,0px);z-index:1}.tcg-dragging{cursor:grabbing!important;z-index:20!important;filter:drop-shadow(0 12px 15px #000a)!important;transition:none!important}
 .tcg-resting .maker-shell{rotate:7deg;filter:saturate(.65) brightness(.8)}
 .tcg-table .tcg-dock{grid-column:2;grid-row:4;min-width:0}.tcg-dock-tabs{flex-basis:28px}.tcg-dock-tabs button{font-size:12px;min-height:28px}.tcg-dock-tabs span{font-size:11px}.tcg-dock .tcg-card-row{justify-content:flex-start;padding:9px 20px 6px}.tcg-dock .tcg-card{height:min(100%,190px);flex-shrink:0}.tcg-dock .tcg-card:not(:first-child){margin-left:-8px}
-.tcg-zoom .card-info{max-height:410px;overflow:hidden}.maker-shell .card-info{font-size:12px;line-height:1.32}.maker-shell .additional+.additional{padding-top:5px}.maker-shell .card-info .box{font-size:10px}.maker-shell .card-info .flavor{font-size:11px;font-style:italic;color:#4f3b28}.tcg-value{color:#694819}.tcg-detail-rules{color:#c8c3b6;white-space:pre-line}.tcg-detail-rules p{margin-bottom:12px}.tcg-detail-rules .tcg-value{color:#f3d090}.tcg-detail-rules .card-hp{color:#91d58e}.tcg-detail-rules .card-atk{color:#ff9b91}.tcg-detail-rules .card-int{color:#93d9ef}.tcg-detail-rules .card-def{color:#9abbe8}.tcg-detail-rules .card-dp{color:#e8cd7e}.tcg-inspect-actions select{width:100%;margin-top:10px}
+.tcg-zoom .card-info{max-height:410px;overflow:hidden}.maker-shell .card-info{font-size:12px;line-height:1.32}.maker-shell .additional+.additional{padding-top:5px}.maker-shell .card-info .box{font-size:10px}.maker-shell .card-info .flavor{font-size:11px;font-style:italic;color:#4f3b28}.tcg-detail-rules{color:#c8c3b6;white-space:pre-line}.tcg-detail-rules p{margin-bottom:12px}.tcg-detail-rules .card-hp{color:#91d58e}.tcg-detail-rules .card-atk{color:#ff9b91}.tcg-detail-rules .card-int{color:#93d9ef}.tcg-detail-rules .card-def{color:#9abbe8}.tcg-detail-rules .card-dp{color:#e8cd7e}.tcg-inspect-actions select{width:100%;margin-top:10px}
 .tcg-action-toast{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:2147483000;pointer-events:none;padding:13px 24px;max-width:85vw;border:1px solid #d7ba7c88;border-radius:8px;background:#151d29f5;color:#f1dbb1;box-shadow:0 12px 45px #0008;font:13px/1.5 Arial,sans-serif}
 @media(prefers-reduced-motion:no-preference){
  .tcg-action-toast{animation:duel-notice 2.8s both}.tcg-handoff{animation:duel-field .35s ease-out}.tcg-zoom[open]{animation:duel-inspect .18s cubic-bezier(.2,.72,.28,1)}.tcg-table .tcg-mana img{transition:scale .2s}.tcg-table .tcg-mana span:hover img{scale:1.15}
@@ -157,7 +157,7 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 .tcg-live-stats.tcg-inspection-stats{position:static;inset:auto;translate:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;width:100%;padding:9px 6px;margin:14px 0 20px;pointer-events:auto;background:linear-gradient(120deg,#514c42,#303c4a);border:1px solid #d2b78080;border-radius:9px;box-shadow:inset 0 1px #ffffff13}
 .tcg-inspection-stats>span{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;padding:6px 9px;border-left:0;border-bottom:0;border-right:1px solid #e8cd8e22;min-width:0}.tcg-inspection-stats>span:last-child{border-right:0}
 .tcg-inspection-stats small{display:block;grid-column:1/-1;font-size:10px;letter-spacing:.08em}.tcg-inspection-stats strong{font-size:18px;line-height:1.3}.tcg-inspection-stats em{font-size:10px}
-.tcg-inspect-actions .tcg-detail-cost{margin:7px 0 15px;color:#dac9aa;font-size:14px;line-height:1.6}.tcg-detail-cost .tcg-value{color:#f0d49a}
+.tcg-inspect-actions .tcg-detail-cost{margin:7px 0 15px;color:#dac9aa;font-size:14px;line-height:1.6}
 
 .tcg-detail-cost .tcg-affinity-colorless{color:#fff}
 /* Translucent combat rails share one treatment on both sides of the table. */
@@ -447,7 +447,7 @@ body.tcg-match{background:radial-gradient(ellipse at 50% 50%,#7b583927 0%,#17151
 
 /* Readable action prices, with no price text when an action has no mana cost. */
 .tcg-button-cost{white-space:nowrap;--tcg-rule-light:#f2a2d6;--tcg-rule-fire:#ff9a76;--tcg-rule-water:#92ceff;--tcg-rule-wind:#f5df93;--tcg-rule-earth:#b2dc9a;--tcg-rule-shadow:#d2b5ff}
-.tcg-button-cost :is(.tcg-number,.tcg-value){color:#fff1d5;font-weight:700}
+.tcg-button-cost .tcg-number{color:#fff1d5;font-weight:700}
 .tcg-inline-controls{margin:6px 0 0;gap:7px}
 .tcg-inspect-actions .tcg-detail-rules .additional:has(>.tcg-inline-controls){padding-bottom:24px!important}
 .tcg-inspect-controls .tcg-action-section{gap:7px}

@@ -119,16 +119,63 @@ body.tcg-menu{background:radial-gradient(ellipse at 18% 22%,#6e593c20,transparen
 .tcg-template-copy button{min-height:44px;width:100%;font-weight:600}
 @media(max-width:450px){.tcg-template-choice{grid-template-columns:78px minmax(0,1fr);padding:13px;gap:13px}.tcg-template-copy h3{font-size:19px}.tcg-template-copy p{font-size:12px}}
 
-/* Campaign uses the existing game theme and responsive mode shell. */
-.tcg-campaign{width:100%;max-width:1080px;margin:auto;display:grid;gap:28px}
-.tcg-campaign-header{padding:clamp(18px,4vw,32px);border:1px solid #d5b47855;border-radius:14px;background:radial-gradient(ellipse at top right,#77465b44,transparent 65%),#201723}
-.tcg-campaign-header h2{font-size:clamp(1.8rem,4vw,2.7rem);margin:.25em 0}
-.tcg-campaign-header progress{display:block;width:100%;height:9px;accent-color:#d5b478;margin:12px 0}
-.tcg-campaign-chapter>header{border-left:3px solid var(--chapter-color);padding:5px 15px;margin-bottom:15px}
-.tcg-campaign-chapter>header h3{color:var(--chapter-color);margin:3px 0}
-.tcg-campaign-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.tcg-campaign-mission{display:flex;flex-direction:column;gap:7px;padding:18px;border:1px solid #d5b47838;border-radius:12px;background:linear-gradient(150deg,#382635,#1f1925);min-width:0}
-.tcg-campaign-mission h4{font-size:1.2rem;margin:0;color:#f2d9aa}.tcg-campaign-mission p{margin:0;font-size:.93rem}.tcg-campaign-medals{color:#e3c17d;font-size:.8rem;letter-spacing:.04em}
-.tcg-campaign-status{margin-top:auto!important;padding-top:10px;color:#dfc6d5;font-size:.78rem!important}.tcg-campaign-actions{display:flex;gap:7px;flex-wrap:wrap}.tcg-campaign-actions button{flex:1;min-width:0}.tcg-campaign-mission.is-locked{opacity:.64}
-.tcg-campaign-brief{display:grid;gap:10px}.tcg-campaign-brief p,.tcg-campaign-brief h3{margin:0}.tcg-campaign-brief ul{padding-left:20px;line-height:1.6}
-@media(max-width:680px){.tcg-campaign-grid{grid-template-columns:1fr}.tcg-campaign-header{padding:16px}.tcg-campaign-mission{padding:14px}}
+/* A compact lesson map with a clear next step and readable mission states. */
+.tcg-campaign{width:100%;max-width:1080px;margin:auto;display:grid;gap:24px;--campaign-line:#d6b77a32}
+.tcg-campaign :is(h2,h3,h4,p,dl){margin:0}
+.tcg-campaign-nav{display:flex;justify-content:space-between;align-items:center;gap:16px}.tcg-campaign-nav>div{display:flex;gap:20px;flex-wrap:wrap}
+.tcg-campaign-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.6fr);align-items:center;gap:32px;padding:28px 0 8px}
+.tcg-campaign-header h2{font-size:clamp(2rem,4vw,3rem);line-height:1.12;letter-spacing:-.025em;margin:7px 0 14px;color:#f6dfb8}
+.tcg-campaign-intro{max-width:58ch;color:#cfbfca;font-size:14px;line-height:1.7}
+.tcg-campaign-journey{padding:20px;border:1px solid var(--campaign-line);border-radius:12px;background:#bc88a00a}
+.tcg-campaign-totals{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.tcg-campaign-totals>strong{color:#ffdbeb;font:600 24px/1.2 Georgia,serif}.tcg-campaign-totals>span{font-size:12px;color:#c6b5c3}.tcg-campaign-totals>.tcg-campaign-medal-total{margin-left:auto;color:#ead098;white-space:nowrap}
+.tcg-campaign-journey progress{display:block;width:100%;height:6px;margin:14px 0 10px;border:0;border-radius:10px;overflow:hidden;accent-color:#e2b9ca;background:#ffffff12}.tcg-campaign-journey progress::-webkit-progress-bar{background:#ffffff12;border-radius:10px}.tcg-campaign-journey progress::-webkit-progress-value{background:linear-gradient(90deg,#b7819d,#edc394);border-radius:10px}.tcg-campaign-journey .tcg-muted{font-size:11px}
+.tcg-campaign-next{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:20px;padding:24px;border:1px solid #d6a1b977;border-radius:14px;background:radial-gradient(ellipse at top right,#d49a5020,transparent 70%),linear-gradient(120deg,#422b3b,#2b2330)}
+.tcg-campaign-next-number{display:grid;place-items:center;width:54px;height:62px;border:1px solid #edc39466;border-radius:9px;color:#f7d9a1;font:28px/1 Georgia,serif;background:#21192788}
+.tcg-campaign-next h3{font-size:25px;color:#ffe1ed;margin:4px 0 6px}.tcg-campaign-next p:last-child{font-size:13px;color:#d5c3cc;line-height:1.6}.tcg-campaign-next button{min-height:46px;min-width:160px}
+.tcg-campaign-resume{min-height:44px;width:100%}
+.tcg-campaign-chapter{border-top:1px solid var(--campaign-line);padding-top:26px}
+.tcg-campaign-chapter-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px}.tcg-campaign-chapter-heading h3{font-size:24px;color:var(--chapter-color);margin:4px 0 7px}.tcg-campaign-chapter-heading .tcg-muted{font-size:13px;line-height:1.6}.tcg-campaign-chapter-count{flex:none;border:1px solid var(--campaign-line);border-radius:20px;padding:5px 10px;color:#d6c7ba;font-size:11px}
+.tcg-campaign-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tcg-campaign-mission{display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;border:1px solid var(--campaign-line);border-radius:12px;background:linear-gradient(145deg,#342636,#231d2a)}
+.tcg-campaign-mission-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.tcg-campaign-mission-top>div{display:flex;align-items:center;gap:8px}.tcg-campaign-number{font:12px/1 Georgia,serif;color:var(--chapter-color)}
+.tcg-campaign-state{font-size:10px;letter-spacing:.04em;color:#d3bdcc;background:#ffffff08;border:1px solid #ffffff12;border-radius:20px;padding:3px 8px}
+.tcg-campaign-medals{display:inline-flex;gap:4px;color:#77677b;font-size:17px;line-height:1}.tcg-campaign-medals .is-earned{color:#f0cc7e}
+.tcg-campaign-mission h4{font-size:22px;line-height:1.2;color:#f0dcc4}.tcg-campaign-teach{font-size:13px;line-height:1.65;color:#d1c1cc;min-height:43px}
+.tcg-campaign-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:13px 0;border-block:1px solid #d6b77a20}.tcg-campaign-facts>div{min-width:0}.tcg-campaign-facts dt{font:400 10px/1.4 Arial,sans-serif;color:#b6a8b5;margin-bottom:5px}.tcg-campaign-facts dd{font:600 12px/1.4 Arial,sans-serif;color:#eddbc3;margin:0}
+.tcg-campaign-mission footer{margin-top:auto;display:grid;gap:12px}.tcg-campaign-status{font-size:11px;line-height:1.5;color:#c2afbf;min-height:17px}.tcg-campaign-mission footer button{width:100%;min-height:43px;font-size:13px}
+.tcg-campaign-mission.is-current{border-color:#e6b4c98c;box-shadow:inset 0 2px #e6b4c9}.is-current .tcg-campaign-state{color:#ffe0eb;background:#bd709b24;border-color:#d196b755}
+.tcg-campaign-mission.is-complete .tcg-campaign-state{color:#c6dea9;border-color:#9ab87c55}.tcg-campaign-mission.is-locked{background:#251f2a;border-color:#ffffff10}.is-locked :is(.tcg-campaign-number,h4,.tcg-campaign-teach){opacity:.67}
+.tcg-campaign-footnote{font-size:12px;line-height:1.7;color:#b9a9b8;border-top:1px solid var(--campaign-line);padding-top:18px}
+.tcg-campaign-brief{display:grid;gap:18px;--campaign-line:#d6b77a32}.tcg-campaign-brief :is(h3,h4,p){margin:0}.tcg-campaign-brief h3{font-size:28px;color:#f5d8b0;margin:5px 0 9px}.tcg-campaign-brief .tcg-campaign-facts{margin:0}.tcg-campaign-brief .tcg-campaign-section-label{font:600 11px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#d9bccd}
+.tcg-campaign-brief .tcg-campaign-objectives{display:grid;gap:12px;margin:0;padding-left:25px;line-height:1.6}.tcg-campaign-objectives li{padding-left:4px}.tcg-campaign-objectives li::marker{color:#e7c28a;font-weight:600}.tcg-campaign-objectives strong{display:block;font-size:14px}.tcg-campaign-objectives p{font-size:13px;color:#d0c2ca;margin-top:3px}
+.tcg-campaign-lesson-note{padding:13px 15px;border:1px solid var(--campaign-line);border-radius:9px;background:#e0b58008;font-size:12px;line-height:1.6}.tcg-campaign-lesson-note>strong{color:#e9cda1}.tcg-campaign-lesson-note p{margin-top:3px;color:#c6b6c4}.tcg-campaign-brief>button{width:100%;min-height:48px}
+@media(max-width:900px) and (min-width:681px){.tcg-campaign-grid{gap:10px}.tcg-campaign-mission{padding:14px}.tcg-campaign-mission h4{font-size:20px}}
+@media(max-width:680px){
+ .tcg-campaign{gap:20px}.tcg-campaign-nav{gap:12px;align-items:flex-start}.tcg-campaign-nav>div{gap:12px}.tcg-campaign-nav .tcg-text-button{font-size:11px}
+ .tcg-campaign-header{grid-template-columns:1fr;gap:18px;padding:8px 0 0}.tcg-campaign-header h2{font-size:36px}.tcg-campaign-intro{font-size:13px}.tcg-campaign-journey{padding:15px}.tcg-campaign-totals>strong{font-size:22px}
+ .tcg-campaign-next{grid-template-columns:44px minmax(0,1fr);padding:18px;gap:12px}.tcg-campaign-next-number{width:44px;height:52px;font-size:24px}.tcg-campaign-next h3{font-size:24px}.tcg-campaign-next button{grid-column:1/-1;width:100%;margin-top:4px}
+ .tcg-campaign-chapter{padding-top:22px}.tcg-campaign-chapter-heading{gap:10px;align-items:flex-start}.tcg-campaign-chapter-heading h3{font-size:23px}.tcg-campaign-chapter-heading .tcg-muted{font-size:12px}.tcg-campaign-chapter-count{padding:4px 8px;font-size:10px;white-space:nowrap;margin-top:2px}
+ .tcg-campaign-grid{grid-template-columns:1fr;gap:12px}.tcg-campaign-mission{padding:18px;gap:13px}.tcg-campaign-teach{min-height:0}.tcg-campaign-facts{gap:12px}.tcg-campaign-facts dd{font-size:13px}.tcg-campaign-mission footer{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}.tcg-campaign-mission footer button{min-width:106px}.tcg-campaign-status{min-height:0}
+ .tcg-campaign-brief{gap:16px}.tcg-campaign-brief h3{font-size:25px}
+}
+@media(max-width:360px){.tcg-campaign-nav{flex-wrap:wrap}.tcg-campaign-chapter-heading{flex-wrap:wrap}.tcg-campaign-mission footer{grid-template-columns:1fr}}
+
+/* Compact mode selection: a guided starting point followed by full-duel options. */
+.tcg-mode-screen{max-width:1040px}
+.tcg-mode-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcg .tcg-mode-choice{min-height:210px;padding:20px;gap:12px;text-align:left;align-items:flex-start}
+.tcg-mode-emblem{position:relative;inset:auto;width:54px;height:58px;margin:0;transform:none;flex:none}
+.tcg-mode-emblem .tcg-card-back{width:34px;height:48px;left:4px;top:0;transform:rotate(-9deg)}
+.tcg-mode-symbol{top:14px;left:14px;font-size:14px}
+.tcg-mode-copy{gap:7px;min-width:0}.tcg-mode-copy strong{font-size:22px}.tcg-mode-description{max-width:none;font-size:13px}
+.tcg-mode-arrow{padding-top:0;font-weight:600}
+.tcg .tcg-mode-choice.is-recommended{grid-column:1/-1;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;min-height:132px;background:radial-gradient(ellipse at top right,#c77c9830,transparent 65%),linear-gradient(120deg,#382735,#241d29);border-color:#e4afc2a0}
+.is-recommended .tcg-mode-copy strong{font-size:27px;color:#ffd2e2}.is-recommended .tcg-mode-status{color:#f0c384}.is-recommended .tcg-mode-arrow{align-self:center;margin:0}
+@media(max-width:700px){
+ .tcg-mode-choices{grid-template-columns:1fr;gap:10px}
+ .tcg .tcg-mode-choice,.tcg .tcg-mode-choice.is-recommended{display:grid;grid-template-columns:46px minmax(0,1fr);min-height:126px;padding:16px;gap:6px 12px}
+ .tcg-mode-emblem{grid-column:1;grid-row:1/3;width:42px;align-self:center}
+ .tcg-mode-copy{grid-column:2}.tcg-mode-copy strong,.is-recommended .tcg-mode-copy strong{font-size:23px}
+ .tcg-mode-arrow,.is-recommended .tcg-mode-arrow{grid-column:2;align-self:start;margin:4px 0 0;font-size:12px}
+ .tcg-mode-description{font-size:12px;line-height:1.5}.tcg-menu-heading{margin-bottom:18px}
+}

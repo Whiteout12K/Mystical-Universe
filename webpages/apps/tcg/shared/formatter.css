@@ -74,7 +74,8 @@
 /* One palette for full-art rules, the wording editor and expanded card details. */
 :is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules){color:#fff8ed}
 :is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .additional{color:#fff8ed}
-:is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-value{color:#fdd386}
+/* Card-type and action words keep the expanded-card gold on every formatted surface. */
+.tcg-formatted .tcg-value{color:#fdd386}
 :is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .flavor{color:#fff1d8;opacity:1}
 :is(.maker-shell .maker-card.maker-full-art-rules .card-info,#paragraph-editor .tcg-formatted,.tcg-inspect-actions .tcg-detail-rules) .tcg-number{color:inherit}
 

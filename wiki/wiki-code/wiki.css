@@ -116,26 +116,30 @@
 .wiki-category-pages{display:block}.wiki-category-list{list-style:disc;padding-left:24px;margin:12px 0}.wiki-category-list li{margin:6px 0;break-inside:avoid}
 a.wiki-category{text-decoration:none}a.wiki-category:not(.wiki-link-unavailable):hover{background:#c9a84c18;border-color:#c9a84c}
 
-/* Light parchment palette keeps the wiki's fantasy typography and ornaments. */
+/* Light parchment with muted red accents and fantasy ornaments. */
 html[data-wiki-theme]{background:#100e10;color-scheme:dark}
 html[data-wiki-theme=dark]{color-scheme:dark}
 html[data-wiki-theme=light] .wiki-page{background:#100e10}
-html[data-wiki-theme=light] .wiki-content-backdrop{background:#f5efdf;color:#352d28;color-scheme:light;--wiki-gold:#76501c;--wiki-border:#98723b55;--wiki-muted:#716044}
+html[data-wiki-theme=light] .wiki-content-backdrop{background:#f5efdf;color:#352d28;color-scheme:light;--wiki-gold:#842f3c;--wiki-border:#a4546055;--wiki-muted:#79545a}
 html[data-wiki-theme=light] .wiki-shell a,
 html[data-wiki-theme=light] .wiki-shell :is(button,summary,h3,h4,h5),
-html[data-wiki-theme=light] .wiki-infobox dt{color:#76501c}
+html[data-wiki-theme=light] .wiki-infobox dt{color:var(--wiki-gold)}
 html[data-wiki-theme=light] .wiki-shell a:hover,
-html[data-wiki-theme=light] .wiki-shell button:hover{color:#3e2910}
-html[data-wiki-theme=light] :is(.wiki-infobox,.wiki-toc,.wiki-random-card){background:linear-gradient(145deg,#fffaf0,#eee3cf);box-shadow:0 10px 25px #49351918}
-html[data-wiki-theme=light] .wiki-note{background:#e9dec8}
+html[data-wiki-theme=light] .wiki-shell button:hover{color:#59202a}
+html[data-wiki-theme=light] :is(.wiki-infobox,.wiki-random-card){background:linear-gradient(145deg,#fffaf0,#eee3cf);box-shadow:0 10px 25px #49351918}
+html[data-wiki-theme=light] .wiki-toc{background:linear-gradient(145deg,#fff8f5,#efdadd);box-shadow:0 10px 25px #60232d18}
+html[data-wiki-theme=light] :is(.wiki-infobox,.wiki-random-card,.wiki-related-article-list a,.wiki-gallery img,.wiki-figure img){border-color:#98723b55}
+html[data-wiki-theme=light] .wiki-note{background:#eed7da;border-left-color:#a45460}
 html[data-wiki-theme=light] :is(.wiki-portrait img,.wiki-gallery img,.wiki-figure img,.wiki-character-card img){background:#e9dfcc}
 html[data-wiki-theme=light] .wiki-category,
-html[data-wiki-theme=light] .wiki-section blockquote{color:#51432e}
+html[data-wiki-theme=light] .wiki-section blockquote{color:#603d43}
+html[data-wiki-theme=light] .wiki-section blockquote{border-left-color:#a45460}
 .wiki-shell .wiki-theme-toggle{background:none;border:0;padding:6px 0;font:inherit;cursor:pointer}
 
-/* A brighter gold distinguishes working links on the light parchment. */
-html[data-wiki-theme=light] .wiki-shell a:not(.wiki-link-unavailable){color:#93651f}
-html[data-wiki-theme=light] .wiki-shell a:not(.wiki-link-unavailable):hover{color:#a36e20}
+/* Rose links distinguish available articles from muted unavailable links. */
+html[data-wiki-theme=light] .wiki-shell a:not(.wiki-link-unavailable){color:#a63c57}
+html[data-wiki-theme=light] .wiki-shell a:not(.wiki-link-unavailable):hover{color:#923047}
+html[data-wiki-theme=light] .wiki-shell a.wiki-link-unavailable,html[data-wiki-theme=light] .wiki-shell a.wiki-link-unavailable:hover{color:#6b4650}
 
 /* Decorative rails stay in the article's side padding, away from the text. */
 .wiki-shell{position:relative;padding-inline:56px}
@@ -187,7 +191,8 @@ html[data-wiki-theme=light] .wiki-shell::before,html[data-wiki-theme=light] .wik
 .wiki-map-details li{margin:8px 0}
 html[data-wiki-theme=light] .wiki-map-node circle{fill:#fff7e8}
 html[data-wiki-theme=light] .wiki-map-node text{stroke:#f5efdf}
-html[data-wiki-theme=light] .wiki-map-tools select,html[data-wiki-theme=light] .wiki-gallery-viewer{background:#fff7e8;color:#76501c}
+html[data-wiki-theme=light] .wiki-map-tools select{background:#fff5f2;color:#842f3c}
+html[data-wiki-theme=light] .wiki-gallery-viewer{background:#fff7e8;color:#76501c}
 @media print{.wiki-mobile-contents,.wiki-gallery-viewer{display:none!important}}
 
 /* Preview portraits show the upper third of the full artwork. */
@@ -195,7 +200,7 @@ html[data-wiki-theme=light] .wiki-map-tools select,html[data-wiki-theme=light] .
 .wiki-random-portrait .wiki-random-image{display:block;width:100%;height:300%;object-fit:cover;object-position:center top}
 .wiki-related-portrait{display:block;width:48px;height:58px;overflow:hidden;flex-shrink:0;border-radius:4px}
 .wiki-related-article-list .wiki-related-portrait img{display:block;width:100%;height:300%;object-fit:cover;object-position:center top}
-html[data-wiki-theme=light] .wiki-infobox-group h3{background:#735735;color:#fff8ed;border-color:#62492d}
+html[data-wiki-theme=light] .wiki-infobox-group h3{background:#8c3f4b;color:#fff8f5;border-color:#74323d}
 @media(max-width:600px){.wiki-random-portrait{height:160px}}
 
 .wiki-map-viewport{touch-action:none}
@@ -244,7 +249,7 @@ html[data-wiki-theme=light] .wiki-infobox-group h3{background:#735735;color:#fff
 .wiki-map-help{position:absolute;left:12px;bottom:12px;z-index:3;max-width:min(410px,calc(100% - 24px));font-size:12px;color:var(--wiki-muted)}
 .wiki-map-help>summary{padding:8px 12px;cursor:pointer}
 .wiki-relationship-page .wiki-map-guide{margin:0;padding:0 12px 12px;font-size:11px}
-html[data-wiki-theme=light] :is(.wiki-map-selectors select,.wiki-map-zoom button,.wiki-relationship-page .wiki-map-page-actions,.wiki-map-help){background:rgba(255,249,237,.82)}
+html[data-wiki-theme=light] :is(.wiki-map-selectors select,.wiki-map-zoom button,.wiki-relationship-page .wiki-map-page-actions,.wiki-map-help){background:rgba(255,245,242,.92)}
 .wiki-relationship-page .wiki-map-viewport{flex:1;min-height:0;min-width:0;height:auto;max-height:none;border:0;border-radius:0;background-image:none;touch-action:none}
 .wiki-map-drawer{flex:none;border-top:1px solid var(--wiki-border);background:#211b1d;padding-bottom:env(safe-area-inset-bottom,0px)}
 .wiki-map-drawer>summary{display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 20px;color:var(--wiki-gold);cursor:pointer;list-style:none;font:bold 18px/1.4 Georgia,serif}

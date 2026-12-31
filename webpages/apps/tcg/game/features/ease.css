@@ -82,3 +82,9 @@
  .tcg-inspect-layout .tcg-card-enlarged{align-self:center}
  .tcg-command-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* An empty action category occupies the same grid row as its card previews. */
+.tcg-actions-grid{position:relative}
+.tcg-action-empty-slot{grid-column:1;grid-row:1;padding-bottom:58px;pointer-events:none}
+.tcg-action-empty-slot::before{content:'';display:block;aspect-ratio:446/618}
+.tcg-actions-grid>.tcg-actions-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;margin:0;pointer-events:none}

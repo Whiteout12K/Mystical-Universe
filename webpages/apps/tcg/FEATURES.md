@@ -144,7 +144,7 @@ Replay is a direct field control with a public two-sided battlefield, timeline, 
 
 AI equipment valuation treats free hand-to-armory placement as preparation, then compares equip costs, available slots, live attack/defense, attached effects, and follow-up attacks. Equipment candidate keys include their recipient. Tests verify preparation followed by equipping; keep illegal slots and unpayable costs excluded.
 
-`shared/card-face.css` imports the master formatter palette so all website embeds receive the same text colors and sizes. Public expanded cards use the same `.tcg-inspect-actions .tcg-detail-rules` structure as game inspection. Full-art aura rules are independent of viewport size and include numeric spans. Expanded views paint all text eagerly, avoiding paint containment and expensive filters on scrolling text. Plural card-type terms use the master formatter without rewriting the wording.
+`shared/card-face.css` imports the master formatter palette so all website embeds receive the same text colors and sizes. Public expanded cards use the same `.tcg-inspect-actions .tcg-detail-rules` structure as game inspection. Full-art aura rules are independent of viewport size and include numeric spans. Expanded views paint all text eagerly, avoiding paint containment and expensive filters on scrolling text. Plural card-type terms use the master formatter without rewriting the wording. Card-type words share one bright gold (`#fdd386`) across card rules, help, lists, announcements and other formatted prose; do not add local `.tcg-value` color overrides. The vocabulary includes singular/plural skills, artifacts, weapons, characters, locations, districts, leaders, spells, constructs, minions, Mage and Sage. Help paragraphs, list items and definition lists are formatted through the shared helper; card-name and player-name links keep their dedicated styling.
 
 The editor provides both + Paragraph and + Splash Text. Splash paragraphs retain their flavor styling when the wording is replaced. Mana identity summaries must replace their children before formatting; appending on each keystroke duplicates the affinity line.
 
@@ -323,6 +323,39 @@ Announcements have one visual owner: the floating feedback label. Passive activa
 
 When a reaction has an authored description, its popup shows that paragraph alone, without a source prefix or generated implementation text. The reaction-title heading remains visible. Reaction mechanics remain in the editor. Regular effect popups retain their headings.
 
-## Campaign challenges
+## Guided campaign lessons
 
-The mode menu and `?campaign=1#play` open Path of the Legends. Nine missions in three chapters reuse the shared engine and existing card library. `game/features/campaign.js` contains mission briefings, guided opening hands, rival decks, scenario-only starting resource adjustments, and local progression. The single challenge path uses Tactician AI with the rival taking the first turn and extra starting mana. All normal win conditions remain valid. A win unlocks the next mission; medals track challenge completion and the speed target. Older Story-mode saves retain their unlocks. Best total turn counts are stored per profile/device, separately from the ordinary match save. Campaign matches can resume and replay through the same match session and are excluded from normal balance results. No network or account mutation is required. The mission guide remains available from Pause. Automated actions are presented at no less than two-second intervals; AI decisions run in the existing worker during this presentation interval, without artificial extra computation.
+The mode menu and `?campaign=1#play` open Path of the Legends. Nine short lessons
+in three chapters use focused 10-, 12-, and 14-card scenario pools from the live
+catalog. Normal duels and online deck validation still require standard decks:
+`campaignLaunch` supplies valid bootstrap configurations, and `prepareCampaign`
+creates the smaller local scenario piles without duplicating cards. Opening hands
+contain 2–5 relevant cards and lesson mana covers the initial actions. Guard Duty
+opens with an actual prepared attack through the shared engine, so blocking can
+be practised immediately. Later lessons include a wounded ally for healing and a
+non-leader enemy for Mage removal. Card definitions are never modified.
+
+`lessonProgress` and `updateCampaign` track sticky, explicit objectives from live
+board state, structured action logs and engine metrics. The shared engine resolves
+all cards and attacks. Once all objectives are complete and attack/reaction windows
+have closed, the lesson finishes; a normal duel win also counts. Checkpoint state
+lives on `game.campaignTraining` and survives save/resume. The opening checklist
+is expanded automatically; the field's Lesson X/Y button reopens it. Each current
+objective explains the next action. Full games also open Your Turn guidance by
+default, and folding it is remembered for that match.
+
+Completion unlocks the next lesson. A prominent Start / Continue panel
+points to it, while medals reward completion and the displayed total-turn target.
+The campaign map shows overall and chapter progress, numbered lessons, and explicit
+current/completed/locked states. Shared lesson facts keep the map and numbered
+objective briefing consistent. `game/menu.css` owns the responsive campaign layout:
+three aligned lesson columns on desktop and a single column on mobile.
+Older Story/Challenge progress remains valid. Progress is saved per profile/device;
+scenario matches retain the normal save/replay path and stay out of ordinary
+balance results. Campaign lessons are local only and do not change online commands
+or private-hand projection.
+
+Mode selection presents Guided Campaign first, followed by AI, same-device, and
+online duels with explicit setup actions. `menu.css` owns its responsive layout.
+Empty Actions categories reserve one card-grid row using an inert aspect-ratio
+spacer (`ease.css`), matching populated columns instead of shrinking the dialog.
